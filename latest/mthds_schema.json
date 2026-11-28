@@ -126,6 +126,15 @@
   "title": "MTHDS File Schema",
   "type": "object",
   "definitions": {
+    "AggregateWord": {
+      "description": "How the values of a number-valued field combine across the records that hold it.",
+      "enum": [
+        "sum",
+        "average"
+      ],
+      "title": "AggregateWord",
+      "type": "string"
+    },
     "AspectRatio": {
       "enum": [
         "square",
@@ -187,6 +196,56 @@
       "title": "CellPolicy",
       "type": "string"
     },
+    "ChoiceOptionTable": {
+      "additionalProperties": false,
+      "description": "An option of a `choices` list written as a table: its value, and the words for the people who read it.",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "tone": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Tone"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "ChoiceOptionTable",
+      "type": "object"
+    },
     "ConceptBlueprint": {
       "additionalProperties": false,
       "properties": {
@@ -245,6 +304,18 @@
           ],
           "default": null,
           "title": "Hints"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
         }
       },
       "required": [
@@ -255,8 +326,153 @@
     },
     "ConceptStructureBlueprint": {
       "additionalProperties": false,
-      "description": "One field of a concept's structure table. Unknown keys are rejected — the field table's\nkeys are strict, exactly like an input slot table's; hint *content* stays lenient (unknown\nhint keys warn and are preserved, per intent-hints.md).",
+      "description": "One field of a concept's structure table. Unknown keys are rejected — the field table's\nkeys are strict, exactly like an input slot table's; hint *content* stays lenient (unknown\nhint keys warn and are preserved, per intent-hints.md).\n\nA field may state contract facts about its value (`ContractFactsBlueprint`). A field typed by a field type is judged\nhere, where its value class is known; a `concept` field's value class depends on the concept it names, which a field\ncannot resolve alone, so whether its facts apply is judged once the library's concepts are known\n(`pipelex.libraries.contract_fact_sites`), and only what holds whatever its class is judged here.",
       "properties": {
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "exclusive_minimum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclusive Minimum"
+        },
+        "exclusive_maximum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclusive Maximum"
+        },
+        "min_length": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Length"
+        },
+        "max_length": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Length"
+        },
+        "pattern": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pattern"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ValueFormat"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "aggregate": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/AggregateWord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "examples": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Examples"
+        },
         "description": {
           "title": "Description",
           "type": "string"
@@ -362,7 +578,14 @@
           "anyOf": [
             {
               "items": {
-                "type": "string"
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/definitions/ChoiceOptionTable"
+                  }
+                ]
               },
               "type": "array"
             },
@@ -821,11 +1044,168 @@
     },
     "InputSlotBlueprint": {
       "additionalProperties": false,
-      "description": "The expanded input-slot form: `name = { concept = \"…\", hints = { … } }` (spec: intent-hints.md).\n\n`concept` carries the full slot grammar of the string form (ref, optional multiplicity, optional\npresence marker). The form is deliberately closed (`extra=\"forbid\"` implements the spec's\n\"unknown slot-table keys MUST be rejected\") so future per-slot semantic keys land here without a\nsecond syntax. A slot table carrying no hints collapses to its plain string at parse time (see\n`PipeBlueprint.collapse_hint_free_slot_tables`), so a slot value that IS a table carries\nnon-empty hints — hint-free bundles produce byte-identical blueprints to the string form.",
+      "description": "The expanded input-slot form: `name = { concept = \"…\", description = \"…\", hints = { … }, … }` (spec: mthds-format.md,\n\"Input slot declarations\").\n\n`concept` carries the full slot grammar of the string form (ref, optional multiplicity, optional presence marker). Beside\nit, a slot may say what it is for in this pipe (`description`), carry intent hints, and, on a slot holding a plain value,\nthe contract facts (`ContractFactsBlueprint`) and `choices` a structure field takes, which apply to each item of a plural\nslot. The form is deliberately closed (`extra=\"forbid\"` implements the spec's \"unknown slot-table keys MUST be\nrejected\"). A slot table carrying none of these collapses to its plain string at parse time (see\n`PipeBlueprint.collapse_plain_slot_tables`), so such bundles produce byte-identical blueprints to the string form.\n\nWhat this blueprint judges alone: a description that is empty, `aggregate` (never on a slot), a text constraint or\n`examples` beside `choices`, and facts that contradict each other. Whether a fact or `choices` applies to the slot's value\nclass depends on its concept, which a slot cannot resolve alone, so it is judged once the library's concepts are known\n(`pipelex.libraries.contract_fact_sites`).",
       "properties": {
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "exclusive_minimum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclusive Minimum"
+        },
+        "exclusive_maximum": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclusive Maximum"
+        },
+        "min_length": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Length"
+        },
+        "max_length": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Length"
+        },
+        "pattern": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pattern"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ValueFormat"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "aggregate": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/AggregateWord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "examples": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Examples"
+        },
         "concept": {
           "title": "Concept",
           "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
         },
         "hints": {
           "anyOf": [
@@ -841,6 +1221,28 @@
           ],
           "default": null,
           "title": "Hints"
+        },
+        "choices": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/definitions/ChoiceOptionTable"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Choices"
         }
       },
       "required": [
@@ -1153,6 +1555,56 @@
       "title": "ModelReferenceKind",
       "type": "string"
     },
+    "OutcomeTable": {
+      "additionalProperties": false,
+      "description": "A condition's outcome written as a table: its pipe reference (or special outcome), and the words for people.",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "tone": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Tone"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "pipe": {
+          "title": "Pipe",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pipe"
+      ],
+      "title": "OutcomeTable",
+      "type": "object"
+    },
     "PipeBatchBlueprint": {
       "additionalProperties": false,
       "properties": {
@@ -1196,6 +1648,18 @@
         "output": {
           "title": "Output",
           "type": "string"
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
         },
         "branch_pipe_code": {
           "title": "Branch Pipe Code",
@@ -1266,6 +1730,30 @@
         "output": {
           "title": "Output",
           "type": "string"
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
+        "output_filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Filename"
         },
         "template": {
           "anyOf": [
@@ -1346,6 +1834,18 @@
           "title": "Output",
           "type": "string"
         },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
         "expression_template": {
           "anyOf": [
             {
@@ -1372,7 +1872,41 @@
         },
         "outcomes": {
           "additionalProperties": {
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "pipe": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "label": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "description": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "tone": {
+                    "enum": [
+                      "positive",
+                      "caution",
+                      "negative",
+                      "neutral"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "pipe"
+                ],
+                "type": "object"
+              }
+            ]
           },
           "title": "Outcomes",
           "type": "object"
@@ -1384,6 +1918,9 @@
             },
             {
               "$ref": "#/definitions/SpecialOutcome"
+            },
+            {
+              "$ref": "#/definitions/OutcomeTable"
             }
           ],
           "title": "Default Outcome"
@@ -1455,6 +1992,30 @@
         "output": {
           "title": "Output",
           "type": "string"
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
+        "output_filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Filename"
         },
         "format": {
           "$ref": "#/definitions/DocGenFormat"
@@ -1639,6 +2200,30 @@
           "title": "Output",
           "type": "string"
         },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
+        "output_filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Filename"
+        },
         "model": {
           "anyOf": [
             {
@@ -1782,6 +2367,30 @@
           "title": "Output",
           "type": "string"
         },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
+        "output_filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Filename"
+        },
         "function_name": {
           "description": "The import path of the function to call, from the root of the method tree: the module's dotted path, then the function's name, such as 'funcs.totals.compute_totals' for the function compute_totals of funcs/totals.py. The function must be a top-level def or async def of that module, decorated with @pipe_func().",
           "pattern": "^[^.]+(\\.[^.]+)+$",
@@ -1841,6 +2450,30 @@
         "output": {
           "title": "Output",
           "type": "string"
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
+        "output_filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Filename"
         },
         "prompt": {
           "title": "Prompt",
@@ -2012,6 +2645,30 @@
         "output": {
           "title": "Output",
           "type": "string"
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
+        "output_filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Filename"
         },
         "prompt": {
           "title": "Prompt",
@@ -2247,6 +2904,30 @@
           "title": "Output",
           "type": "string"
         },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
+        "output_filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Filename"
+        },
         "model": {
           "anyOf": [
             {
@@ -2386,6 +3067,18 @@
           "title": "Output",
           "type": "string"
         },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
         "branches": {
           "items": {
             "$ref": "#/definitions/ParallelBranchBlueprint"
@@ -2451,6 +3144,30 @@
         "output": {
           "title": "Output",
           "type": "string"
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
+        "output_filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Filename"
         },
         "prompt": {
           "title": "Prompt",
@@ -2606,6 +3323,18 @@
           "title": "Output",
           "type": "string"
         },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
         "steps": {
           "items": {
             "oneOf": [
@@ -2730,6 +3459,30 @@
         "output": {
           "title": "Output",
           "type": "string"
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
+        "output_filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Filename"
         },
         "model": {
           "anyOf": [
@@ -3143,6 +3896,31 @@
       "title": "TextFormat",
       "type": "string"
     },
+    "Tone": {
+      "description": "How a choice option or a condition's outcome reads to a person. Never a colour: each consumer maps it to its own palette.",
+      "enum": [
+        "positive",
+        "caution",
+        "negative",
+        "neutral"
+      ],
+      "title": "Tone",
+      "type": "string"
+    },
+    "ValueFormat": {
+      "description": "The closed set of `format` values, each the JSON Schema format of the same name.",
+      "enum": [
+        "email",
+        "uri",
+        "date-time",
+        "uuid",
+        "hostname",
+        "ipv4",
+        "ipv6"
+      ],
+      "title": "ValueFormat",
+      "type": "string"
+    },
     "ParallelBranchBlueprint": {
       "additionalProperties": false,
       "properties": {
@@ -3226,7 +4004,7 @@
     }
   },
   "$schema": "http://json-schema.org/draft-04/schema#",
-  "$comment": "Generated from PipelexBundleBlueprint v0.110.0. Do not edit manually.",
+  "$comment": "Generated from PipelexBundleBlueprint v0.122.0. Do not edit manually.",
   "x-taplo": {
     "initKeys": [
       "domain"
