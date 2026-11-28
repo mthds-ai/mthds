@@ -19,8 +19,9 @@ All concrete pipe types share these base fields. Contract-only signatures omit `
 |-------|----------|-------------|
 | `type` | Yes for concrete pipes | The pipe type (e.g., `"PipeLLM"`, `"PipeSequence"`). |
 | `description` | Yes | Human-readable description of what this pipe does. |
-| `inputs` | No | Input declarations. Keys are input names (plain `snake_case`, never dotted), values are input slot declarations — a concept reference, or the expanded form `{ concept = "...", hints = { ... } }` (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations) and [Intent Hints](../spec/intent-hints.md)). |
+| `inputs` | No | Input declarations. Keys are input names (plain `snake_case`, never dotted), values are input slot declarations — a concept reference, or the expanded form `{ concept = "...", description = "...", hints = { ... } }`, which can also carry bounds, lengths, a format, a unit, examples and choices on a slot holding a text, a number, a date or a time (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations) and [Intent Hints](../spec/intent-hints.md)). |
 | `output` | Yes | The output concept reference. |
+| `activity` | No | What the pipe is doing, in the present tense, for a person watching a run, such as `"Reading the NDA"`. |
 
 **Pipe codes** are the keys in `[pipe.<pipe_code>]` tables. They must be `snake_case`, matching `[a-z][a-z0-9_]*`.
 
@@ -36,6 +37,36 @@ All concrete pipe types share these base fields. Contract-only signatures omit `
 | `ConceptName!` | Forced single input; absence fails the run. Inputs only. |
 
 See [Multiplicity](multiplicity.md) for list forms and [Optionality](optionality.md) for presence markers.
+
+### Saying What an Input Is For
+
+An input slot can say what it is for in this pipe, and, when it holds a plain value, what a good value looks like:
+
+```toml
+[pipe.review_supplier.inputs]
+contract = { concept = "legal.Contract", description = "The supplier's signed framework agreement", hints = { role = "subject" } }
+budget   = { concept = "Number", description = "Budget for the year", minimum = 0, unit = "EUR" }
+notes    = { concept = "Text?", description = "Anything the reviewer should know", max_length = 2000, hints = { role = "guidance" } }
+```
+
+The description is shown in place of the concept's own, which describes a contract in general rather than this one. The bounds and the unit work as they do on a [concept's fields](concepts.md#contract-facts), and are allowed only on a slot holding a text, a number, a date or a time: a structured concept such as `legal.Contract` carries such facts on its own fields. The `role` hint says what part the input plays in the job — the [Intent Hints](../spec/intent-hints.md#the-role-vocabulary) page lists the five roles.
+
+### Wording a Step and Naming a File
+
+A person following a run sees its steps worded by each pipe's `activity`, or by its `description` when it has none. Steps that only reshape data, such as a PipeCompose, are not shown (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)).
+
+```toml
+[pipe.write_review_pdf]
+type            = "PipeFunc"
+description     = "Render the NDA review as a PDF"
+activity        = "Writing the review"
+inputs          = { review = "legal.NdaReview", counterparty = "Text" }
+output          = "Document"
+function_name   = "funcs.report.render_pdf"
+output_filename = "{{ counterparty }} - NDA review"
+```
+
+A pipe whose output is a `Document` or an `Image` can name the file it writes with `output_filename`, a template over its inputs: this one produces `Acme Corp - NDA review.pdf`. See [Naming Produced Files](../spec/mthds-format.md#naming-produced-files).
 
 ## PipeLLM
 
