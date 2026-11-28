@@ -296,7 +296,7 @@ A method may ship example inputs of its own, as files carried in its tree. Every
 - `examples` requires the manifest's own `main_pipe`, whose inputs the examples fill. A manifest declaring `examples` without `main_pipe` MUST be refused, and SHOULD be reported as `method.package_invalid` with the reason `examples_without_main_pipe`.
 - Each entry is a [file reference](./method-tree.md#file-references) in path context, resolved against the root, and MUST name a file of the method's tree, or it is refused as `method.resource_missing`. A file named `inputs.json` is never a member of the tree (see [Run Inputs Files](./method-tree.md#run-inputs-files)), so it cannot be an example. The order of the entries is the order a consumer offers them in.
 - Each file MUST hold a JSON object in the form of [flat inputs](./cli-io-contract.md#flat-inputs): each key an input name of the main pipe, each value a stuff in the [wire form](./cli-io-contract.md#stuffs-on-the-wire), its `concept` the crate key. A bare value in place of a stuff is not accepted in an example, though a runtime may accept one from a caller, so that every engine reads an example alike.
-- Each file MUST be a valid set of inputs for the main pipe: every key names one of its inputs, every input whose [`gating`](./input-form-descriptor.md#gating) is true is present, and every content satisfies its input's [JSON Schema](./pipe-io-contracts.md#the-input-schema), contract facts included. A file that is not MUST be refused as `method.package_invalid` with the reason `example_invalid` and the file's tree path.
+- Each file MUST be a valid set of inputs for the main pipe: every key names one of its inputs, every input whose [input-form descriptor](./input-form-descriptor.md) has `required` true, since its presence is not marked optional with `?`, is present, a required input of variable multiplicity (`Foo[]`) being present when it holds an empty list `[]`, and every content satisfies its input's [JSON Schema](./pipe-io-contracts.md#the-input-schema), contract facts included. A file that is not MUST be refused as `method.package_invalid` with the reason `example_invalid` and the file's tree path.
 - A `url` in an example's content that names a scheme, such as `https:` or `data:`, is a URL and is left as written. Any other `url` is a file reference in path context, resolved against the directory of the example file, and MUST name a file of the tree, or it is refused as `method.resource_missing`. A runtime running the example reads that file of the tree, so `mutual-nda.pdf` above is `examples/mutual-nda.pdf`.
 
 Examples travel with the method wherever it goes, so they hold synthetic data, never a real person's or a real client's.
@@ -308,6 +308,8 @@ Examples travel with the method wherever it goes, so they hold synthetic data, n
 | `examples = ["examples/missing.json"]`, no such file in the tree | refused: the reference names no file of the tree |
 | `examples = ["inputs.json"]` | refused: `inputs.json` is never a file of the tree |
 | an example missing the required `nda` input | refused: the example is not a valid set of inputs |
+| an example leaving out an optional input (`notes = "Text?"`) | accepted |
+| an example whose required `Text[]` input holds `[]` | accepted: an empty list is a present value |
 | an example whose `counterparty` is the bare string `"Acme Corp"` | refused: an example's values are stuffs |
 | an example whose `nda` content has `"url": "missing.pdf"`, no such file | refused: the reference names no file of the tree |
 
