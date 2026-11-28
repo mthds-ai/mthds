@@ -22,6 +22,7 @@
 ### Changed
 
 - **`method.hint_invalid` reports findings about `role` and `part` (Breaking)** (`spec/openapi/mthds-error-registry.yaml`): its `reason` gains `unknown_role`, `inapplicable_role`, `unknown_part`, `inapplicable_part` and `duplicate_part`, so a client that reads the reason as a closed list must accept them. The code stays a warning that never makes a method invalid.
+- **The form descriptors gain members and narrow `format` (Breaking)** (`spec/input-form-descriptor.md`, `spec/output-form-descriptor.md`): a `number` node gains `unit` and `aggregate`, an `enum` node gains `options`, `format` is limited to the language's formats plus `time`, and a producer must state every contract fact the method authors. A strict consumer must accept the new members, and a producer must stop emitting any other format. Every authored document stays valid and keeps its meaning, so the release stays a minor one.
 - **The namespace page no longer repeats the validation rules** (`spec/namespace-resolution.md`, `spec/library-crate.md`): its Validation Rule Summary, which had fallen behind, now points to the one consolidated checklist in `implementers/validation-rules.md`, each rule staying stated on the specification page of its construct.
 
 ## [v9.1.3] - 2026-11-20
