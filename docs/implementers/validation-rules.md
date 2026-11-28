@@ -168,7 +168,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 
 - `activity`, if present, MUST be a non-empty string with no line break, and a contract-only signature MUST NOT carry it (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)).
 - `output_filename`, if present, MUST sit on an operator whose output is `Image` or `Document`, or refines one of them, MUST parse as a Jinja2 template, and MUST read only declared inputs. It counts among the fields that read a pipe's inputs (see [Naming Produced Files](../spec/mthds-format.md#naming-produced-files)).
-- An expanded input slot MAY carry `description`, a non-empty string, on any slot. Contract facts and `choices` MAY sit only on a slot whose concept is text-, number-, date- or time-valued, under the rules of Stage 3, and never `aggregate`; on any other slot they are rejected as `method.contract_fact_invalid` (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations)).
+- An expanded input slot MAY carry `description`, a non-empty string, on any slot. Contract facts and `choices` MAY sit only on a slot whose concept is text-, number-, date- or time-valued, under the rules of Stage 3, and never `aggregate`; beside `choices`, a slot sets none of `min_length`, `max_length`, `pattern`, `format` and `examples`, reported with the reason `inapplicable`; on any other slot they are rejected as `method.contract_fact_invalid` (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations)).
 
 **PipeBatch:**
 
