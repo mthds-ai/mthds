@@ -729,7 +729,7 @@ A pipe's output is **file-valued** when its concept is `native.Image` or `native
 
 1. The rendered text is normalized to NFC, each line break or other run of white space becomes a single space, each `/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, `|` and control character becomes `-`, and white space and dots are trimmed from both ends.
 2. When the result does not end with the extension of the name the runtime would have given the file, compared ignoring letter case, that extension is appended, so `Acme Corp - NDA review` names a PDF `Acme Corp - NDA review.pdf`.
-3. When the name is longer than 255 bytes in UTF-8, the part before the extension is shortened, at a character boundary, until the whole name fits.
+3. When the whole name would be longer than 255 bytes in UTF-8, counting the extension and any ` (n)` suffix step 5 adds, the part before the suffix and the extension is shortened, at a character boundary, until the whole name, suffix and extension included, fits.
 4. When rendering fails, as it does on an error in the template, or when nothing is left before the extension, the file keeps the name the runtime would have given it, and the runtime SHOULD record a warning. Naming a file never fails a run.
 5. A plural output renders the template once, so its items would share one name: the second and later items take ` (2)`, ` (3)` and so on before the extension, in item order. A runtime MAY tell apart in the same way two files of one run that other pipes named alike.
 
