@@ -205,7 +205,7 @@ For `METHODS.toml`:
 11. All pipe codes in `[exports]` MUST be valid `snake_case`.
 12. `exclude`, if present, MUST be an array of strings, none holding a line break.
 13. `categories`, if present, MUST be an array of strings, each matching `^[a-z0-9]+(-[a-z0-9]+)*$`. A repeated entry and a value the implementation does not know are not errors.
-14. `result_line`, if present, MUST be a non-empty Jinja2 template reading only the variable `output`, and requires `main_pipe` (see [Result Line](../spec/manifest-format.md#result-line)).
+14. `result_line`, if present, MUST be a non-empty Jinja2 template whose free variables, the names it does not bind itself by `for` or `set` or as the `loop` variable, all have the root `output`, and requires `main_pipe` (see [Result Line](../spec/manifest-format.md#result-line)).
 15. `examples`, if present, MUST be an array of strings, and requires `main_pipe`. Given the tree, each entry MUST name a file of it holding a valid set of flat inputs for the main pipe (see [Example Inputs](../spec/manifest-format.md#example-inputs)).
 
 ## Stage 7: Package-Level Validation

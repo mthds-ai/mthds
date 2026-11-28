@@ -231,7 +231,7 @@ A finished run is often shown in one line: a row of a run history, a notificatio
 
 - `result_line` requires the manifest's own `main_pipe`, whose output it reads. A manifest declaring `result_line` without `main_pipe` MUST be refused, and SHOULD be reported as `method.package_invalid` with the reason `result_line_without_main_pipe`.
 - `result_line` MUST be a non-empty string that parses as a Jinja2 template. The `$` and `@` shorthands of a pipe's templates are not expanded in it. A template that does not parse MUST be refused, with the reason `result_line_invalid`.
-- The template reads one variable, `output`: the content of the main pipe's output as a stuff carries it on the wire (see [Stuffs on the Wire](./cli-io-contract.md#stuffs-on-the-wire)) — an object for a single value, an array of contents for a plural one. A variable whose root is not `output` MUST be refused, with the reason `result_line_invalid`. A validator SHOULD warn when an attribute path from `output` names no field of the output concept's structure.
+- The template reads one variable, `output`: the content of the main pipe's output as a stuff carries it on the wire (see [Stuffs on the Wire](./cli-io-contract.md#stuffs-on-the-wire)) — an object for a single value, an array of contents for a plural one. A free variable whose root is not `output` MUST be refused, with the reason `result_line_invalid`. A free variable is one the template does not bind itself: a name a `for` loop or a `set` statement binds, and the `loop` variable inside a `for` loop, are not free, so `{% for c in output.clauses %}{{ c.heading }}{% endfor %}` reads only `output`. A validator SHOULD warn when an attribute path from `output` names no field of the output concept's structure.
 - So that every engine renders a line alike, a template SHOULD keep to the statements `if`, `elif`, `else`, `for` and `set`, the filters `abs`, `capitalize`, `count`, `default`, `first`, `float`, `int`, `join`, `last`, `length`, `list`, `lower`, `map`, `max`, `min`, `rejectattr`, `round`, `selectattr`, `sum`, `trim`, `truncate` and `upper`, and the tests `defined`, `undefined`, `none`, `equalto`, `eq`, `ne`, `gt`, `ge`, `lt`, `le` and `in`, each with its Jinja2 meaning. A validator SHOULD warn about a template that uses anything else.
 
 **Evaluation:**
@@ -255,7 +255,8 @@ A record whose verdict is absent is not counted. Otherwise the run has no derive
 | `main_pipe = "review_nda"` and `result_line = "{{ output.total }} due"` | accepted |
 | `result_line = "{{ output.total }} due"` with no `main_pipe` | refused: no main pipe to read |
 | `main_pipe = "review_nda"` and `result_line = "{{ output.total "` | refused: the template does not parse |
-| `main_pipe = "review_nda"` and `result_line = "{{ counterparty }}"` | refused: the template reads a variable other than `output` |
+| `main_pipe = "review_nda"` and `result_line = "{% for c in output.clauses %}{{ c.heading }} {% endfor %}"` | accepted: `c` is bound by the loop |
+| `main_pipe = "review_nda"` and `result_line = "{{ counterparty }}"` | refused: the template reads a free variable other than `output` |
 | `main_pipe = "review_nda"` and `result_line = ""` | refused: an empty template |
 
 ### Example Inputs
