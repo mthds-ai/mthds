@@ -1,8 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [v9.2.0] - 2026-11-28
 
-**Next release: v9.2.0 · MTHDS standard 9.2.0 · MTHDS Protocol 2.0.1**
+**MTHDS standard 9.2.0 · MTHDS Protocol 2.0.1**
 
 ### Added
 
@@ -21,6 +21,8 @@
 
 ### Changed
 
+- **Documentation versions served on mthds.ai**: this release stops serving `9.1.2`, so links into that version no longer resolve and should point at `/latest/`. The site serves `9.2.0`, which `/latest/` also serves, and `9.1.3`, and keeps both numbered directories out of search indexes, so that only `/latest/` is indexed.
+- **The bundled schema `mthds_schema.json` does not describe this release's additions yet** (`mthds_schema.json`): the copy published at `https://mthds.ai/mthds_schema.json` is still the one pipelex v0.110.0 generates, so a tool validating bundles against it rejects what this release allows: the contract facts on structure fields, `unit` on a concept refining `Number`, the expanded input slot's `description`, contract facts and `choices`, choice options written as tables, a pipe's `activity`, `output_filename`, and a PipeCondition outcome written as a table with its `label`, `description` and `tone`. None of this release's rules makes the copy accept something the standard now rejects, since each new refusal concerns a key the copy rejects outright. A later release of this site publishes the schema of the pipelex release that implements these additions.
 - **`method.hint_invalid` reports findings about `role` and `part` (Breaking)** (`spec/openapi/mthds-error-registry.yaml`): its `reason` gains `unknown_role`, `inapplicable_role`, `unknown_part`, `inapplicable_part` and `duplicate_part`, so a client that reads the reason as a closed list must accept them. The code stays a warning that never makes a method invalid.
 - **The form descriptors gain members and narrow `format` (Breaking)** (`spec/input-form-descriptor.md`, `spec/output-form-descriptor.md`): a `number` node gains `unit` and `aggregate`, an `enum` node gains `options`, `format` is limited to the language's formats plus `time`, and a producer must state every contract fact the method authors. A strict consumer must accept the new members, and a producer must stop emitting any other format. Every authored document stays valid and keeps its meaning, so the release stays a minor one.
 - **The namespace page no longer repeats the validation rules** (`spec/namespace-resolution.md`, `spec/library-crate.md`): its Validation Rule Summary, which had fallen behind, now points to the one consolidated checklist in `implementers/validation-rules.md`, each rule staying stated on the specification page of its construct.
