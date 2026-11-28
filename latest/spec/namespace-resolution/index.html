@@ -1812,6 +1812,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../intent-hints/" class="md-nav__link">
         
   
@@ -2290,78 +2318,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Validation Rule Summary">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#bundle-level-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Bundle-Level Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#concept-structure-field-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Concept Structure Field Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pipe-validation-type-specific" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pipe Validation (Type-Specific)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#manifest-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Manifest Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#package-level-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Package-Level Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#lock-file-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Lock File Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -3533,78 +3489,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Validation Rule Summary">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#bundle-level-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Bundle-Level Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#concept-structure-field-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Concept Structure Field Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pipe-validation-type-specific" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pipe Validation (Type-Specific)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#manifest-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Manifest Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#package-level-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Package-Level Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#lock-file-validation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Lock File Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -3991,81 +3875,7 @@
 </code></pre></div>
 <p>This refines <code>ScoreResult</code> from Package B. Concepts are always public, so no visibility check is needed.</p>
 <h2 id="validation-rule-summary">Validation Rule Summary</h2>
-<p>This section consolidates the validation rules scattered throughout this specification into a single reference.</p>
-<h3 id="bundle-level-validation">Bundle-Level Validation</h3>
-<ol>
-<li>The file MUST be valid TOML.</li>
-<li><code>domain</code> MUST be present and MUST be a valid domain code.</li>
-<li><code>main_pipe</code>, if present, MUST be <code>snake_case</code> and MUST reference a pipe defined in the same bundle.</li>
-<li>Concept codes MUST be <code>PascalCase</code>.</li>
-<li>Concept codes MUST NOT match any native concept code.</li>
-<li>Pipe codes MUST be <code>snake_case</code>.</li>
-<li>Input names MUST be plain <code>snake_case</code> identifiers (<code>[a-z][a-z0-9_]*</code>), never dotted. Any other input name MUST be rejected, and the refusal SHOULD be reported as <code>method.identifier_invalid</code>.</li>
-<li><code>refines</code> and <code>structure</code> MUST NOT both be set on the same concept.</li>
-<li>Local concept references (bare or same-domain) MUST resolve to a declared concept in the bundle or a native concept.</li>
-<li>Same-domain pipe references MUST resolve to a declared pipe in the bundle.</li>
-<li>Cross-package references (<code>-&gt;</code> syntax) are deferred to package-level validation.</li>
-</ol>
-<h3 id="concept-structure-field-validation">Concept Structure Field Validation</h3>
-<ol>
-<li><code>description</code> MUST be present on every field.</li>
-<li>If <code>type</code> is omitted, <code>choices</code> MUST be non-empty.</li>
-<li><code>type = "dict"</code> requires both <code>key_type</code> and <code>value_type</code>.</li>
-<li><code>type = "concept"</code> requires <code>concept_ref</code> and forbids <code>default_value</code>.</li>
-<li><code>type = "list"</code> with <code>item_type = "concept"</code> requires <code>item_concept_ref</code>.</li>
-<li><code>concept_ref</code> MUST NOT be set unless <code>type = "concept"</code>.</li>
-<li><code>item_concept_ref</code> MUST NOT be set unless <code>item_type = "concept"</code>.</li>
-<li><code>default_value</code> type MUST match the declared <code>type</code>.</li>
-<li>If <code>choices</code> is set and <code>default_value</code> is present, <code>default_value</code> MUST be in <code>choices</code>.</li>
-<li>Field names MUST NOT start with <code>_</code>.</li>
-</ol>
-<h3 id="pipe-validation-type-specific">Pipe Validation (Type-Specific)</h3>
-<ol>
-<li><strong>PipeLLM</strong>: All prompt variables MUST have matching inputs. All inputs MUST be used.</li>
-<li><strong>PipeStructure</strong>: Exactly one input MUST be declared. The input concept MUST be <code>Text</code> or refine <code>Text</code>, or be <code>Document</code> or refine <code>Document</code>. <code>output</code> MUST NOT be <code>Text</code> or refine <code>Text</code>. With a <code>Text</code> input, <code>table</code>, <code>sheet_range</code> and <code>row_field</code> MUST NOT be present. With a <code>Document</code> input, the input MUST NOT use multiplicity, <code>output</code> MUST use variable multiplicity (<code>Foo[]</code>), <code>model</code> MUST NOT be present, <code>table</code> and <code>sheet_range</code> MUST NOT both be present, <code>sheet_range</code>, when present, MUST be a table whose only keys are among <code>sheet</code>, a string, and <code>header_row</code>, an integer of at least <code>1</code>, the output concept MUST have a structure (a concept declared with neither <code>structure</code> nor <code>refines</code>, <code>Dynamic</code>, <code>Anything</code>, <code>Composite</code>, or one refining them, is rejected), every field of the output concept MUST be of type <code>text</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>, <code>date</code> or <code>datetime</code> or declare <code>choices</code>, and <code>row_field</code>, when present, MUST name a field of the output concept of type <code>integer</code> or <code>number</code> (see <a href="../mthds-format/#reading-a-spreadsheet">Reading a Spreadsheet</a>).</li>
-<li><strong>PipeFunc</strong>: <code>function_name</code> MUST be present and, once normalized to NFC, MUST be an import path holding at least one dot, each dot-separated segment a Python identifier that is not a keyword and that NFKC normalization leaves unchanged, whose module path names a module of the <a href="../method-tree/">method tree</a> (see <a href="../mthds-format/#operator-pipefunc">PipeFunc</a>).</li>
-<li><strong>PipeImgGen</strong>: <code>prompt</code> MUST be present. All prompt and negative_prompt variables MUST have matching inputs. All inputs MUST be used.</li>
-<li><strong>PipeExtract</strong>: Exactly one input MUST be declared. <code>output</code> MUST be <code>"Page[]"</code>.</li>
-<li><strong>PipeSearch</strong>: <code>prompt</code> MUST be present. All prompt variables MUST have matching inputs. All inputs MUST be used. <code>output</code> MUST be <code>SearchResult</code> or refine <code>SearchResult</code>.</li>
-<li><strong>PipeJudge</strong>: <code>prompt</code> MUST be present, and exactly one of <code>question</code> or <code>questions</code>. All prompt and question variables MUST have matching inputs. All inputs MUST be used. <code>options</code> and <code>levels</code> MUST NOT both be present on one question, and <code>criteria</code>, which carries both <code>yes</code> and <code>no</code>, and <code>threshold</code> MUST NOT be present beside either. With <code>question</code>, <code>output</code> MUST be <code>YesNo</code>, <code>Choice</code> or <code>Rating</code> according to the question's kind, or refine it; with <code>questions</code>, it MUST be a structured concept whose fields are exactly the question names, each holding its question's verdict native or a refinement of it. <code>output</code> MUST NOT use multiplicity.</li>
-<li><strong>PipeCompose</strong>: Exactly one of <code>template</code> or <code>construct</code> MUST be present. Output MUST NOT use multiplicity. All template and construct variables MUST have matching inputs. All inputs MUST be used.</li>
-<li><strong>PipeSequence</strong>: <code>steps</code> MUST have at least one entry. A step's <code>result</code> and <code>batch_as</code> MUST be plain input names.</li>
-<li><strong>PipeParallel</strong>: <code>output</code> MUST be <code>Composite</code> or a structured concept, MUST NOT use multiplicity, and structured output fields MUST match branch <code>result</code> names. A branch's <code>result</code> and <code>batch_as</code> MUST be plain input names.</li>
-<li><strong>PipeCondition</strong>: Exactly one of <code>expression_template</code> or <code>expression</code> MUST be present. <code>outcomes</code> MUST have at least one entry.</li>
-<li><strong>PipeBatch</strong>: <code>input_list_name</code> MUST be a plain input name and MUST be in <code>inputs</code>. <code>input_item_name</code> MUST be a plain input name and MUST NOT equal <code>input_list_name</code> or any <code>inputs</code> key.</li>
-</ol>
-<h3 id="manifest-validation">Manifest Validation</h3>
-<ol>
-<li><code>[package]</code> section MUST be present in <code>METHODS.toml</code>.</li>
-<li><code>name</code> MUST be present, <code>snake_case</code>, and 2–25 characters.</li>
-<li><code>address</code> MUST match the hostname/path pattern.</li>
-<li><code>version</code> MUST be valid semver.</li>
-<li><code>description</code> MUST NOT be empty.</li>
-<li><code>main_pipe</code>, if present, MUST be a valid <code>snake_case</code> pipe code.</li>
-<li>All dependency aliases MUST be unique and <code>snake_case</code>.</li>
-<li>All dependency addresses MUST match the hostname/path pattern.</li>
-<li>All dependency version constraints MUST be valid.</li>
-<li>Domain paths in <code>[exports]</code> MUST be valid domain codes and MUST NOT use reserved domains.</li>
-<li>All pipe codes in <code>[exports]</code> MUST be valid <code>snake_case</code>.</li>
-<li><code>exclude</code>, if present, MUST be an array of strings, none holding a line break.</li>
-<li><code>categories</code>, if present, MUST be an array of strings, each matching <code>^[a-z0-9]+(-[a-z0-9]+)*$</code>. A repeated entry and a value the implementation does not know are not errors.</li>
-</ol>
-<h3 id="package-level-validation">Package-Level Validation</h3>
-<ol>
-<li>Bundles MUST NOT declare a domain starting with a reserved segment.</li>
-<li>Cross-package references MUST reference known dependency aliases.</li>
-<li>Cross-package pipe references MUST target pipes exported by the dependency — diagnosed at validation time, never silently filtered at load time.</li>
-<li>Exported pipes MUST exist in the scanned bundles.</li>
-<li>Same-domain concept and pipe code collisions across bundles (within one package) are errors.</li>
-</ol>
-<h3 id="lock-file-validation">Lock File Validation</h3>
-<ol>
-<li>Each entry's <code>version</code> MUST be valid semver.</li>
-<li>Each entry's <code>digest</code> MUST match <code>sha256:[0-9a-f]{64}</code>. An entry carrying a <code>hash</code> field predates tree digests and MUST be refused with a message saying that <code>lock</code> regenerates the file (see <a href="../lock-format/#locks-written-before-tree-digests">Locks Written Before Tree Digests</a>).</li>
-<li>Each entry's <code>fingerprint</code> MUST be a 64-character lowercase hex digest.</li>
-<li>Each entry's <code>source</code> MUST start with <code>https://</code> and end with <code>.git</code>.</li>
-<li>Each entry's <code>commit</code> MUST be a 40-character lowercase hex digest.</li>
-</ol>
+<p>Each validation rule is stated once, where the construct it governs is specified: the bundle, concept, field and pipe rules in <a href="../mthds-format/">.mthds File Format</a>, the manifest rules in <a href="../manifest-format/">METHODS.toml Manifest Format</a>, the tree rules in <a href="../method-tree/">Method Tree</a>, the lock rules in <a href="../lock-format/">methods.lock Format</a>, and the reference and visibility rules on this page. <a href="../../implementers/validation-rules/">Validation Rules</a> gathers all of them into one checklist, ordered by the stage at which an implementation enforces each, from TOML parsing through package-level and lock file validation. It is the single consolidated list, so this page does not repeat it, and where its wording and a specification page differ, the specification page governs.</p>
 <h2 id="summary-reference-resolution-flowchart">Summary: Reference Resolution Flowchart</h2>
 <p>Given a reference string <code>R</code>:</p>
 <div class="highlight"><pre><span></span><code>1. Does R contain "-&gt;"?

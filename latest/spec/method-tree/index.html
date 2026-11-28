@@ -2064,6 +2064,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../intent-hints/" class="md-nav__link">
         
   
@@ -3496,7 +3524,7 @@ templates/logo.png
 <h3 id="run-inputs-files">Run Inputs Files</h3>
 <p>A tool that runs a method from a directory may read the run's inputs from a file in that directory, as a command line reads the <code>inputs.json</code> it <a href="../cli-io-contract/#3-auto-detected-inputsjson">auto-detects in directory mode</a>. That file holds one run's real data, which is never a file of the tree (see <a href="#the-root">The Root</a>), and if it were a member, sending or saving the method would carry that data along and store it as method content. The directory a tool runs need not be the root, since a <code>METHODS.toml</code> above it makes the root higher up, so the defaults keep a file named <code>inputs.json</code> or <code>inputs.toml</code> out of every tree at any depth. Because the exclusion belongs to the membership rule rather than to each client's own choice, every program that lists the tree leaves the file out alike, so the tree a client sends, the tree a runtime lists and the tree a save records keep one digest.</p>
 <p>Nothing in this standard reads <code>inputs.toml</code>. A runtime MAY auto-detect an inputs file written in TOML beside the JSON one, and the rule keeps both spellings out, so the format a tool reads never decides whether a run's data travels with the method.</p>
-<p>A tool MAY still read an inputs file as a run's inputs: the file never travels with the tree, so reading it carries nothing into the method. A method that ships example inputs for people and agents to read gives them any other name, such as <code>examples/invoice-inputs.json</code>, and they are then ordinary members of the tree.</p>
+<p>A tool MAY still read an inputs file as a run's inputs: the file never travels with the tree, so reading it carries nothing into the method. A method that ships example inputs for people and agents to read gives them any other name, such as <code>examples/invoice-inputs.json</code>, and they are then ordinary members of the tree, which the manifest may list as the method's <a href="../manifest-format/#example-inputs">example inputs</a>.</p>
 <h3 id="checking-the-rule-against-git">Checking the Rule Against Git</h3>
 <p>Because the membership rule follows git, git itself can produce the expected listing of a test tree, which keeps an implementation from sharing a misreading of git's semantics with the person who wrote its tests. In a scratch repository holding the test tree, with global and system configuration turned off, <code>core.ignoreCase</code> set to <code>false</code>, and <code>core.excludesFile</code> holding the case's <code>exclude</code> patterns one per line, <code>git -c core.ignoreCase=false ls-files --others --exclude-standard -z</code> lists the files git would commit. Setting <code>core.ignoreCase</code> matters on a case-insensitive file system, where <code>git init</code> writes <code>core.ignoreCase = true</code> into the scratch repository's own configuration and git then matches every pattern regardless of case, so that <code>*.PY</code> would exclude <code>a.py</code>, whereas the membership rule matches tree paths byte for byte. Git also matches a pattern as it is written against a name as the file system holds it, so every pattern goes into the scratch repository, in its <code>.gitignore</code> files and in <code>core.excludesFile</code>, normalized to NFC, as the membership rule normalizes it before matching, and every file and directory of the scratch tree is written under its name in NFC, as the membership rule reads it. A test whose point is a name stored on disk in decomposed form is therefore checked without git as its oracle. Git applies the patterns and nothing else, so the dot-segment rule and the defaults are applied after its listing, which gives the same result because no pattern re-includes what they exclude and a <code>.gitignore</code> file inside an excluded directory reaches nothing outside it. Dropping from git's output every path holding a segment that starts with a dot, every path inside a <code>__pycache__</code> or <code>node_modules</code> directory, every path whose last segment is <code>inputs.json</code> or <code>inputs.toml</code>, which git lists alike for a regular file and for a symbolic link, and every path at or inside a directory holding an entry named <code>pyvenv.cfg</code> that is a file or a symbolic link, a directory below the root holding an entry named <code>.git</code>, or a directory below the root holding <code>METHODS.toml</code> gives the tree's listing. These last three defaults are read from the test tree itself rather than from git's output, since git never lists a <code>.git</code> entry and a pattern may keep out of that output the very file that triggers the other two.</p>
 <p>The nested repository default is where the membership rule and git part ways. Git leaves a directory out as a nested repository only when its <code>.git</code> entry leads to a repository, and lists as untracked the files under a directory whose <code>.git</code> entry is an empty directory, or a file that names no repository, such as one whose <code>gitdir:</code> line points nowhere. The membership rule excludes any directory below the root holding an entry named <code>.git</code> of any kind, whatever it holds, so the files git lists under such a directory are dropped with the rest.</p>

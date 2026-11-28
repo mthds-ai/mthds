@@ -1812,6 +1812,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../intent-hints/" class="md-nav__link">
         
   
@@ -2138,6 +2166,17 @@
     <span class="md-ellipsis">
       
         Intent Hints on an Output Node
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#contract-facts-on-an-output-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contract Facts on an Output Node
       
     </span>
   </a>
@@ -3266,6 +3305,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#contract-facts-on-an-output-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contract Facts on an Output Node
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reading-it-with-the-contract" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3364,7 +3414,7 @@
 <p>The descriptor is a <strong>recommended extension field</strong> of the <a href="../protocol/#validating-a-bundle">HTTP Runner Protocol</a>'s validate response, where it rides the field name <code>output_form</code>. It is equally derivable offline from a resolved library, with no server involved; how a caller <em>asks</em> a particular implementation for it is that implementation's decision, and outside this standard.</p>
 <h2 id="specification-status">Specification Status</h2>
 <p>This document specifies an artifact implementations already produce, and makes it standard-owned so that independent implementations agree on it by conformance rather than by imitation. Where a rule below names behavior an implementation has not yet realized, it is the forward contract that implementation is brought into conformance with — the same convention <a href="../library-crate/#specification-status">Library Crate Format</a> uses.</p>
-<p>The node vocabulary is not restated here. Every rule the <a href="../input-form-descriptor/">Input-Form Descriptor</a> states about a field descriptor — its slots, its closed kind union, its kind assignment, its recursion, its hints, its strictness, its derivation — binds this artifact unchanged, including the slots that page shapes now and the language fills later. What this page states is the handful of facts that differ, and every one of them is a fact about the <em>position</em> a node sits in rather than about the concept it describes — including the one row of the native table it restates, <a href="#a-yesno-is-an-object"><code>YesNo</code></a>, whose input kind leaves out what an output carries.</p>
+<p>The node vocabulary is not restated here. Every rule the <a href="../input-form-descriptor/">Input-Form Descriptor</a> states about a field descriptor — its slots, its closed kind union, its kind assignment, its recursion, its hints, its strictness, its derivation — binds this artifact unchanged, including the contract-fact slots. What this page states is the handful of facts that differ, and every one of them is a fact about the <em>position</em> a node sits in rather than about the concept it describes — including the one row of the native table it restates, <a href="#a-yesno-is-an-object"><code>YesNo</code></a>, whose input kind leaves out what an output carries.</p>
 <h2 id="the-per-pipe-descriptor">The Per-Pipe Descriptor</h2>
 <p>The artifact is a map from <strong>namespaced pipe reference</strong> to one descriptor object, over the <strong>same key set as <a href="../pipe-io-contracts/#the-map">pipe I/O contracts</a> and the <a href="../input-form-descriptor/#the-per-pipe-descriptor">input-form descriptor</a></strong>. Keys are fully-qualified <code>pipe_ref</code>s (<code>domain_path.pipe_code</code>), and every pipe in the resolved library has an entry — a <a href="../mthds-format/#contract-only-pipe-signatures">contract-only pipe signature</a> included, since a signature's declared output is exactly what it exists to state.</p>
 <p>Each entry is an object with one member: <code>field</code>, the descriptor of what the pipe resolves to.</p>
@@ -3428,6 +3478,10 @@
 <p>Every node carries the same optional <code>hints</code> object the <a href="../input-form-descriptor/#intent-hints-on-a-descriptor">input-form descriptor</a> defines, under the same rules: the effective merge as one flat map of string to string, an applicable <code>intent</code> word feeding kind assignment rather than competing with it, the merged map riding both a plural node and its <code>item</code>, no <code>hints</code> member at all when there are none, and the language's two governing rules unweakened — hints are non-normative, and a consumer that ignores them stays correct.</p>
 <p>One layer of that merge is absent on the output node itself. <a href="../intent-hints/#on-a-pipe-input-slot">Slot-level hints exist on inputs only</a> — the language serves result presentation through concept-level hints on the output concept — so that node's effective hints are the concept layer alone: the concept's own hints merged along its refinement chain, nearer declaration winning, with no site layer to win over it.</p>
 <p>Nothing below it changes. A structure field inside the output's payload carries its own <code>hints</code> exactly as it does under an input, and the <a href="../intent-hints/#precedence-and-inheritance">two-layer merge</a> applies there unchanged — so one concept presents the same way whichever side of the contract it appears on.</p>
+<p>That is where a result view finds the anatomy of a record. The <a href="../intent-hints/#the-part-vocabulary"><code>part</code></a> of each field — its <code>title</code>, its <code>summary</code>, its <code>verdict</code> — rides that field's <code>hints</code>, so a consumer drawing a card, a table or a page from the output reads which field names each record and which one is its verdict, and a field with no <code>part</code> leaves the consumer's defaults in place. A <a href="../intent-hints/#the-role-vocabulary"><code>role</code></a> has no meaning on an output, whose node has no slot, and a consumer ignores one the concept layer carries there.</p>
+<h2 id="contract-facts-on-an-output-node">Contract Facts on an Output Node</h2>
+<p>Every node inside an output carries the <a href="../input-form-descriptor/#contract-facts-on-a-descriptor">contract facts</a> of its field, under the input page's rules: the bounds and lengths, <code>pattern</code> and <code>format</code>, the effective <code>unit</code>, <code>aggregate</code>, <code>examples</code>, and an <code>enum</code> node's <code>options</code>. A result view reads them to present what the run produced: a number with a <code>unit</code> as money or a percentage, a bounded score as a meter, a column whose field declares an <code>aggregate</code> with its total or average, a status by its option's label and tone, and a generated text against its <code>max_length</code>.</p>
+<p>The output node itself is no slot, so it carries only what its concept states: the effective unit of a concept that refines <code>native.Number</code> and declares one. Contract facts written on input slots never reach an output.</p>
 <h2 id="reading-it-with-the-contract">Reading It With the Contract</h2>
 <p>The descriptor states what the output <strong>is</strong>. The <a href="../pipe-io-contracts/#the-output-contract">output contract</a> states its identity, how many items it is, and whether a successful run may leave it absent. Neither is sufficient alone, and the two are keyed by the same <code>pipe_ref</code> so that a consumer holding both never has to match them up: identity and plurality are stated in both places and agree by derivation, and everything a consumer needs in order to <em>present</em> the result is stated only here.</p>
 <h2 id="strictness">Strictness</h2>
@@ -3444,7 +3498,7 @@
 <h2 id="non-goals">Non-Goals</h2>
 <ul>
 <li><strong>No widget vocabulary.</strong> Kinds and hints name intent; <code>textarea</code>, <code>slider</code>, and <code>dropdown</code> never appear on this wire.</li>
-<li><strong>No run state.</strong> The descriptor describes what a pipe resolves to, derived from the library — not what a run produced. It is the same before a run, after a successful one, and after a failed one, and it names no run.</li>
+<li><strong>No run state.</strong> The descriptor describes what a pipe resolves to, derived from the library — not what a run produced. It is the same before a run, after a successful one, and after a failed one, and it names no run. A run's <a href="../manifest-format/#result-line">result line</a>, the name a pipe gave a file it produced and the steps a run showed are the run's own record, and the pipe facts behind them are <a href="../input-form-descriptor/#what-a-descriptor-does-not-carry">not on this descriptor</a>.</li>
 <li><strong>No delivery semantics.</strong> How a result reaches a caller — a synchronous response, an asynchronous one, a stored artifact, a URL — belongs to the <a href="../protocol/">protocol</a> and to the runtime.</li>
 <li><strong>No validation semantics.</strong> The descriptor is a presentation view, not a payload judge: nothing a machine consumer must read in order to decide whether a value is well-formed. A caller ignoring the descriptor entirely loses no fact it needs.</li>
 <li><strong>No layout or styling.</strong> Grouping, sizing, and theming belong to consumers.</li>

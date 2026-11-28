@@ -15,8 +15,9 @@ All concrete pipe types share these base fields. Contract-only signatures omit `
 |-------|----------|-------------|
 | `type` | Yes for concrete pipes | The pipe type (e.g., `"PipeLLM"`, `"PipeSequence"`). |
 | `description` | Yes | Human-readable description of what this pipe does. |
-| `inputs` | No | Input declarations. Keys are input names (plain `snake_case`, never dotted), values are input slot declarations — a concept reference, or the expanded form `{ concept = "...", hints = { ... } }` (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations) and [Intent Hints](../spec/intent-hints.md)). |
+| `inputs` | No | Input declarations. Keys are input names (plain `snake_case`, never dotted), values are input slot declarations — a concept reference, or the expanded form `{ concept = "...", description = "...", hints = { ... } }`, which can also carry bounds, lengths, a format, a unit, examples and choices on a slot holding a text, a number, a date or a time (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations) and [Intent Hints](../spec/intent-hints.md)). |
 | `output` | Yes | The output concept reference. |
+| `activity` | No | What the pipe is doing, in the present tense, for a person watching a run, such as `"Reading the NDA"`. |
 
 **Pipe codes** are the keys in `[pipe.<pipe_code>]` tables. They must be `snake_case`, matching `[a-z][a-z0-9_]*`.
 
@@ -32,6 +33,36 @@ All concrete pipe types share these base fields. Contract-only signatures omit `
 | `ConceptName!` | Forced single input; absence fails the run. Inputs only. |
 
 See [Multiplicity](multiplicity.md) for list forms and [Optionality](optionality.md) for presence markers.
+
+### Saying What an Input Is For
+
+An input slot can say what it is for in this pipe, and, when it holds a plain value, what a good value looks like:
+
+```toml
+[pipe.review_supplier.inputs]
+contract = { concept = "legal.Contract", description = "The supplier's signed framework agreement", hints = { role = "subject" } }
+budget   = { concept = "Number", description = "Budget for the year", minimum = 0, unit = "EUR" }
+notes    = { concept = "Text?", description = "Anything the reviewer should know", max_length = 2000, hints = { role = "guidance" } }
+```
+
+The description is shown in place of the concept's own, which describes a contract in general rather than this one. The bounds and the unit work as they do on a [concept's fields](concepts.md#contract-facts), and are allowed only on a slot holding a text, a number, a date or a time: a structured concept such as `legal.Contract` carries such facts on its own fields. The `role` hint says what part the input plays in the job — the [Intent Hints](../spec/intent-hints.md#the-role-vocabulary) page lists the five roles.
+
+### Wording a Step and Naming a File
+
+A person following a run sees its steps worded by each pipe's `activity`, or by its `description` when it has none. Steps that only reshape data, such as a PipeCompose, are not shown (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)).
+
+```toml
+[pipe.write_review_pdf]
+type            = "PipeFunc"
+description     = "Render the NDA review as a PDF"
+activity        = "Writing the review"
+inputs          = { review = "legal.NdaReview", counterparty = "Text" }
+output          = "Document"
+function_name   = "funcs.report.render_pdf"
+output_filename = "{{ counterparty }} - NDA review"
+```
+
+A pipe whose output is a `Document` or an `Image` can name the file it writes with `output_filename`, a template over its inputs: this one produces `Acme Corp - NDA review.pdf`. See [Naming Produced Files](../spec/mthds-format.md#naming-produced-files).
 
 ## PipeLLM
 
@@ -97,7 +128,7 @@ Dotted paths are supported: `{{ doc_request.document_type }}`, `@doc_request.pri
 
 For the full reference on shorthand syntax, template categories, and available filters, see [PipeCompose — Template Mode](#template-mode) below.
 
-Every variable referenced in the prompt must correspond to a declared input, and every declared input must be referenced in the prompt or system prompt. Unused inputs are rejected.
+Every variable referenced in the prompt must correspond to a declared input, and every declared input must be referenced in the prompt or system prompt, or in [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image` or a `Document`. Unused inputs are rejected.
 
 ### Image Inputs
 
@@ -437,7 +468,7 @@ PipeImgGen does not consume a dedicated "prompt" concept. The prompt is a string
 - **A variable that reaches text** is interpolated into the prompt text via `$variable` shorthand or Jinja2, whether it reads a `Text` input such as `$description` or a text field reached through a structured input.
 - **A variable that reaches an `Image`** (a single image or a list) is injected as a **reference image**, whether it reads an `Image` input such as `$source` on `source = "Image"` or an image field reached through a structured input such as `$page.page_view` on `page = "Page"`. Each referenced image is replaced by an `[Image N]` token in the rendered text and passed to the generator alongside it. This is the same vision pattern `PipeLLM` uses for the images it reads (see [Image Inputs](#image-inputs)), and it enables image-to-image, reference-image, and image-editing generation, bounded by the model's image limit.
 
-Every variable referenced in the `prompt` or `negative_prompt` must correspond to a declared input, and every declared input must be referenced in one of them. Unused inputs are rejected: an `Image` input that the prompt never references would never reach the generator.
+Every variable referenced in the `prompt` or `negative_prompt` must correspond to a declared input, and every declared input must be referenced in one of them or in [`output_filename`](../spec/mthds-format.md#naming-produced-files). Unused inputs are rejected: an `Image` input that the prompt never references would never reach the generator.
 
 **Key fields:**
 
@@ -815,7 +846,7 @@ category = "basic"
 version = "2.0"
 ```
 
-Every variable referenced in the template must correspond to a declared input or an `extra_context` key, and every declared input must be referenced in the template. Unused inputs are rejected.
+Every variable referenced in the template must correspond to a declared input or an `extra_context` key, and every declared input must be referenced in the template, or in [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image` or a `Document`. Unused inputs are rejected.
 
 **`category` values:** `basic`, `expression`, `html`, `markdown`, `mermaid`, `llm_prompt`, `img_gen_prompt`.
 
@@ -849,7 +880,7 @@ Each field in the `construct` table defines how a field of the output concept is
 | `{ template = "..." }` | Template | The field value is rendered from a Jinja2 template string. |
 | Nested table (no `from` or `template` key) | Nested construct | The field is recursively composed. |
 
-The root of every `from` path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included. Unused inputs are rejected.
+The root of every `from` path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image` or a `Document`. Unused inputs are rejected.
 
 **Constraint:** PipeCompose output must be a single concept — multiplicity (`[]` or `[N]`) is not allowed.
 

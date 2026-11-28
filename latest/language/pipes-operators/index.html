@@ -971,6 +971,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Common Fields">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#saying-what-an-input-is-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Saying What an Input Is For
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wording-a-step-and-naming-a-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wording a Step and Naming a File
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2146,6 +2174,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../spec/anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../spec/intent-hints/" class="md-nav__link">
         
   
@@ -3293,6 +3349,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Common Fields">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#saying-what-an-input-is-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Saying What an Input Is For
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wording-a-step-and-naming-a-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wording a Step and Naming a File
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3629,12 +3713,17 @@
 <tr>
 <td><code>inputs</code></td>
 <td>No</td>
-<td>Input declarations. Keys are input names (plain <code>snake_case</code>, never dotted), values are input slot declarations — a concept reference, or the expanded form <code>{ concept = "...", hints = { ... } }</code> (see <a href="../../spec/mthds-format/#input-slot-declarations">Input slot declarations</a> and <a href="../../spec/intent-hints/">Intent Hints</a>).</td>
+<td>Input declarations. Keys are input names (plain <code>snake_case</code>, never dotted), values are input slot declarations — a concept reference, or the expanded form <code>{ concept = "...", description = "...", hints = { ... } }</code>, which can also carry bounds, lengths, a format, a unit, examples and choices on a slot holding a text, a number, a date or a time (see <a href="../../spec/mthds-format/#input-slot-declarations">Input slot declarations</a> and <a href="../../spec/intent-hints/">Intent Hints</a>).</td>
 </tr>
 <tr>
 <td><code>output</code></td>
 <td>Yes</td>
 <td>The output concept reference.</td>
+</tr>
+<tr>
+<td><code>activity</code></td>
+<td>No</td>
+<td>What the pipe is doing, in the present tense, for a person watching a run, such as <code>"Reading the NDA"</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -3675,6 +3764,26 @@
 </tbody>
 </table>
 <p>See <a href="../multiplicity/">Multiplicity</a> for list forms and <a href="../optionality/">Optionality</a> for presence markers.</p>
+<h3 id="saying-what-an-input-is-for">Saying What an Input Is For</h3>
+<p>An input slot can say what it is for in this pipe, and, when it holds a plain value, what a good value looks like:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.review_supplier.inputs]</span>
+<span class="n">contract</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Contract"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The supplier's signed framework agreement"</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">role</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"subject"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">budget</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Number"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Budget for the year"</span><span class="p">,</span><span class="w"> </span><span class="n">minimum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">unit</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"EUR"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">notes</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text?"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Anything the reviewer should know"</span><span class="p">,</span><span class="w"> </span><span class="n">max_length</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">2000</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">role</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"guidance"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>The description is shown in place of the concept's own, which describes a contract in general rather than this one. The bounds and the unit work as they do on a <a href="../concepts/#contract-facts">concept's fields</a>, and are allowed only on a slot holding a text, a number, a date or a time: a structured concept such as <code>legal.Contract</code> carries such facts on its own fields. The <code>role</code> hint says what part the input plays in the job — the <a href="../../spec/intent-hints/#the-role-vocabulary">Intent Hints</a> page lists the five roles.</p>
+<h3 id="wording-a-step-and-naming-a-file">Wording a Step and Naming a File</h3>
+<p>A person following a run sees its steps worded by each pipe's <code>activity</code>, or by its <code>description</code> when it has none. Steps that only reshape data, such as a PipeCompose, are not shown (see <a href="../../spec/mthds-format/#what-a-run-shows">What a Run Shows</a>).</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.write_review_pdf]</span>
+<span class="n">type</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeFunc"</span>
+<span class="n">description</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"Render the NDA review as a PDF"</span>
+<span class="n">activity</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"Writing the review"</span>
+<span class="n">inputs</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">review</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.NdaReview"</span><span class="p">,</span><span class="w"> </span><span class="n">counterparty</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="s2">"Document"</span>
+<span class="n">function_name</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"funcs.report.render_pdf"</span>
+<span class="n">output_filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ counterparty }} - NDA review"</span>
+</code></pre></div>
+<p>A pipe whose output is a <code>Document</code> or an <code>Image</code> can name the file it writes with <code>output_filename</code>, a template over its inputs: this one produces <code>Acme Corp - NDA review.pdf</code>. See <a href="../../spec/mthds-format/#naming-produced-files">Naming Produced Files</a>.</p>
 <h2 id="pipellm">PipeLLM</h2>
 <p>Generates output by invoking a large language model with a prompt.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.analyze_cv]</span>
@@ -3754,7 +3863,7 @@
 <p>Here, <code>$topic</code> is inline (part of the sentence), <code>@article_text</code> is block-level (inserted as a standalone block), and <code>@?additional_context</code> is conditionally inserted — it only appears if the variable has a value. All three conventions aid readability — they are not enforced by the runtime.</p>
 <p>Dotted paths are supported: <code>{{ doc_request.document_type }}</code>, <code>@doc_request.priority</code>.</p>
 <p>For the full reference on shorthand syntax, template categories, and available filters, see <a href="#template-mode">PipeCompose — Template Mode</a> below.</p>
-<p>Every variable referenced in the prompt must correspond to a declared input, and every declared input must be referenced in the prompt or system prompt. Unused inputs are rejected.</p>
+<p>Every variable referenced in the prompt must correspond to a declared input, and every declared input must be referenced in the prompt or system prompt, or in <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a> when the output is an <code>Image</code> or a <code>Document</code>. Unused inputs are rejected.</p>
 <h3 id="image-inputs">Image Inputs</h3>
 <p>PipeLLM supports vision language models that process both text and images. Declare image inputs in the <code>inputs</code> field — they are passed to the model alongside the text prompt. An image reached through a field of a structured input is passed the same way, as the example on reading an image field below shows.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.describe_image]</span>
@@ -4062,7 +4171,7 @@
 <li><strong>A variable that reaches text</strong> is interpolated into the prompt text via <code>$variable</code> shorthand or Jinja2, whether it reads a <code>Text</code> input such as <code>$description</code> or a text field reached through a structured input.</li>
 <li><strong>A variable that reaches an <code>Image</code></strong> (a single image or a list) is injected as a <strong>reference image</strong>, whether it reads an <code>Image</code> input such as <code>$source</code> on <code>source = "Image"</code> or an image field reached through a structured input such as <code>$page.page_view</code> on <code>page = "Page"</code>. Each referenced image is replaced by an <code>[Image N]</code> token in the rendered text and passed to the generator alongside it. This is the same vision pattern <code>PipeLLM</code> uses for the images it reads (see <a href="#image-inputs">Image Inputs</a>), and it enables image-to-image, reference-image, and image-editing generation, bounded by the model's image limit.</li>
 </ul>
-<p>Every variable referenced in the <code>prompt</code> or <code>negative_prompt</code> must correspond to a declared input, and every declared input must be referenced in one of them. Unused inputs are rejected: an <code>Image</code> input that the prompt never references would never reach the generator.</p>
+<p>Every variable referenced in the <code>prompt</code> or <code>negative_prompt</code> must correspond to a declared input, and every declared input must be referenced in one of them or in <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a>. Unused inputs are rejected: an <code>Image</code> input that the prompt never references would never reach the generator.</p>
 <p><strong>Key fields:</strong></p>
 <table>
 <thead>
@@ -4613,7 +4722,7 @@
 <span class="k">[pipe.format_report.template.extra_context]</span>
 <span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"2.0"</span>
 </code></pre></div>
-<p>Every variable referenced in the template must correspond to a declared input or an <code>extra_context</code> key, and every declared input must be referenced in the template. Unused inputs are rejected.</p>
+<p>Every variable referenced in the template must correspond to a declared input or an <code>extra_context</code> key, and every declared input must be referenced in the template, or in <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a> when the output is an <code>Image</code> or a <code>Document</code>. Unused inputs are rejected.</p>
 <p><strong><code>category</code> values:</strong> <code>basic</code>, <code>expression</code>, <code>html</code>, <code>markdown</code>, <code>mermaid</code>, <code>llm_prompt</code>, <code>img_gen_prompt</code>.</p>
 <p>The optional <code>templating_style</code> table controls output formatting with <code>tag_style</code> (<code>no_tag</code>, <code>ticks</code>, <code>xml</code>, <code>square_brackets</code>) and <code>text_format</code> (<code>plain</code>, <code>markdown</code>, <code>html</code>, <code>json</code>). See the <a href="../../spec/mthds-format/#templating-style">specification</a> for details.</p>
 <h3 id="construct-mode">Construct Mode</h3>
@@ -4667,7 +4776,7 @@
 </tr>
 </tbody>
 </table>
-<p>The root of every <code>from</code> path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included. Unused inputs are rejected.</p>
+<p>The root of every <code>from</code> path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a> when the output is an <code>Image</code> or a <code>Document</code>. Unused inputs are rejected.</p>
 <p><strong>Constraint:</strong> PipeCompose output must be a single concept — multiplicity (<code>[]</code> or <code>[N]</code>) is not allowed.</p>
 <h2 id="see-also">See Also</h2>
 <ul>

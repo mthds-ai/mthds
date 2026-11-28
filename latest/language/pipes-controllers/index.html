@@ -1935,6 +1935,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../spec/anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../spec/intent-hints/" class="md-nav__link">
         
   
@@ -3346,12 +3374,12 @@
 <tr>
 <td><code>outcomes</code></td>
 <td>Yes</td>
-<td>Maps outcome strings to pipe references. Must have at least one entry.</td>
+<td>Maps outcome strings to pipe references, each a string or an outcome table with a <code>label</code>. Must have at least one entry.</td>
 </tr>
 <tr>
 <td><code>default_outcome</code></td>
 <td>Yes</td>
-<td>The pipe reference (or special outcome) to use when no outcome key matches.</td>
+<td>The pipe reference (or special outcome) to use when no outcome key matches, a string or an outcome table.</td>
 </tr>
 <tr>
 <td><code>add_alias_from_expression_to</code></td>
@@ -3365,6 +3393,12 @@
 <li><code>"fail"</code> — abort execution with an error.</li>
 <li><code>"continue"</code> — skip this branch and continue without executing a sub-pipe.</li>
 </ul>
+<p><strong>Outcome labels:</strong> an outcome can be written as a table that gives it words for the people following the run, as a <a href="../concepts/#choices-with-words">choice option</a> does:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.route_by_risk.outcomes]</span>
+<span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"detailed_check"</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Detailed check"</span><span class="p">,</span><span class="w"> </span><span class="n">tone</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"caution"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">low</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"standard_check"</span>
+</code></pre></div>
+<p>A run that takes the <code>high</code> outcome reads "Detailed check". The words change nothing about which outcome matches or what it runs. See <a href="../../spec/mthds-format/#outcome-labels">Outcome Labels</a>.</p>
 <h2 id="pipebatch">PipeBatch</h2>
 <p>Maps a single pipe over each item in a list input, producing a list output.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.batch_generate_jokes]</span>

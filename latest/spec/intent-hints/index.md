@@ -26,6 +26,8 @@ Every hint, present and future, is bound by two rules:
 
 A corollary the vocabulary below obeys, and every future addition MUST obey: **a hint never carries a semantic fact.** A bound, a unit, an example, a description, a set of allowed values — anything that changes what a value *is* — belongs to the language's semantic surface, where it serves validation, documentation, and tool-calling at once, not only rendering.
 
+A runtime that reads a hint for presentation stays within the first rule. Deriving a run's [result line](./manifest-format.md#result-line) from the field whose `part` is `verdict` words a finished run for people; it changes no execution, no payload's validity and no verdict, and a method whose hints are all removed runs, validates and succeeds exactly as before.
+
 ## The `hints` Table
 
 A hint attachment is a TOML table named `hints`:
@@ -42,8 +44,8 @@ hints = { intent = "prose" }
 
 **Content rules (lenient):**
 
-- This version of the standard defines one key: `intent`, whose value is a word from the [vocabulary below](#the-intent-vocabulary).
-- An unknown key, or an unknown `intent` word, MUST NOT be rejected. A validating implementation SHOULD report it as a warning, on whatever advisory diagnostics channel it provides. Well-formed unknown entries MUST be preserved when producing a [library crate](./library-crate.md).
+- This version of the standard defines three keys: `intent`, whose value is a word from the [intent vocabulary](#the-intent-vocabulary); `role`, whose value is a word from the [role vocabulary](#the-role-vocabulary); and `part`, whose value is a word from the [part vocabulary](#the-part-vocabulary).
+- An unknown key, or an unknown word of a defined key, MUST NOT be rejected. A validating implementation SHOULD report it as a warning, on whatever advisory diagnostics channel it provides. Well-formed unknown entries MUST be preserved when producing a [library crate](./library-crate.md).
 - An empty `hints` table is equivalent to no `hints` at all.
 
 The split is deliberate, and the two governing rules explain it: they bind the *meaning* of hints, not the well-formedness of the bundle. A malformed `hints` member is not a hint — it is broken structure, and it fails loudly at author time. A well-formed hint an implementation does not recognize is content from a newer vocabulary, and it passes through untouched.
@@ -52,7 +54,7 @@ The split is deliberate, and the two governing rules explain it: they bind the *
 
 ## The Intent Vocabulary
 
-The `intent` key takes one word from a closed vocabulary, pinned per standard version like the [native concept definitions](./native-concepts.md). The vocabulary below was pinned at MTHDS `2.0.0`, and is normative for every standard version from `2.0.0` until a later version pins a new one: an implementation of standard version `V` reads the vocabulary pinned at the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). It defines:
+The `intent` key takes one word from a closed vocabulary, pinned per standard version like the [native concept definitions](./native-concepts.md). The vocabularies on this page — the intent words, the [role words](#the-role-vocabulary), the [part words](#the-part-vocabulary) and the set of defined keys — were pinned together at MTHDS `9.2.0`, and are normative for every standard version from `9.2.0` until a later version pins new ones: an implementation of standard version `V` reads the vocabularies pinned at the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). How they differ from the vocabulary pinned before is recorded under [Changes Between Pinned Vocabularies](#changes-between-pinned-vocabularies). The intent vocabulary defines:
 
 | `intent` | Applies to | Declares |
 |----------|------------|----------|
@@ -60,15 +62,78 @@ The `intent` key takes one word from a closed vocabulary, pinned per standard ve
 | `label` | text-valued sites | The value is a short designation — a name, a title, a heading; a few words on a single line. |
 | `rating` | number-valued sites | The value is a subjective score on a scale — a judgment, not a measurement. |
 | `quantity` | number-valued sites | The value is an amount of something — a count or a measured magnitude. |
+| `code` | text-valued sites | The value is source code or another formal text a machine reads, such as a query or a configuration, where every character counts and nothing is spelled out in words. |
+| `identifier` | text-valued sites | The value is a short reference that names one thing exactly — an order number, a SKU, an account number — copied rather than written. |
+| `question` | text-valued sites | The value is a request addressed to the method, in the person's own words — the question it answers or the task it carries out. |
+| `photo` | image-valued sites | The value is a picture taken of the world with a camera. |
+| `screenshot` | image-valued sites | The value is a capture of a screen. |
+| `scan` | image-valued and document-valued sites | The value is a paper document captured by a scanner or a camera. |
 
 **Applicability:**
 
 - A **text-valued site** is a structure field with `type = "text"`; a concept that is `native.Text`, whose refinement chain reaches `native.Text`, that declares neither `structure` nor `refines` (a description-only concept is text-valued), or whose refinement chain reaches such a description-only concept (refining one specializes its meaning, not its shape, so the specialization is text-valued too); a structure field with `type = "concept"` whose `concept_ref` names such a concept; or an input slot whose concept is such a concept.
 - A **number-valued site** is a structure field with `type = "integer"` or `type = "number"`; a concept that is `native.Number` or whose refinement chain reaches `native.Number`; a structure field with `type = "concept"` whose `concept_ref` names such a concept; or an input slot whose concept is such a concept.
-- On a **plural site** — an input slot or an `output` with `[]` or `[N]` multiplicity, or a structure field with `type = "list"` — applicability is judged against the item as if it stood alone: a slot's or an output's item is its concept; a list field's item is a field of its `item_type`, which for `item_type = "concept"` is the concept its `item_concept_ref` names. An applicable word refines the presentation of each item. The collection's own presentation follows from its semantics. An item that is itself plural is judged by the same rule again. A site with no type, a `dict` field, and any site of a type not named above is neither text-valued nor number-valued, and no word of this version applies to it.
+- An **image-valued site** is a concept that is `native.Image` or whose refinement chain reaches `native.Image`; a structure field with `type = "concept"` whose `concept_ref` names such a concept; or an input slot whose concept is such a concept. A **document-valued site** is the same with `native.Document` in place of `native.Image`.
+- On a **plural site** — an input slot or an `output` with `[]` or `[N]` multiplicity, or a structure field with `type = "list"` — applicability is judged against the item as if it stood alone: a slot's or an output's item is its concept; a list field's item is a field of its `item_type`, which for `item_type = "concept"` is the concept its `item_concept_ref` names. An applicable word refines the presentation of each item. The collection's own presentation follows from its semantics. An item that is itself plural is judged by the same rule again. A site with no type, a `dict` field, and any site of a type not named above is of none of these classes, and no intent word of this version applies to it.
 - An intent word attached to a site it does not apply to has no defined meaning: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.
 
-How a consumer honors a word is the consumer's decision, and this specification deliberately names no controls. A consumer might give `prose` room to write, keep `label` to a single line, and present a `rating` against its bounds where the semantic layer provides them — or do none of that and remain conformant.
+How a consumer honors a word is the consumer's decision, and this specification deliberately names no controls. A consumer might give `prose` room to write, keep `label` to a single line, present a `rating` against its bounds where the semantic layer provides them, set `code` and `identifier` in a monospace face without spell-checking, make a `question` the main box of the page, offer the camera first for a `photo`, a paste from the clipboard for a `screenshot` and a document capture for a `scan` — or do none of that and remain conformant.
+
+## The Role Vocabulary
+
+The `role` key says what part an input plays in the job the method does:
+
+```toml
+[pipe.review_nda.inputs]
+nda          = { concept = "legal.Nda", hints = { role = "subject" } }
+counterparty = { concept = "Text", description = "Who the NDA is with", hints = { role = "context", intent = "label" } }
+focus        = { concept = "Text?", description = "What to look at most closely", hints = { role = "guidance", intent = "prose" } }
+playbook     = { concept = "legal.NegotiationPlaybook", hints = { role = "reference" } }
+language     = { concept = "OutputLanguage?", hints = { role = "setting" } }
+```
+
+| `role` | The input is | How often it changes |
+|--------|--------------|----------------------|
+| `subject` | the material the method works on: the NDA to review, the photos of the flat, the invoices | every run |
+| `context` | a fact about this case the method needs: the counterparty's name, the deal size, the recipient | most runs |
+| `guidance` | how the person wants the work done: "focus on liability", steering instructions | sometimes |
+| `reference` | the yardstick the method applies: the company playbook, a checklist, a template, a style guide | rarely: set once, reused |
+| `setting` | a choice with a sensible default: the output language, the depth, the number of options | rarely |
+
+**Applicability:** `role` applies to **input slot sites** only. A concept MAY declare a `role` as the default for every slot it types, since some concepts nearly always play the same part — a `NegotiationPlaybook` is usually a reference — and a slot overrides it under the ordinary [precedence](#precedence-and-inheritance): the same `Checklist` concept is the subject of a method that improves checklists and the reference of a method that audits a document against one. A `role` a concept declares means nothing where that concept types a structure field or an output, and a consumer ignores it there. A `role` written in a structure field's own `hints` applies to nothing: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.
+
+A role describes the job, and so it holds whatever the slot's value class: a document, a text or a structure may each be the subject. Absent a role, a consumer applies its own defaults derived from the semantic layer; a sensible one reads a file input as the subject, an optional prose text as guidance, an optional slot holding a choice or a number as a setting and anything else as context. A slot that is honestly two things, such as an earlier version of a contract that is both context and reference, takes the role that should decide how it is presented.
+
+## The Part Vocabulary
+
+The `part` key says what part of its record a structure field is:
+
+```toml
+[concept.ClauseReview.structure]
+heading  = { type = "text", description = "The clause heading", required = true, hints = { part = "title" } }
+verdict  = { description = "What to do with the clause", required = true, hints = { part = "verdict" }, choices = [
+  { value = "accept",    label = "Accept",    tone = "positive" },
+  { value = "negotiate", label = "Negotiate", tone = "caution" },
+  { value = "refuse",    label = "Refuse",    tone = "negative" },
+] }
+why      = { type = "text", description = "Why, in one sentence", required = true, hints = { part = "summary", intent = "prose" } }
+proposal = { type = "text", description = "The wording to propose instead", hints = { part = "body" } }
+quote    = { type = "text", description = "The clause as the NDA words it", required = true, hints = { part = "evidence" } }
+```
+
+| `part` | The field is | Applies to |
+|--------|--------------|------------|
+| `title` | the words that name the record | a text-valued field |
+| `summary` | the record in one or two sentences | a text-valued field |
+| `verdict` | the answer the reader came for: a decision, a status, a score | an enumeration field, a `boolean` field, a number-valued field, or a `concept` field whose concept is `native.YesNo`, `native.Choice` or `native.Rating` or refines one of them |
+| `metric` | a headline number that is not a verdict: the total of an invoice check, a count of findings | a number-valued field |
+| `body` | the main content to read or take away: the sections of a report, a letter, a clause's wording | any field |
+| `evidence` | what supports the verdict: quotes, citations, page references | any field |
+| `detail` | anything else worth showing | any field |
+
+**Applicability:** `part` applies to **structure field sites** only, and is judged against the field itself, never against a list field's item: `title`, `summary`, `verdict` and `metric` do not apply to a `list` field, while `body`, `evidence` and `detail` apply to any field. A concept MAY declare a `part` as the default for every field it types — a `ClauseHeading` concept is a title wherever it is a field — and a field overrides it under the ordinary [precedence](#precedence-and-inheritance). A `part` a concept declares means nothing where that concept types an input slot or an output, and a consumer ignores it there. A `part` written in an input slot's own `hints`, or a word attached to a field it does not apply to, has no defined meaning: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.
+
+A part describes the record, not the side of the contract it sits on, so it holds wherever the record appears: as a method's result, as the input of the next method, as a row in a step's panel. Within one structure, `title`, `summary` and `verdict` SHOULD each be held by one field at most, and a validating implementation SHOULD warn about a second. A consumer reading a structure where two fields hold one of them takes the first in declared order, so two consumers pick the same field. A field without a `part` keeps the consumer's defaults, which a consumer derives from the semantic layer, such as the first text field as the title.
 
 ## Attachment Sites
 
@@ -149,9 +214,29 @@ summary = { concept = "Summary", hints = { intent = "label" } }
 Hints ride the concept and pipe objects of the [normalized library crate](./library-crate.md) — they are blueprint content like any other. Normalization gives them their canonical form, each rule attached to the step that applies it:
 
 - Each concept carries its **effective hints** — the key-by-key merge along its refinement chain — assembled when refinement is flattened (see [Flatten Refinement](./library-crate.md#3-flatten-refinement)), the same pass that gives a flattened concept its complete effective field set. A consumer reads a concept's hints without walking any chain. A merge that yields nothing leaves the concept without a `hints` member. A structure field's and an input slot's `hints` are carried **as authored**: the site-over-concept merge of [Precedence and Inheritance](#precedence-and-inheritance) is the consumer's to perform, both layers being present in the crate.
-- Empty `hints` tables are removed when defaults and multiplicity are materialized (see [Materialize Defaults and Multiplicity](./library-crate.md#5-materialize-defaults-and-multiplicity)). Absent hints are an absent member — never `null`, never an empty table. A hint-free input slot normalizes exactly as the string form does, whichever form authored it: `x = { concept = "S" }` and `x = "S"` are the same slot in the crate and hash identically; a hinted slot is carried in the expanded form, `hints` beside the slot's concept reference, whose multiplicity and presence markers are materialized exactly as a string-form slot's are. In canonical serialization a `hints` table's entries are emitted sorted by key, like every map whose keys the schema does not fix. A slot, field, or concept carrying no hints therefore normalizes exactly as it did before hints existed, so a library that authors no hints keeps its fingerprint.
+- Empty `hints` tables are removed when defaults and multiplicity are materialized (see [Materialize Defaults and Multiplicity](./library-crate.md#5-materialize-defaults-and-multiplicity)). Absent hints are an absent member — never `null`, never an empty table. An input slot carrying no hints, `description`, [contract fact](./mthds-format.md#contract-facts) or `choices` normalizes exactly as the string form does, whichever form authored it: `x = { concept = "S" }` and `x = "S"` are the same slot in the crate and hash identically; a slot carrying any of them is carried in the expanded form, those members beside the slot's concept reference, whose multiplicity and presence markers are materialized exactly as a string-form slot's are. In canonical serialization a `hints` table's entries are emitted sorted by key, like every map whose keys the schema does not fix. A slot, field, or concept carrying no hints therefore normalizes exactly as it did before hints existed, so a library that authors no hints keeps its fingerprint.
 
 Hints live inside the crate's hashed members and are therefore part of its [fingerprint](./library-crate.md#fingerprint): a hint edit is a change to the method's authored presentation, and two crates differing only in hints are distinct artifacts — the same reasoning that fingerprints a domain's `description`.
+
+## The Hints Test
+
+A key or a word belongs in the hints table, rather than in the semantic layer, only when it passes three tests, and every addition to the vocabularies MUST pass all three:
+
+1. **It names what a value is or what part it plays, never a widget.** `prose`, not `textarea`; `setting`, not `collapsible`; `title`, not `bold`.
+2. **It changes no verdict.** A method computes the same output, validates the same payloads and starts the same runs whatever the hint says.
+3. **A consumer can ignore it.** Every site stays presentable without it, from the consumer's defaults.
+
+The keys and words of this version pass them. A `role` changes nothing a method computes, so a slot keeps its meaning without one; a `part` changes no field's type or validity; and the picture and text words refine how a value is offered or shown, never what it may hold. What fails the tests goes elsewhere: a bound, a unit or a format changes what a value is and belongs to the [contract facts](./mthds-format.md#contract-facts); the words of a choice option and its `tone` sit on the [option table](./mthds-format.md#choice-options), where a flat hints map has no place; and a pipe's [`activity`](./mthds-format.md#what-a-run-shows) is free text, as a description is, not a word from a vocabulary.
+
+## Changes Between Pinned Vocabularies
+
+### From the Vocabulary Pinned at 2.0.0
+
+- The `role` key is defined, with the words `subject`, `context`, `guidance`, `reference` and `setting`.
+- The `part` key is defined, with the words `title`, `summary`, `verdict`, `metric`, `body`, `evidence` and `detail`.
+- The intent words `code`, `identifier`, `question`, `photo`, `screenshot` and `scan` are added, with the image-valued and document-valued sites they apply to.
+
+A bundle that used one of these keys or words under a standard version from `2.0.0` to `9.1.3` carried it as an unknown key or word, which an implementation warned about and preserved, so its meaning was the consumer's defaults. Under `9.2.0` the same bundle means what this page defines, and it validates as before.
 
 ## Vocabulary Growth and Versioning
 

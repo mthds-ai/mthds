@@ -2,7 +2,7 @@
 
 Every code of the MTHDS core error registry has a page here, at the URL a problem's `type` names: `https://mthds.ai/errors/<code>`. Each page says what its code means, who must act and what to do, and gives the code's steps, parameters and templates. The [Error Registry](../spec/error-registry.md) page describes the registry itself, and the [HTTP Runner Protocol](../spec/protocol.md#errors) how a problem document carries a code.
 
-These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `9.1.3` of the registry.
+These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `9.2.0` of the registry.
 
 ## Extension prefixes
 
@@ -109,6 +109,8 @@ The method as written, the validation vocabulary included.
 | [`method.template_private_name`](method/template_private_name.md) | A template reads a name reserved to the runtime | `method` | `no` | `422` |
 | [`method.function_invalid`](method/function_invalid.md) | A function the method declares cannot be used | `method` | `no` | `422` |
 | [`method.concept_invalid`](method/concept_invalid.md) | A concept's structure cannot be built or described | `method` | `no` | `422` |
+| [`method.choice_option_dubious`](method/choice_option_dubious.md) | A string choice option is empty or repeated | `method` | `no` | none (warning) |
+| [`method.contract_fact_invalid`](method/contract_fact_invalid.md) | A contract fact is misplaced or invalid | `method` | `no` | `422` |
 | [`method.model_setting_invalid`](method/model_setting_invalid.md) | A model setting in the method is invalid | `method` | `no` | `422` |
 | [`method.mock_unsatisfiable`](method/mock_unsatisfiable.md) | The dry run cannot mock an output concept | `method` | `no` | `422` |
 | [`method.changed_concurrently`](method/changed_concurrently.md) | A method file changed while it was being fixed | `runtime` | `yes` | `409` |

@@ -1812,6 +1812,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../intent-hints/" class="md-nav__link">
         
   
@@ -3436,7 +3464,7 @@
 <p><code>Concept[1]</code> is <strong>single</strong> — one item, no list framing — because <a href="../mthds-format/#concept-references-in-inputs-and-output">the language says so</a>, not because this artifact chose to collapse it: a count of one is a way of writing <code>Concept</code>, so a <code>"fixed"</code> count on this wire is always greater than one and a <code>[1]</code> slot's <code>json_schema</code> is the element schema with no array wrapper. The crate's <a href="../library-crate/#5-materialize-defaults-and-multiplicity">normalization step 5</a> materializes the same rule; this artifact reports it rather than re-deriving it.</p>
 <p><code>item_count</code> is <strong>always on the wire</strong>, <code>null</code> off the fixed arm. Both form descriptors — the <a href="../input-form-descriptor/#structured-multiplicity">input-form</a> and the <a href="../output-form-descriptor/#plurality-is-on-the-descriptor-never-on-the-concept">output-form</a> — make the opposite choice and omit the slot entirely when it does not apply; the two artifacts differ deliberately, and each states its own rule so that neither is guessed from the other.</p>
 <h3 id="the-input-schema">The input schema</h3>
-<p><code>json_schema</code> is a JSON Schema document describing the slot's <strong>content</strong> — what the caller puts in the slot, not the slot's envelope. Two rules bind it; everything else about the projection follows the concept model and the producer's chosen schema dialect.</p>
+<p><code>json_schema</code> is a JSON Schema document describing the slot's <strong>content</strong> — what the caller puts in the slot, not the slot's envelope. Three rules bind it; everything else about the projection follows the concept model and the producer's chosen schema dialect.</p>
 <p><strong>A plural slot's schema is an array wrapper.</strong> When <code>multiplicity</code> is <code>"variable"</code> or <code>"fixed"</code>, the schema is <code>{"type": "array", "items": &lt;the element schema&gt;}</code> — the element schema being exactly what the same concept would carry at <code>"single"</code>. On the <strong>fixed</strong> arm, and only there, the wrapper additionally carries <code>minItems</code> and <code>maxItems</code>, both equal to <code>item_count</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"concept_ref"</span><span class="p">:</span><span class="w"> </span><span class="s2">"legal.Clause"</span><span class="p">,</span>
@@ -3452,6 +3480,46 @@
 <span class="p">}</span>
 </code></pre></div>
 <p>Stating the count as schema keywords rather than only as <code>item_count</code> is what lets an unmodified JSON Schema validator enforce it: a consumer checking a payload runs the schema and gets the count checked for free, without restating a number the contract already carries. A <code>"variable"</code> slot carries neither keyword — the language cannot declare a minimum on a variable list, so an empty array is a conforming value.</p>
+<p><strong>Contract facts project into the schema.</strong> Every <a href="../mthds-format/#contract-facts">constraint</a> a site declares, on a structure field the schema describes or on the input slot itself, appears in the schema as the keyword JSON Schema names for it, so that an unmodified validator enforces it:</p>
+<table>
+<thead>
+<tr>
+<th>Contract fact</th>
+<th>JSON Schema keyword</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>minimum</code>, <code>maximum</code></td>
+<td><code>minimum</code>, <code>maximum</code></td>
+</tr>
+<tr>
+<td><code>exclusive_minimum</code>, <code>exclusive_maximum</code></td>
+<td><code>exclusiveMinimum</code>, <code>exclusiveMaximum</code></td>
+</tr>
+<tr>
+<td><code>min_length</code>, <code>max_length</code></td>
+<td><code>minLength</code>, <code>maxLength</code></td>
+</tr>
+<tr>
+<td><code>pattern</code></td>
+<td><code>pattern</code></td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td><code>format</code></td>
+</tr>
+<tr>
+<td>the option values of <code>choices</code></td>
+<td><code>enum</code>, holding the values only</td>
+</tr>
+<tr>
+<td><code>examples</code></td>
+<td><code>examples</code></td>
+</tr>
+</tbody>
+</table>
+<p>A slot's facts constrain the value its concept carries, so they project onto that value's property — the <code>text</code> of a <code>Text</code>, the <code>number</code> of a <code>Number</code> — and, on a plural slot, onto each item. <code>examples</code> are the exception: on a slot whose concept is date-valued, such as <code>native.Date</code>, each example, a TOML date or date-time, projects onto the concept's object as its content, <code>{ "date": "2026-07-07" }</code> for a date and <code>{ "date": "2026-07-07", "time": "09:30:00+02:00" }</code> for a date-time, the <code>time</code> member present only for a date-time, its offset as authored. <code>format</code> is an annotation to a validator that is not told to assert formats, so a consumer validating a payload with this schema turns format assertion on, as a compliant runtime always does. <code>unit</code>, <code>aggregate</code>, and an option's <code>label</code>, <code>description</code> and <code>tone</code> constrain nothing: a producer MAY carry them as annotations, such as an option's label as the <code>title</code> of a <code>const</code>, provided the values the schema accepts are exactly the option values, and a consumer MUST NOT depend on an annotation for them, reading them from the <a href="../input-form-descriptor/#contract-facts-on-a-descriptor">form descriptors</a> instead.</p>
 <p><strong>Concept identity is read from <code>concept_ref</code>, never from the schema.</strong> A producer MAY carry the concept's identity or description inside the schema document (as <code>title</code>, <code>description</code>, or a dialect-specific annotation), and consumers MUST NOT depend on it: <code>concept_ref</code> is the authoritative statement, and a consumer sniffing identity out of schema shape or annotations is doing exactly what this artifact exists to make unnecessary.</p>
 <h2 id="the-output-contract">The Output Contract</h2>
 <p>One object per pipe, describing what the pipe resolves to.</p>

@@ -44,6 +44,7 @@
 - [.mthds File Format](https://mthds.ai/latest/spec/mthds-format/index.md): .mthds File Format
 - [Method Tree](https://mthds.ai/latest/spec/method-tree/index.md): Method Tree
 - [Native Concept Definitions](https://mthds.ai/latest/spec/native-concepts/index.md): Native Concept Definitions
+- [Anchor Concepts (Design Note)](https://mthds.ai/latest/spec/anchor-concepts/index.md): Anchor Concepts (Design Note)
 - [Intent Hints](https://mthds.ai/latest/spec/intent-hints/index.md): Intent Hints
 - [METHODS.toml Format](https://mthds.ai/latest/spec/manifest-format/index.md): METHODS.toml Format
 - [methods.lock Format](https://mthds.ai/latest/spec/lock-format/index.md): methods.lock Format

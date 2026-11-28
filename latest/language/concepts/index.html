@@ -1018,6 +1018,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#contract-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contract Facts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choices-with-words" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choices With Words
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#concept-refinement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1976,6 +1998,34 @@
     
   
     Native Concept Definitions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
   
 
     
@@ -3218,6 +3268,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#contract-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contract Facts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choices-with-words" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choices With Words
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#concept-refinement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3391,6 +3463,11 @@
 <td>No</td>
 <td>Optional <a href="../../spec/intent-hints/">intent hints</a> — non-normative presentation intent that travels with the concept.</td>
 </tr>
+<tr>
+<td><code>unit</code></td>
+<td>No</td>
+<td>The <a href="../../spec/mthds-format/#units">unit</a> a number of this concept is counted in, such as <code>"EUR"</code> or <code>"percent"</code>. Only on a concept that refines <code>Number</code>.</td>
+</tr>
 </tbody>
 </table>
 <p><code>refines</code> and <code>structure</code> cannot both be present on the same concept. A concept either refines another concept or defines its own structure, not both.</p>
@@ -3457,7 +3534,7 @@
 </tr>
 </tbody>
 </table>
-<p>When <code>type</code> is omitted and <code>choices</code> is provided, the field becomes an enumeration — its value must be one of the listed strings.</p>
+<p>When <code>type</code> is omitted and <code>choices</code> is provided, the field becomes an enumeration — its value must be one of the listed values (see <a href="#choices-with-words">Choices With Words</a>).</p>
 <h2 id="field-blueprint-reference">Field Blueprint Reference</h2>
 <p>The complete set of attributes available on each field in a concept's <code>structure</code>:</p>
 <table>
@@ -3492,7 +3569,7 @@
 <tr>
 <td><code>choices</code></td>
 <td>No</td>
-<td>Fixed set of allowed string values. When set, <code>type</code> must be omitted.</td>
+<td>Fixed set of allowed values, each a string or an option table with a <code>label</code>, a <code>description</code> and a <code>tone</code>. When set, <code>type</code> must be omitted.</td>
 </tr>
 <tr>
 <td><code>key_type</code></td>
@@ -3524,6 +3601,31 @@
 <td>No</td>
 <td>Optional <a href="../../spec/intent-hints/">intent hints</a> for the field — non-normative presentation intent.</td>
 </tr>
+<tr>
+<td><code>minimum</code>, <code>maximum</code>, <code>exclusive_minimum</code>, <code>exclusive_maximum</code></td>
+<td>No</td>
+<td>Bounds of a number field.</td>
+</tr>
+<tr>
+<td><code>min_length</code>, <code>max_length</code>, <code>pattern</code>, <code>format</code></td>
+<td>No</td>
+<td>The length, the shape and the format of a text field.</td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td>No</td>
+<td>The unit a number field is counted in.</td>
+</tr>
+<tr>
+<td><code>aggregate</code></td>
+<td>No</td>
+<td><code>sum</code> or <code>average</code>: how the values of a number field combine across records.</td>
+</tr>
+<tr>
+<td><code>examples</code></td>
+<td>No</td>
+<td>Examples of a good value.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="a-complete-example">A Complete Example</h2>
@@ -3545,6 +3647,35 @@
 <span class="n">address</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"concept"</span><span class="p">,</span><span class="w"> </span><span class="n">concept_ref</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Address"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Home address"</span><span class="w"> </span><span class="p">}</span>
 <span class="n">references</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"list"</span><span class="p">,</span><span class="w"> </span><span class="n">item_type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"concept"</span><span class="p">,</span><span class="w"> </span><span class="n">item_concept_ref</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"ContactInfo"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Professional references"</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
+<h2 id="contract-facts">Contract Facts</h2>
+<p>A field can say more about its value than its type: the range a number lies in, how long a text may be, the format it is written in, the unit a number counts and examples of a good value.</p>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.SupplierReview]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"A review of one supplier"</span>
+
+<span class="k">[concept.SupplierReview.structure]</span>
+<span class="n">score</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"integer"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Overall score"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">minimum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">maximum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="p">}</span>
+<span class="n">budget</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"number"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Budget for the year"</span><span class="p">,</span><span class="w"> </span><span class="n">minimum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">unit</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"EUR"</span><span class="p">,</span><span class="w"> </span><span class="n">aggregate</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"sum"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">contact</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Who to write to"</span><span class="p">,</span><span class="w"> </span><span class="n">format</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"email"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">headline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The review in one line"</span><span class="p">,</span><span class="w"> </span><span class="n">max_length</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">120</span><span class="p">,</span><span class="w"> </span><span class="n">examples</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"Reliable but slow to invoice"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>The bounds, the lengths, <code>pattern</code> and <code>format</code> are checked: a score of 6 or a malformed email address is an invalid value. <code>unit</code>, <code>aggregate</code> and <code>examples</code> describe the value without constraining it: a result view shows <code>budget</code> as an amount in euros and may add a total row to a table of reviews, and a form offers the example as a suggestion. Each key applies to one kind of field — a bound to a number, a length to a text — and a key on the wrong kind of field is an error. The <a href="../../spec/mthds-format/#contract-facts">specification</a> lists the formats, the units and every rule.</p>
+<p>A unit can also sit on a concept that refines <code>Number</code>, so that every use of it is counted the same way:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.Amount]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"An amount of money in euros"</span>
+<span class="n">refines</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"Number"</span>
+<span class="n">unit</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"EUR"</span>
+</code></pre></div>
+<p>A field or an input slot typed by <code>Amount</code> is counted in euros unless it declares a <code>unit</code> of its own.</p>
+<h2 id="choices-with-words">Choices With Words</h2>
+<p>An option of <code>choices</code> can be written as a table that gives it a label, a description and a tone:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.ClauseReview.structure]</span>
+<span class="n">verdict</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"What to do with the clause"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">choices</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"accept"</span><span class="p">,</span><span class="w">    </span><span class="n">label</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Accept"</span><span class="p">,</span><span class="w">    </span><span class="n">tone</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"positive"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"negotiate"</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Negotiate"</span><span class="p">,</span><span class="w"> </span><span class="n">tone</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"caution"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Acceptable once the wording changes"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"refuse"</span><span class="p">,</span><span class="w">    </span><span class="n">label</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Refuse"</span><span class="p">,</span><span class="w">    </span><span class="n">tone</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"negative"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>Only <code>value</code> is checked: the output holds <code>"negotiate"</code>, never <code>"Negotiate"</code>. The label, the description and the tone are for the people reading the result — a badge reading "Negotiate" in the colour a design gives to <code>caution</code>. The tone is one of <code>positive</code>, <code>caution</code>, <code>negative</code> and <code>neutral</code>, and an option without one is shown as neutral, never coloured from its words. See <a href="../../spec/mthds-format/#choice-options">Choice Options</a>.</p>
 <h2 id="concept-refinement">Concept Refinement</h2>
 <p>Refinement establishes a specialization relationship between concepts. A refined concept inherits the semantic meaning of its parent and can be used anywhere the parent is expected.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[concept.NonCompeteClause]</span>

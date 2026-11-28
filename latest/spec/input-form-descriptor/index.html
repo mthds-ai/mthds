@@ -1812,6 +1812,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../intent-hints/" class="md-nav__link">
         
   
@@ -2116,6 +2144,45 @@
     <span class="md-ellipsis">
       
         Intent Hints on a Descriptor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#contract-facts-on-a-descriptor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contract Facts on a Descriptor
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Contract Facts on a Descriptor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#choice-options-on-a-descriptor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choice Options on a Descriptor
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-descriptor-does-not-carry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a Descriptor Does Not Carry
       
     </span>
   </a>
@@ -3267,6 +3334,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#contract-facts-on-a-descriptor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contract Facts on a Descriptor
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Contract Facts on a Descriptor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#choice-options-on-a-descriptor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choice Options on a Descriptor
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-descriptor-does-not-carry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a Descriptor Does Not Carry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#strictness" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3363,8 +3469,7 @@
 <p>The descriptor is a <strong>recommended extension field</strong> of the <a href="../protocol/#validating-a-bundle">HTTP Runner Protocol</a>'s validate response, where it rides the field name <code>input_form</code>. It is equally derivable offline from a resolved library, with no server involved; how a caller <em>asks</em> a particular implementation for it is that implementation's decision, and outside this standard.</p>
 <h2 id="specification-status">Specification Status</h2>
 <p>This document specifies an artifact implementations already produce, and makes it standard-owned so that independent implementations agree on it by conformance rather than by imitation. Where a rule below names behavior an implementation has not yet realized, it is the forward contract that implementation is brought into conformance with — the same convention <a href="../library-crate/#specification-status">Library Crate Format</a> uses.</p>
-<p>Two slots are shaped now and filled by the language later. <code>examples</code> and the text and numeric constraint slots are on the wire because the descriptor's shape should settle once: an implementation may already hold such facts about a concept's payload, and the language will grow the authoring side without reopening the wire. A producer that has nothing to put in them omits them.</p>
-<p>Until the language defines how such a fact is <em>authored</em>, these are the one part of the artifact whose content is a producer's own, and the standard says so rather than pretending otherwise: two conforming implementations agree on every language-derived slot and may differ on whether they fill these. A consumer reads them as advisory enrichment and never as a fact it depends on, and the <a href="#derivation-requirements">comparability guarantee</a> below is stated over the language-derived slots.</p>
+<p><code>examples</code> and the text and numeric constraint slots were put on the wire before the language could author them, so that the descriptor's shape would settle once. The language now authors them as <a href="../mthds-format/#contract-facts">contract facts</a>, and they are language-derived like every other slot: a producer states each fact the method authors, exactly as <a href="#contract-facts-on-a-descriptor">Contract Facts on a Descriptor</a> places it. A producer that also holds such a fact from a source outside the language, such as a concept an implementation defines in its own code, MAY state it where the method authors none; that content is the producer's own, a consumer reads it as advisory, and the <a href="#derivation-requirements">comparability guarantee</a> below is stated over the facts the method authors.</p>
 <h2 id="the-per-pipe-descriptor">The Per-Pipe Descriptor</h2>
 <p>The artifact is a map from <strong>namespaced pipe reference</strong> to one descriptor object, over the <strong>same key set as <a href="../pipe-io-contracts/#the-map">pipe I/O contracts</a></strong> — the descriptor is per pipe input, and that map's key space is its natural address. Keys are fully-qualified <code>pipe_ref</code>s (<code>domain_path.pipe_code</code>).</p>
 <p>Each entry is an object with one member: <code>fields</code>, an <strong>ordered list holding one field descriptor per declared input slot, in authored input order</strong>.</p>
@@ -3420,7 +3525,7 @@
 <td><code>description</code></td>
 <td>string</td>
 <td>optional</td>
-<td>Helper text, from the authored concept or field description.</td>
+<td>Helper text: on a top-level field, the input slot's own <a href="../mthds-format/#input-slot-declarations"><code>description</code></a> when it declares one, and otherwise its concept's; on a nested field, the field's description.</td>
 </tr>
 <tr>
 <td><code>required</code></td>
@@ -3450,7 +3555,7 @@
 <td><code>examples</code></td>
 <td>list</td>
 <td>optional</td>
-<td>Example values for the field.</td>
+<td>The site's authored <a href="../mthds-format/#contract-fact-keys"><code>examples</code></a>, each as the value itself in JSON: a string, a number, or an ISO 8601 string for a date, a date-time or a time.</td>
 </tr>
 <tr>
 <td><code>hints</code></td>
@@ -3530,7 +3635,7 @@
 <tr>
 <td><code>number</code></td>
 <td>an integer or a floating-point number</td>
-<td><code>integer</code> (boolean) — <strong>required</strong>; <code>minimum</code>, <code>maximum</code>, <code>exclusive_minimum</code>, <code>exclusive_maximum</code> — all optional</td>
+<td><code>integer</code> (boolean) — <strong>required</strong>; <code>minimum</code>, <code>maximum</code>, <code>exclusive_minimum</code>, <code>exclusive_maximum</code>, <code>unit</code>, <code>aggregate</code> — all optional</td>
 </tr>
 <tr>
 <td><code>boolean</code></td>
@@ -3540,7 +3645,7 @@
 <tr>
 <td><code>enum</code></td>
 <td>one of a fixed set of values</td>
-<td><code>choices</code> (list) — <strong>required</strong>, and always a list <strong>even for a single choice</strong>, so that no consumer has to read a single-value form</td>
+<td><code>choices</code> (list of strings) — <strong>required</strong>, the option values, and always a list <strong>even for a single choice</strong>, so that no consumer has to read a single-value form; <code>options</code> (list of objects) — optional, the <a href="#choice-options-on-a-descriptor">words and tones</a> of the options</td>
 </tr>
 <tr>
 <td><code>document</code></td>
@@ -3571,7 +3676,7 @@
 </table>
 <p><code>document</code> and <code>image</code> carry no accept-list and no upload affordance: <em>what the value is</em> rides <code>concept_ref</code> and <code>refines</code>, and how a renderer offers a file is the renderer's decision.</p>
 <p><code>unknown</code> is the <strong>escape hatch, and it is mandatory rather than optional</strong>: a producer that cannot map a node honestly MUST report <code>unknown</code> rather than guess a kind. A renderer then falls back to raw entry against the slot's <a href="../pipe-io-contracts/#the-input-schema"><code>json_schema</code></a>. A derivation is total — every node gets a descriptor — and <code>unknown</code> is what makes totality truthful.</p>
-<p>The constraint slots (<code>min_length</code>, <code>max_length</code>, <code>pattern</code>, <code>format</code> on the text kinds; the four numeric bounds on <code>number</code>) are stated where a producer holds them. <code>format</code> is an open string set carrying schema formats the <code>date</code> kind does not absorb (<code>time</code>, <code>uri</code>, …).</p>
+<p>The constraint slots (<code>min_length</code>, <code>max_length</code>, <code>pattern</code>, <code>format</code> on the text kinds; the four numeric bounds on <code>number</code>) and the description slots (<code>unit</code> and <code>aggregate</code> on <code>number</code>) carry the node's <a href="#contract-facts-on-a-descriptor">contract facts</a>. <code>format</code> carries one of the language's <a href="../mthds-format/#formats">formats</a>, or <code>time</code>, which the <code>time</code> field type and <code>native.Time</code> produce.</p>
 <h3 id="kind-assignment">Kind Assignment</h3>
 <p>Kind is decided from <strong>stated facts</strong> — a concept's identity, its refinement chain, its resolved structure — and never by sniffing a schema's shape or matching a description. A concept refining <code>native.Document</code> is <code>kind: "document"</code> because it says so, not because its payload happens to hold a <code>url</code> property.</p>
 <p><strong>A concept-typed node</strong> takes its kind from what the concept resolves to. The rows below are tried <strong>in order, and the first one that matches decides</strong>:</p>
@@ -3674,7 +3779,7 @@
 <tr>
 <td><code>choices</code> present</td>
 <td><code>enum</code></td>
-<td><code>choices</code>, verbatim</td>
+<td><code>choices</code>, the option values in declared order, and <code>options</code> when <a href="#choice-options-on-a-descriptor">an option carries words</a></td>
 </tr>
 <tr>
 <td><code>type = "text"</code></td>
@@ -3749,9 +3854,62 @@
 <p>The value is the final key-by-key merge the language defines — along the concept's refinement chain, nearer declaration winning, and then the site layer (a structure field's or an input slot's own <code>hints</code>) over the concept layer — so a consumer reads one map and walks nothing. Everything well-formed rides it, unknown keys and unknown words included: content leniency is the language's rule, and a descriptor preserves content for consumers that know more than this version does.</p>
 <p>On a <strong>plural node</strong> the merged hints appear on the <code>list</code> node <em>and</em> on its <code>item</code>, mirroring the <code>concept_ref</code> duplication: applicability is judged per item, and a renderer reading either node finds the same answer.</p>
 <p>A node with <strong>no effective hints has no <code>hints</code> member</strong>, so a hint-free method's descriptor is byte-identical to what it would have been before hints existed.</p>
-<p>An applicable <code>intent</code> word is an <strong>input to kind assignment, never a second answer competing with it</strong>. On a text-valued node, an effective <code>intent = "prose"</code> yields <code>kind: "prose"</code> and <code>intent = "label"</code> yields <code>kind: "text"</code>. An absent, unknown, or inapplicable word leaves the kind that <a href="#kind-assignment">kind assignment</a> already decided. <code>rating</code> and <code>quantity</code> never change a kind — both describe a <code>number</code>, and this version's union has no finer kind — and ride the slot for the renderer.</p>
+<p>An applicable <code>intent</code> word is an <strong>input to kind assignment, never a second answer competing with it</strong>. On a text-valued node, an effective <code>intent</code> of <code>prose</code>, <code>code</code> or <code>question</code> yields <code>kind: "prose"</code>, and <code>label</code> or <code>identifier</code> yields <code>kind: "text"</code>, since the first three are written over several lines and the last two on one. An absent, unknown, or inapplicable word leaves the kind that <a href="#kind-assignment">kind assignment</a> already decided. <code>rating</code> and <code>quantity</code> never change a kind — both describe a <code>number</code>, and this version's union has no finer kind — and neither do <code>photo</code>, <code>screenshot</code> and <code>scan</code>, which describe an <code>image</code> or a <code>document</code>: they ride the slot for the renderer. A text-valued node whose kind is <code>enum</code>, because it declares <code>choices</code>, keeps that kind whatever its intent.</p>
+<p>The <code>role</code> and <code>part</code> keys never change a kind either. They ride <code>hints</code> like every other key, and a renderer reads them there: <code>role</code> on a top-level field, <code>part</code> on a nested one.</p>
 <p>Applicability is judged exactly as <a href="../intent-hints/#the-intent-vocabulary">Intent Hints</a> defines it, which is narrower than a kind: a <code>text</code> node carrying <code>format: "time"</code> is neither text-valued nor number-valued, so no word of this version applies to it.</p>
 <p>The language's two governing rules bind the slot, and neither is weakened by the descriptor carrying it: hints are <strong>non-normative</strong> — no hint changes a verdict, the gating rule, or the payload contract — and a <strong>renderer that ignores hints stays correct</strong>, because the kind assignment above is complete without them.</p>
+<h2 id="contract-facts-on-a-descriptor">Contract Facts on a Descriptor</h2>
+<p>A node states the <a href="../mthds-format/#contract-facts">contract facts</a> of the site it describes, so a renderer reads every bound, unit and example from the node and walks nothing. This input slot and this structure field:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.Invoice.structure]</span>
+<span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"number"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The total due"</span><span class="p">,</span><span class="w"> </span><span class="n">minimum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">unit</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"EUR"</span><span class="p">,</span><span class="w"> </span><span class="n">aggregate</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"sum"</span><span class="w"> </span><span class="p">}</span>
+
+<span class="k">[pipe.check_invoice.inputs]</span>
+<span class="n">invoice</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"Invoice"</span>
+<span class="n">tolerance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Number"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"How far the total may drift, in per cent"</span><span class="p">,</span><span class="w"> </span><span class="n">minimum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">maximum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="n">unit</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"percent"</span><span class="p">,</span><span class="w"> </span><span class="n">examples</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>reach the descriptor as:</p>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"object"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"invoice"</span><span class="p">,</span><span class="w"> </span><span class="nt">"concept_ref"</span><span class="p">:</span><span class="w"> </span><span class="s2">"billing.Invoice"</span><span class="p">,</span><span class="w"> </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"An invoice to check"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"presence"</span><span class="p">:</span><span class="w"> </span><span class="s2">"plain"</span><span class="p">,</span><span class="w"> </span><span class="nt">"gating"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"fields"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"number"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"total"</span><span class="p">,</span><span class="w"> </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The total due"</span><span class="p">,</span><span class="w"> </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"integer"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"minimum"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"EUR"</span><span class="p">,</span><span class="w"> </span><span class="nt">"aggregate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sum"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"number"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tolerance"</span><span class="p">,</span><span class="w"> </span><span class="nt">"concept_ref"</span><span class="p">:</span><span class="w"> </span><span class="s2">"native.Number"</span><span class="p">,</span><span class="w"> </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"How far the total may drift, in per cent"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"presence"</span><span class="p">:</span><span class="w"> </span><span class="s2">"plain"</span><span class="p">,</span><span class="w"> </span><span class="nt">"gating"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"integer"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"minimum"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"maximum"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"percent"</span><span class="p">,</span><span class="w"> </span><span class="nt">"examples"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+<ul>
+<li><strong>Where each fact sits.</strong> A field's facts sit on the field's node. A slot's facts sit on the top-level node, and on a plural slot on its <code>item</code>, since they constrain each item; the <code>list</code> node of a plural slot carries none. A slot's facts apply to the value its concept carries, so the node is the one <a href="#kind-assignment">kind assignment</a> gives that concept: <code>tolerance</code>, a <code>Number</code>, is a <code>number</code> node carrying <code>minimum</code>, not an <code>object</code> with a <code>number</code> field. A text-valued slot that declares <code>choices</code> is an <code>enum</code> node whose <code>choices</code> are the option values, and the run's value is the chosen value as the concept's text.</li>
+<li><strong>The effective unit.</strong> <code>unit</code> states the site's <a href="../mthds-format/#units">effective unit</a>, the site's own <code>unit</code> or else its concept's, so a field typed by a concept that refines <code>native.Number</code> and declares <code>unit = "EUR"</code> reports <code>unit: "EUR"</code> without declaring it.</li>
+<li><strong>The description.</strong> A top-level node's <code>description</code> is the slot's own when the slot declares one, and otherwise its concept's.</li>
+<li><strong>Absence.</strong> A fact the site does not declare is absent from its node, never <code>null</code>, so a method that authors no contract facts has the descriptor it had before they existed.</li>
+</ul>
+<p>The output-form descriptor carries the same slots on every node inside an output; the output node itself, which is no slot, carries only what its concept states, such as a unit.</p>
+<h3 id="choice-options-on-a-descriptor">Choice Options on a Descriptor</h3>
+<p>An <code>enum</code> node's <code>choices</code> lists the option values, in declared order, exactly as before option tables existed. When at least one option of the site carries a <code>label</code>, a <code>description</code> or a <code>tone</code>, the node also carries <code>options</code>: one object per option, in the same order as <code>choices</code>, holding the option's <code>value</code> and each of <code>label</code>, <code>description</code> and <code>tone</code> the option declares. A node whose options carry no words has no <code>options</code> member.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"enum"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verdict"</span><span class="p">,</span><span class="w"> </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"What to do with the clause"</span><span class="p">,</span><span class="w"> </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"choices"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"accept"</span><span class="p">,</span><span class="w"> </span><span class="s2">"negotiate"</span><span class="p">,</span><span class="w"> </span><span class="s2">"refuse"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"options"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"accept"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Accept"</span><span class="p">,</span><span class="w"> </span><span class="nt">"tone"</span><span class="p">:</span><span class="w"> </span><span class="s2">"positive"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"negotiate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Negotiate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"tone"</span><span class="p">:</span><span class="w"> </span><span class="s2">"caution"</span><span class="p">,</span><span class="w"> </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Acceptable once the wording changes"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"refuse"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Refuse"</span><span class="p">,</span><span class="w"> </span><span class="nt">"tone"</span><span class="p">:</span><span class="w"> </span><span class="s2">"negative"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"hints"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"part"</span><span class="p">:</span><span class="w"> </span><span class="s2">"verdict"</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>A renderer that reads <code>choices</code> alone stays correct. One that reads <code>options</code> shows each option by its label, explains it by its description and marks it by its tone, and shows an option without a tone as neutral, never guessing one from its words.</p>
+<h2 id="what-a-descriptor-does-not-carry">What a Descriptor Does Not Carry</h2>
+<p>The descriptor describes values. What a method states about its pipes and its runs is not about a value, and reaches a consumer elsewhere:</p>
+<ul>
+<li>A pipe's <a href="../mthds-format/#what-a-run-shows"><code>activity</code></a>, the <a href="../mthds-format/#outcome-labels">labels of a condition's outcomes</a> and a pipe's <a href="../mthds-format/#naming-produced-files"><code>output_filename</code></a> are pipe facts. They ride the pipe objects of the <a href="../library-crate/">library crate</a> as authored, and what a run did with them belongs to the run's own record.</li>
+<li>The method's <a href="../manifest-format/#result-line">result line</a> and its <a href="../manifest-format/#example-inputs">example inputs</a> are facts of the method as a whole, stated in its manifest. A run's result line is kept with the run.</li>
+</ul>
 <h2 id="strictness">Strictness</h2>
 <p>Every object this document defines — a per-pipe descriptor, a field descriptor — is a <strong>closed shape</strong>. A producer MUST NOT emit a member this version of the standard does not define, and a consumer MAY reject one. An unrecognized member is version drift, and catching it where a payload is parsed is more useful than discovering it three layers later.</p>
 <p>The <code>hints</code> map is the deliberate exception, and it is an exception in <em>content</em>, not in shape: its shape is fixed — a flat map of string to string — while unknown keys and unknown words inside it are carried through, exactly as the <a href="../intent-hints/#the-hints-table">language's leniency rule</a> requires.</p>
@@ -3762,7 +3920,7 @@
 <li><strong>The refinement chain needs pre-flattening facts.</strong> <code>refines</code> reports the chain as authored, and the crate's <a href="../library-crate/#3-flatten-refinement">normalization step 3</a> deliberately flattens in-crate structured refinement away. A producer therefore derives the descriptor from the closure <em>before</em> that flattening — fully qualified and native-materialized, with its <code>refines</code> links intact. A producer holding only a normalized crate derives every other slot unchanged and reports the <code>refines</code> link normalization retains — the terminal <code>native.&lt;Code&gt;</code> link, where the chain reaches one, which is what the membership test consumers run on <code>refines</code> depends on. It MUST NOT reconstruct intermediate links it does not hold.</li>
 <li><strong>Deterministic.</strong> The same library yields the same descriptor: field order is authored order, and no content depends on the environment or on the request.</li>
 <li><strong>One derivation, every surface.</strong> An implementation that reports the descriptor from more than one path MUST derive it through one shared derivation, so the artifact cannot differ by which backend answered.</li>
-<li><strong>Same projection from every engine.</strong> The derivation is mechanism-free — nothing in it requires a network, a model, or a server — so two independent implementations derive the same descriptor from the same library, and their outputs are comparable as values. The <a href="#specification-status">slots the language does not yet author</a> are the stated exception: comparability is asserted over the slots this version derives from the library.</li>
+<li><strong>Same projection from every engine.</strong> The derivation is mechanism-free — nothing in it requires a network, a model, or a server — so two independent implementations derive the same descriptor from the same library, and their outputs are comparable as values. A fact a producer holds from outside the language, <a href="#specification-status">where the method authors none</a>, is the stated exception: comparability is asserted over what the method authors.</li>
 </ul>
 <h2 id="non-goals">Non-Goals</h2>
 <ul>

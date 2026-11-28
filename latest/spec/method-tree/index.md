@@ -86,7 +86,7 @@ A tool that runs a method from a directory may read the run's inputs from a file
 
 Nothing in this standard reads `inputs.toml`. A runtime MAY auto-detect an inputs file written in TOML beside the JSON one, and the rule keeps both spellings out, so the format a tool reads never decides whether a run's data travels with the method.
 
-A tool MAY still read an inputs file as a run's inputs: the file never travels with the tree, so reading it carries nothing into the method. A method that ships example inputs for people and agents to read gives them any other name, such as `examples/invoice-inputs.json`, and they are then ordinary members of the tree.
+A tool MAY still read an inputs file as a run's inputs: the file never travels with the tree, so reading it carries nothing into the method. A method that ships example inputs for people and agents to read gives them any other name, such as `examples/invoice-inputs.json`, and they are then ordinary members of the tree, which the manifest may list as the method's [example inputs](./manifest-format.md#example-inputs).
 
 ### Checking the Rule Against Git
 

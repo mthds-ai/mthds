@@ -1800,6 +1800,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../spec/anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../spec/intent-hints/" class="md-nav__link">
         
   
@@ -3320,7 +3348,7 @@
 <p><strong>Recommended approach:</strong></p>
 <ol>
 <li>After a pipe produces output, resolve the output concept's definition (including its <code>structure</code> fields if any).</li>
-<li>Validate the produced data against the concept's type and field constraints — required fields, field types (<code>text</code>, <code>integer</code>, <code>boolean</code>, <code>list</code>, <code>dict</code>, <code>number</code>, <code>date</code>, <code>datetime</code>, <code>time</code>, <code>concept</code>), and any <code>choices</code> enums.</li>
+<li>Validate the produced data against the concept's type and field constraints — required fields, field types (<code>text</code>, <code>integer</code>, <code>boolean</code>, <code>list</code>, <code>dict</code>, <code>number</code>, <code>date</code>, <code>datetime</code>, <code>time</code>, <code>concept</code>), any <code>choices</code> enums, checked against the option values only, and every <a href="../../spec/mthds-format/#contract-facts">constraint</a> a field declares: its numeric bounds, its lengths counted in Unicode code points, its <code>pattern</code> and its <code>format</code>, which a runtime asserts even where its schema library treats formats as annotations.</li>
 <li>If validation fails, report the error as a <code>pipe.output_invalid</code> <a href="../../spec/protocol/#errors">problem</a> whose <code>location.pipe</code> is the failing pipe's code and whose <code>location.path</code> lists the pipe codes from the run's main pipe down to it, as <a href="../../spec/protocol/#parameters-and-location">Parameters and location</a> defines them, and halt execution of the current pipeline.</li>
 </ol>
 <p>Validation libraries such as Pydantic (Python) or Zod (TypeScript) are natural fits for implementing these checks. Beyond mapping MTHDS concept structures to schema definitions, these libraries also support custom validation logic — expressed in Python or TypeScript — that goes beyond what the MTHDS standard defines.</p>

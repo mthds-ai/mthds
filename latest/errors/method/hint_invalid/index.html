@@ -1794,6 +1794,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../spec/anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../spec/intent-hints/" class="md-nav__link">
         
   
@@ -3052,7 +3080,7 @@
 </tbody>
 </table>
 <h2 id="what-it-means">What it means</h2>
-<p>An advisory finding: a hint's key or intent word is unknown, or its intent does not apply where it is written. It never makes a method invalid.</p>
+<p>An advisory finding: a hint's key or word is unknown, its word does not apply where it is written, such as a <code>role</code> on a structure field or a <code>part</code> on an input slot, or two fields of one structure hold the <code>title</code>, the <code>summary</code> or the <code>verdict</code>. It never makes a method invalid.</p>
 <h2 id="what-to-do">What to do</h2>
 <p>Check the hint against the intent hints the standard defines, and correct or remove it.</p>
 <h2 id="next-steps">Next steps</h2>
@@ -3096,8 +3124,8 @@
 <tbody>
 <tr>
 <td><code>reason</code></td>
-<td>one of <code>unknown_key</code>, <code>unknown_intent</code>, <code>inapplicable_intent</code></td>
-<td>Whether the hint's key is unknown, its intent word is unknown, or its intent does not apply where it is written.</td>
+<td>one of <code>unknown_key</code>, <code>unknown_intent</code>, <code>inapplicable_intent</code>, <code>unknown_role</code>, <code>inapplicable_role</code>, <code>unknown_part</code>, <code>inapplicable_part</code>, <code>duplicate_part</code></td>
+<td>Whether the hint's key is unknown; its intent, role or part word is unknown; its word does not apply where it is written; or a second field of one structure holds a part that one field at most should hold.</td>
 </tr>
 <tr>
 <td><code>hint</code></td>

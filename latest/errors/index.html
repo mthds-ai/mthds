@@ -1810,6 +1810,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../spec/anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../spec/intent-hints/" class="md-nav__link">
         
   
@@ -3303,7 +3331,7 @@
 
 <h1 id="error-codes">Error Codes</h1>
 <p>Every code of the MTHDS core error registry has a page here, at the URL a problem's <code>type</code> names: <code>https://mthds.ai/errors/&lt;code&gt;</code>. Each page says what its code means, who must act and what to do, and gives the code's steps, parameters and templates. The <a href="../spec/error-registry/">Error Registry</a> page describes the registry itself, and the <a href="../spec/protocol/#errors">HTTP Runner Protocol</a> how a problem document carries a code.</p>
-<p>These pages are generated from the registry's data, which is published with every release of the standard as <a href="../spec/openapi/mthds-error-registry.json"><code>mthds-error-registry.json</code></a>. This is version <code>9.1.3</code> of the registry.</p>
+<p>These pages are generated from the registry's data, which is published with every release of the standard as <a href="../spec/openapi/mthds-error-registry.json"><code>mthds-error-registry.json</code></a>. This is version <code>9.2.0</code> of the registry.</p>
 <h2 id="extension-prefixes">Extension prefixes</h2>
 <p>A code that is not a core code starts with a registered prefix, and its page is published by the prefix's owner, under the base URL the prefix is registered with.</p>
 <table>
@@ -3832,6 +3860,20 @@
 <tr>
 <td><a href="method/concept_invalid/"><code>method.concept_invalid</code></a></td>
 <td>A concept's structure cannot be built or described</td>
+<td><code>method</code></td>
+<td><code>no</code></td>
+<td><code>422</code></td>
+</tr>
+<tr>
+<td><a href="method/choice_option_dubious/"><code>method.choice_option_dubious</code></a></td>
+<td>A string choice option is empty or repeated</td>
+<td><code>method</code></td>
+<td><code>no</code></td>
+<td>none (warning)</td>
+</tr>
+<tr>
+<td><a href="method/contract_fact_invalid/"><code>method.contract_fact_invalid</code></a></td>
+<td>A contract fact is misplaced or invalid</td>
 <td><code>method</code></td>
 <td><code>no</code></td>
 <td><code>422</code></td>

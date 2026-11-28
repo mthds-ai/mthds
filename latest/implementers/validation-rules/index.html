@@ -1800,6 +1800,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../spec/anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../spec/intent-hints/" class="md-nav__link">
         
   
@@ -3238,6 +3266,7 @@
 <li>Pipe codes MUST be <code>snake_case</code> (<code>[a-z][a-z0-9_]*</code>).</li>
 <li>Input names MUST be plain <code>snake_case</code> identifiers (<code>[a-z][a-z0-9_]*</code>), never dotted. Any other input name MUST be rejected, and the refusal SHOULD be reported as <code>method.identifier_invalid</code>.</li>
 <li><code>refines</code> and <code>structure</code> MUST NOT both be set on the same concept.</li>
+<li>A concept's <code>unit</code>, if present, MUST be a <a href="../../spec/mthds-format/#units">unit identifier</a>, and the concept MUST refine <code>Number</code>, directly or through its chain. A fault is reported as <code>method.contract_fact_invalid</code>.</li>
 </ol>
 <h2 id="stage-3-concept-field-validation">Stage 3: Concept Field Validation</h2>
 <p>For each field in a concept's <code>structure</code>:</p>
@@ -3250,15 +3279,20 @@
 <li><code>concept_ref</code> MUST NOT be set unless <code>type = "concept"</code>.</li>
 <li><code>item_concept_ref</code> MUST NOT be set unless <code>item_type = "concept"</code>.</li>
 <li><code>default_value</code> type MUST match the declared <code>type</code>.</li>
-<li>If <code>choices</code> is set and <code>default_value</code> is present, <code>default_value</code> MUST be in <code>choices</code>.</li>
+<li>If <code>choices</code> is set and <code>default_value</code> is present, <code>default_value</code> MUST be one of the option values <code>choices</code> declares.</li>
 <li>Field names MUST NOT start with <code>_</code>.</li>
+<li>Each option of <code>choices</code> MUST be a string or an option table carrying a non-empty <code>value</code> and only <code>label</code>, <code>description</code> (each a non-empty string) and <code>tone</code> (<code>positive</code>, <code>caution</code>, <code>negative</code> or <code>neutral</code>). An option table MUST NOT share its value with another option, and no two options share a label. An empty string option, or two string options sharing a value, are accepted with a <code>method.choice_option_dubious</code> warning (see <a href="../../spec/mthds-format/#choice-options">Choice Options</a>).</li>
+<li>Each <a href="../../spec/mthds-format/#contract-facts">contract fact</a> MUST apply to the field's value class — bounds, <code>unit</code> and <code>aggregate</code> to a number-valued field, lengths, <code>pattern</code> and <code>format</code> to a text-valued field, <code>examples</code> to a text-, number-, date- or time-valued field — and a field of no value class, such as a <code>list</code>, <code>dict</code>, <code>boolean</code> or enumeration field, carries none.</li>
+<li>Numeric bounds MUST be finite numbers, integers on an <code>integer</code> field; <code>minimum</code> and <code>exclusive_minimum</code> MUST NOT both be set, nor <code>maximum</code> and <code>exclusive_maximum</code>; the range MUST hold at least one value. <code>min_length</code> and <code>max_length</code> MUST be integers of at least 0, <code>min_length</code> not above <code>max_length</code>, and lengths count Unicode code points. <code>pattern</code> MUST compile as an ECMA-262 regular expression. <code>format</code> MUST be one of the <a href="../../spec/mthds-format/#formats">formats</a>, <code>unit</code> a <a href="../../spec/mthds-format/#units">unit identifier</a>, and <code>aggregate</code> <code>sum</code> or <code>average</code>.</li>
+<li>Every example, and a <code>default_value</code>, MUST satisfy the field's type and constraints. <code>examples</code> MUST NOT be set beside <code>choices</code>.</li>
 </ol>
+<p>Rules 11 to 14 are reported as <code>method.contract_fact_invalid</code>.</p>
 <h2 id="stage-4-pipe-type-specific-validation">Stage 4: Pipe Type-Specific Validation</h2>
 <p>Each concrete pipe type has specific rules. A typeless <code>[pipe.&lt;code&gt;]</code> section is valid only when it is a contract-only signature containing <code>description</code>, optional <code>inputs</code>, required <code>output</code>, optional <code>signature_for</code> (when present, one of the concrete <code>PipeType</code> values), and no implementation fields.</p>
 <p><strong>PipeLLM:</strong></p>
 <ul>
 <li>All prompt and system_prompt variables MUST have matching inputs.</li>
-<li>All inputs MUST be referenced in prompt or system_prompt.</li>
+<li>All inputs MUST be referenced in prompt or system_prompt, or in <code>output_filename</code> when the output is file-valued.</li>
 </ul>
 <p><strong>PipeStructure:</strong></p>
 <ul>
@@ -3282,7 +3316,7 @@
 <ul>
 <li><code>prompt</code> MUST be present.</li>
 <li>All prompt and negative_prompt variables MUST have matching inputs.</li>
-<li>All inputs MUST be referenced in prompt or negative_prompt.</li>
+<li>All inputs MUST be referenced in prompt, negative_prompt or <code>output_filename</code>.</li>
 </ul>
 <p><strong>PipeExtract:</strong></p>
 <ul>
@@ -3314,7 +3348,7 @@
 <li>Exactly one of <code>template</code> or <code>construct</code> MUST be present.</li>
 <li><code>output</code> MUST NOT use multiplicity brackets (<code>[]</code> or <code>[N]</code>).</li>
 <li>All template/construct variables MUST have matching inputs.</li>
-<li>All inputs MUST be referenced in the template, or in construct mode by a <code>from</code> path or a field template, nested constructs included.</li>
+<li>All inputs MUST be referenced in the template, or in construct mode by a <code>from</code> path or a field template, nested constructs included, or in <code>output_filename</code> when the output is file-valued.</li>
 </ul>
 <p><strong>PipeSequence:</strong></p>
 <ul>
@@ -3352,6 +3386,13 @@
 <ul>
 <li>Exactly one of <code>expression_template</code> or <code>expression</code> MUST be present.</li>
 <li><code>outcomes</code> MUST have at least one entry.</li>
+<li>An outcome written as a table, in <code>outcomes</code> or as <code>default_outcome</code>, MUST carry <code>pipe</code> and only <code>label</code>, <code>description</code> (each a non-empty string) and <code>tone</code>. No two outcomes of one PipeCondition carry the same <code>label</code> (see <a href="../../spec/mthds-format/#outcome-labels">Outcome Labels</a>).</li>
+</ul>
+<p><strong>Every pipe:</strong></p>
+<ul>
+<li><code>activity</code>, if present, MUST be a non-empty string with no line break, and a contract-only signature MUST NOT carry it (see <a href="../../spec/mthds-format/#what-a-run-shows">What a Run Shows</a>).</li>
+<li><code>output_filename</code>, if present, MUST sit on an operator whose output is <code>Image</code> or <code>Document</code>, or refines one of them, MUST parse as a Jinja2 template, MUST read only declared inputs, and MUST guard each reference to an optional input with a <code>{% if %}</code> block or an inline conditional, or be rejected as <code>method.optional_unhandled</code> with the site <code>template</code>. It counts among the fields that read a pipe's inputs (see <a href="../../spec/mthds-format/#naming-produced-files">Naming Produced Files</a>).</li>
+<li>An expanded input slot MAY carry <code>description</code>, a non-empty string, on any slot. Contract facts MAY sit only on a slot whose concept is text-, number-, date- or time-valued, under the rules of Stage 3, and never <code>aggregate</code>; on a slot of no value class they are rejected as <code>method.contract_fact_invalid</code> with the reason <code>not_value_slot</code>. <code>choices</code> MAY sit only on a text-valued slot: on a number-, date- or time-valued slot it is rejected with the reason <code>inapplicable</code>, and on a slot of no value class with the reason <code>not_value_slot</code>. Beside <code>choices</code>, a slot sets none of <code>min_length</code>, <code>max_length</code>, <code>pattern</code>, <code>format</code> and <code>examples</code>, reported with the reason <code>inapplicable</code> (see <a href="../../spec/mthds-format/#input-slot-declarations">Input slot declarations</a>).</li>
 </ul>
 <p><strong>PipeBatch:</strong></p>
 <ul>
@@ -3386,6 +3427,8 @@
 <li>All pipe codes in <code>[exports]</code> MUST be valid <code>snake_case</code>.</li>
 <li><code>exclude</code>, if present, MUST be an array of strings, none holding a line break.</li>
 <li><code>categories</code>, if present, MUST be an array of strings, each matching <code>^[a-z0-9]+(-[a-z0-9]+)*$</code>. A repeated entry and a value the implementation does not know are not errors.</li>
+<li><code>result_line</code>, if present, MUST be a non-empty Jinja2 template whose free variables, the names it does not bind itself by <code>for</code> or <code>set</code> or as the <code>loop</code> variable, all have the root <code>output</code>, and requires <code>main_pipe</code> (see <a href="../../spec/manifest-format/#result-line">Result Line</a>).</li>
+<li><code>examples</code>, if present, MUST be an array of strings, and requires <code>main_pipe</code>. Given the tree, each entry MUST name a file of it holding a valid set of flat inputs for the main pipe (see <a href="../../spec/manifest-format/#example-inputs">Example Inputs</a>).</li>
 </ol>
 <h2 id="stage-7-package-level-validation">Stage 7: Package-Level Validation</h2>
 <p>After loading all bundles and resolving dependencies:</p>
