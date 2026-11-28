@@ -17,7 +17,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=9.1.3"
+mthds_version = ">=9.2.0"
 main_pipe     = "analyze_nda"
 
 [exports.legal]
@@ -45,10 +45,12 @@ The `[package]` section defines the package's identity:
 | `description` | Yes | Human-readable summary of the package's purpose. Must not be empty. |
 | `authors` | No | List of author identifiers (e.g., `"Name <email>"`). Default: empty list. |
 | `license` | No | [SPDX license identifier](https://spdx.org/licenses/) (e.g., `"MIT"`, `"Apache-2.0"`). |
-| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `9.1.3`. |
+| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `9.2.0`. |
 | `main_pipe` | No | The package's entry-point pipe. Auto-exported by virtue of being `main_pipe`. See [Main Pipe](#main-pipe) below. |
 | `exclude` | No | Patterns, in `.gitignore` syntax, naming files to keep out of the package's method tree. See [Exclude](#exclude) below. |
 | `categories` | No | The categories the method belongs to, as lowercase slugs (e.g., `["legal", "customer-support"]`). See [Categories](#categories) below. |
+| `result_line` | No | A template over the main pipe's output that words a finished run in one line, such as `3 to negotiate · 3 accepted`. Requires `main_pipe`. See [Result Line](../spec/manifest-format.md#result-line). |
+| `examples` | No | Files of the package holding example inputs for the main pipe, such as `["examples/mutual-nda.json"]`. Requires `main_pipe`. See [Example Inputs](../spec/manifest-format.md#example-inputs). |
 
 ## Package Addresses
 

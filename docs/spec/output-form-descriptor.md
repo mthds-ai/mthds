@@ -35,7 +35,7 @@ The descriptor is a **recommended extension field** of the [HTTP Runner Protocol
 
 This document specifies an artifact implementations already produce, and makes it standard-owned so that independent implementations agree on it by conformance rather than by imitation. Where a rule below names behavior an implementation has not yet realized, it is the forward contract that implementation is brought into conformance with — the same convention [Library Crate Format](./library-crate.md#specification-status) uses.
 
-The node vocabulary is not restated here. Every rule the [Input-Form Descriptor](./input-form-descriptor.md) states about a field descriptor — its slots, its closed kind union, its kind assignment, its recursion, its hints, its strictness, its derivation — binds this artifact unchanged, including the slots that page shapes now and the language fills later. What this page states is the handful of facts that differ, and every one of them is a fact about the *position* a node sits in rather than about the concept it describes — including the one row of the native table it restates, [`YesNo`](#a-yesno-is-an-object), whose input kind leaves out what an output carries.
+The node vocabulary is not restated here. Every rule the [Input-Form Descriptor](./input-form-descriptor.md) states about a field descriptor — its slots, its closed kind union, its kind assignment, its recursion, its hints, its strictness, its derivation — binds this artifact unchanged, including the contract-fact slots. What this page states is the handful of facts that differ, and every one of them is a fact about the *position* a node sits in rather than about the concept it describes — including the one row of the native table it restates, [`YesNo`](#a-yesno-is-an-object), whose input kind leaves out what an output carries.
 
 ## The Per-Pipe Descriptor
 
@@ -132,6 +132,14 @@ One layer of that merge is absent on the output node itself. [Slot-level hints e
 
 Nothing below it changes. A structure field inside the output's payload carries its own `hints` exactly as it does under an input, and the [two-layer merge](./intent-hints.md#precedence-and-inheritance) applies there unchanged — so one concept presents the same way whichever side of the contract it appears on.
 
+That is where a result view finds the anatomy of a record. The [`part`](./intent-hints.md#the-part-vocabulary) of each field — its `title`, its `summary`, its `verdict` — rides that field's `hints`, so a consumer drawing a card, a table or a page from the output reads which field names each record and which one is its verdict, and a field with no `part` leaves the consumer's defaults in place. A [`role`](./intent-hints.md#the-role-vocabulary) has no meaning on an output, whose node has no slot, and a consumer ignores one the concept layer carries there.
+
+## Contract Facts on an Output Node
+
+Every node inside an output carries the [contract facts](./input-form-descriptor.md#contract-facts-on-a-descriptor) of its field, under the input page's rules: the bounds and lengths, `pattern` and `format`, the effective `unit`, `aggregate`, `examples`, and an `enum` node's `options`. A result view reads them to present what the run produced: a number with a `unit` as money or a percentage, a bounded score as a meter, a column whose field declares an `aggregate` with its total or average, a status by its option's label and tone, and a generated text against its `max_length`.
+
+The output node itself is no slot, so it carries only what its concept states: the effective unit of a concept that refines `native.Number` and declares one. Contract facts written on input slots never reach an output.
+
 ## Reading It With the Contract
 
 The descriptor states what the output **is**. The [output contract](./pipe-io-contracts.md#the-output-contract) states its identity, how many items it is, and whether a successful run may leave it absent. Neither is sufficient alone, and the two are keyed by the same `pipe_ref` so that a consumer holding both never has to match them up: identity and plurality are stated in both places and agree by derivation, and everything a consumer needs in order to *present* the result is stated only here.
@@ -156,7 +164,7 @@ Two more are this artifact's own:
 ## Non-Goals
 
 - **No widget vocabulary.** Kinds and hints name intent; `textarea`, `slider`, and `dropdown` never appear on this wire.
-- **No run state.** The descriptor describes what a pipe resolves to, derived from the library — not what a run produced. It is the same before a run, after a successful one, and after a failed one, and it names no run.
+- **No run state.** The descriptor describes what a pipe resolves to, derived from the library — not what a run produced. It is the same before a run, after a successful one, and after a failed one, and it names no run. A run's [result line](./manifest-format.md#result-line), the name a pipe gave a file it produced and the steps a run showed are the run's own record, and the pipe facts behind them are [not on this descriptor](./input-form-descriptor.md#what-a-descriptor-does-not-carry).
 - **No delivery semantics.** How a result reaches a caller — a synchronous response, an asynchronous one, a stored artifact, a URL — belongs to the [protocol](./protocol.md) and to the runtime.
 - **No validation semantics.** The descriptor is a presentation view, not a payload judge: nothing a machine consumer must read in order to decide whether a value is well-formed. A caller ignoring the descriptor entirely loses no fact it needs.
 - **No layout or styling.** Grouping, sizing, and theming belong to consumers.

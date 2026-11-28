@@ -44,9 +44,7 @@ The descriptor is a **recommended extension field** of the [HTTP Runner Protocol
 
 This document specifies an artifact implementations already produce, and makes it standard-owned so that independent implementations agree on it by conformance rather than by imitation. Where a rule below names behavior an implementation has not yet realized, it is the forward contract that implementation is brought into conformance with — the same convention [Library Crate Format](./library-crate.md#specification-status) uses.
 
-Two slots are shaped now and filled by the language later. `examples` and the text and numeric constraint slots are on the wire because the descriptor's shape should settle once: an implementation may already hold such facts about a concept's payload, and the language will grow the authoring side without reopening the wire. A producer that has nothing to put in them omits them.
-
-Until the language defines how such a fact is *authored*, these are the one part of the artifact whose content is a producer's own, and the standard says so rather than pretending otherwise: two conforming implementations agree on every language-derived slot and may differ on whether they fill these. A consumer reads them as advisory enrichment and never as a fact it depends on, and the [comparability guarantee](#derivation-requirements) below is stated over the language-derived slots.
+`examples` and the text and numeric constraint slots were put on the wire before the language could author them, so that the descriptor's shape would settle once. The language now authors them as [contract facts](./mthds-format.md#contract-facts), and they are language-derived like every other slot: a producer states each fact the method authors, exactly as [Contract Facts on a Descriptor](#contract-facts-on-a-descriptor) places it. A producer that also holds such a fact from a source outside the language, such as a concept an implementation defines in its own code, MAY state it where the method authors none; that content is the producer's own, a consumer reads it as advisory, and the [comparability guarantee](#derivation-requirements) below is stated over the facts the method authors.
 
 ## The Per-Pipe Descriptor
 
@@ -77,12 +75,12 @@ Every field descriptor carries:
 | `title` | string | optional | Human label. A renderer falls back to `name`. A generated or internal type name is not a title and MUST NOT be reported as one. |
 | `concept_ref` | string | on every concept-typed node | The fully-qualified concept reference the node carries (`native.Document`, `legal.Invoice`). Present on every top-level field and on every nested node that is concept-typed. This is the fact whose absence forces consumers into hardcoded native-reference tables. |
 | `refines` | list of strings | on concept-typed nodes with a refinement chain | The concept's [refinement](./mthds-format.md#concept-refinement) chain, immediate parent first, walked to its end (`["legal.BaseClause", "native.Text"]`, `["native.Document"]`). Absent when the concept refines nothing. "Does this refine `native.X`?" is a membership test on this list — a stated fact, never shape sniffing. |
-| `description` | string | optional | Helper text, from the authored concept or field description. |
+| `description` | string | optional | Helper text: on a top-level field, the input slot's own [`description`](./mthds-format.md#input-slot-declarations) when it declares one, and otherwise its concept's; on a nested field, the field's description. |
 | `required` | boolean | always | On a **top-level** field: the caller must supply the slot, derived as `presence != "optional"`. On a **nested** field: the field must be present within its concept's payload. The two levels are independent facts and never interact. `required` drives layout — a required field always shows, an optional one may collapse; whether the *user* must put content in before the run may start is the separate `gating` fact. |
 | `presence` | `"optional"` \| `"plain"` \| `"force"` | top-level fields only | The authored [presence marker](./pipe-io-contracts.md#presence) on the pipe's input slot, three-valued so that `!` is not flattened away. Nested fields carry no `presence`: presence is a pipe-slot fact. |
 | `gating` | boolean | top-level fields only | The declared [gating fact](#gating) — the run cannot start until the caller provides content for this slot. |
 | `default_value` | any | optional | The value applied when the caller omits the field. Absent unless a default was authored; the `null` that a schema projection attaches to every optional field is an emission artifact and MUST NOT be reported as a `default_value`. A descriptor never carries both `required: true` and a `default_value` — the pair is two contradictory instructions on one field and is rejected at validation — so a defaulted field always reports `required: false`. |
-| `examples` | list | optional | Example values for the field. |
+| `examples` | list | optional | The site's authored [`examples`](./mthds-format.md#contract-fact-keys), each as the value itself in JSON: a string, a number, or an ISO 8601 string for a date, a date-time or a time. |
 | `hints` | object | optional | The node's effective [intent hints](#intent-hints-on-a-descriptor), a flat map of string to string. |
 
 A slot that does not apply to a node is **absent**, never `null`. Applicable falsy values (`required: false`, `integer: false`) are stated.
@@ -111,9 +109,9 @@ The rule is `presence != "optional"` and not (`kind == "list"` without `item_cou
 | `text` | a short single-line string | `min_length`, `max_length`, `pattern`, `format` — all optional |
 | `prose` | flowing free text | the same as `text` |
 | `date` | a calendar date, or a point in time | `datetime` (boolean) — **required**: `true` when the value carries a time of day, `false` for a bare calendar date |
-| `number` | an integer or a floating-point number | `integer` (boolean) — **required**; `minimum`, `maximum`, `exclusive_minimum`, `exclusive_maximum` — all optional |
+| `number` | an integer or a floating-point number | `integer` (boolean) — **required**; `minimum`, `maximum`, `exclusive_minimum`, `exclusive_maximum`, `unit`, `aggregate` — all optional |
 | `boolean` | true or false | — |
-| `enum` | one of a fixed set of values | `choices` (list) — **required**, and always a list **even for a single choice**, so that no consumer has to read a single-value form |
+| `enum` | one of a fixed set of values | `choices` (list of strings) — **required**, the option values, and always a list **even for a single choice**, so that no consumer has to read a single-value form; `options` (list of objects) — optional, the [words and tones](#choice-options-on-a-descriptor) of the options |
 | `document` | a document supplied as a file or a URL | — |
 | `image` | an image, which a renderer may preview | — |
 | `object` | a structured concept | `fields` (list of field descriptors) — **required**; the concept's resolved payload fields, in declared order |
@@ -124,7 +122,7 @@ The rule is `presence != "optional"` and not (`kind == "list"` without `item_cou
 
 `unknown` is the **escape hatch, and it is mandatory rather than optional**: a producer that cannot map a node honestly MUST report `unknown` rather than guess a kind. A renderer then falls back to raw entry against the slot's [`json_schema`](./pipe-io-contracts.md#the-input-schema). A derivation is total — every node gets a descriptor — and `unknown` is what makes totality truthful.
 
-The constraint slots (`min_length`, `max_length`, `pattern`, `format` on the text kinds; the four numeric bounds on `number`) are stated where a producer holds them. `format` is an open string set carrying schema formats the `date` kind does not absorb (`time`, `uri`, …).
+The constraint slots (`min_length`, `max_length`, `pattern`, `format` on the text kinds; the four numeric bounds on `number`) and the description slots (`unit` and `aggregate` on `number`) carry the node's [contract facts](#contract-facts-on-a-descriptor). `format` carries one of the language's [formats](./mthds-format.md#formats), or `time`, which the `time` field type and `native.Time` produce.
 
 ### Kind Assignment
 
@@ -165,7 +163,7 @@ A concept that resolves to no structure is text-valued, per the language's own r
 
 | Field | Kind | Additional slots |
 |---|---|---|
-| `choices` present | `enum` | `choices`, verbatim |
+| `choices` present | `enum` | `choices`, the option values in declared order, and `options` when [an option carries words](#choice-options-on-a-descriptor) |
 | `type = "text"` | `text` | — |
 | `type = "integer"` | `number` | `integer: true` |
 | `type = "number"` | `number` | `integer: false` |
@@ -203,11 +201,78 @@ On a **plural node** the merged hints appear on the `list` node *and* on its `it
 
 A node with **no effective hints has no `hints` member**, so a hint-free method's descriptor is byte-identical to what it would have been before hints existed.
 
-An applicable `intent` word is an **input to kind assignment, never a second answer competing with it**. On a text-valued node, an effective `intent = "prose"` yields `kind: "prose"` and `intent = "label"` yields `kind: "text"`. An absent, unknown, or inapplicable word leaves the kind that [kind assignment](#kind-assignment) already decided. `rating` and `quantity` never change a kind — both describe a `number`, and this version's union has no finer kind — and ride the slot for the renderer.
+An applicable `intent` word is an **input to kind assignment, never a second answer competing with it**. On a text-valued node, an effective `intent` of `prose`, `code` or `question` yields `kind: "prose"`, and `label` or `identifier` yields `kind: "text"`, since the first three are written over several lines and the last two on one. An absent, unknown, or inapplicable word leaves the kind that [kind assignment](#kind-assignment) already decided. `rating` and `quantity` never change a kind — both describe a `number`, and this version's union has no finer kind — and neither do `photo`, `screenshot` and `scan`, which describe an `image` or a `document`: they ride the slot for the renderer. A text-valued node whose kind is `enum`, because it declares `choices`, keeps that kind whatever its intent.
+
+The `role` and `part` keys never change a kind either. They ride `hints` like every other key, and a renderer reads them there: `role` on a top-level field, `part` on a nested one.
 
 Applicability is judged exactly as [Intent Hints](./intent-hints.md#the-intent-vocabulary) defines it, which is narrower than a kind: a `text` node carrying `format: "time"` is neither text-valued nor number-valued, so no word of this version applies to it.
 
 The language's two governing rules bind the slot, and neither is weakened by the descriptor carrying it: hints are **non-normative** — no hint changes a verdict, the gating rule, or the payload contract — and a **renderer that ignores hints stays correct**, because the kind assignment above is complete without them.
+
+## Contract Facts on a Descriptor
+
+A node states the [contract facts](./mthds-format.md#contract-facts) of the site it describes, so a renderer reads every bound, unit and example from the node and walks nothing. This input slot and this structure field:
+
+```toml
+[concept.Invoice.structure]
+total = { type = "number", description = "The total due", minimum = 0, unit = "EUR", aggregate = "sum" }
+
+[pipe.check_invoice.inputs]
+invoice   = "Invoice"
+tolerance = { concept = "Number", description = "How far the total may drift, in per cent", minimum = 0, maximum = 10, unit = "percent", examples = [2] }
+```
+
+reach the descriptor as:
+
+```json
+[
+  {
+    "kind": "object", "name": "invoice", "concept_ref": "billing.Invoice", "description": "An invoice to check",
+    "required": true, "presence": "plain", "gating": true,
+    "fields": [
+      { "kind": "number", "name": "total", "description": "The total due", "required": false, "integer": false, "minimum": 0, "unit": "EUR", "aggregate": "sum" }
+    ]
+  },
+  {
+    "kind": "number", "name": "tolerance", "concept_ref": "native.Number", "description": "How far the total may drift, in per cent",
+    "required": true, "presence": "plain", "gating": true, "integer": false,
+    "minimum": 0, "maximum": 10, "unit": "percent", "examples": [2]
+  }
+]
+```
+
+- **Where each fact sits.** A field's facts sit on the field's node. A slot's facts sit on the top-level node, and on a plural slot on its `item`, since they constrain each item; the `list` node of a plural slot carries none. A slot's facts apply to the value its concept carries, so the node is the one [kind assignment](#kind-assignment) gives that concept: `tolerance`, a `Number`, is a `number` node carrying `minimum`, not an `object` with a `number` field. A text-valued slot that declares `choices` is an `enum` node whose `choices` are the option values, and the run's value is the chosen value as the concept's text.
+- **The effective unit.** `unit` states the site's [effective unit](./mthds-format.md#units), the site's own `unit` or else its concept's, so a field typed by a concept that refines `native.Number` and declares `unit = "EUR"` reports `unit: "EUR"` without declaring it.
+- **The description.** A top-level node's `description` is the slot's own when the slot declares one, and otherwise its concept's.
+- **Absence.** A fact the site does not declare is absent from its node, never `null`, so a method that authors no contract facts has the descriptor it had before they existed.
+
+The output-form descriptor carries the same slots on every node inside an output; the output node itself, which is no slot, carries only what its concept states, such as a unit.
+
+### Choice Options on a Descriptor
+
+An `enum` node's `choices` lists the option values, in declared order, exactly as before option tables existed. When at least one option of the site carries a `label`, a `description` or a `tone`, the node also carries `options`: one object per option, in the same order as `choices`, holding the option's `value` and each of `label`, `description` and `tone` the option declares. A node whose options carry no words has no `options` member.
+
+```json
+{
+  "kind": "enum", "name": "verdict", "description": "What to do with the clause", "required": true,
+  "choices": ["accept", "negotiate", "refuse"],
+  "options": [
+    { "value": "accept", "label": "Accept", "tone": "positive" },
+    { "value": "negotiate", "label": "Negotiate", "tone": "caution", "description": "Acceptable once the wording changes" },
+    { "value": "refuse", "label": "Refuse", "tone": "negative" }
+  ],
+  "hints": { "part": "verdict" }
+}
+```
+
+A renderer that reads `choices` alone stays correct. One that reads `options` shows each option by its label, explains it by its description and marks it by its tone, and shows an option without a tone as neutral, never guessing one from its words.
+
+## What a Descriptor Does Not Carry
+
+The descriptor describes values. What a method states about its pipes and its runs is not about a value, and reaches a consumer elsewhere:
+
+- A pipe's [`activity`](./mthds-format.md#what-a-run-shows), the [labels of a condition's outcomes](./mthds-format.md#outcome-labels) and a pipe's [`output_filename`](./mthds-format.md#naming-produced-files) are pipe facts. They ride the pipe objects of the [library crate](./library-crate.md) as authored, and what a run did with them belongs to the run's own record.
+- The method's [result line](./manifest-format.md#result-line) and its [example inputs](./manifest-format.md#example-inputs) are facts of the method as a whole, stated in its manifest. A run's result line is kept with the run.
 
 ## Strictness
 
@@ -223,7 +288,7 @@ This strictness is the opposite of the [protocol's extension policy](./protocol.
 - **The refinement chain needs pre-flattening facts.** `refines` reports the chain as authored, and the crate's [normalization step 3](./library-crate.md#3-flatten-refinement) deliberately flattens in-crate structured refinement away. A producer therefore derives the descriptor from the closure *before* that flattening — fully qualified and native-materialized, with its `refines` links intact. A producer holding only a normalized crate derives every other slot unchanged and reports the `refines` link normalization retains — the terminal `native.<Code>` link, where the chain reaches one, which is what the membership test consumers run on `refines` depends on. It MUST NOT reconstruct intermediate links it does not hold.
 - **Deterministic.** The same library yields the same descriptor: field order is authored order, and no content depends on the environment or on the request.
 - **One derivation, every surface.** An implementation that reports the descriptor from more than one path MUST derive it through one shared derivation, so the artifact cannot differ by which backend answered.
-- **Same projection from every engine.** The derivation is mechanism-free — nothing in it requires a network, a model, or a server — so two independent implementations derive the same descriptor from the same library, and their outputs are comparable as values. The [slots the language does not yet author](#specification-status) are the stated exception: comparability is asserted over the slots this version derives from the library.
+- **Same projection from every engine.** The derivation is mechanism-free — nothing in it requires a network, a model, or a server — so two independent implementations derive the same descriptor from the same library, and their outputs are comparable as values. A fact a producer holds from outside the language, [where the method authors none](#specification-status), is the stated exception: comparability is asserted over what the method authors.
 
 ## Non-Goals
 

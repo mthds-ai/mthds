@@ -109,7 +109,7 @@ Because [markers may not be combined with multiplicity](./mthds-format.md#concep
 
 ### The input schema
 
-`json_schema` is a JSON Schema document describing the slot's **content** — what the caller puts in the slot, not the slot's envelope. Two rules bind it; everything else about the projection follows the concept model and the producer's chosen schema dialect.
+`json_schema` is a JSON Schema document describing the slot's **content** — what the caller puts in the slot, not the slot's envelope. Three rules bind it; everything else about the projection follows the concept model and the producer's chosen schema dialect.
 
 **A plural slot's schema is an array wrapper.** When `multiplicity` is `"variable"` or `"fixed"`, the schema is `{"type": "array", "items": <the element schema>}` — the element schema being exactly what the same concept would carry at `"single"`. On the **fixed** arm, and only there, the wrapper additionally carries `minItems` and `maxItems`, both equal to `item_count`:
 
@@ -129,6 +129,20 @@ Because [markers may not be combined with multiplicity](./mthds-format.md#concep
 ```
 
 Stating the count as schema keywords rather than only as `item_count` is what lets an unmodified JSON Schema validator enforce it: a consumer checking a payload runs the schema and gets the count checked for free, without restating a number the contract already carries. A `"variable"` slot carries neither keyword — the language cannot declare a minimum on a variable list, so an empty array is a conforming value.
+
+**Contract facts project into the schema.** Every [constraint](./mthds-format.md#contract-facts) a site declares, on a structure field the schema describes or on the input slot itself, appears in the schema as the keyword JSON Schema names for it, so that an unmodified validator enforces it:
+
+| Contract fact | JSON Schema keyword |
+|---|---|
+| `minimum`, `maximum` | `minimum`, `maximum` |
+| `exclusive_minimum`, `exclusive_maximum` | `exclusiveMinimum`, `exclusiveMaximum` |
+| `min_length`, `max_length` | `minLength`, `maxLength` |
+| `pattern` | `pattern` |
+| `format` | `format` |
+| the option values of `choices` | `enum`, holding the values only |
+| `examples` | `examples` |
+
+A slot's facts constrain the value its concept carries, so they project onto that value's property — the `text` of a `Text`, the `number` of a `Number` — and, on a plural slot, onto each item. `examples` are the exception: on a slot whose concept is date-valued, such as `native.Date`, each example, a TOML date or date-time, projects onto the concept's object as its content, `{ "date": "2026-07-07" }` for a date and `{ "date": "2026-07-07", "time": "09:30:00+02:00" }` for a date-time, the `time` member present only for a date-time, its offset as authored. `format` is an annotation to a validator that is not told to assert formats, so a consumer validating a payload with this schema turns format assertion on, as a compliant runtime always does. `unit`, `aggregate`, and an option's `label`, `description` and `tone` constrain nothing: a producer MAY carry them as annotations, such as an option's label as the `title` of a `const`, provided the values the schema accepts are exactly the option values, and a consumer MUST NOT depend on an annotation for them, reading them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor) instead.
 
 **Concept identity is read from `concept_ref`, never from the schema.** A producer MAY carry the concept's identity or description inside the schema document (as `title`, `description`, or a dialect-specific annotation), and consumers MUST NOT depend on it: `concept_ref` is the authoritative statement, and a consumer sniffing identity out of schema shape or annotations is doing exactly what this artifact exists to make unnecessary.
 

@@ -104,6 +104,7 @@ When using the structured form `[concept.<ConceptCode>]`:
 | `structure` | No | Field definitions. If a string, it is a shorthand description (equivalent to a simple declaration). If a table, each key is a field name mapped to a field blueprint. |
 | `refines` | No | A concept reference indicating specialization of another concept. |
 | `hints` | No | Optional [intent hints](../spec/intent-hints.md) — non-normative presentation intent that travels with the concept. |
+| `unit` | No | The [unit](../spec/mthds-format.md#units) a number of this concept is counted in, such as `"EUR"` or `"percent"`. Only on a concept that refines `Number`. |
 
 `refines` and `structure` cannot both be present on the same concept. A concept either refines another concept or defines its own structure, not both.
 
@@ -124,7 +125,7 @@ Each field in a concept's `structure` is defined by a field blueprint. The `type
 | `dict` | A key-value mapping. Requires `key_type` and `value_type`. | *(table)* |
 | `concept` | A reference to another concept. Requires `concept_ref`. Cannot have a `default_value`. | *(not allowed)* |
 
-When `type` is omitted and `choices` is provided, the field becomes an enumeration — its value must be one of the listed strings.
+When `type` is omitted and `choices` is provided, the field becomes an enumeration — its value must be one of the listed values (see [Choices With Words](#choices-with-words)).
 
 ## Field Blueprint Reference
 
@@ -136,13 +137,18 @@ The complete set of attributes available on each field in a concept's `structure
 | `type` | Conditional | The field type (see table above). Required unless `choices` is provided. |
 | `required` | No | Whether the field is required. Default: `false`. |
 | `default_value` | No | Default value, must match the declared type. |
-| `choices` | No | Fixed set of allowed string values. When set, `type` must be omitted. |
+| `choices` | No | Fixed set of allowed values, each a string or an option table with a `label`, a `description` and a `tone`. When set, `type` must be omitted. |
 | `key_type` | Conditional | Key type for `dict` fields. Required when `type = "dict"`. |
 | `value_type` | Conditional | Value type for `dict` fields. Required when `type = "dict"`. |
 | `item_type` | No | Item type for `list` fields. When `"concept"`, requires `item_concept_ref`. |
 | `concept_ref` | Conditional | Concept reference for `concept`-typed fields. Required when `type = "concept"`. |
 | `item_concept_ref` | Conditional | Concept reference for list items when `item_type = "concept"`. |
 | `hints` | No | Optional [intent hints](../spec/intent-hints.md) for the field — non-normative presentation intent. |
+| `minimum`, `maximum`, `exclusive_minimum`, `exclusive_maximum` | No | Bounds of a number field. |
+| `min_length`, `max_length`, `pattern`, `format` | No | The length, the shape and the format of a text field. |
+| `unit` | No | The unit a number field is counted in. |
+| `aggregate` | No | `sum` or `average`: how the values of a number field combine across records. |
+| `examples` | No | Examples of a good value. |
 
 ## A Complete Example
 
@@ -166,6 +172,49 @@ seniority_level  = { description = "Seniority level", choices = ["junior", "mid"
 address          = { type = "concept", concept_ref = "Address", description = "Home address" }
 references       = { type = "list", item_type = "concept", item_concept_ref = "ContactInfo", description = "Professional references" }
 ```
+
+## Contract Facts
+
+A field can say more about its value than its type: the range a number lies in, how long a text may be, the format it is written in, the unit a number counts and examples of a good value.
+
+```toml
+[concept.SupplierReview]
+description = "A review of one supplier"
+
+[concept.SupplierReview.structure]
+score    = { type = "integer", description = "Overall score", required = true, minimum = 1, maximum = 5 }
+budget   = { type = "number", description = "Budget for the year", minimum = 0, unit = "EUR", aggregate = "sum" }
+contact  = { type = "text", description = "Who to write to", format = "email" }
+headline = { type = "text", description = "The review in one line", max_length = 120, examples = ["Reliable but slow to invoice"] }
+```
+
+The bounds, the lengths, `pattern` and `format` are checked: a score of 6 or a malformed email address is an invalid value. `unit`, `aggregate` and `examples` describe the value without constraining it: a result view shows `budget` as an amount in euros and may add a total row to a table of reviews, and a form offers the example as a suggestion. Each key applies to one kind of field — a bound to a number, a length to a text — and a key on the wrong kind of field is an error. The [specification](../spec/mthds-format.md#contract-facts) lists the formats, the units and every rule.
+
+A unit can also sit on a concept that refines `Number`, so that every use of it is counted the same way:
+
+```toml
+[concept.Amount]
+description = "An amount of money in euros"
+refines     = "Number"
+unit        = "EUR"
+```
+
+A field or an input slot typed by `Amount` is counted in euros unless it declares a `unit` of its own.
+
+## Choices With Words
+
+An option of `choices` can be written as a table that gives it a label, a description and a tone:
+
+```toml
+[concept.ClauseReview.structure]
+verdict = { description = "What to do with the clause", required = true, choices = [
+  { value = "accept",    label = "Accept",    tone = "positive" },
+  { value = "negotiate", label = "Negotiate", tone = "caution", description = "Acceptable once the wording changes" },
+  { value = "refuse",    label = "Refuse",    tone = "negative" },
+] }
+```
+
+Only `value` is checked: the output holds `"negotiate"`, never `"Negotiate"`. The label, the description and the tone are for the people reading the result — a badge reading "Negotiate" in the colour a design gives to `caution`. The tone is one of `positive`, `caution`, `negative` and `neutral`, and an option without one is shown as neutral, never coloured from its words. See [Choice Options](../spec/mthds-format.md#choice-options).
 
 ## Concept Refinement
 
