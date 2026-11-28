@@ -49,6 +49,8 @@ The `[package]` section defines the package's identity:
 | `main_pipe` | No | The package's entry-point pipe. Auto-exported by virtue of being `main_pipe`. See [Main Pipe](#main-pipe) below. |
 | `exclude` | No | Patterns, in `.gitignore` syntax, naming files to keep out of the package's method tree. See [Exclude](#exclude) below. |
 | `categories` | No | The categories the method belongs to, as lowercase slugs (e.g., `["legal", "customer-support"]`). See [Categories](#categories) below. |
+| `result_line` | No | A template over the main pipe's output that words a finished run in one line, such as `3 to negotiate · 3 accepted`. Requires `main_pipe`. See [Result Line](../spec/manifest-format.md#result-line). |
+| `examples` | No | Files of the package holding example inputs for the main pipe, such as `["examples/mutual-nda.json"]`. Requires `main_pipe`. See [Example Inputs](../spec/manifest-format.md#example-inputs). |
 
 ## Package Addresses
 
