@@ -132,7 +132,7 @@ Dotted paths are supported: `{{ doc_request.document_type }}`, `@doc_request.pri
 
 For the full reference on shorthand syntax, template categories, and available filters, see [PipeCompose — Template Mode](#template-mode) below.
 
-Every variable referenced in the prompt must correspond to a declared input, and every declared input must be referenced in the prompt or system prompt. Unused inputs are rejected.
+Every variable referenced in the prompt must correspond to a declared input, and every declared input must be referenced in the prompt or system prompt, or in [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image` or a `Document`. Unused inputs are rejected.
 
 ### Image Inputs
 
@@ -472,7 +472,7 @@ PipeImgGen does not consume a dedicated "prompt" concept. The prompt is a string
 - **A variable that reaches text** is interpolated into the prompt text via `$variable` shorthand or Jinja2, whether it reads a `Text` input such as `$description` or a text field reached through a structured input.
 - **A variable that reaches an `Image`** (a single image or a list) is injected as a **reference image**, whether it reads an `Image` input such as `$source` on `source = "Image"` or an image field reached through a structured input such as `$page.page_view` on `page = "Page"`. Each referenced image is replaced by an `[Image N]` token in the rendered text and passed to the generator alongside it. This is the same vision pattern `PipeLLM` uses for the images it reads (see [Image Inputs](#image-inputs)), and it enables image-to-image, reference-image, and image-editing generation, bounded by the model's image limit.
 
-Every variable referenced in the `prompt` or `negative_prompt` must correspond to a declared input, and every declared input must be referenced in one of them. Unused inputs are rejected: an `Image` input that the prompt never references would never reach the generator.
+Every variable referenced in the `prompt` or `negative_prompt` must correspond to a declared input, and every declared input must be referenced in one of them or in [`output_filename`](../spec/mthds-format.md#naming-produced-files). Unused inputs are rejected: an `Image` input that the prompt never references would never reach the generator.
 
 **Key fields:**
 
@@ -850,7 +850,7 @@ category = "basic"
 version = "2.0"
 ```
 
-Every variable referenced in the template must correspond to a declared input or an `extra_context` key, and every declared input must be referenced in the template. Unused inputs are rejected.
+Every variable referenced in the template must correspond to a declared input or an `extra_context` key, and every declared input must be referenced in the template, or in [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image` or a `Document`. Unused inputs are rejected.
 
 **`category` values:** `basic`, `expression`, `html`, `markdown`, `mermaid`, `llm_prompt`, `img_gen_prompt`.
 
@@ -884,7 +884,7 @@ Each field in the `construct` table defines how a field of the output concept is
 | `{ template = "..." }` | Template | The field value is rendered from a Jinja2 template string. |
 | Nested table (no `from` or `template` key) | Nested construct | The field is recursively composed. |
 
-The root of every `from` path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included. Unused inputs are rejected.
+The root of every `from` path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image` or a `Document`. Unused inputs are rejected.
 
 **Constraint:** PipeCompose output must be a single concept — multiplicity (`[]` or `[N]`) is not allowed.
 

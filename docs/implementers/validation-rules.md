@@ -68,7 +68,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 **PipeLLM:**
 
 - All prompt and system_prompt variables MUST have matching inputs.
-- All inputs MUST be referenced in prompt or system_prompt.
+- All inputs MUST be referenced in prompt or system_prompt, or in `output_filename` when the output is file-valued.
 
 **PipeStructure:**
 
@@ -92,7 +92,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 
 - `prompt` MUST be present.
 - All prompt and negative_prompt variables MUST have matching inputs.
-- All inputs MUST be referenced in prompt or negative_prompt.
+- All inputs MUST be referenced in prompt, negative_prompt or `output_filename`.
 
 **PipeExtract:**
 
@@ -124,7 +124,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - Exactly one of `template` or `construct` MUST be present.
 - `output` MUST NOT use multiplicity brackets (`[]` or `[N]`).
 - All template/construct variables MUST have matching inputs.
-- All inputs MUST be referenced in the template, or in construct mode by a `from` path or a field template, nested constructs included.
+- All inputs MUST be referenced in the template, or in construct mode by a `from` path or a field template, nested constructs included, or in `output_filename` when the output is file-valued.
 
 **PipeSequence:**
 

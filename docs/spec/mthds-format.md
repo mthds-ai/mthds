@@ -771,7 +771,7 @@ Generates output by invoking a large language model with a prompt.
 **Validation rules:**
 
 - Every variable referenced in `prompt` and `system_prompt` MUST correspond to a declared input (by root name). Internal variables starting with `_` and the special names `preliminary_text` and `place_holder` are excluded from this check.
-- Every declared input MUST be referenced by at least one variable in `prompt` or `system_prompt`. Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
+- Every declared input MUST be referenced by at least one variable in `prompt` or `system_prompt`, or in [`output_filename`](#naming-produced-files) when the output is file-valued. Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
 
 **Example:**
 
