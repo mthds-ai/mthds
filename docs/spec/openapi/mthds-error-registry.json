@@ -2384,6 +2384,46 @@
       ]
     },
     {
+      "code": "method.choice_option_dubious",
+      "title": "A string choice option is empty or repeated",
+      "domain": "method",
+      "retry": "no",
+      "raised_as": "warning",
+      "detail": "The choices at '{field_path}' hold a string option that is empty or repeated (reason: {reason}).",
+      "steps": {
+        "actor": {
+          "kind": "change_method",
+          "detail": "Remove the empty or repeated option from the choices at '{field_path}'."
+        },
+        "other": {
+          "kind": "contact_owner",
+          "detail": "Ask the method's owner to remove the empty or repeated option from the choices at '{field_path}'."
+        }
+      },
+      "params": {
+        "field_path": {
+          "type": "identifier",
+          "description": "The key path of the field or input slot whose `choices` hold the option."
+        },
+        "reason": {
+          "type": "enum",
+          "values": [
+            "empty_value",
+            "duplicate_value"
+          ],
+          "description": "Whether a string option is the empty string, or repeats the value of another string option."
+        }
+      },
+      "meaning": "An advisory finding: a `choices` list holds an empty string option, or two string options with the same value. Bundles written before option tables could hold such lists, so it never makes a method invalid; the same fault in an option table is refused as `method.contract_fact_invalid`.",
+      "what_to_do": "Remove the empty option or the repeated one.",
+      "see": [
+        {
+          "title": "Choice options",
+          "href": "spec/mthds-format.md#choice-options"
+        }
+      ]
+    },
+    {
       "code": "method.contract_fact_invalid",
       "title": "A contract fact is misplaced or invalid",
       "domain": "method",
@@ -2420,7 +2460,7 @@
             "value_breaks_contract",
             "duplicate_option"
           ],
-          "description": "Whether the key does not apply to its site's value class, sits on an input slot whose concept holds no plain value, has a value outside its rules, contradicts another fact of the site, is broken by an example or a default of the site, or repeats an option's value or label."
+          "description": "Whether the key does not apply to its site's value class, sits on an input slot whose concept holds no plain value, has a value outside its rules, contradicts another fact of the site, is broken by an example or a default of the site, or gives an option table a value another option of its list holds, or a label another option carries."
         }
       },
       "meaning": "A field, an input slot or a concept declares a contract fact, such as a bound, a length, a pattern, a format, a unit, an aggregate, examples or choice options, that does not apply where it is written or whose value breaks the language's rules for it.",

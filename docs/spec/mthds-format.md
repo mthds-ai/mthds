@@ -418,9 +418,10 @@ verdict = { description = "What to do with the clause", required = true, choices
 
 **Validation rules for choice options:**
 
-- `choices` MUST hold at least one option. An option is a non-empty string or an option table.
+- `choices` MUST hold at least one option. An option is a string or an option table.
+- A string option is not refused for its value, since bundles written before option tables could hold any string list: an empty string, or a string option repeating the value of another string option, is accepted, and a validator SHOULD warn about it as `method.choice_option_dubious`, with the reason `empty_value` or `duplicate_value`.
 - An option table MUST carry `value`, a non-empty string, and MAY carry `label` and `description`, each a non-empty string, and `tone`, one of `positive`, `caution`, `negative` and `neutral`. Any other key MUST be rejected.
-- No two options of one `choices` list share a value, and no two options of one list carry the same `label`. A duplicate SHOULD be reported as `method.contract_fact_invalid` with the reason `duplicate_option`, and any other fault of an option with the reason `malformed`.
+- An option table MUST NOT share its value with another option of its list, whether a string or a table, and no two options of one list carry the same `label`. A duplicate SHOULD be reported as `method.contract_fact_invalid` with the reason `duplicate_option`, and any other fault of an option table with the reason `malformed`.
 
 | Declaration | Verdict |
 |---|---|
@@ -429,7 +430,10 @@ verdict = { description = "What to do with the clause", required = true, choices
 | `tier = { description = "Tier", choices = [{ label = "Strategic" }] }` | refused: an option table carries `value` |
 | `tier = { description = "Tier", choices = [{ value = "strategic", tone = "green" }] }` | refused: `green` is not a tone |
 | `tier = { description = "Tier", choices = [{ value = "strategic", color = "blue" }] }` | refused: `color` is not a key of an option table |
-| `tier = { description = "Tier", choices = ["strategic", { value = "strategic", label = "Strategic" }] }` | refused: two options share a value |
+| `tier = { description = "Tier", choices = ["strategic", "strategic"] }` | accepted, with a `duplicate_value` warning: two string options share a value |
+| `tier = { description = "Tier", choices = ["", "tactical"] }` | accepted, with an `empty_value` warning: a string option is empty |
+| `tier = { description = "Tier", choices = [{ value = "" }] }` | refused: an option table's value is empty |
+| `tier = { description = "Tier", choices = ["strategic", { value = "strategic", label = "Strategic" }] }` | refused: an option table shares its value with another option |
 | `tier = { description = "Tier", choices = [{ value = "a", label = "Same" }, { value = "b", label = "Same" }] }` | refused: two options share a label |
 | `tier = { description = "Tier", choices = [] }` | refused: no option |
 
