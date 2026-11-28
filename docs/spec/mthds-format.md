@@ -729,6 +729,7 @@ A pipe's output is **file-valued** when its concept is `native.Image` or `native
 - `output_filename` MAY be set on an operator whose output is file-valued. On any other pipe, a controller included, since a controller writes no file of its own, it MUST be rejected, and SHOULD be reported as `method.schema_violation`.
 - It is a Jinja2 template, and MUST parse, or it is rejected as `method.template_invalid`. The `$` and `@` shorthands are not expanded in it, so a file name may hold an `@` or a `$` as itself.
 - Each variable it reads MUST correspond to a declared input of the pipe, matched by its root as [Inputs Read Through Templates](#inputs-read-through-templates) defines, or it is rejected as `method.input_undeclared`. On an operator whose declared inputs must each be read, `output_filename` is one of the fields that read them, so an input that only names the file is not an unused input.
+- A reference to an optional input (`?`) MUST be guarded, with a `{% if %}` block or an inline conditional such as `{{ counterparty.text if counterparty else "review" }}`, since the `@?` shorthand is not expanded here (see [Guarding Templates](../language/optionality.md#guarding-templates)). An unguarded reference MUST be rejected, and SHOULD be reported as `method.optional_unhandled` with the site `template`.
 
 **Naming the file.** When the pipe produces its output, the runtime renders `output_filename` with the pipe's inputs and builds the name from it:
 
@@ -747,6 +748,8 @@ The name becomes the `filename` of each `Image` or `Document` the pipe produces,
 | `output_filename = "report.pdf"` on a PipeLLM with a `Text` output | refused: the output is not file-valued |
 | `output_filename = "{{ client }}.pdf"` on a PipeFunc that declares no `client` input | refused: the template reads an undeclared input |
 | `output_filename = "{{ counterparty"` | refused: the template does not parse |
+| `output_filename = "{{ client }} - review"` with `client = "Text?"` | refused: an optional input read without a guard |
+| `output_filename = "{% if client %}{{ client }} - {% endif %}review"` with `client = "Text?"` | accepted |
 | `output_filename` on a PipeSequence with a `Document` output | refused: a controller writes no file |
 
 ## Operator: PipeLLM
