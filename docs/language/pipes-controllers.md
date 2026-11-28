@@ -142,14 +142,24 @@ legal     = "process_legal"
 |-------|----------|-------------|
 | `expression_template` | Conditional | A Jinja2 template that evaluates to a string matching an outcome key. Exactly one of `expression_template` or `expression` is required. |
 | `expression` | Conditional | A static expression string. Exactly one of `expression_template` or `expression` is required. |
-| `outcomes` | Yes | Maps outcome strings to pipe references. Must have at least one entry. |
-| `default_outcome` | Yes | The pipe reference (or special outcome) to use when no outcome key matches. |
+| `outcomes` | Yes | Maps outcome strings to pipe references, each a string or an outcome table with a `label`. Must have at least one entry. |
+| `default_outcome` | Yes | The pipe reference (or special outcome) to use when no outcome key matches, a string or an outcome table. |
 | `add_alias_from_expression_to` | No | If set, stores the evaluated expression value in working memory under this name. |
 
 **Special outcomes:** Two string values have special meaning and are not treated as pipe references:
 
 - `"fail"` — abort execution with an error.
 - `"continue"` — skip this branch and continue without executing a sub-pipe.
+
+**Outcome labels:** an outcome can be written as a table that gives it words for the people following the run, as a [choice option](concepts.md#choices-with-words) does:
+
+```toml
+[pipe.route_by_risk.outcomes]
+high = { pipe = "detailed_check", label = "Detailed check", tone = "caution" }
+low  = "standard_check"
+```
+
+A run that takes the `high` outcome reads "Detailed check". The words change nothing about which outcome matches or what it runs. See [Outcome Labels](../spec/mthds-format.md#outcome-labels).
 
 ## PipeBatch
 

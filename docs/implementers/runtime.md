@@ -119,7 +119,7 @@ A compliant runtime validates the output of every pipe against the declared outp
 **Recommended approach:**
 
 1. After a pipe produces output, resolve the output concept's definition (including its `structure` fields if any).
-2. Validate the produced data against the concept's type and field constraints — required fields, field types (`text`, `integer`, `boolean`, `list`, `dict`, `number`, `date`, `datetime`, `time`, `concept`), and any `choices` enums.
+2. Validate the produced data against the concept's type and field constraints — required fields, field types (`text`, `integer`, `boolean`, `list`, `dict`, `number`, `date`, `datetime`, `time`, `concept`), any `choices` enums, checked against the option values only, and every [constraint](../spec/mthds-format.md#contract-facts) a field declares: its numeric bounds, its lengths counted in Unicode code points, its `pattern` and its `format`, which a runtime asserts even where its schema library treats formats as annotations.
 3. If validation fails, report the error as a `pipe.output_invalid` [problem](../spec/protocol.md#errors) whose `location.pipe` is the failing pipe's code and whose `location.path` lists the pipe codes from the run's main pipe down to it, as [Parameters and location](../spec/protocol.md#parameters-and-location) defines them, and halt execution of the current pipeline.
 
 Validation libraries such as Pydantic (Python) or Zod (TypeScript) are natural fits for implementing these checks. Beyond mapping MTHDS concept structures to schema definitions, these libraries also support custom validation logic — expressed in Python or TypeScript — that goes beyond what the MTHDS standard defines.

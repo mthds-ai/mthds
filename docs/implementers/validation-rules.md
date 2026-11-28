@@ -38,6 +38,7 @@ After parsing TOML into a dictionary, validate the bundle structure:
 6. Pipe codes MUST be `snake_case` (`[a-z][a-z0-9_]*`).
 7. Input names MUST be plain `snake_case` identifiers (`[a-z][a-z0-9_]*`), never dotted. Any other input name MUST be rejected, and the refusal SHOULD be reported as `method.identifier_invalid`.
 8. `refines` and `structure` MUST NOT both be set on the same concept.
+9. A concept's `unit`, if present, MUST be a [unit identifier](../spec/mthds-format.md#units), and the concept MUST refine `Number`, directly or through its chain. A fault is reported as `method.contract_fact_invalid`.
 
 ## Stage 3: Concept Field Validation
 
@@ -51,8 +52,14 @@ For each field in a concept's `structure`:
 6. `concept_ref` MUST NOT be set unless `type = "concept"`.
 7. `item_concept_ref` MUST NOT be set unless `item_type = "concept"`.
 8. `default_value` type MUST match the declared `type`.
-9. If `choices` is set and `default_value` is present, `default_value` MUST be in `choices`.
+9. If `choices` is set and `default_value` is present, `default_value` MUST be one of the option values `choices` declares.
 10. Field names MUST NOT start with `_`.
+11. Each option of `choices` MUST be a string or an option table carrying a non-empty `value` and only `label`, `description` (each a non-empty string) and `tone` (`positive`, `caution`, `negative` or `neutral`). An option table MUST NOT share its value with another option, and no two options share a label. An empty string option, or two string options sharing a value, are accepted with a `method.choice_option_dubious` warning (see [Choice Options](../spec/mthds-format.md#choice-options)).
+12. Each [contract fact](../spec/mthds-format.md#contract-facts) MUST apply to the field's value class — bounds, `unit` and `aggregate` to a number-valued field, lengths, `pattern` and `format` to a text-valued field, `examples` to a text-, number-, date- or time-valued field — and a field of no value class, such as a `list`, `dict`, `boolean` or enumeration field, carries none.
+13. Numeric bounds MUST be finite numbers, integers on an `integer` field; `minimum` and `exclusive_minimum` MUST NOT both be set, nor `maximum` and `exclusive_maximum`; the range MUST hold at least one value. `min_length` and `max_length` MUST be integers of at least 0, `min_length` not above `max_length`, and lengths count Unicode code points. `pattern` MUST compile as an ECMA-262 regular expression. `format` MUST be one of the [formats](../spec/mthds-format.md#formats), `unit` a [unit identifier](../spec/mthds-format.md#units), and `aggregate` `sum` or `average`.
+14. Every example, and a `default_value`, MUST satisfy the field's type and constraints. `examples` MUST NOT be set beside `choices`.
+
+Rules 11 to 14 are reported as `method.contract_fact_invalid`.
 
 ## Stage 4: Pipe Type-Specific Validation
 
@@ -61,7 +68,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 **PipeLLM:**
 
 - All prompt and system_prompt variables MUST have matching inputs.
-- All inputs MUST be referenced in prompt or system_prompt.
+- All inputs MUST be referenced in prompt or system_prompt, or in `output_filename` when the output is file-valued.
 
 **PipeStructure:**
 
@@ -85,7 +92,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 
 - `prompt` MUST be present.
 - All prompt and negative_prompt variables MUST have matching inputs.
-- All inputs MUST be referenced in prompt or negative_prompt.
+- All inputs MUST be referenced in prompt, negative_prompt or `output_filename`.
 
 **PipeExtract:**
 
@@ -117,7 +124,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - Exactly one of `template` or `construct` MUST be present.
 - `output` MUST NOT use multiplicity brackets (`[]` or `[N]`).
 - All template/construct variables MUST have matching inputs.
-- All inputs MUST be referenced in the template, or in construct mode by a `from` path or a field template, nested constructs included.
+- All inputs MUST be referenced in the template, or in construct mode by a `from` path or a field template, nested constructs included, or in `output_filename` when the output is file-valued.
 
 **PipeSequence:**
 
@@ -155,6 +162,13 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 
 - Exactly one of `expression_template` or `expression` MUST be present.
 - `outcomes` MUST have at least one entry.
+- An outcome written as a table, in `outcomes` or as `default_outcome`, MUST carry `pipe` and only `label`, `description` (each a non-empty string) and `tone`. No two outcomes of one PipeCondition carry the same `label` (see [Outcome Labels](../spec/mthds-format.md#outcome-labels)).
+
+**Every pipe:**
+
+- `activity`, if present, MUST be a non-empty string with no line break, and a contract-only signature MUST NOT carry it (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)).
+- `output_filename`, if present, MUST sit on an operator whose output is `Image` or `Document`, or refines one of them, MUST parse as a Jinja2 template, MUST read only declared inputs, and MUST guard each reference to an optional input with a `{% if %}` block or an inline conditional, or be rejected as `method.optional_unhandled` with the site `template`. It counts among the fields that read a pipe's inputs (see [Naming Produced Files](../spec/mthds-format.md#naming-produced-files)).
+- An expanded input slot MAY carry `description`, a non-empty string, on any slot. Contract facts MAY sit only on a slot whose concept is text-, number-, date- or time-valued, under the rules of Stage 3, and never `aggregate`; on a slot of no value class they are rejected as `method.contract_fact_invalid` with the reason `not_value_slot`. `choices` MAY sit only on a text-valued slot: on a number-, date- or time-valued slot it is rejected with the reason `inapplicable`, and on a slot of no value class with the reason `not_value_slot`. Beside `choices`, a slot sets none of `min_length`, `max_length`, `pattern`, `format` and `examples`, reported with the reason `inapplicable` (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations)).
 
 **PipeBatch:**
 
@@ -191,6 +205,8 @@ For `METHODS.toml`:
 11. All pipe codes in `[exports]` MUST be valid `snake_case`.
 12. `exclude`, if present, MUST be an array of strings, none holding a line break.
 13. `categories`, if present, MUST be an array of strings, each matching `^[a-z0-9]+(-[a-z0-9]+)*$`. A repeated entry and a value the implementation does not know are not errors.
+14. `result_line`, if present, MUST be a non-empty Jinja2 template whose free variables, the names it does not bind itself by `for` or `set` or as the `loop` variable, all have the root `output`, and requires `main_pipe` (see [Result Line](../spec/manifest-format.md#result-line)).
+15. `examples`, if present, MUST be an array of strings, and requires `main_pipe`. Given the tree, each entry MUST name a file of it holding a valid set of flat inputs for the main pipe (see [Example Inputs](../spec/manifest-format.md#example-inputs)).
 
 ## Stage 7: Package-Level Validation
 

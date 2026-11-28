@@ -35,6 +35,8 @@ A `METHODS.toml` file contains up to three top-level sections:
 | `main_pipe` | string | No | The package's entry-point pipe code. MUST be `snake_case` (matching `[a-z][a-z0-9_]*`). Auto-exported by virtue of being `main_pipe`. See [Main Pipe](#main-pipe). |
 | `exclude` | array of strings | No | Patterns, in `.gitignore` syntax, naming files to keep out of the package's method tree. See [Exclude](#exclude). |
 | `categories` | array of strings | No | The categories the method belongs to, as lowercase slugs. Each entry MUST match `^[a-z0-9]+(-[a-z0-9]+)*$`. Default: empty list. See [Categories](#categories). |
+| `result_line` | string | No | A template wording a finished run of `main_pipe` in one line, such as `3 to negotiate · 3 accepted`. Requires `main_pipe`. See [Result Line](#result-line). |
+| `examples` | array of strings | No | Files of the method's tree, each holding a complete set of example inputs for `main_pipe`. Requires `main_pipe`. See [Example Inputs](#example-inputs). |
 
 ### Address Format
 
@@ -118,7 +120,7 @@ MAJOR.MINOR.PATCH[-pre-release][+build-metadata]
 
 The `mthds_version` field, if present, declares which versions of the MTHDS standard this package is compatible with. It uses version constraint syntax (see [Version Constraint Syntax](#version-constraint-syntax)).
 
-The current MTHDS standard version is `9.1.3`. See [Versioning](./versioning.md) for what moves it.
+The current MTHDS standard version is `9.2.0`. See [Versioning](./versioning.md) for what moves it.
 
 ### Main Pipe
 
@@ -210,6 +212,108 @@ customer--support    # Doubled hyphen
 **The values are each catalog's.** The standard defines the field and its pattern, and no list of values: no slug has a meaning of its own here, and the slugs on this page are only examples. Each catalog decides which values it knows and ignores the others, as crates.io does with Cargo's `categories`, so a value that one catalog knows may mean nothing to another. A value a tool does not know is never an error: a compliant implementation MUST NOT refuse a manifest because it does not know a value that matches the pattern.
 
 **A tool that does not display categories simply carries them.** A compliant tool with no use for categories accepts the field, and leaves it as written in any manifest it copies or rewrites.
+
+### Result Line
+
+```toml
+[package]
+name        = "nda_review"
+address     = "github.com/acme/nda-review"
+version     = "1.2.0"
+description = "Review an NDA clause by clause against the company playbook"
+main_pipe   = "review_nda"
+result_line = "{{ output.clauses | selectattr('verdict', 'equalto', 'negotiate') | list | length }} to negotiate · {{ output.clauses | selectattr('verdict', 'equalto', 'accept') | list | length }} accepted"
+```
+
+A finished run is often shown in one line: a row of a run history, a notification, a webhook's summary, a link's preview. The optional `result_line` words that line from what the run produced, here `3 to negotiate · 3 accepted`. The runtime evaluates it once, when a run of the main pipe succeeds, and keeps the line with the run, so every surface that shows the run shows the same line.
+
+**Validation rules:**
+
+- `result_line` requires the manifest's own `main_pipe`, whose output it reads. A manifest declaring `result_line` without `main_pipe` MUST be refused, and SHOULD be reported as `method.package_invalid` with the reason `result_line_without_main_pipe`.
+- `result_line` MUST be a non-empty string that parses as a Jinja2 template. The `$` and `@` shorthands of a pipe's templates are not expanded in it. A template that does not parse MUST be refused, with the reason `result_line_invalid`.
+- The template reads one variable, `output`: the content of the main pipe's output as a stuff carries it on the wire (see [Stuffs on the Wire](./cli-io-contract.md#stuffs-on-the-wire)) — an object for a single value, an array of contents for a plural one. A free variable whose root is not `output` MUST be refused, with the reason `result_line_invalid`. A free variable is one the template does not bind itself: a name a `for` loop or a `set` statement binds, and the `loop` variable inside a `for` loop, are not free, so `{% for c in output.clauses %}{{ c.heading }}{% endfor %}` reads only `output`. A validator SHOULD warn when an attribute path from `output` names no field of the output concept's structure.
+- So that every engine renders a line alike, a template SHOULD keep to the statements `if`, `elif`, `else`, `for` and `set`, the filters `abs`, `capitalize`, `count`, `default`, `first`, `float`, `int`, `join`, `last`, `length`, `list`, `lower`, `map`, `max`, `min`, `rejectattr`, `round`, `selectattr`, `sum`, `trim`, `truncate` and `upper`, and the tests `defined`, `undefined`, `none`, `equalto`, `eq`, `ne`, `gt`, `ge`, `lt`, `le` and `in`, each with its Jinja2 meaning. A validator SHOULD warn about a template that uses anything else.
+
+**Evaluation:**
+
+- The runtime renders the template once, when a run of the main pipe succeeds and its output is final. A run that fails, or whose optional output is absent, has no result line.
+- Each run of white space in the rendered text, line breaks included, becomes a single space, and white space is trimmed from both ends. A line that is then empty counts as no authored line.
+- When rendering fails, or leaves no authored line, the runtime derives the line as below, and SHOULD record a warning when rendering failed. A result line never fails a run.
+- The runtime keeps the line with the run, and reports it wherever it reports the run's result. A consumer shows the line the run kept, and never evaluates the template itself, so a line stays what it was when the run ended. Carrying the line on the routes of the [HTTP protocol](./protocol.md) is left to a later version of the protocol.
+- The line is in the language the method is written in. A host that serves another language translates it as it translates every other word of the method.
+
+**The derived line.** When the manifest declares no `result_line`, or its line renders empty or fails, the runtime derives the line from the field the output's concept marks with the [`part`](./intent-hints.md#the-part-vocabulary) `verdict`, when that field is an enumeration field:
+
+1. When the output is a single record holding such a field — the first such field in declared order — the line is the [label](./mthds-format.md#choice-options) of the chosen option, or its value when the option has no label: `Negotiate`.
+2. When the output is a list of such records, the line counts the records by option, in the order the options are declared, each count written as the number, a space and the option's label or value, the counts joined by a space, a middle dot (`·`, U+00B7) and a space, and options no record chose left out: `3 Accept · 3 Negotiate`.
+3. When the output is a single record holding no such field itself, but exactly one `list` field whose items are such records, the line counts that list's items as in the second case.
+
+A record whose verdict is absent is not counted. Otherwise the run has no derived line: an empty list, a verdict that is a boolean, a number or a verdict native, and an output with no verdict at all each leave it without one, since this standard holds no words for them and a consumer may word them itself.
+
+| Manifest | Verdict |
+|---|---|
+| `main_pipe = "review_nda"` and `result_line = "{{ output.total }} due"` | accepted |
+| `result_line = "{{ output.total }} due"` with no `main_pipe` | refused: no main pipe to read |
+| `main_pipe = "review_nda"` and `result_line = "{{ output.total "` | refused: the template does not parse |
+| `main_pipe = "review_nda"` and `result_line = "{% for c in output.clauses %}{{ c.heading }} {% endfor %}"` | accepted: `c` is bound by the loop |
+| `main_pipe = "review_nda"` and `result_line = "{{ counterparty }}"` | refused: the template reads a free variable other than `output` |
+| `main_pipe = "review_nda"` and `result_line = ""` | refused: an empty template |
+
+### Example Inputs
+
+```
+nda_review/
+├── METHODS.toml
+├── review.mthds
+└── examples/
+    ├── mutual-nda.json
+    └── mutual-nda.pdf
+```
+
+```toml
+[package]
+name      = "nda_review"
+address   = "github.com/acme/nda-review"
+version   = "1.2.0"
+description = "Review an NDA clause by clause against the company playbook"
+main_pipe = "review_nda"
+examples  = ["examples/mutual-nda.json"]
+```
+
+`examples/mutual-nda.json` holds one complete set of inputs for the main pipe:
+
+```json
+{
+  "nda": { "concept": "legal.Nda", "content": { "url": "mutual-nda.pdf", "filename": "mutual-nda.pdf" } },
+  "counterparty": { "concept": "native.Text", "content": { "text": "Acme Corp" } }
+}
+```
+
+A method may ship example inputs of its own, as files carried in its tree. Every surface can then offer to try the method with them, documentation can show a worked example, a tool can run them to check the method still works, and an agent can use them as test inputs.
+
+**Validation rules:**
+
+- `examples` requires the manifest's own `main_pipe`, whose inputs the examples fill. A manifest declaring `examples` without `main_pipe` MUST be refused, and SHOULD be reported as `method.package_invalid` with the reason `examples_without_main_pipe`.
+- Each entry is a [file reference](./method-tree.md#file-references) in path context, resolved against the root, and MUST name a file of the method's tree, or it is refused as `method.resource_missing`. A file named `inputs.json` is never a member of the tree (see [Run Inputs Files](./method-tree.md#run-inputs-files)), so it cannot be an example. The order of the entries is the order a consumer offers them in.
+- Each file MUST hold a JSON object in the form of [flat inputs](./cli-io-contract.md#flat-inputs): each key an input name of the main pipe, each value a stuff in the [wire form](./cli-io-contract.md#stuffs-on-the-wire), its `concept` the crate key. A bare value in place of a stuff is not accepted in an example, though a runtime may accept one from a caller, so that every engine reads an example alike.
+- Each file MUST be a valid set of inputs for the main pipe: every key names one of its inputs, every input whose [input-form descriptor](./input-form-descriptor.md) has `required` true, since its presence is not marked optional with `?`, is present, a required input of variable multiplicity (`Foo[]`) being present when it holds an empty list `[]`, every stuff's `concept` is the crate key of its input's declared concept or of a concept that refines it, and every content satisfies its input's [JSON Schema](./pipe-io-contracts.md#the-input-schema), contract facts included. A file that is not MUST be refused as `method.package_invalid` with the reason `example_invalid` and the file's tree path.
+- Only the `url` of a value whose concept is or refines `native.Image` or `native.Document`, wherever that value sits in the content — a whole stuff, a field of a structure, an item of a list — can be a file reference; every other key named `url` is ordinary content, left as written. Such a `url` that names a scheme, such as `https:` or `data:`, is a URL and is left as written. One that names no scheme is a file reference in path context, resolved against the directory of the example file, and MUST name a file of the tree, or it is refused as `method.resource_missing`. A runtime running the example reads that file of the tree, so `mutual-nda.pdf` above is `examples/mutual-nda.pdf`.
+
+Examples travel with the method wherever it goes, so they hold synthetic data, never a real person's or a real client's.
+
+| Manifest | Verdict |
+|---|---|
+| `main_pipe = "review_nda"` and `examples = ["examples/mutual-nda.json"]`, the file in the tree and valid | accepted |
+| `examples = ["examples/mutual-nda.json"]` with no `main_pipe` | refused: no main pipe to fill |
+| `examples = ["examples/missing.json"]`, no such file in the tree | refused: the reference names no file of the tree |
+| `examples = ["inputs.json"]` | refused: `inputs.json` is never a file of the tree |
+| an example missing the required `nda` input | refused: the example is not a valid set of inputs |
+| an example leaving out an optional input (`notes = "Text?"`) | accepted |
+| an example whose required `Text[]` input holds `[]` | accepted: an empty list is a present value |
+| an example whose `counterparty` is the bare string `"Acme Corp"` | refused: an example's values are stuffs |
+| an example whose `nda` stuff has `"concept": "native.Text"` | refused: the concept is neither the input's nor one refining it |
+| an example whose `nda` content has `"url": "missing.pdf"`, no such file | refused: the reference names no file of the tree |
+| an example whose structured input has a text field named `url` holding `site/index.html`, no such file | accepted: a `url` outside an image or a document is content |
 
 ## The `[dependencies]` Section
 
@@ -386,10 +490,12 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=9.1.3"
+mthds_version = ">=9.2.0"
 main_pipe     = "analyze_nda"
 exclude       = ["drafts/"]
 categories    = ["legal", "compliance"]
+result_line   = "{{ output.clauses | length }} clauses reviewed"
+examples      = ["examples/mutual-nda.json"]
 
 [exports.legal]
 pipes = ["classify_document"]

@@ -111,10 +111,12 @@ When using the structured form `[concept.<ConceptCode>]`, the following fields a
 | `structure` | table or string | No | Field definitions for the concept. If a string, it is a shorthand description (equivalent to a simple declaration). If a table, each key is a field name mapped to a field blueprint. |
 | `refines` | string | No | A concept reference indicating that this concept is a specialization of another concept. |
 | `hints` | table | No | Optional [intent hints](./intent-hints.md) for the concept — non-normative presentation intent that applies wherever the concept is presented. |
+| `unit` | string | No | The [unit](#units) a number of this concept is counted in. Allowed only on a concept whose refinement chain reaches `native.Number`. |
 
 **Validation rules:**
 
 - `refines` and `structure` MUST NOT both be present on the same concept. A concept either refines another concept or defines its own structure, not both.
+- `unit`, if present, MUST be a [unit identifier](#units), and the concept MUST be number-valued through its refinement chain: it refines `native.Number`, or refines a concept whose chain reaches `native.Number`. A `unit` on any other concept — a structured concept, a text concept, a concept refining `native.Document` — MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid`.
 - `refines`, if present, MUST be a valid concept reference: either a bare concept code (`PascalCase`) or a domain-qualified reference (`domain.ConceptCode`). Cross-package references (`alias->domain.ConceptCode`) are also valid.
 - Concept codes MUST be `PascalCase`, matching the pattern `[A-Z][a-zA-Z0-9]*`.
 - Concept codes MUST NOT collide with native concept codes (see [Native Concepts](#native-concepts)).
@@ -151,15 +153,23 @@ Each field in a concept structure is defined by a field blueprint:
 | `type` | string | Conditional | The field type. Required unless `choices` is provided. |
 | `required` | boolean | No | Whether the field is required. Default: `false`. |
 | `default_value` | any | No | Default value for the field. Must match the declared type. |
-| `choices` | array of strings | No | Fixed set of allowed string values. When `choices` is set, `type` MUST be omitted (the type is implicitly an enum of the given choices). |
+| `choices` | array | No | Fixed set of allowed values, each written as a string or as an [option table](#choice-options) carrying words for people. When `choices` is set, `type` MUST be omitted (the type is implicitly an enum of the given values). |
 | `key_type` | string | Conditional | Key type for `dict` fields. Required when `type = "dict"`. |
 | `value_type` | string | Conditional | Value type for `dict` fields. Required when `type = "dict"`. |
 | `item_type` | string | No | Item type for `list` fields. When set to `"concept"`, `item_concept_ref` is required. |
 | `concept_ref` | string | Conditional | Concept reference for `concept`-typed fields. Required when `type = "concept"`. |
 | `item_concept_ref` | string | Conditional | Concept reference for list items when `item_type = "concept"`. |
 | `hints` | table | No | Optional [intent hints](./intent-hints.md) for the field — non-normative presentation intent. |
+| `minimum`, `maximum` | number | No | Inclusive bounds of a number-valued field. A [contract fact](#contract-facts). |
+| `exclusive_minimum`, `exclusive_maximum` | number | No | Exclusive bounds of a number-valued field. A [contract fact](#contract-facts). |
+| `min_length`, `max_length` | integer | No | Bounds on the length of a text-valued field, in characters. A [contract fact](#contract-facts). |
+| `pattern` | string | No | A regular expression a text-valued field matches. A [contract fact](#contract-facts). |
+| `format` | string | No | A [format](#formats) a text-valued field is well-formed in. A [contract fact](#contract-facts). |
+| `unit` | string | No | The [unit](#units) a number-valued field is counted in. A [contract fact](#contract-facts). |
+| `aggregate` | string | No | How the values of a number-valued field combine across records: `sum` or `average`. A [contract fact](#contract-facts). |
+| `examples` | array | No | Examples of a good value. A [contract fact](#contract-facts). |
 
-The keys of a field blueprint are a **closed set**, exactly like an [input slot table](#input-slot-declarations)'s. A key this table does not define MUST be rejected — a hopeful key (`minimum`, `examples`, `unit`, …) that validated green would be silently dropped, and an author would have no way to learn the field never carried what they wrote.
+The keys of a field blueprint are a **closed set**, exactly like an [input slot table](#input-slot-declarations)'s. A key this table does not define MUST be rejected — a hopeful key (`min_value`, `placeholder`, `currency`, …) that validated green would be silently dropped, and an author would have no way to learn the field never carried what they wrote. The same holds for a key this table does define, written on a field it does not apply to: a [contract fact](#contract-facts) on a field of the wrong type is rejected, never accepted and ignored.
 
 #### Field Types
 
@@ -178,7 +188,7 @@ The `type` field accepts the following values:
 | `dict` | A key-value mapping. Requires `key_type` and `value_type`. | `table` |
 | `concept` | A reference to another concept. Requires `concept_ref`. Cannot have `default_value`. | *(not allowed)* |
 
-When `type` is omitted and `choices` is provided, the field is an enumeration field. The value MUST be one of the strings in the `choices` array.
+When `type` is omitted and `choices` is provided, the field is an enumeration field. The value MUST be one of the option values the `choices` array declares (see [Choice Options](#choice-options)).
 
 **Validation rules for field types:**
 
@@ -188,7 +198,7 @@ When `type` is omitted and `choices` is provided, the field is an enumeration fi
 - `type = "list"` with `item_type = "concept"`: `item_concept_ref` MUST be set.
 - `item_concept_ref` MUST NOT be set unless `item_type = "concept"`.
 - `concept_ref` MUST NOT be set unless `type = "concept"`.
-- If `choices` is provided and `type` is omitted, `default_value` (if present) MUST be one of the values in `choices`.
+- If `choices` is provided and `type` is omitted, `default_value` (if present) MUST be one of the option values `choices` declares.
 - If both `type` and `default_value` are set, the runtime type of `default_value` MUST match the declared `type`.
 - A field MUST NOT declare both `required = true` and `default_value`. A default means "applied when the caller omits the field", which makes absence legal; `required` means "must be present". The pair is two contradictory instructions on one field, and it fails validation rather than resolving to whichever the implementation happens to check first.
 
@@ -212,6 +222,220 @@ seniority_level  = { description = "Seniority level", choices = ["junior", "mid"
 address          = { type = "concept", concept_ref = "Address", description = "Home address" }
 references       = { type = "list", item_type = "concept", item_concept_ref = "ContactInfo", description = "Professional references" }
 ```
+
+#### Contract Facts { #contract-facts }
+
+A field may state facts about its value beyond its type: the range a number lies in, the length or shape of a text, the unit a number is counted in, how a column of such numbers combines, and examples of a good value.
+
+```toml
+[concept.SupplierReview]
+description = "A review of one supplier"
+
+[concept.SupplierReview.structure]
+score    = { type = "integer", description = "Overall score", required = true, minimum = 1, maximum = 5, hints = { intent = "rating" } }
+budget   = { type = "number", description = "Budget for the year", minimum = 0, unit = "EUR", aggregate = "sum" }
+on_time  = { type = "number", description = "Share of deliveries made on time", minimum = 0, maximum = 100, unit = "percent", aggregate = "average" }
+contact  = { type = "text", description = "Who to write to", format = "email" }
+headline = { type = "text", description = "The review in one line", max_length = 120, examples = ["Reliable but slow to invoice"] }
+po_ref   = { type = "text", description = "The purchase order reference", pattern = "^PO-[0-9]{6}$", examples = ["PO-004211"] }
+```
+
+These keys are **contract facts**. Each one states what a value *is*, so it belongs to the semantic layer of the language, where it serves validation, tool-calling, documentation and presentation at once, as the [intent hints](./intent-hints.md#the-two-governing-rules) page requires of every such fact. They fall into two groups:
+
+- **Constraints**: the four numeric bounds, `min_length`, `max_length`, `pattern` and `format`. A value that breaks one is invalid. A compliant runtime validates a value against them wherever it validates the value's type, and they project into the [JSON Schema](./pipe-io-contracts.md#the-input-schema) of every slot that holds the field.
+- **Descriptions**: `unit`, `aggregate` and `examples`. They state what a number counts, how a column of numbers combines and what a good value looks like. No value is ever invalid because of them, and a runtime never refuses a value for them.
+
+Contract facts are carried by the same sites as [intent hints](./intent-hints.md#attachment-sites) are, but they are not hints: a hint may be ignored by every consumer, while a constraint is enforced and a description is a fact a consumer may rely on.
+
+##### Value Classes { #value-classes }
+
+Which contract facts a field takes depends on the class of value it holds:
+
+| Value class | A field holds a value of this class when it is |
+|---|---|
+| **text-valued** | a `type = "text"` field, or a `type = "concept"` field whose `concept_ref` names a [text-valued concept](./intent-hints.md#the-intent-vocabulary): `native.Text`, a description-only concept, or a concept whose refinement chain reaches one of them |
+| **number-valued** | a `type = "integer"` or `type = "number"` field, or a `type = "concept"` field whose `concept_ref` names `native.Number` or a concept whose refinement chain reaches it |
+| **date-valued** | a `type = "date"` or `type = "datetime"` field, or a `type = "concept"` field whose `concept_ref` names `native.Date` or a concept whose refinement chain reaches it |
+| **time-valued** | a `type = "time"` field, or a `type = "concept"` field whose `concept_ref` names `native.Time` or a concept whose refinement chain reaches it |
+
+Every other field belongs to no value class: a `boolean`, `list` or `dict` field, an enumeration field, and a `concept` field naming any other concept, such as a structured concept or `native.Document`. An [input slot](#input-slot-declarations) is classed the same way by its concept, so `x = { concept = "Number", minimum = 0 }` is a number-valued slot.
+
+A contract fact on a field of a concept-typed value class constrains the value the concept carries, not its content object: `minimum` on a field whose concept refines `native.Number` bounds that `Number`'s `number`, and `max_length` on a field whose concept refines `native.Text` bounds that `Text`'s text, whether the value travels inline or [stored](./native-concepts.md#stored-values).
+
+##### The Keys { #contract-fact-keys }
+
+| Key | Value | Applies to | The value of the field |
+|---|---|---|---|
+| `minimum` | number | number-valued | is greater than or equal to it |
+| `maximum` | number | number-valued | is less than or equal to it |
+| `exclusive_minimum` | number | number-valued | is strictly greater than it |
+| `exclusive_maximum` | number | number-valued | is strictly less than it |
+| `min_length` | integer, at least `0` | text-valued | holds at least this many characters |
+| `max_length` | integer, at least `0` | text-valued | holds at most this many characters |
+| `pattern` | string | text-valued | matches this regular expression |
+| `format` | string | text-valued | is well-formed in this [format](#formats) |
+| `unit` | string | number-valued | is counted in this [unit](#units) |
+| `aggregate` | `"sum"` or `"average"` | number-valued fields | combines across records by this rule (see [Aggregates](#aggregates)) |
+| `examples` | non-empty array | text-valued, number-valued, date-valued, time-valued | is like these examples |
+
+**Validation rules for contract facts:**
+
+- A contract fact MUST apply to its site's value class. A contract fact on a site of another class, or of no class, MUST be rejected: `minimum` on a `text` field, `max_length` on an `integer` field, `unit` on a `boolean` field, `format` on a `list` field and `examples` on an enumeration field are each an error. A compliant implementation SHOULD report the refusal as `method.contract_fact_invalid` with the reason `inapplicable`.
+- Each numeric bound MUST be a finite number, and on an `integer` field an integer. `minimum` and `exclusive_minimum` MUST NOT both be set, and neither may `maximum` and `exclusive_maximum`. The range the bounds leave MUST hold at least one value of the field: `minimum = 5, maximum = 1` is refused, and so is `exclusive_minimum = 1, exclusive_maximum = 2` on an `integer` field, while the same pair on a `number` field is accepted. A contradiction SHOULD be reported with the reason `contradictory`.
+- `min_length` and `max_length` MUST be integers of at least `0`, and `min_length` MUST NOT exceed `max_length`. A length counts Unicode code points, as JSON Schema counts the characters of a string. A runtime written in a language whose strings count UTF-16 code units, such as JavaScript, MUST count code points, so that `"😀"` is one character on every engine.
+- `pattern` MUST be a valid regular expression in the ECMA-262 dialect that JSON Schema's `pattern` keyword uses, and a pattern that does not compile is refused with the reason `malformed`. It matches anywhere in the value unless it is anchored, as JSON Schema's `pattern` does, so `"^PO-[0-9]{6}$"` matches a whole value and `"PO-"` any value holding `PO-`. An author SHOULD keep to the [interoperable subset JSON Schema recommends](https://json-schema.org/draft/2020-12/json-schema-core#name-regular-expressions), which every engine reads alike.
+- `format` MUST be one of the [formats](#formats) below, and `unit` a [unit identifier](#units). Any other value is refused with the reason `malformed`.
+- `aggregate` MUST be `"sum"` or `"average"`, and applies to fields only: an input slot holds one value of a pipe, never a column of records, so `aggregate` on a slot is refused with the reason `inapplicable`.
+- `examples` MUST be a non-empty array. Each example is written as the value itself, never as a concept's content object: a string for a text-valued site, a number for a number-valued site (an integer on an `integer` field), a TOML local date for a `date` field, a TOML date-time for a `datetime` field, either of the two for a date-valued concept, and a TOML local time for a time-valued site. Each example MUST be a valid value of its site and satisfy every constraint the site declares, so `examples = ["PO-12"]` beside `pattern = "^PO-[0-9]{6}$"` is refused with the reason `value_breaks_contract`. `examples` and `choices` MUST NOT both be set on one site, since the options already list every value.
+- A `default_value` MUST satisfy every constraint its field declares, and is refused with the reason `value_breaks_contract` when it does not.
+
+| Declaration | Verdict |
+|---|---|
+| `score = { type = "integer", description = "Score", minimum = 1, maximum = 5 }` | accepted |
+| `ratio = { type = "number", description = "Ratio", exclusive_minimum = 0, maximum = 1 }` | accepted |
+| `score = { type = "text", description = "Score", minimum = 1 }` | refused: `minimum` does not apply to a text-valued field |
+| `score = { type = "integer", description = "Score", minimum = 1.5 }` | refused: a bound on an `integer` field is an integer |
+| `score = { type = "integer", description = "Score", minimum = 5, maximum = 1 }` | refused: the range is empty |
+| `score = { type = "number", description = "Score", minimum = 0, exclusive_minimum = 0 }` | refused: `minimum` and `exclusive_minimum` together |
+| `headline = { type = "text", description = "Headline", min_length = 1, max_length = 120 }` | accepted |
+| `headline = { type = "text", description = "Headline", min_length = 10, max_length = 5 }` | refused: `min_length` exceeds `max_length` |
+| `count = { type = "integer", description = "Count", max_length = 3 }` | refused: `max_length` does not apply to a number-valued field |
+| `po_ref = { type = "text", description = "Reference", pattern = "^PO-[0-9]{6}$" }` | accepted |
+| `po_ref = { type = "text", description = "Reference", pattern = "^PO-[0-9" }` | refused: the pattern does not compile |
+| `tags = { type = "list", item_type = "text", description = "Tags", max_length = 20 }` | refused: a `list` field belongs to no value class |
+| `level = { description = "Level", choices = ["low", "high"], examples = ["low"] }` | refused: an enumeration field belongs to no value class |
+| `code = { type = "text", description = "Code", max_length = 6, examples = ["ABCDEFGH"] }` | refused: the example breaks `max_length` |
+| `size = { type = "integer", description = "Size", maximum = 10, default_value = 12 }` | refused: the default breaks `maximum` |
+| `when = { type = "date", description = "Date", examples = [2026-07-07] }` | accepted |
+
+##### Formats { #formats }
+
+`format` names how a text value is written, from a closed set. Each format is the JSON Schema format of the same name, and a value well-formed in it is one that format accepts:
+
+| `format` | The value is | Defined by |
+|---|---|---|
+| `email` | an email address | the `Mailbox` of [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321#section-4.1.2) |
+| `uri` | an absolute URI, with its scheme | [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986) |
+| `date-time` | a date and a time of day with a UTC offset, written as text | the `date-time` of [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339#section-5.6) |
+| `uuid` | a UUID in its hyphenated form | [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562) |
+| `hostname` | an Internet host name | [RFC 1123](https://www.rfc-editor.org/rfc/rfc1123) |
+| `ipv4` | an IPv4 address in dotted-quad form | [RFC 2673](https://www.rfc-editor.org/rfc/rfc2673#section-3.2) |
+| `ipv6` | an IPv6 address | [RFC 4291](https://www.rfc-editor.org/rfc/rfc4291#section-2.2) |
+
+A format is a constraint, so a malformed email address is an invalid value. JSON Schema treats `format` as an annotation unless a validator is told to assert it; a compliant runtime asserts every format of this table, whatever its schema validator does by default. A field whose value is a point in time SHOULD be typed `datetime` rather than `text` with `format = "date-time"`; the format serves a text field that must keep a timestamp exactly as written. The schema format `time` reaches the form descriptors from the `time` field type and `native.Time`, and is not a value of `format`.
+
+| Declaration | Verdict |
+|---|---|
+| `contact = { type = "text", description = "Contact", format = "email" }` | accepted |
+| `contact = { type = "text", description = "Contact", format = "phone" }` | refused: `phone` is not a format |
+| `site = { type = "integer", description = "Site", format = "uri" }` | refused: `format` does not apply to a number-valued field |
+
+##### Units { #units }
+
+`unit` names what a number counts, so that a consumer can show `4120` as an amount of euros or `12.5` as a percentage without guessing. A unit identifier is one of:
+
+- **A currency**: three uppercase ASCII letters forming an [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) alphabetic code, such as `EUR`, `USD` or `JPY`. A value that is not three uppercase ASCII letters is refused. A validator SHOULD warn about a code its copy of ISO 4217 does not list as current, and MUST NOT refuse it for that alone, since the list changes over time and two validators may hold different copies.
+- **`percent`**: the number is a percentage, `100` being the whole, so `12.5` reads as 12.5 per cent. A fraction from `0` to `1` is not a percentage and carries no unit.
+- **A unit of measure** from this table:
+
+| Quantity | Unit identifiers |
+|---|---|
+| Length | `mm`, `cm`, `m`, `km` |
+| Area | `m2` |
+| Volume | `ml`, `l` |
+| Mass | `g`, `kg`, `t` |
+| Duration | `ms`, `s`, `min`, `h`, `day` |
+| Data size | `byte`, `kB`, `MB`, `GB`, counted in powers of 1000 |
+
+Identifiers are compared exactly, letter case included, and nothing else is a unit identifier. A unit names what the number counts, never how it is displayed: a consumer formats an amount in its reader's locale, and the standard defines no conversion between units.
+
+**Where a unit comes from.** A unit is stated in two places, and they resolve as [intent hints](./intent-hints.md#precedence-and-inheritance) do:
+
+1. **The concept.** A concept whose refinement chain reaches `native.Number` may declare `unit` (see [Concept Blueprint Fields](#concept-blueprint-fields)). A refining concept inherits its base's unit along the chain, the nearer declaration winning.
+2. **The site.** A number-valued field or [input slot](#input-slot-declarations) may declare `unit`, which replaces the unit of its concept for that site.
+
+The **effective unit** of a site is the site's own `unit` when it declares one, and otherwise the unit of the concept that types it. A site typed by a field type (`integer`, `number`) has no concept layer, so its effective unit is its own or none.
+
+```toml
+[concept.Amount]
+description = "An amount of money in euros"
+refines     = "Number"
+unit        = "EUR"
+
+[concept.Invoice.structure]
+total    = { type = "concept", concept_ref = "Amount", description = "The total due", required = true, aggregate = "sum" }
+total_us = { type = "concept", concept_ref = "Amount", description = "The total due in dollars", unit = "USD" }
+```
+
+`total` is counted in euros, from its concept, and `total_us` in dollars, from its own `unit`. A unit is a fixed fact of the method. An amount whose currency the person chooses at each run is not one number with a unit but a structure holding a value and a currency.
+
+| Declaration | Verdict |
+|---|---|
+| `budget = { type = "number", description = "Budget", unit = "EUR" }` | accepted |
+| `share = { type = "number", description = "Share", unit = "percent", maximum = 100 }` | accepted |
+| `budget = { type = "number", description = "Budget", unit = "eur" }` | refused: a currency is three uppercase letters |
+| `weight = { type = "number", description = "Weight", unit = "pounds" }` | refused: `pounds` is not a unit identifier |
+| `name = { type = "text", description = "Name", unit = "m" }` | refused: `unit` does not apply to a text-valued field |
+| `[concept.Amount]` with `refines = "Number"` and `unit = "EUR"` | accepted |
+| `[concept.Address]` with a `structure` and `unit = "EUR"` | refused: the concept is not number-valued |
+
+##### Aggregates { #aggregates }
+
+`aggregate` states that the values of a number-valued field combine across the records that hold it: `sum` when they add up to a meaningful total, such as the amounts of an invoice's lines, and `average` when their mean is meaningful, such as the delivery rates of several suppliers. It is a fact about the data, so an API, an export or a result view may each use it.
+
+A consumer presenting several records of a structure together, such as the items of a list shown as a table, MAY present the sum or the average a field declares, computed over the records that carry a value for it and counted in the field's effective unit. A consumer MUST NOT present a total or an average of a field that declares no `aggregate`: whether numbers add up is the method's to say, never a consumer's guess.
+
+| Declaration | Verdict |
+|---|---|
+| `amount = { type = "number", description = "Amount", unit = "EUR", aggregate = "sum" }` | accepted |
+| `rate = { type = "number", description = "Rate", aggregate = "median" }` | refused: `median` is not an aggregate |
+| `label = { type = "text", description = "Label", aggregate = "sum" }` | refused: `aggregate` does not apply to a text-valued field |
+
+#### Choice Options { #choice-options }
+
+An enumeration field lists its options in `choices`. Each option is written either as a string, which is its value, or as an **option table**, which adds words for the people who read it and how the option reads to them:
+
+```toml
+[concept.ClauseReview.structure]
+heading = { type = "text", description = "The clause heading", required = true }
+verdict = { description = "What to do with the clause", required = true, choices = [
+  { value = "accept",    label = "Accept",    tone = "positive" },
+  { value = "negotiate", label = "Negotiate", tone = "caution", description = "Acceptable once the wording changes" },
+  { value = "refuse",    label = "Refuse",    tone = "negative" },
+] }
+```
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `value` | string | Yes | The option's value: what a payload holds when this option is chosen. |
+| `label` | string | No | The option's name for people, such as `Under watch` for the value `HIGH_RISK`. |
+| `description` | string | No | What choosing the option means. |
+| `tone` | string | No | How the option reads to a person: `positive`, `caution`, `negative` or `neutral`. |
+
+**Only `value` is validated.** `label`, `description` and `tone` are presentation: a payload holds a value, never a label, and nothing about the three words changes which payloads are valid. A consumer that ignores them stays correct, showing the value as written. A string option `"low"` declares exactly what `{ value = "low" }` declares, and the two forms MAY be mixed in one list.
+
+**`tone` names how an option reads, never a colour.** `positive` reads as favourable to the reader, such as an accepted clause or a matching invoice; `caution` as needing attention; `negative` as unfavourable, such as a refusal or a missing document; `neutral` as neither, such as a supplier tier. Each consumer maps a tone to its own palette or icon. An option without a `tone` reads as `neutral`, and a consumer MUST NOT infer a tone from an option's value or label: the words of an option change with its language, and only the method knows that `HIGH_RISK` is bad and that `Strategic` is neither good nor bad.
+
+**Validation rules for choice options:**
+
+- `choices` MUST hold at least one option. An option is a string or an option table.
+- A string option is not refused for its value, since bundles written before option tables could hold any string list: an empty string, or a string option repeating the value of another string option, is accepted, and a validator SHOULD warn about it as `method.choice_option_dubious`, with the reason `empty_value` or `duplicate_value`.
+- An option table MUST carry `value`, a non-empty string, and MAY carry `label` and `description`, each a non-empty string, and `tone`, one of `positive`, `caution`, `negative` and `neutral`. Any other key MUST be rejected.
+- An option table MUST NOT share its value with another option of its list, whether a string or a table, and no two options of one list carry the same `label`. A duplicate SHOULD be reported as `method.contract_fact_invalid` with the reason `duplicate_option`, and any other fault of an option table with the reason `malformed`.
+
+| Declaration | Verdict |
+|---|---|
+| `tier = { description = "Tier", choices = ["strategic", "tactical"] }` | accepted |
+| `tier = { description = "Tier", choices = [{ value = "strategic", label = "Strategic" }, "tactical"] }` | accepted |
+| `tier = { description = "Tier", choices = [{ label = "Strategic" }] }` | refused: an option table carries `value` |
+| `tier = { description = "Tier", choices = [{ value = "strategic", tone = "green" }] }` | refused: `green` is not a tone |
+| `tier = { description = "Tier", choices = [{ value = "strategic", color = "blue" }] }` | refused: `color` is not a key of an option table |
+| `tier = { description = "Tier", choices = ["strategic", "strategic"] }` | accepted, with a `duplicate_value` warning: two string options share a value |
+| `tier = { description = "Tier", choices = ["", "tactical"] }` | accepted, with an `empty_value` warning: a string option is empty |
+| `tier = { description = "Tier", choices = [{ value = "" }] }` | refused: an option table's value is empty |
+| `tier = { description = "Tier", choices = ["strategic", { value = "strategic", label = "Strategic" }] }` | refused: an option table shares its value with another option |
+| `tier = { description = "Tier", choices = [{ value = "a", label = "Same" }, { value = "b", label = "Same" }] }` | refused: two options share a label |
+| `tier = { description = "Tier", choices = [] }` | refused: no option |
 
 ## Native Concepts
 
@@ -257,6 +481,7 @@ Concrete pipe types share these base fields:
 | `description` | string | Yes | Human-readable description of what this pipe does. |
 | `inputs` | table | No | Input declarations. Keys are [input names](#input-names) (plain `snake_case`), values are input slot declarations (see [Input slot declarations](#input-slot-declarations)). |
 | `output` | string | Yes | The output concept reference with optional multiplicity. |
+| `activity` | string | No | What the pipe is doing, in the present tense, for a person watching a run: `"Reading the NDA"`. See [What a Run Shows](#what-a-run-shows). |
 
 **Pipe codes:**
 
@@ -311,12 +536,50 @@ contract     = "legal.Contract"
 instructions = { concept = "Text?", hints = { intent = "prose" } }
 ```
 
+The expanded form also carries what a slot means in this pipe: a description of the slot's use, and, on a slot holding a plain value, the same [contract facts](#contract-facts) and [choice options](#choice-options) a structure field takes:
+
+```toml
+[pipe.review_supplier]
+type        = "PipeLLM"
+description = "Review a supplier against its framework agreement"
+output      = "SupplierReview"
+prompt      = "Review the supplier of @contract, tier $tier, budget $budget. @?notes"
+
+[pipe.review_supplier.inputs]
+contract = { concept = "legal.Contract", description = "The supplier's signed framework agreement" }
+tier     = { concept = "Text", description = "The supplier's tier", choices = [
+  { value = "strategic", label = "Strategic", description = "Hard to replace, reviewed yearly" },
+  { value = "tactical",  label = "Tactical" },
+] }
+budget   = { concept = "Number", description = "Budget for the year", minimum = 0, unit = "EUR" }
+notes    = { concept = "Text?", description = "Anything the reviewer should know", max_length = 2000, hints = { role = "guidance", intent = "prose" } }
+```
+
 Rules for the expanded form:
 
 - `concept` (string) is required and carries exactly the same grammar as the string form — a concept reference with optional multiplicity and optional presence marker. `x = "S"` and `x = { concept = "S" }` are equivalent.
 - `hints` (table) is optional and attaches [intent hints](./intent-hints.md) to the slot.
-- No other keys are defined in this version of the standard. An unknown key in an input slot table MUST be rejected. (The form is deliberately shaped so that future versions can add per-slot authoring fields — such as a slot description — without a second syntax.)
+- `description` (string) is optional and says what the slot is for in this pipe, which the concept's own description cannot say: a concept describes a contract in general, the slot describes *this* contract, the supplier's signed framework agreement. It is allowed on every slot, whatever its concept, and MUST NOT be empty. A consumer presenting the slot shows it in place of the concept's description.
+- The [contract facts](#contract-fact-keys) and `choices` are optional, and allowed only on a slot holding a plain value: a slot whose concept is text-valued, number-valued, date-valued or time-valued, as [Value Classes](#value-classes) defines them. Each key applies to the classes the [key table](#contract-fact-keys) gives it, and follows the validation rules a field's does. `choices` is allowed on a text-valued slot only, and carries [choice options](#choice-options) whose values the slot's text must be one of; on a number-, date- or time-valued slot it MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `inapplicable`. Beside `choices`, a slot MUST NOT set `min_length`, `max_length`, `pattern`, `format` or `examples`, as an enumeration field takes none of them, and one that does is rejected as `method.contract_fact_invalid` with the reason `inapplicable`. `aggregate` is never allowed on a slot.
+- On a slot whose concept belongs to no value class — a structured concept, `native.Document`, `native.Image`, `native.YesNo`, or any other — a contract fact or `choices` MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `not_value_slot`. The fields of a structure carry such facts themselves, and a concept stays the place for a constraint reused across pipes.
+- On a plural slot (`[]` or `[N]`) the contract facts and `choices` apply to each item, as [intent hints](./intent-hints.md#the-intent-vocabulary) do.
+- A slot's facts constrain the value its concept carries: the text of a `Text`, inline or [stored](./native-concepts.md#stored-values), the number of a `Number`, the date of a `Date`. A slot's `unit` replaces the unit of its concept for that slot (see [Units](#units)).
+- No other keys are defined in this version of the standard. An unknown key in an input slot table MUST be rejected.
 - The expanded form applies to `inputs` only. `output` is always a string.
+
+| Declaration | Verdict |
+|---|---|
+| `contract = { concept = "legal.Contract", description = "The signed agreement" }` | accepted |
+| `budget = { concept = "Number", minimum = 0, unit = "EUR" }` | accepted |
+| `names = { concept = "Text[]", max_length = 80 }` | accepted, and each name holds at most 80 characters |
+| `tier = { concept = "Text", choices = ["strategic", "tactical"] }` | accepted |
+| `contract = { concept = "legal.Contract", max_length = 80 }` | refused: a contract fact on a slot holding no plain value |
+| `review = { concept = "SupplierReview", examples = ["x"] }` | refused: a contract fact on a structured concept's slot |
+| `count = { concept = "Number", choices = ["1", "2"] }` | refused: `choices` on a number-valued slot, reason `inapplicable` |
+| `tier = { concept = "Text", choices = ["strategic", "tactical"], max_length = 20 }` | refused: a length beside `choices` |
+| `budget = { concept = "Number", aggregate = "sum" }` | refused: `aggregate` on a slot |
+| `notes = { concept = "Text", description = "" }` | refused: an empty description |
+| `notes = { concept = "Text", placeholder = "Type here" }` | refused: `placeholder` is not a key of an input slot |
 
 **Example:**
 
@@ -363,7 +626,7 @@ A `[pipe.<pipe_code>]` section with no `type` is a `PipeSignature` when it conta
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `description` | string | Yes | Human-readable description of the intended pipe. |
-| `inputs` | table | No | Input declarations, in either [input slot form](#input-slot-declarations) — the string form, or the expanded form with `hints`. |
+| `inputs` | table | No | Input declarations, in either [input slot form](#input-slot-declarations) — the string form, or the expanded form with its `description`, `hints`, contract facts and `choices`. |
 | `output` | string | Yes | Output concept reference. Multiplicity and `?` are supported. |
 | `signature_for` | string | No | Optional hint naming the concrete pipe type expected later, such as `"PipeLLM"`. |
 
@@ -381,7 +644,7 @@ signature_for = "PipeLLM"
 
 ### Inputs Read Through Templates
 
-PipeLLM, PipeImgGen, PipeSearch, PipeJudge and PipeCompose read their inputs through templates, and the validation rules of each operator name the fields that do the reading. For these five operators the input rule runs in both directions: every variable those fields reference MUST correspond to a declared input, apart from the names the operator's own rules exclude, and every declared input MUST be read by at least one of them. A declared input that no such field reads is rejected.
+PipeLLM, PipeImgGen, PipeSearch, PipeJudge and PipeCompose read their inputs through templates, and the validation rules of each operator name the fields that do the reading. For these five operators the input rule runs in both directions: every variable those fields reference MUST correspond to a declared input, apart from the names the operator's own rules exclude, and every declared input MUST be read by at least one of them. A declared input that no such field reads is rejected. On an operator whose output is file-valued, [`output_filename`](#naming-produced-files) is one of those fields.
 
 A template variable is a dotted path whose first segment, its root, names an input, and whose following segments, if any, name fields reached through that input's concept. A variable corresponds to the declared input its root names, and reads that input. The match is made by the root alone and is the same on every operator, a PipeJudge's questions and a PipeCompose construct's `from` paths included, with no per-operator exception:
 
@@ -390,6 +653,104 @@ A template variable is a dotted path whose first segment, its root, names an inp
 - An optional (`?`) input is not exempt. A conditional reference such as `@?note` or `{% if note %}…{% endif %}` reads it.
 
 A variable's value and its concept are what its path reaches through the root's declared concept. Each segment after the root names a field of the concept reached so far, found in that concept's `structure`, or, for a native concept, in its [pinned definition](./native-concepts.md). An operator that handles a value according to its concept MUST handle a variable according to the concept its path reaches, never the root's concept: PipeLLM's attachment of images and documents to the model call, PipeImgGen's injection of reference images, and PipeJudge's presentation of images and documents with its evidence apply to the reached concept, whether the path reaches a single value or a list. With `page = "Page"`, `@page.page_view` reaches the `page_view` field of the pinned `Page` definition, an `Image`, so PipeLLM attaches it as an image, PipeImgGen injects it as a reference image, and a PipeJudge's `prompt` presents it as an image.
+
+### What a Run Shows
+
+```toml
+[pipe.review_nda]
+type        = "PipeSequence"
+description = "Review an NDA clause by clause against the company playbook"
+activity    = "Reviewing the NDA"
+inputs      = { nda = "legal.Nda", playbook = "legal.Playbook" }
+output      = "legal.NdaReview"
+steps = [
+    { pipe = "read_nda", result = "pages" },
+    { pipe = "judge_clauses", result = "reviews" },
+    { pipe = "assemble_review", result = "review" },
+]
+
+[pipe.read_nda]
+type        = "PipeExtract"
+description = "Turn the NDA's PDF into clean text, page by page"
+activity    = "Reading the NDA"
+inputs      = { nda = "legal.Nda" }
+output      = "Page[]"
+```
+
+A person following a run sees its steps. A pipe's `description` is written for the people who build methods; its optional `activity` is written for the person waiting on a run, in the present tense, saying what the step is doing: `Reading the NDA`, `Checking each clause against your playbook`. A consumer presenting a running step shows its `activity`, and its `description` when it has none.
+
+**Validation rules for `activity`:**
+
+- `activity` MAY be set on any concrete pipe. A [contract-only signature](#contract-only-pipe-signatures) does not carry it: the pipe that implements the signature does.
+- `activity` MUST be a non-empty string holding no line break. It is plain text, not a template: `$`, `@` and `{{` mean nothing in it. It SHOULD be a short phrase in the present tense, with no final full stop.
+
+**Which steps a run shows.** Some pipes do work a person is waiting for, and others only move data from one shape to another. The pipe type decides which, by this table:
+
+| Pipe | In a view of a run |
+|---|---|
+| PipeLLM, PipeStructure, PipeImgGen, PipeExtract, PipeSearch, PipeJudge | **A step.** Each calls a model, reads a file, extracts or searches. |
+| PipeFunc whose output is [file-valued](#naming-produced-files) | **A step.** It produces a file. |
+| PipeFunc whose output is not file-valued | **Plumbing.** |
+| PipeCompose | **Plumbing.** It only reshapes data already in working memory. |
+| A [binding step](#binding-steps) of a sequence | **Plumbing.** |
+| PipeSequence, PipeParallel | **A group.** It shows the steps it runs, and its `activity`, when it has one, may title them. |
+| PipeBatch | **A group.** It shows its branch pipe once, with how many items are done, and its `activity`, when it has one, words the whole. |
+| PipeCondition | **A group.** It shows the outcome it took, by the outcome's [label](#outcome-labels) when it has one, then what that outcome runs. |
+
+A consumer presenting a run SHOULD NOT present a plumbing step. The table is the whole rule: an `activity` on a plumbing pipe does not make it shown, and a validator MAY warn that such an `activity` is never displayed. This version of the standard has no way for one pipe to override its type's row. The table is presentation, and it never changes how a pipe runs, what a run produces or any verdict.
+
+| Declaration | Verdict |
+|---|---|
+| `activity = "Reading the NDA"` on a PipeExtract | accepted |
+| `activity = "Assembling the review"` on a PipeCompose | accepted, and never displayed; a validator may warn |
+| `activity = ""` | refused: an empty activity |
+| `activity = "Reading\nthe NDA"` | refused: an activity holds no line break |
+| `activity = 3` | refused: an activity is a string |
+| `activity` on a typeless contract-only signature | refused: a signature carries no `activity` |
+
+### Naming Produced Files
+
+```toml
+[pipe.write_review_pdf]
+type            = "PipeFunc"
+description     = "Render the NDA review as a PDF"
+inputs          = { review = "legal.NdaReview", counterparty = "Text" }
+output          = "Document"
+function_name   = "funcs.report.render_pdf"
+output_filename = "{{ counterparty }} - NDA review"
+```
+
+A pipe that writes a file may name it for the person who downloads it. With a `counterparty` of `Acme Corp`, the document this pipe produces is named `Acme Corp - NDA review.pdf`, where it would otherwise carry the name the runtime generates.
+
+A pipe's output is **file-valued** when its concept is `native.Image` or `native.Document`, or a concept whose refinement chain reaches one of them, single or plural.
+
+**Validation rules for `output_filename`:**
+
+- `output_filename` MAY be set on an operator whose output is file-valued. On any other pipe, a controller included, since a controller writes no file of its own, it MUST be rejected, and SHOULD be reported as `method.schema_violation`.
+- It is a Jinja2 template, and MUST parse, or it is rejected as `method.template_invalid`. The `$` and `@` shorthands are not expanded in it, so a file name may hold an `@` or a `$` as itself.
+- Each variable it reads MUST correspond to a declared input of the pipe, matched by its root as [Inputs Read Through Templates](#inputs-read-through-templates) defines, or it is rejected as `method.input_undeclared`. On an operator whose declared inputs must each be read, `output_filename` is one of the fields that read them, so an input that only names the file is not an unused input.
+- A reference to an optional input (`?`) MUST be guarded, with a `{% if %}` block or an inline conditional such as `{{ counterparty.text if counterparty else "review" }}`, since the `@?` shorthand is not expanded here (see [Guarding Templates](../language/optionality.md#guarding-templates)). An unguarded reference MUST be rejected, and SHOULD be reported as `method.optional_unhandled` with the site `template`.
+
+**Naming the file.** When the pipe produces its output, the runtime renders `output_filename` with the pipe's inputs and builds the name from it:
+
+1. The rendered text is normalized to NFC, each line break or other run of white space becomes a single space, each `/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, `|` and control character becomes `-`, and white space and dots are trimmed from both ends.
+2. When the result does not end with the extension of the name the runtime would have given the file, compared ignoring letter case, that extension is appended, so `Acme Corp - NDA review` names a PDF `Acme Corp - NDA review.pdf`.
+3. When the whole name would be longer than 255 bytes in UTF-8, counting the extension and any ` (n)` suffix step 5 adds, the part before the suffix and the extension is shortened, at a character boundary, until the whole name, suffix and extension included, fits.
+4. When rendering fails, as it does on an error in the template, or when nothing is left before the extension, the file keeps the name the runtime would have given it, and the runtime SHOULD record a warning. Naming a file never fails a run.
+5. A plural output renders the template once, so its items would share one name: the second and later items take ` (2)`, ` (3)` and so on before the extension, in item order. A runtime MAY tell apart in the same way two files of one run that other pipes named alike.
+
+The name becomes the `filename` of each `Image` or `Document` the pipe produces, so it travels with the value wherever the value goes. It is what a download is called, and it never decides where or how a runtime stores the file.
+
+| Declaration | Verdict |
+|---|---|
+| `output_filename = "{{ counterparty }} - NDA review"` on a PipeFunc with a `Document` output | accepted |
+| `output_filename = "cover-{{ topic }}"` on a PipeImgGen whose prompt reads `topic` | accepted |
+| `output_filename = "report.pdf"` on a PipeLLM with a `Text` output | refused: the output is not file-valued |
+| `output_filename = "{{ client }}.pdf"` on a PipeFunc that declares no `client` input | refused: the template reads an undeclared input |
+| `output_filename = "{{ counterparty"` | refused: the template does not parse |
+| `output_filename = "{{ client }} - review"` with `client = "Text?"` | refused: an optional input read without a guard |
+| `output_filename = "{% if client %}{{ client }} - {% endif %}review"` with `client = "Text?"` | accepted |
+| `output_filename` on a PipeSequence with a `Document` output | refused: a controller writes no file |
 
 ## Operator: PipeLLM
 
@@ -418,7 +779,7 @@ Generates output by invoking a large language model with a prompt.
 **Validation rules:**
 
 - Every variable referenced in `prompt` and `system_prompt` MUST correspond to a declared input (by root name). Internal variables starting with `_` and the special names `preliminary_text` and `place_holder` are excluded from this check.
-- Every declared input MUST be referenced by at least one variable in `prompt` or `system_prompt`. Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
+- Every declared input MUST be referenced by at least one variable in `prompt` or `system_prompt`, or in [`output_filename`](#naming-produced-files) when the output is file-valued. Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
 
 **Example:**
 
@@ -739,7 +1100,7 @@ Generates images using an image generation model. The pipe carries a required `p
 **Validation rules:**
 
 - Every variable referenced in `prompt` or `negative_prompt` MUST correspond to a declared input.
-- Every declared input MUST be referenced by at least one variable in `prompt` or `negative_prompt`. Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
+- Every declared input MUST be referenced by at least one variable in `prompt`, `negative_prompt` or [`output_filename`](#naming-produced-files). Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
 - `output` MUST resolve to an `Image`-compatible concept.
 - Any variable referenced as a reference image in the `prompt` or `negative_prompt` MUST reach, through its path, an `Image`-compatible concept (single or list).
 
@@ -1196,7 +1557,7 @@ The `templating_style` field controls how template output is formatted, particul
 **Validation rules (template mode):**
 
 - Every variable referenced in the template MUST correspond to a declared input.
-- Every declared input MUST be referenced by at least one variable in the template. Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
+- Every declared input MUST be referenced by at least one variable in the template, or in [`output_filename`](#naming-produced-files) when the output is file-valued. Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
 - `output` MUST NOT use multiplicity brackets (`[]` or `[N]`).
 
 ### Construct Mode
@@ -1222,7 +1583,7 @@ The `construct` table defines how each field of the output concept is composed. 
 **Validation rules (construct mode):**
 
 - The root variable of every `from` path and every template variable MUST correspond to a declared input.
-- Every declared input MUST be referenced by at least one `from` path or by at least one variable in a field template, nested constructs included. Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
+- Every declared input MUST be referenced by at least one `from` path or by at least one variable in a field template, nested constructs included, or in [`output_filename`](#naming-produced-files) when the output is file-valued. Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
 - `from` and `template` are mutually exclusive within a single field definition.
 
 **Example — construct mode:**
@@ -1498,8 +1859,8 @@ Routes execution to different pipes based on an evaluated condition.
 | `output` | string | Yes | — |
 | `expression_template` | string | Conditional | A Jinja2 template that evaluates to a string matching an outcome key. Exactly one of `expression_template` or `expression` MUST be provided. |
 | `expression` | string | Conditional | A static expression string. Exactly one of `expression_template` or `expression` MUST be provided. |
-| `outcomes` | table | Yes | Maps outcome strings to pipe references. MUST have at least one entry. |
-| `default_outcome` | string | Yes | The pipe reference (or special outcome) to use when no outcome key matches. |
+| `outcomes` | table | Yes | Maps outcome strings to pipe references, each written as a string or as an [outcome table](#outcome-labels). MUST have at least one entry. |
+| `default_outcome` | string or table | Yes | The pipe reference (or special outcome) to use when no outcome key matches, written as a string or as an [outcome table](#outcome-labels). |
 | `add_alias_from_expression_to` | string | No | If set, stores the evaluated expression value in working memory under this name. |
 
 **Special outcomes:**
@@ -1527,6 +1888,49 @@ technical = "process_technical"
 business  = "process_business"
 legal     = "process_legal"
 ```
+
+### Outcome Labels
+
+An outcome is a code, and a person following a run reads it better in words. An outcome may be written as an **outcome table**, which carries its pipe reference beside the same words a [choice option](#choice-options) carries:
+
+```toml
+[pipe.route_by_risk]
+type                = "PipeCondition"
+description         = "Route a contract by the risk its first reading found"
+inputs              = { triage = "legal.Triage" }
+output              = "legal.Review"
+expression_template = "{{ triage.risk }}"
+default_outcome     = { pipe = "standard_check", label = "Standard check" }
+
+[pipe.route_by_risk.outcomes]
+high = { pipe = "detailed_check", label = "Detailed check", description = "A lawyer-grade review of every clause", tone = "caution" }
+low  = "standard_check"
+```
+
+A run of `route_by_risk` that takes the `high` outcome reads "Detailed check" rather than `high` or `detailed_check`.
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `pipe` | string | Yes | The pipe reference, or the special outcome `"fail"` or `"continue"`, exactly as the string form writes it. |
+| `label` | string | No | The outcome's name for people. |
+| `description` | string | No | What taking the outcome means. |
+| `tone` | string | No | How the outcome reads to a person: `positive`, `caution`, `negative` or `neutral`, as a [choice option's](#choice-options) tone reads. |
+
+An outcome table declares exactly what its `pipe` string declares, and the words beside it are presentation: they change neither which outcome matches nor what it runs. `"detailed_check"` and `{ pipe = "detailed_check" }` are the same outcome. The table is allowed as an `outcomes` value and as `default_outcome`, the outcome that runs when no key matches.
+
+**Validation rules for outcome tables:**
+
+- An outcome table MUST carry `pipe`, a pipe reference or special outcome valid where the string form is. It MAY carry `label` and `description`, each a non-empty string, and `tone`, one of the four tones. Any other key MUST be rejected, and SHOULD be reported as `method.schema_violation`.
+- No two outcomes of one PipeCondition, its `default_outcome` included, carry the same `label`.
+
+| Declaration | Verdict |
+|---|---|
+| `high = { pipe = "detailed_check", label = "Detailed check" }` | accepted |
+| `default_outcome = { pipe = "continue", label = "No check needed" }` | accepted |
+| `high = { label = "Detailed check" }` | refused: an outcome table carries `pipe` |
+| `high = { pipe = "detailed_check", tone = "red" }` | refused: `red` is not a tone |
+| `high = { pipe = "detailed_check", icon = "warning" }` | refused: `icon` is not a key of an outcome table |
+| two outcomes both labelled `"Check"` | refused: two outcomes share a label |
 
 ## Controller: PipeBatch
 
@@ -1578,8 +1982,8 @@ Pipe references appear in:
 
 - `steps[].pipe` (PipeSequence)
 - `branches[].pipe` (PipeParallel)
-- `outcomes` values (PipeCondition)
-- `default_outcome` (PipeCondition)
+- `outcomes` values (PipeCondition), or the `pipe` of an [outcome table](#outcome-labels)
+- `default_outcome` (PipeCondition), or the `pipe` of its outcome table
 - `branch_pipe_code` (PipeBatch)
 
 Pipe *definitions* (the `[pipe.<pipe_code>]` table keys) are always bare `snake_case` names. Namespacing applies only to pipe *references*.
