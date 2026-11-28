@@ -1,5 +1,17 @@
 # Changelog
 
+## [v9.2.1] - 2026-11-28
+
+**MTHDS standard 9.2.1 · MTHDS Protocol 2.0.1**
+
+### Changed
+
+- **Documentation versions served on mthds.ai**: this release stops serving `9.1.3`, so links into that version no longer resolve and should point at `/latest/`. The site serves `9.2.1`, which `/latest/` also serves, and `9.2.0`, and keeps both numbered directories out of search indexes, so that only `/latest/` is indexed.
+
+### Fixed
+
+- **The published MTHDS JSON Schema accepts the 9.2.0 keys**: `mthds_schema.json`, served at `https://mthds.ai/mthds_schema.json`, is regenerated from pipelex v0.122.0, the runtime that implements MTHDS 9.2.0, where 9.2.0 shipped the copy generated from pipelex v0.110.0. An editor or validator reading it now accepts a field's contract facts (`minimum`, `maximum`, `exclusive_minimum`, `exclusive_maximum`, `min_length`, `max_length`, `pattern`, `format`, `unit`, `aggregate`, `examples`) and those an input slot may state, which are the same without `aggregate`, a `Number` concept's `unit`, an input slot's `description` and `choices`, choice options written as `{ value, label, description, tone }` tables, a pipe's `activity` and `output_filename`, and `PipeCondition` outcomes written as `{ pipe, label, description, tone }` tables, every bundle example in the documentation included.
+
 ## [v9.2.0] - 2026-11-28
 
 **MTHDS standard 9.2.0 · MTHDS Protocol 2.0.1**
