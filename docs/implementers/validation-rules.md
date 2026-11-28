@@ -38,6 +38,7 @@ After parsing TOML into a dictionary, validate the bundle structure:
 6. Pipe codes MUST be `snake_case` (`[a-z][a-z0-9_]*`).
 7. Input names MUST be plain `snake_case` identifiers (`[a-z][a-z0-9_]*`), never dotted. Any other input name MUST be rejected, and the refusal SHOULD be reported as `method.identifier_invalid`.
 8. `refines` and `structure` MUST NOT both be set on the same concept.
+9. A concept's `unit`, if present, MUST be a [unit identifier](../spec/mthds-format.md#units), and the concept MUST refine `Number`, directly or through its chain. A fault is reported as `method.contract_fact_invalid`.
 
 ## Stage 3: Concept Field Validation
 
@@ -57,9 +58,8 @@ For each field in a concept's `structure`:
 12. Each [contract fact](../spec/mthds-format.md#contract-facts) MUST apply to the field's value class — bounds, `unit` and `aggregate` to a number-valued field, lengths, `pattern` and `format` to a text-valued field, `examples` to a text-, number-, date- or time-valued field — and a field of no value class, such as a `list`, `dict`, `boolean` or enumeration field, carries none.
 13. Numeric bounds MUST be finite numbers, integers on an `integer` field; `minimum` and `exclusive_minimum` MUST NOT both be set, nor `maximum` and `exclusive_maximum`; the range MUST hold at least one value. `min_length` and `max_length` MUST be integers of at least 0, `min_length` not above `max_length`, and lengths count Unicode code points. `pattern` MUST compile as an ECMA-262 regular expression. `format` MUST be one of the [formats](../spec/mthds-format.md#formats), `unit` a [unit identifier](../spec/mthds-format.md#units), and `aggregate` `sum` or `average`.
 14. Every example, and a `default_value`, MUST satisfy the field's type and constraints. `examples` MUST NOT be set beside `choices`.
-15. On a concept, `unit` MUST be a unit identifier and the concept MUST refine `Number`, directly or through its chain.
 
-Rules 11 to 15 are reported as `method.contract_fact_invalid`.
+Rules 11 to 14 are reported as `method.contract_fact_invalid`.
 
 ## Stage 4: Pipe Type-Specific Validation
 
@@ -168,7 +168,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 
 - `activity`, if present, MUST be a non-empty string with no line break, and a contract-only signature MUST NOT carry it (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)).
 - `output_filename`, if present, MUST sit on an operator whose output is `Image` or `Document`, or refines one of them, MUST parse as a Jinja2 template, and MUST read only declared inputs. It counts among the fields that read a pipe's inputs (see [Naming Produced Files](../spec/mthds-format.md#naming-produced-files)).
-- An expanded input slot MAY carry `description`, a non-empty string, on any slot. Contract facts and `choices` MAY sit only on a slot whose concept is text-, number-, date- or time-valued, under the rules of Stage 3, and never `aggregate`; beside `choices`, a slot sets none of `min_length`, `max_length`, `pattern`, `format` and `examples`, reported with the reason `inapplicable`; on any other slot they are rejected as `method.contract_fact_invalid` (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations)).
+- An expanded input slot MAY carry `description`, a non-empty string, on any slot. Contract facts MAY sit only on a slot whose concept is text-, number-, date- or time-valued, under the rules of Stage 3, and never `aggregate`; on a slot of no value class they are rejected as `method.contract_fact_invalid` with the reason `not_value_slot`. `choices` MAY sit only on a text-valued slot: on a number-, date- or time-valued slot it is rejected with the reason `inapplicable`, and on a slot of no value class with the reason `not_value_slot`. Beside `choices`, a slot sets none of `min_length`, `max_length`, `pattern`, `format` and `examples`, reported with the reason `inapplicable` (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations)).
 
 **PipeBatch:**
 
