@@ -70,7 +70,7 @@ A normalized library crate is an object with the following members. The same log
 
 Normalization transforms an authored, multi-bundle library into the closed, canonical, explicit form. A compliant producer MUST apply every step below; a consumer MAY rely on every step having been applied.
 
-Normalization is defined **only over a valid library** — a library that has passed validation (structural, reference, and visibility checks per [Namespace Resolution Rules](./namespace-resolution.md#validation-rule-summary)). Producing a normalized crate from an invalid library is undefined. Because the crate is emitted only downstream of a passing validation, **the artifact carries the validation verdict implicitly**: possessing a normalized crate is evidence the library was valid at the time it was produced.
+Normalization is defined **only over a valid library** — a library that has passed validation (structural, reference, and visibility checks, gathered in [Validation Rules](../implementers/validation-rules.md)). Producing a normalized crate from an invalid library is undefined. Because the crate is emitted only downstream of a passing validation, **the artifact carries the validation verdict implicitly**: possessing a normalized crate is evidence the library was valid at the time it was produced.
 
 ### 1. Merge
 
