@@ -6,7 +6,7 @@
 
 ### Changed
 
-- **The published MTHDS JSON Schema accepts `template_role` on a PipeDocGen step**: `mthds_schema.json`, served at `https://mthds.ai/mthds_schema.json`, is regenerated from pipelex, whose PipeDocGen step gains the optional string `template_role`, a role such as `letterhead` that whoever runs the method binds an office template to for the run. An editor or validator reading the schema now accepts a PipeDocGen step declaring it. The standard does not define PipeDocGen, so this changes no rule of the standard.
+- **The published MTHDS JSON Schema accepts `template_role` on a PipeDocGen step**: `mthds_schema.json`, served at `https://mthds.ai/mthds_schema.json`, is regenerated from pipelex v0.123.0, whose PipeDocGen step gains the optional string `template_role`, a role such as `letterhead` that whoever runs the method binds an office template to for the run. An editor or validator reading the schema now accepts a PipeDocGen step declaring it. The standard does not define PipeDocGen, so this changes no rule of the standard.
 
 ## [v9.2.1] - 2026-11-28
 
