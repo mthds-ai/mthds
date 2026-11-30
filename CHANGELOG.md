@@ -1,11 +1,12 @@
 # Changelog
 
-## [Unreleased]
+## [v9.2.2] - 2026-11-30
 
-**Next release: v9.2.2 · MTHDS standard 9.2.2 · MTHDS Protocol 2.0.1**
+**MTHDS standard 9.2.2 · MTHDS Protocol 2.0.1**
 
 ### Changed
 
+- **Documentation versions served on mthds.ai**: this release stops serving `9.2.0`, so links into that version no longer resolve and should point at `/latest/`. The site serves `9.2.2`, which `/latest/` also serves, and `9.2.1`, and keeps both numbered directories out of search indexes, so that only `/latest/` is indexed.
 - **The published MTHDS JSON Schema accepts `template_role` on a PipeDocGen step**: `mthds_schema.json`, served at `https://mthds.ai/mthds_schema.json`, is regenerated from pipelex v0.123.0, whose PipeDocGen step gains the optional string `template_role`, a role such as `letterhead` that whoever runs the method binds an office template to for the run. An editor or validator reading the schema now accepts a PipeDocGen step declaring it. The standard does not define PipeDocGen, so this changes no rule of the standard.
 
 ## [v9.2.1] - 2026-11-28
