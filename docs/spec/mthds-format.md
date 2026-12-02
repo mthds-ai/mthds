@@ -1656,7 +1656,7 @@ When the `model` field is a table instead of a string, it defines inline model s
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `model` | string | Yes | The model handle. |
-| `voice` | string | No | The voice that speaks. The pipe's own `voice`, when set, overrides it. |
+| `voice` | string | No | The voice that speaks, a non-empty string as the pipe's `voice` is. The pipe's own `voice`, when set, overrides it. |
 | `speed` | number | No | The pace of speech, as the pipe's `speed`, from `0.5` to `2`. The pipe's own `speed`, when set, overrides it. |
 | `description` | string | No | Human-readable description of this model configuration. |
 

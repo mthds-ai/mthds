@@ -313,7 +313,7 @@ Examples travel with the method wherever it goes, so they hold synthetic data, n
 | an example whose `counterparty` is the bare string `"Acme Corp"` | refused: an example's values are stuffs |
 | an example whose `nda` stuff has `"concept": "native.Text"` | refused: the concept is neither the input's nor one refining it |
 | an example whose `nda` content has `"url": "missing.pdf"`, no such file | refused: the reference names no file of the tree |
-| an example whose structured input has a text field named `url` holding `site/index.html`, no such file | accepted: a `url` outside an image or a document is content |
+| an example whose structured input has a text field named `url` holding `site/index.html`, no such file | accepted: a `url` outside an image, a document or an audio is content |
 
 ## The `[dependencies]` Section
 
