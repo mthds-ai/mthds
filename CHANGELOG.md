@@ -1,5 +1,28 @@
 # Changelog
 
+## [Unreleased]
+
+**Next release: v9.3.0 · MTHDS standard 9.3.0 · MTHDS Protocol 2.1.0**
+
+### Added
+
+- **Audio natives** (`spec/native-concepts.md`, `spec/mthds-format.md`, `language/concepts.md`): the pinned native set, re-pinned at 9.3.0, gains `Audio`, a recording or generated speech carried as a file with an optional `duration_seconds` and `source_text`, `Transcript`, the whole text of a recording beside its `segments`, always present, with an optional `language` and `duration_seconds`, and `TranscriptSegment`, the words of a segment with an optional `speaker`, `start_seconds` and `end_seconds`. A producer fills only what its model gives and never invents the rest, and `Audio` is its own native, accepted neither where a `Document` is expected nor the reverse. A crate referencing none of them keeps its fingerprint.
+- **Generated speech is marked by `source_text`** (`spec/native-concepts.md`): a producer that synthesizes speech sets the `Audio`'s `source_text` to the text it spoke, and sets it on no other audio, so a reader presenting an `Audio` that carries it tells its listener that the voice is generated; its absence states nothing.
+- **`PipeTranscribe`** (`spec/mthds-format.md`, `language/pipes-operators.md`, `implementers/validation-rules.md`): an operator that turns one `Audio` into a `Transcript` or a `Text`, with `model`, `language`, `vocabulary` and `speakers`. `speakers = true` is refused beside a `Text` output, and, wherever the implementation knows the model, on a model that cannot tell speakers apart, as is a `vocabulary` the model cannot take; a recording the model cannot read, or too long for it, is refused before the model is called.
+- **`PipeSpeechGen`** (`spec/mthds-format.md`, `language/pipes-operators.md`, `implementers/validation-rules.md`): an operator that speaks a `text` template over its inputs and produces an `Audio`, with `model`, `voice`, `speed` (from `0.5` to `2`) and `output_format` (`mp3`, `wav` or `ogg_opus`). A voice the model does not have is refused wherever the implementation holds the model's voices, a text too long for the model is refused before the model is called, and a call that fails after it was sent is reported as `provider.outcome_unknown` rather than repeated.
+- **Inline `TranscriptionSetting` and `SpeechGenSetting`** (`spec/mthds-format.md`, `language/model-references.md`): the `model` field of the two operators takes an inline table, `model` and `description` for transcription, and `model`, `voice`, `speed` and `description` for speech, the pipe's own `voice` and `speed` overriding the table's.
+- **The `audio` field kind** (`spec/input-form-descriptor.md`): an `Audio`, or a concept refining it, is `kind: "audio"` on the input-form and output-form descriptors, and a `Transcript` or `TranscriptSegment` is an `object`.
+- **The `transcription` and `speech_gen` model categories** (`spec/protocol.md`, `spec/openapi/mthds-protocol.openapi.yaml`): a deck entry's `type` and the `?type=` filter of `GET /models` accept the two categories, serving `TranscriptionSetting` and `SpeechGenSetting`.
+
+### Changed
+
+- **A model does not listen to audio through a template** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `language/pipes-operators.md`): a template variable of PipeLLM, PipeImgGen, PipeSearch, PipeJudge or PipeSpeechGen whose path reaches an `Audio` is refused, reported as `method.input_concept_mismatch` with a pointer to PipeTranscribe, whose transcript those operators read instead.
+- **`output_filename` names audio files** (`spec/mthds-format.md`, `spec/manifest-format.md`): an `Audio` output is file-valued like an `Image` or a `Document`, so an operator producing one may carry `output_filename`, and the `url` of an `Audio` in a manifest's example inputs may name a file of the method's tree.
+- **The input-form field kind union gains `audio` (Breaking)** (`spec/input-form-descriptor.md`, `spec/output-form-descriptor.md`): a consumer that reads `kind` as a closed list must accept `audio`. Every authored document stays valid and keeps its meaning, so the release stays a minor one.
+- **The model categories gain `transcription` and `speech_gen` (Breaking)** (`spec/protocol.md`): the protocol moves to 2.1.0. A client written to the reader rule keeps working, and one that rejected an unknown category must accept the two new ones.
+- **`pipe.prompt_empty` reports an empty speech text (Breaking)** (`spec/openapi/mthds-error-registry.yaml`, `spec/mthds-format.md`): its `part` parameter gains `speech_text`, which a PipeSpeechGen whose `text` renders empty reports, so a client that reads `part` as a closed list must accept it.
+- **The bundled schema `mthds_schema.json` does not describe this release's additions yet** (`mthds_schema.json`): the copy published at `https://mthds.ai/mthds_schema.json` rejects `PipeTranscribe`, `PipeSpeechGen` and their inline settings until it is refreshed from a release of the reference implementation that implements them.
+
 ## [v9.2.2] - 2026-11-30
 
 **MTHDS standard 9.2.2 · MTHDS Protocol 2.0.1**

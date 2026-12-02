@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: MTHDS Protocol
-  version: 2.0.1
+  version: 2.1.0
   summary: The minimal HTTP contract every MTHDS runner implements.
   description: >
     Five required routes, two optional blob routes for a runner that keeps a blob
@@ -168,7 +168,7 @@ paths:
           required: false
           schema:
             type: string
-            enum: [llm, extract, img_gen, search, judgment]
+            enum: [llm, extract, img_gen, search, judgment, transcription, speech_gen]
           description: >
             Filter the deck by model category. A value outside the enum is a 422: a
             runner MUST NOT accept a category the protocol does not define, so a
@@ -655,7 +655,7 @@ components:
               name: { type: string }
               type:
                 type: string
-                enum: [llm, extract, img_gen, search, judgment]
+                enum: [llm, extract, img_gen, search, judgment, transcription, speech_gen]
                 description: >
                   The model's category: the inline settings family of the language
                   that the model serves, and so the pipes that can name it, as the

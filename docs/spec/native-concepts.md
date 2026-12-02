@@ -6,13 +6,13 @@ description: "Normative, version-pinned definitions of the MTHDS native concepts
 
 Native concepts are the built-in vocabulary of the MTHDS standard: always available in every bundle, never declared by authors. This page pins their **normative definitions** — the exact blueprint form of each native concept, expressed in the same structure language authors use for their own concepts (see [Concept Structure Fields](./mthds-format.md#concept-structure-fields)).
 
-These definitions are **pinned per MTHDS standard version**. The set below was pinned at MTHDS `9.0.0`, and is normative for every standard version from `9.0.0` until a later version pins a new one: an implementation of standard version `V` materializes the pinned set of the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). Any change to a definition — a field added, a type changed, a description reworded — is a change to the standard, [bumps the standard version](./versioning.md#what-bumps-the-standard-version), and re-pins the set at that version. An implementation MUST NOT derive these definitions from its own runtime types (reflection over internal classes makes one implementation's quirks the de-facto standard); it materializes them by **lookup into this pinned set**.
+These definitions are **pinned per MTHDS standard version**. The set below was pinned at MTHDS `9.3.0`, and is normative for every standard version from `9.3.0` until a later version pins a new one: an implementation of standard version `V` materializes the pinned set of the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). Any change to a definition — a field added, a type changed, a description reworded — is a change to the standard, [bumps the standard version](./versioning.md#what-bumps-the-standard-version), and re-pins the set at that version. An implementation MUST NOT derive these definitions from its own runtime types (reflection over internal classes makes one implementation's quirks the de-facto standard); it materializes them by **lookup into this pinned set**.
 
 Three consequences follow:
 
 - **Crate materialization is a copy, not a computation.** When a [library crate](./library-crate.md) expands native concepts ([normalization step 4](./library-crate.md#4-expand-native-concepts)), each referenced native is materialized into `concepts` as the `native.<Code>` concept object equivalent to its definition below. The crate's `mthds_version` records which pinned set was used.
 - **Fingerprints byte-agree across implementations.** Because the materialized form derives from this page rather than from any implementation's internals, two independent implementations normalizing the same library produce the same materialized natives — and therefore the same [fingerprint](./library-crate.md#fingerprint). Every part of a definition participates in the hash, including field `description` strings.
-- **Some definitions reference other definitions.** `native.TextAndImages` references `native.Text` and `native.Image`; `native.Page` references `native.TextAndImages` and `native.Image`; `native.SearchResult` references `native.Document`. Every other definition in the pinned set is a leaf, and the graph is acyclic, so materializing a native into a crate pulls in at most two further hops and always terminates. A crate MUST carry that whole transitive closure — materializing `native.Page` without `native.TextAndImages`, `native.Image`, and `native.Text` produces a crate that is not closed ([normalization step 4](./library-crate.md#4-expand-native-concepts)).
+- **Some definitions reference other definitions.** `native.TextAndImages` references `native.Text` and `native.Image`; `native.Page` references `native.TextAndImages` and `native.Image`; `native.SearchResult` references `native.Document`; `native.Transcript` references `native.TranscriptSegment`. Every other definition in the pinned set is a leaf, and the graph is acyclic, so materializing a native into a crate pulls in at most two further hops and always terminates. A crate MUST carry that whole transitive closure — materializing `native.Page` without `native.TextAndImages`, `native.Image`, and `native.Text` produces a crate that is not closed ([normalization step 4](./library-crate.md#4-expand-native-concepts)).
 
 ## Reading the Definitions
 
@@ -22,7 +22,7 @@ Three natives are **structureless by design**: their shape is intentionally open
 
 One reserved marker: `value_type = "Any"` on a `dict` field declares the value type **unspecified** — the values are arbitrary; a consumer surfaces this as declared imprecision (e.g. `dict[str, Any]` with a caveat), never as a guessed value shape.
 
-## The Pinned Set — Pinned at MTHDS 9.0.0
+## The Pinned Set — Pinned at MTHDS 9.3.0
 
 ### native.Dynamic
 
@@ -86,6 +86,58 @@ filename = { type = "text", description = "The original filename of the document
 title = { type = "text", description = "The title of the document or source" }
 snippet = { type = "text", description = "A text snippet or excerpt from the document" }
 ```
+
+### native.Audio
+
+```toml
+[concept.Audio]
+description = "An audio recording"
+
+[concept.Audio.structure]
+url = { type = "text", required = true, description = "The audio file URL: a storage URI, an HTTP(S) URL, or a base64 data URL" }
+public_url = { type = "text", description = "The public HTTPS URL of the audio file" }
+mime_type = { type = "text", description = "The MIME type of the audio file" }
+filename = { type = "text", description = "The original filename of the audio file" }
+title = { type = "text", description = "The title of the recording" }
+duration_seconds = { type = "number", description = "The length of the recording, in seconds" }
+source_text = { type = "text", description = "The text that was spoken to generate the audio, present only on generated speech" }
+```
+
+An `Audio` is a file, like an `Image` or a `Document`, and is its own native: it refines neither of them and neither refines it, so an `Audio` is never accepted where a `Document` is expected, nor a `Document` where an `Audio` is. `duration_seconds` is optional, and a producer that does not know the length leaves it absent.
+
+**Generated speech.** `source_text` is what tells a reader that the audio is generated speech. A producer that synthesizes speech from a text, as a [`PipeSpeechGen`](./mthds-format.md#operator-pipespeechgen) does, MUST set `source_text` to the plain text the model was given to speak, and a producer MUST NOT set it on any other audio: a recording carries none, and a transcript of a recording is never its `source_text`. The member travels with the value, so a copy of a generated `Audio`, or the same audio converted to another file format, keeps it. A reader presenting an `Audio` that carries `source_text` SHOULD tell its listener that the voice is generated, on every surface that plays or offers the file. The absence of `source_text` states nothing: it says that no producer marked the audio as generated, not that it was recorded, since an audio file received from outside a method may hold generated speech that nobody marked.
+{ #generated-speech }
+
+### native.Transcript
+
+```toml
+[concept.Transcript]
+description = "The text of a recording, in segments"
+
+[concept.Transcript.structure]
+text = { type = "text", required = true, description = "The whole transcript" }
+segments = { type = "list", item_type = "concept", item_concept_ref = "native.TranscriptSegment", required = true, description = "The segments of the transcript, in the order spoken" }
+language = { type = "text", description = "The language spoken in the recording, as a BCP 47 language tag such as fr or en-US, when the producer reports or was given one" }
+duration_seconds = { type = "number", description = "The length of the recording, in seconds, when the producer reports one" }
+```
+
+### native.TranscriptSegment
+
+```toml
+[concept.TranscriptSegment]
+description = "A stretch of a transcript"
+
+[concept.TranscriptSegment.structure]
+text = { type = "text", required = true, description = "The words of the segment" }
+speaker = { type = "text", description = "Who speaks in the segment: a label such as Speaker 1, or a name, when the producer tells speakers apart" }
+start_seconds = { type = "number", description = "When the segment starts, in seconds from the start of the recording, when the producer reports it" }
+end_seconds = { type = "number", description = "When the segment ends, in seconds from the start of the recording, when the producer reports it" }
+```
+
+A `Transcript` has **one shape for every producer**, and every element beyond the words is present only when the producer gives it. `text` holds the whole transcript, and `segments` is always present: the segments, in the order spoken, together hold the whole of `text`. A producer that does not split its text gives a single segment holding all of it, so a reader handles one shape whatever produced the transcript, and a recording in which nothing is said gives an empty `text` and an empty list. A producer MUST NOT invent what it does not have: no `speaker` guessed, no time that the model did not report for the segment or for the words it holds, no `language` assumed. `start_seconds` and `end_seconds` are each optional, and when a segment carries both, `start_seconds` is not greater than `end_seconds`.
+{ #transcripts }
+
+`speaker` is a label, not an identity. The labels a model gives, such as `Speaker 1` and `Speaker 2`, tell the speakers of one transcript apart and mean nothing across transcripts; a later step of a method that has worked out who spoke may replace them with names. A `Transcript` is what a [`PipeTranscribe`](./mthds-format.md#operator-pipetranscribe) produces, and any other producer fills it under the same rules.
 
 ### native.Html
 
@@ -256,6 +308,12 @@ description = "A named composition of contents"
 ## Changes Between Pinned Sets
 
 Each earlier pinned set stays normative for the crates stamped with the versions it governs, so this page records how each set differs from the one before it, newest first.
+
+### From the Set Pinned at 9.0.0
+
+- `native.Audio`, `native.Transcript` and `native.TranscriptSegment` are added.
+
+No definition of the set pinned at `9.0.0` changes. A crate stamped with a version from `9.0.0` to `9.2.2` materialized the set pinned at `9.0.0`, which holds none of them, so a library referencing none of them keeps its [fingerprint](./library-crate.md#fingerprint) when it is normalized again against a `9.3.0` implementation, since the stamp is not hashed. The set pinned at `9.0.0` is this page as published with the `9.0.x` to `9.2.x` versions of the standard.
 
 ### From the Set Pinned at 5.0.0
 

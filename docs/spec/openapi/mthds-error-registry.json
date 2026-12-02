@@ -1,5 +1,5 @@
 {
-  "version": "9.2.2",
+  "version": "9.3.0",
   "base_url": "https://mthds.ai/errors",
   "extension_prefixes": [
     {
@@ -3158,7 +3158,8 @@
           "values": [
             "user_text",
             "system_text",
-            "image_prompt"
+            "image_prompt",
+            "speech_text"
           ],
           "description": "Which part of the prompt rendered empty."
         }

@@ -13,7 +13,7 @@
 # Strings are double-quoted, and "no" and "yes" must be, since YAML would otherwise read them
 # as booleans. A template names a parameter as {name}.
 
-version: "9.2.2"
+version: "9.3.0"
 base_url: "https://mthds.ai/errors"
 
 extension_prefixes:
@@ -1499,7 +1499,7 @@ codes:
       other: {kind: change_input, detail: "Pass this to the caller, whose inputs leave the prompt of the step '{pipe}' empty."}
     params:
       pipe: {type: identifier, description: "The pipe whose prompt is empty."}
-      part: {type: enum, values: [user_text, system_text, image_prompt], description: "Which part of the prompt rendered empty."}
+      part: {type: enum, values: [user_text, system_text, image_prompt, speech_text], description: "Which part of the prompt rendered empty."}
     meaning: "The prompt rendered from the method's template and the inputs holds no text, usually because the inputs it is written from are empty."
     what_to_do: "Check that the inputs the prompt reads hold text, and send them again."
 
