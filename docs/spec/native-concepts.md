@@ -6,7 +6,7 @@ description: "Normative, version-pinned definitions of the MTHDS native concepts
 
 Native concepts are the built-in vocabulary of the MTHDS standard: always available in every bundle, never declared by authors. This page pins their **normative definitions** — the exact blueprint form of each native concept, expressed in the same structure language authors use for their own concepts (see [Concept Structure Fields](./mthds-format.md#concept-structure-fields)).
 
-These definitions are **pinned per MTHDS standard version**. The set below was pinned at MTHDS `9.3.0`, and is normative for every standard version from `9.3.0` until a later version pins a new one: an implementation of standard version `V` materializes the pinned set of the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). Any change to a definition — a field added, a type changed, a description reworded — is a change to the standard, [bumps the standard version](./versioning.md#what-bumps-the-standard-version), and re-pins the set at that version. An implementation MUST NOT derive these definitions from its own runtime types (reflection over internal classes makes one implementation's quirks the de-facto standard); it materializes them by **lookup into this pinned set**.
+These definitions are **pinned per MTHDS standard version**. The set below was pinned at MTHDS `10.0.0`, and is normative for every standard version from `10.0.0` until a later version pins a new one: an implementation of standard version `V` materializes the pinned set of the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). Any change to a definition — a field added, a type changed, a description reworded — is a change to the standard, [bumps the standard version](./versioning.md#what-bumps-the-standard-version), and re-pins the set at that version. An implementation MUST NOT derive these definitions from its own runtime types (reflection over internal classes makes one implementation's quirks the de-facto standard); it materializes them by **lookup into this pinned set**.
 
 Three consequences follow:
 
@@ -22,7 +22,7 @@ Three natives are **structureless by design**: their shape is intentionally open
 
 One reserved marker: `value_type = "Any"` on a `dict` field declares the value type **unspecified** — the values are arbitrary; a consumer surfaces this as declared imprecision (e.g. `dict[str, Any]` with a caveat), never as a guessed value shape.
 
-## The Pinned Set — Pinned at MTHDS 9.3.0
+## The Pinned Set — Pinned at MTHDS 10.0.0
 
 ### native.Dynamic
 
@@ -313,7 +313,7 @@ Each earlier pinned set stays normative for the crates stamped with the versions
 
 - `native.Audio`, `native.Transcript` and `native.TranscriptSegment` are added.
 
-No definition of the set pinned at `9.0.0` changes. A crate stamped with a version from `9.0.0` to `9.2.2` materialized the set pinned at `9.0.0`, which holds none of them, so a library referencing none of them keeps its [fingerprint](./library-crate.md#fingerprint) when it is normalized again against a `9.3.0` implementation, since the stamp is not hashed. The set pinned at `9.0.0` is this page as published with the `9.0.x` to `9.2.x` versions of the standard.
+No definition of the set pinned at `9.0.0` changes. A crate stamped with a version from `9.0.0` to `9.2.2` materialized the set pinned at `9.0.0`, which holds none of them, so a library referencing none of them keeps its [fingerprint](./library-crate.md#fingerprint) when it is normalized again against a `10.0.0` implementation, since the stamp is not hashed. The set pinned at `9.0.0` is this page as published with the `9.0.x` to `9.2.x` versions of the standard.
 
 ### From the Set Pinned at 5.0.0
 

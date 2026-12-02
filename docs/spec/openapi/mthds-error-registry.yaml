@@ -13,7 +13,7 @@
 # Strings are double-quoted, and "no" and "yes" must be, since YAML would otherwise read them
 # as booleans. A template names a parameter as {name}.
 
-version: "9.3.0"
+version: "10.0.0"
 base_url: "https://mthds.ai/errors"
 
 extension_prefixes:
@@ -1645,6 +1645,24 @@ codes:
       concept: {type: identifier, description: "The concept the answer must fit."}
     meaning: "The model's structured answer failed the output schema, after the runtime's own re-asks. Models answer differently from one call to the next, so a new run may succeed."
     what_to_do: "Run the method again. If it keeps failing, the method's author can simplify the concept's structure or use a model that follows schemas more closely."
+
+  - code: model.speaker_missing
+    title: "The model did not name a speaker for part of the recording"
+    domain: method
+    retry: "no"
+    raised_as: problem
+    status: 422
+    detail: "The model '{model}' left segment {segment} of the transcript without a speaker, though the step asks for speakers."
+    steps:
+      actor: {kind: change_model, detail: "Use a model that names the speaker of every segment in place of '{model}', or set the pipe's speakers to false, then run the method again."}
+      other: {kind: contact_owner, detail: "Ask the method's owner to use a model that names every speaker in place of '{model}'."}
+    params:
+      model: {type: identifier, description: "The transcription model."}
+      segment: {type: integer, description: "The position of the first segment the model left without a speaker, counted from 0."}
+    meaning: "A PipeTranscribe with `speakers = true` received from its model a segment that names no speaker. A speaker is never invented, so the step fails rather than producing a transcript that does not tell its speakers apart."
+    what_to_do: "Use a transcription model that names the speaker of every segment, or set the pipe's `speakers` to `false` if the transcript can do without them. A recording with long stretches of music or noise may leave a segment that a model cannot attribute to anyone."
+    see:
+      - {title: "Operator: PipeTranscribe", href: "spec/mthds-format.md#operator-pipetranscribe"}
 
   - code: model.content_refused
     title: "The provider refused the content"
