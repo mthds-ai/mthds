@@ -139,6 +139,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - `output` MUST be `Audio` or a concept that refines it, without multiplicity brackets.
 - `voice`, if present, MUST be a non-empty string; `speed`, if present, MUST be a number from `0.5` to `2`, both included; `output_format`, if present, MUST be `mp3`, `wav` or `ogg_opus`. The same `voice` and `speed` rules hold in an inline `SpeechGenSetting`.
 - When the implementation holds the list of voices of the resolved model, a `voice` outside it MUST be rejected before any run, and SHOULD be reported as `model.capability_unsupported`; an implementation holding no such list accepts the voice (see [PipeSpeechGen](../spec/mthds-format.md#operator-pipespeechgen)).
+- When the implementation knows the file formats the resolved model writes, an `output_format` outside them SHOULD be rejected before any run, and reported as `model.capability_unsupported`, unless the implementation converts the model's audio to that format.
 
 **PipeCompose:**
 
