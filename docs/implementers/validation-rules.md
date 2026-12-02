@@ -129,7 +129,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - `vocabulary`, if present, MUST hold at least one entry, each a non-empty string.
 - `speakers = true` MUST NOT be present when `output` is `Text` or refines it.
 - When the implementation knows the resolved model, `speakers = true` on a model that cannot tell speakers apart, and a `vocabulary` the model cannot take, MUST be rejected before any run, and SHOULD be reported as `model.capability_unsupported` (see [PipeTranscribe](../spec/mthds-format.md#operator-pipetranscribe)).
-- With `speakers = true`, a model response that leaves a segment without a speaker is a fault of the run, not of the method: the step fails rather than having a speaker invented, and SHOULD report `model.speaker_missing`.
+- With `speakers = true`, a model response that leaves a segment without a speaker is found only at run time, not at validation: the step fails rather than having a speaker invented, and SHOULD report `model.speaker_missing`.
 
 **PipeSpeechGen:**
 
