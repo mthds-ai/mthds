@@ -909,7 +909,7 @@
         }
       },
       "meaning": "The file's format is one that the pipe, or the model it calls, cannot take.",
-      "what_to_do": "Convert the file to a format the model takes, such as a PDF or a common image format, or use a method whose model takes this one."
+      "what_to_do": "Convert the file to a format the model takes, such as a PDF or a common image format for a document or a picture, or MP3 or WAV for a recording, or use a method whose model takes this one."
     },
     {
       "code": "input.too_large",
@@ -918,15 +918,15 @@
       "retry": "no",
       "raised_as": "problem",
       "status": 422,
-      "detail": "The input '{input}' reaches {size}, past the limit of {limit}.",
+      "detail": "The input '{input}' reaches {size} {unit}, past the limit of {limit} {unit}.",
       "steps": {
         "actor": {
           "kind": "change_input",
-          "detail": "Make the input '{input}' smaller than {limit}, then send the request again."
+          "detail": "Make the input '{input}' smaller than {limit} {unit}, then send the request again."
         },
         "other": {
           "kind": "change_input",
-          "detail": "Pass this to the caller, who must make the input '{input}' smaller."
+          "detail": "Pass this to the caller, who must make the input '{input}' smaller than {limit} {unit}."
         }
       },
       "params": {
@@ -936,15 +936,25 @@
         },
         "limit": {
           "type": "integer",
-          "description": "The bound the input passes."
+          "description": "The bound the input passes, counted in `unit`."
         },
         "size": {
           "type": "integer",
-          "description": "The size the input, or what a template renders from it, reached."
+          "description": "The size the input, or what a template renders from it, reached, counted in `unit` and rounded up to a whole unit, so that a recording a fraction of a second past its limit reaches more than the limit."
+        },
+        "unit": {
+          "type": "enum",
+          "values": [
+            "bytes",
+            "cells",
+            "seconds",
+            "characters"
+          ],
+          "description": "What `size` and `limit` count: the bytes of a file, the cells of a table a pipe reads, the seconds of a recording, or the characters of a text, such as the speech text a template renders."
         }
       },
-      "meaning": "An input, or what a template renders from it, passes a bound of the runtime or of the pipe that reads it.",
-      "what_to_do": "Shrink the input below `params.limit`, by splitting a document or reducing an image's resolution, for instance."
+      "meaning": "An input, or what a template renders from it, passes a bound of the runtime or of the pipe that reads it. `unit` says what the bound counts, so that a client tells a file too heavy from a recording too long or a text too long.",
+      "what_to_do": "Shrink the input below `params.limit`, counted in `params.unit`, by splitting a document, reducing an image's resolution, cutting a recording or shortening a text, for instance."
     },
     {
       "code": "input.reference_not_found",

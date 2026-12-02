@@ -313,11 +313,11 @@ The most commonly used native concepts have the following fields. A native that 
 
 **Document** — `url` (location of the document file or web page), `mime_type` (e.g., `"application/pdf"`), `title` (optional display name), `snippet` (optional text excerpt).
 
-**Audio** — `url` (location of the audio file), `mime_type` (e.g., `"audio/mpeg"`), `filename`, `title` (optional display name), `duration_seconds` (optional length in seconds), and `source_text` (the text that was spoken, present only on generated speech). An `Audio` carrying `source_text` is generated speech, and a surface playing it says that the voice is generated; one without it states nothing either way. An `Audio` is not a `Document`, and neither is accepted where the other is expected.
+**Audio** — `url` (location of the audio file), `mime_type` (e.g., `"audio/mpeg"`), `filename`, `title` (optional display name), `duration_seconds` (optional length in seconds, never negative), and `source_text` (the text that was spoken, present only on generated speech). An `Audio` carrying `source_text` is generated speech, and a surface playing it says that the voice is generated; one without it states nothing either way. An `Audio` is not a `Document`, and neither is accepted where the other is expected.
 
-**Transcript** — `text` (the whole transcript), `segments` (a list of `TranscriptSegment`, in the order spoken, always present), `language` (optional language tag) and `duration_seconds` (optional length of the recording). A model that does not split its text gives one segment, and a silent recording gives an empty list.
+**Transcript** — `text` (the whole transcript), `segments` (a list of `TranscriptSegment`, in the order spoken, always present), `language` (optional language tag) and `duration_seconds` (optional length of the recording, in seconds, never negative). A model that does not split its text gives one segment, and a silent recording gives an empty list.
 
-**TranscriptSegment** — `text` (the words of the segment), plus `speaker` (a label such as `Speaker 1`, or a name), `start_seconds` and `end_seconds` when the model gives them. Nothing the model does not give is filled in.
+**TranscriptSegment** — `text` (the words of the segment), plus `speaker` (a label such as `Speaker 1`, or a name), `start_seconds` and `end_seconds` when the model gives them, never negative, the start never after the end. Nothing the model does not give is filled in.
 
 **Number** — a single `number` field (integer or floating-point).
 

@@ -99,11 +99,11 @@ public_url = { type = "text", description = "The public HTTPS URL of the audio f
 mime_type = { type = "text", description = "The MIME type of the audio file" }
 filename = { type = "text", description = "The original filename of the audio file" }
 title = { type = "text", description = "The title of the recording" }
-duration_seconds = { type = "number", description = "The length of the recording, in seconds" }
+duration_seconds = { type = "number", description = "The length of the recording, in seconds", minimum = 0 }
 source_text = { type = "text", description = "The text that was spoken to generate the audio, present only on generated speech" }
 ```
 
-An `Audio` is a file, like an `Image` or a `Document`, and is its own native: it refines neither of them and neither refines it, so an `Audio` is never accepted where a `Document` is expected, nor a `Document` where an `Audio` is. `duration_seconds` is optional, and a producer that does not know the length leaves it absent.
+An `Audio` is a file, like an `Image` or a `Document`, and is its own native: it refines neither of them and neither refines it, so an `Audio` is never accepted where a `Document` is expected, nor a `Document` where an `Audio` is. `duration_seconds` is optional, and a producer that does not know the length leaves it absent; when present, it is never negative.
 
 **Generated speech.** `source_text` is what tells a reader that the audio is generated speech. A producer that synthesizes speech from a text, as a [`PipeSpeechGen`](./mthds-format.md#operator-pipespeechgen) does, MUST set `source_text` to the plain text the model was given to speak, and a producer MUST NOT set it on any other audio: a recording carries none, and a transcript of a recording is never its `source_text`. The member travels with the value, so a copy of a generated `Audio`, or the same audio converted to another file format, keeps it. A reader presenting an `Audio` that carries `source_text` SHOULD tell its listener that the voice is generated, on every surface that plays or offers the file. The absence of `source_text` states nothing: it says that no producer marked the audio as generated, not that it was recorded, since an audio file received from outside a method may hold generated speech that nobody marked.
 { #generated-speech }
@@ -118,7 +118,7 @@ description = "The text of a recording, in segments"
 text = { type = "text", required = true, description = "The whole transcript" }
 segments = { type = "list", item_type = "concept", item_concept_ref = "native.TranscriptSegment", required = true, description = "The segments of the transcript, in the order spoken" }
 language = { type = "text", description = "The language spoken in the recording, as a BCP 47 language tag such as fr or en-US, when the producer reports or was given one" }
-duration_seconds = { type = "number", description = "The length of the recording, in seconds, when the producer reports one" }
+duration_seconds = { type = "number", description = "The length of the recording, in seconds, when the producer reports one", minimum = 0 }
 ```
 
 ### native.TranscriptSegment
@@ -130,11 +130,11 @@ description = "A stretch of a transcript"
 [concept.TranscriptSegment.structure]
 text = { type = "text", required = true, description = "The words of the segment" }
 speaker = { type = "text", description = "Who speaks in the segment: a label such as Speaker 1, or a name, when the producer tells speakers apart" }
-start_seconds = { type = "number", description = "When the segment starts, in seconds from the start of the recording, when the producer reports it" }
-end_seconds = { type = "number", description = "When the segment ends, in seconds from the start of the recording, when the producer reports it" }
+start_seconds = { type = "number", description = "When the segment starts, in seconds from the start of the recording, when the producer reports it", minimum = 0 }
+end_seconds = { type = "number", description = "When the segment ends, in seconds from the start of the recording, when the producer reports it", minimum = 0 }
 ```
 
-A `Transcript` has **one shape for every producer**, and every element beyond the words is present only when the producer gives it. `text` holds the whole transcript, and `segments` is always present: the segments, in the order spoken, together hold the whole of `text`. A producer that does not split its text gives a single segment holding all of it, so a reader handles one shape whatever produced the transcript, and a recording in which nothing is said gives an empty `text` and an empty list. A producer MUST NOT invent what it does not have: no `speaker` guessed, no time that the model did not report for the segment or for the words it holds, no `language` assumed. `start_seconds` and `end_seconds` are each optional, and when a segment carries both, `start_seconds` is not greater than `end_seconds`.
+A `Transcript` has **one shape for every producer**, and every element beyond the words is present only when the producer gives it. `text` holds the whole transcript, and `segments` is always present: the segments, in the order spoken, together hold the whole of `text`. A producer that does not split its text gives a single segment holding all of it, so a reader handles one shape whatever produced the transcript, and a recording in which nothing is said gives an empty `text` and an empty list. A producer MUST NOT invent what it does not have: no `speaker` guessed, no time that the model did not report for the segment or for the words it holds, no `language` assumed. `start_seconds` and `end_seconds` are each optional and never negative, and when a segment carries both, `start_seconds` is not greater than `end_seconds`. A `Transcript`'s `duration_seconds` is likewise never negative.
 { #transcripts }
 
 `speaker` is a label, not an identity. The labels a model gives, such as `Speaker 1` and `Speaker 2`, tell the speakers of one transcript apart and mean nothing across transcripts; a later step of a method that has worked out who spoke may replace them with names. A `Transcript` is what a [`PipeTranscribe`](./mthds-format.md#operator-pipetranscribe) produces, and any other producer fills it under the same rules.
