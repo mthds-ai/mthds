@@ -69,7 +69,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 
 - All prompt and system_prompt variables MUST have matching inputs.
 - All inputs MUST be referenced in prompt or system_prompt, or in `output_filename` when the output is file-valued.
-- A prompt or system_prompt variable MUST NOT reach an `Audio`, single or a list. The refusal SHOULD be reported as `method.input_concept_mismatch`, with a message pointing to PipeTranscribe (see [No model listens to audio through a template](../spec/mthds-format.md#no-model-listens-to-audio)). The same holds for the templates of PipeImgGen, PipeSearch, PipeJudge and PipeSpeechGen.
+- A prompt or system_prompt variable MUST NOT reach an `Audio`, single or a list. The refusal SHOULD be reported as `method.schema_violation`, its `field_path` the template field and its `finding` naming the variable and pointing to PipeTranscribe (see [No model listens to audio through a template](../spec/mthds-format.md#no-model-listens-to-audio)). The same holds for the templates of PipeImgGen, PipeSearch, PipeJudge and PipeSpeechGen.
 
 **PipeStructure:**
 

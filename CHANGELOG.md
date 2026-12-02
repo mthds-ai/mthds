@@ -16,7 +16,7 @@
 
 ### Changed
 
-- **A model does not listen to audio through a template** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `language/pipes-operators.md`): a template variable of PipeLLM, PipeImgGen, PipeSearch, PipeJudge or PipeSpeechGen whose path reaches an `Audio` is refused, reported as `method.input_concept_mismatch` with a pointer to PipeTranscribe, whose transcript those operators read instead.
+- **A model does not listen to audio through a template** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `language/pipes-operators.md`): a template variable of PipeLLM, PipeImgGen, PipeSearch, PipeJudge or PipeSpeechGen whose path reaches an `Audio` is refused, reported as `method.schema_violation` whose `finding` names the variable and points to PipeTranscribe, whose transcript those operators read instead.
 - **`output_filename` names audio files** (`spec/mthds-format.md`, `spec/manifest-format.md`): an `Audio` output is file-valued like an `Image` or a `Document`, so an operator producing one may carry `output_filename`, and the `url` of an `Audio` in a manifest's example inputs may name a file of the method's tree.
 - **The input-form field kind union gains `audio` (Breaking)** (`spec/input-form-descriptor.md`, `spec/output-form-descriptor.md`): a consumer that reads `kind` as a closed list must accept `audio`. Every authored document stays valid and keeps its meaning, so the release stays a minor one.
 - **The model categories gain `transcription` and `speech_gen` (Breaking)** (`spec/protocol.md`): the protocol moves to 2.1.0. A client written to the reader rule keeps working, and one that rejected an unknown category must accept the two new ones.
