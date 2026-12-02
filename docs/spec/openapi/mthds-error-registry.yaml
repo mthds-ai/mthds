@@ -491,9 +491,9 @@ codes:
       input: {type: identifier, description: "The input at fault."}
       limit: {type: integer, description: "The bound the input passes, counted in `unit`."}
       size: {type: integer, description: "The size the input, or what a template renders from it, reached, counted in `unit` and rounded up to a whole unit, so that a recording a fraction of a second past its limit reaches more than the limit."}
-      unit: {type: enum, values: [bytes, cells, seconds, characters], description: "What `size` and `limit` count: the bytes of a file, the cells of a table a pipe reads, the seconds of a recording, or the characters of a text, such as the speech text a template renders."}
-    meaning: "An input, or what a template renders from it, passes a bound of the runtime or of the pipe that reads it. `unit` says what the bound counts, so that a client tells a file too heavy from a recording too long or a text too long."
-    what_to_do: "Shrink the input below `params.limit`, counted in `params.unit`, by splitting a document, reducing an image's resolution, cutting a recording or shortening a text, for instance."
+      unit: {type: enum, values: [bytes, cells, seconds], description: "What `size` and `limit` count: the bytes of a file, the cells of a table a pipe reads, or the seconds of a recording."}
+    meaning: "An input, or what a template renders from it, passes a bound of the runtime or of the pipe that reads it. `unit` says what the bound counts, so that a client tells a file too heavy from a recording too long."
+    what_to_do: "Shrink the input below `params.limit`, counted in `params.unit`, by splitting a document, reducing an image's resolution or cutting a recording, for instance."
 
   - code: input.reference_not_found
     title: "An input refers to something that does not exist"
@@ -1503,6 +1503,26 @@ codes:
       part: {type: enum, values: [user_text, system_text, image_prompt, speech_text], description: "Which part of the prompt rendered empty."}
     meaning: "The prompt rendered from the method's template and the inputs holds no text, usually because the inputs it is written from are empty."
     what_to_do: "Check that the inputs the prompt reads hold text, and send them again."
+
+  - code: pipe.prompt_too_long
+    title: "A step's prompt came out longer than its model takes"
+    domain: input
+    retry: "no"
+    raised_as: problem
+    status: 422
+    detail: "The {part} of pipe '{pipe}' rendered {size} characters from these inputs, past the limit of {limit} characters of its model."
+    steps:
+      actor: {kind: change_input, detail: "Shorten the inputs that the prompt of pipe '{pipe}' is written from, so that it renders fewer than {limit} characters, then send the request again."}
+      other: {kind: change_input, detail: "Pass this to the caller, whose inputs make the prompt of the step '{pipe}' longer than {limit} characters."}
+    params:
+      pipe: {type: identifier, description: "The pipe whose prompt is too long."}
+      part: {type: enum, values: [speech_text], description: "Which part of the prompt rendered too long."}
+      limit: {type: integer, description: "The number of characters the pipe's model takes."}
+      size: {type: integer, description: "The number of characters the part rendered."}
+    meaning: "The prompt rendered from the method's template and the inputs is longer than the pipe's model takes. The limit bounds the whole rendered text, the template's own words included, so it is keyed on the pipe rather than on one of its inputs."
+    what_to_do: "Shorten the inputs the prompt reads, or split the text and speak each part with its own step, then send them again."
+    see:
+      - {title: "Operator: PipeSpeechGen", href: "spec/mthds-format.md#operator-pipespeechgen"}
 
   - code: pipe.stack_overflow
     title: "The run nested its steps deeper than the limit"
