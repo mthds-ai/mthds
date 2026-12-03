@@ -3505,6 +3505,7 @@
           "title": "Output Filename"
         },
         "text": {
+          "minLength": 1,
           "title": "Text",
           "type": "string"
         },
@@ -3721,29 +3722,23 @@
           "type": "string"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "type": "object",
-              "patternProperties": {
-                "^[a-z][a-z0-9_]*$": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "$ref": "#/definitions/InputSlotBlueprint"
-                    }
-                  ]
+          "maxProperties": 1,
+          "minProperties": 1,
+          "title": "Inputs",
+          "type": "object",
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/definitions/InputSlotBlueprint"
                 }
-              },
-              "additionalProperties": false
-            },
-            {
-              "type": "null"
+              ]
             }
-          ],
-          "default": null,
-          "title": "Inputs"
+          },
+          "additionalProperties": false
         },
         "output": {
           "title": "Output",
@@ -3794,6 +3789,8 @@
         "language": {
           "anyOf": [
             {
+              "minLength": 1,
+              "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
               "type": "string"
             },
             {
@@ -3828,6 +3825,7 @@
       },
       "required": [
         "description",
+        "inputs",
         "output",
         "type"
       ],
