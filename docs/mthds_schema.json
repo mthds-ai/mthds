@@ -89,6 +89,12 @@
                 "$ref": "#/definitions/PipeJudgeBlueprint"
               },
               {
+                "$ref": "#/definitions/PipeTranscribeBlueprint"
+              },
+              {
+                "$ref": "#/definitions/PipeSpeechGenBlueprint"
+              },
+              {
                 "$ref": "#/definitions/PipeStructureBlueprint"
               },
               {
@@ -3429,6 +3435,145 @@
       "title": "PipeSignatureBlueprint",
       "type": "object"
     },
+    "PipeSpeechGenBlueprint": {
+      "additionalProperties": false,
+      "description": "Turns a text into spoken audio with a speech generation model (MTHDS `mthds-format.md`, \"Operator: PipeSpeechGen\").\n\n`text` is a template over the pipe's inputs, rendered as plain text with no tags and spoken as rendered. `voice` and\n`speed` override the ones the model reference sets, and `output_format` asks for a file format.",
+      "properties": {
+        "type": {
+          "default": "PipeSpeechGen",
+          "title": "Type",
+          "type": "string",
+          "enum": [
+            "PipeSpeechGen"
+          ]
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "inputs": {
+          "anyOf": [
+            {
+              "type": "object",
+              "patternProperties": {
+                "^[a-z][a-z0-9_]*$": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "$ref": "#/definitions/InputSlotBlueprint"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inputs"
+        },
+        "output": {
+          "title": "Output",
+          "type": "string"
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
+        "output_filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Filename"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SpeechGenSetting"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/definitions/ModelReference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "voice": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voice"
+        },
+        "speed": {
+          "anyOf": [
+            {
+              "maximum": 2.0,
+              "minimum": 0.5,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speed"
+        },
+        "output_format": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SpeechOutputFormat"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "description",
+        "output",
+        "text",
+        "type"
+      ],
+      "title": "PipeSpeechGenBlueprint",
+      "type": "object"
+    },
     "PipeStructureBlueprint": {
       "additionalProperties": false,
       "properties": {
@@ -3559,6 +3704,136 @@
       "title": "PipeStructureBlueprint",
       "type": "object"
     },
+    "PipeTranscribeBlueprint": {
+      "additionalProperties": false,
+      "description": "Turns a recording into text with a transcription model (MTHDS `mthds-format.md`, \"Operator: PipeTranscribe\").\n\nThe pipe reads exactly one `Audio` and produces a `Transcript`, which keeps the segments, the speakers and the\ntimes the model gives, or a `Text`, which keeps the words alone. `language`, `vocabulary` and `speakers` are what\nthe step asks of the transcript; `vocabulary` is written in the method and is not a template.",
+      "properties": {
+        "type": {
+          "default": "PipeTranscribe",
+          "title": "Type",
+          "type": "string",
+          "enum": [
+            "PipeTranscribe"
+          ]
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "inputs": {
+          "anyOf": [
+            {
+              "type": "object",
+              "patternProperties": {
+                "^[a-z][a-z0-9_]*$": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "$ref": "#/definitions/InputSlotBlueprint"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inputs"
+        },
+        "output": {
+          "title": "Output",
+          "type": "string"
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activity"
+        },
+        "output_filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Filename"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TranscriptionSetting"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/definitions/ModelReference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Language"
+        },
+        "vocabulary": {
+          "anyOf": [
+            {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vocabulary"
+        },
+        "speakers": {
+          "default": false,
+          "title": "Speakers",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "description",
+        "output",
+        "type"
+      ],
+      "title": "PipeTranscribeBlueprint",
+      "type": "object"
+    },
     "PipeType": {
       "enum": [
         "PipeFunc",
@@ -3570,6 +3845,8 @@
         "PipeStructure",
         "PipeDocGen",
         "PipeJudge",
+        "PipeTranscribe",
+        "PipeSpeechGen",
         "PipeBatch",
         "PipeCondition",
         "PipeParallel",
@@ -3710,6 +3987,70 @@
         "continue"
       ],
       "title": "SpecialOutcome",
+      "type": "string"
+    },
+    "SpeechGenSetting": {
+      "additionalProperties": false,
+      "description": "The MTHDS standard's `SpeechGenSetting`: a speech generation model, with the voice and the pace it speaks at.\n\nA preset combines a model, a voice and its settings. A `voice` or a `speed` the step sets overrides the one the\nsetting carries, which the operator decides before it builds the job.",
+      "properties": {
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "voice": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voice"
+        },
+        "speed": {
+          "anyOf": [
+            {
+              "maximum": 2.0,
+              "minimum": 0.5,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speed"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "title": "SpeechGenSetting",
+      "type": "object"
+    },
+    "SpeechOutputFormat": {
+      "description": "The audio file formats the MTHDS standard lets a `PipeSpeechGen` ask for, its `output_format` values.",
+      "enum": [
+        "mp3",
+        "wav",
+        "ogg_opus"
+      ],
+      "title": "SpeechOutputFormat",
       "type": "string"
     },
     "StructuringMethod": {
@@ -3920,6 +4261,33 @@
       "title": "Tone",
       "type": "string"
     },
+    "TranscriptionSetting": {
+      "additionalProperties": false,
+      "description": "The MTHDS standard's `TranscriptionSetting`: a transcription model, and nothing to tune.\n\nWhat a transcription asks for, its language, its vocabulary and whether it tells speakers apart, is the step's,\nnever the model setting's, so a preset names a model and describes it.",
+      "properties": {
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "title": "TranscriptionSetting",
+      "type": "object"
+    },
     "ValueFormat": {
       "description": "The closed set of `format` values, each the JSON Schema format of the same name.",
       "enum": [
@@ -4017,7 +4385,7 @@
     }
   },
   "$schema": "http://json-schema.org/draft-04/schema#",
-  "$comment": "Generated from PipelexBundleBlueprint v0.123.0. Do not edit manually.",
+  "$comment": "Generated from PipelexBundleBlueprint v0.124.1. Do not edit manually.",
   "x-taplo": {
     "initKeys": [
       "domain"
