@@ -79,13 +79,13 @@ codes:
     status: 413
     detail: "The request reaches {size} bytes, past the runner's limit of {limit} bytes."
     steps:
-      actor: {kind: change_input, detail: "Make the request smaller than {limit} bytes, then send it again."}
-      other: {kind: change_input, detail: "Pass this to the caller, who must make the request smaller than {limit} bytes."}
+      actor: {kind: change_input, detail: "Make the request at most {limit} bytes, then send it again."}
+      other: {kind: change_input, detail: "Pass this to the caller, who must make the request at most {limit} bytes."}
     params:
       limit: {type: bytes, description: "The bound the request passes."}
       size: {type: bytes, description: "The size the request, or the file in it, reached."}
     meaning: "The body, or a file in it, is larger than a size bound of the route. Each implementation sets its own bounds."
-    what_to_do: "Make the request fit under `params.limit`. A method's large files can travel by hash to a runner whose `GET /version` declares `blob_store: true`, which keeps them out of the body."
+    what_to_do: "Make the request at most `params.limit` bytes. A method's large files can travel by hash to a runner whose `GET /version` declares `blob_store: true`, which keeps them out of the body."
     see:
       - {title: "Sending files by hash", href: "spec/protocol.md#sending-files-by-hash"}
 
@@ -485,15 +485,15 @@ codes:
     status: 422
     detail: "The input '{input}' reaches {size} {unit}, past the limit of {limit} {unit}."
     steps:
-      actor: {kind: change_input, detail: "Make the input '{input}' smaller than {limit} {unit}, then send the request again."}
-      other: {kind: change_input, detail: "Pass this to the caller, who must make the input '{input}' smaller than {limit} {unit}."}
+      actor: {kind: change_input, detail: "Make the input '{input}' at most {limit} {unit}, then send the request again."}
+      other: {kind: change_input, detail: "Pass this to the caller, who must make the input '{input}' at most {limit} {unit}."}
     params:
       input: {type: identifier, description: "The input at fault."}
       limit: {type: integer, description: "The bound the input passes, counted in `unit`."}
       size: {type: integer, description: "The size the input, or what a template renders from it, reached, counted in `unit` and rounded up to a whole unit, so that a recording a fraction of a second past its limit reaches more than the limit."}
       unit: {type: enum, values: [bytes, cells, seconds], description: "What `size` and `limit` count: the bytes of a file, the cells of a table a pipe reads, or the seconds of a recording."}
     meaning: "An input, or what a template renders from it, passes a bound of the runtime or of the pipe that reads it. `unit` says what the bound counts, so that a client tells a file too heavy from a recording too long."
-    what_to_do: "Shrink the input below `params.limit`, counted in `params.unit`, by splitting a document, reducing an image's resolution or cutting a recording, for instance."
+    what_to_do: "Shrink the input to at most `params.limit`, counted in `params.unit`, by splitting a document, reducing an image's resolution or cutting a recording, for instance."
 
   - code: input.reference_not_found
     title: "An input refers to something that does not exist"
@@ -646,7 +646,7 @@ codes:
       path: {type: identifier, optional: true, description: "The tree path at fault, when one is."}
       limit: {type: integer, optional: true, description: "The limit the package passes, when the rule is a limit."}
     meaning: "The package's layout, manifest, lock, files or size break a rule: a symbolic link, too many files or bytes, no manifest, no source, or file names that clash or cannot be loaded. The protocol's refusals of a `files` map that is not a tree, and of a blob or a tree past a runner's limits, are this code."
-    what_to_do: "Read `params.reason`, and `params.path` or `params.limit` when they are given, then fix the tree: remove the symbolic link, rename the clashing file, or trim the tree under the limit."
+    what_to_do: "Read `params.reason`, and `params.path` or `params.limit` when they are given, then fix the tree: remove the symbolic link, rename the clashing file, or trim the tree to within the limit."
     see:
       - {title: "Method Tree", href: "spec/method-tree.md"}
       - {title: "Method files", href: "spec/protocol.md#method-files"}
@@ -1512,7 +1512,7 @@ codes:
     status: 422
     detail: "The {part} of pipe '{pipe}' rendered {size} characters from these inputs, past the limit of {limit} characters of its model."
     steps:
-      actor: {kind: change_input, detail: "Shorten the inputs that the prompt of pipe '{pipe}' is written from, so that it renders fewer than {limit} characters, then send the request again."}
+      actor: {kind: change_input, detail: "Shorten the inputs that the prompt of pipe '{pipe}' is written from, so that it renders at most {limit} characters, then send the request again."}
       other: {kind: change_input, detail: "Pass this to the caller, whose inputs make the prompt of the step '{pipe}' longer than {limit} characters."}
     params:
       pipe: {type: identifier, description: "The pipe whose prompt is too long."}

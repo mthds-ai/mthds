@@ -142,11 +142,11 @@
       "steps": {
         "actor": {
           "kind": "change_input",
-          "detail": "Make the request smaller than {limit} bytes, then send it again."
+          "detail": "Make the request at most {limit} bytes, then send it again."
         },
         "other": {
           "kind": "change_input",
-          "detail": "Pass this to the caller, who must make the request smaller than {limit} bytes."
+          "detail": "Pass this to the caller, who must make the request at most {limit} bytes."
         }
       },
       "params": {
@@ -160,7 +160,7 @@
         }
       },
       "meaning": "The body, or a file in it, is larger than a size bound of the route. Each implementation sets its own bounds.",
-      "what_to_do": "Make the request fit under `params.limit`. A method's large files can travel by hash to a runner whose `GET /version` declares `blob_store: true`, which keeps them out of the body.",
+      "what_to_do": "Make the request at most `params.limit` bytes. A method's large files can travel by hash to a runner whose `GET /version` declares `blob_store: true`, which keeps them out of the body.",
       "see": [
         {
           "title": "Sending files by hash",
@@ -922,11 +922,11 @@
       "steps": {
         "actor": {
           "kind": "change_input",
-          "detail": "Make the input '{input}' smaller than {limit} {unit}, then send the request again."
+          "detail": "Make the input '{input}' at most {limit} {unit}, then send the request again."
         },
         "other": {
           "kind": "change_input",
-          "detail": "Pass this to the caller, who must make the input '{input}' smaller than {limit} {unit}."
+          "detail": "Pass this to the caller, who must make the input '{input}' at most {limit} {unit}."
         }
       },
       "params": {
@@ -953,7 +953,7 @@
         }
       },
       "meaning": "An input, or what a template renders from it, passes a bound of the runtime or of the pipe that reads it. `unit` says what the bound counts, so that a client tells a file too heavy from a recording too long.",
-      "what_to_do": "Shrink the input below `params.limit`, counted in `params.unit`, by splitting a document, reducing an image's resolution or cutting a recording, for instance."
+      "what_to_do": "Shrink the input to at most `params.limit`, counted in `params.unit`, by splitting a document, reducing an image's resolution or cutting a recording, for instance."
     },
     {
       "code": "input.reference_not_found",
@@ -1254,7 +1254,7 @@
         }
       },
       "meaning": "The package's layout, manifest, lock, files or size break a rule: a symbolic link, too many files or bytes, no manifest, no source, or file names that clash or cannot be loaded. The protocol's refusals of a `files` map that is not a tree, and of a blob or a tree past a runner's limits, are this code.",
-      "what_to_do": "Read `params.reason`, and `params.path` or `params.limit` when they are given, then fix the tree: remove the symbolic link, rename the clashing file, or trim the tree under the limit.",
+      "what_to_do": "Read `params.reason`, and `params.path` or `params.limit` when they are given, then fix the tree: remove the symbolic link, rename the clashing file, or trim the tree to within the limit.",
       "see": [
         {
           "title": "Method Tree",
@@ -3187,7 +3187,7 @@
       "steps": {
         "actor": {
           "kind": "change_input",
-          "detail": "Shorten the inputs that the prompt of pipe '{pipe}' is written from, so that it renders fewer than {limit} characters, then send the request again."
+          "detail": "Shorten the inputs that the prompt of pipe '{pipe}' is written from, so that it renders at most {limit} characters, then send the request again."
         },
         "other": {
           "kind": "change_input",
