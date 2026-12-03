@@ -116,7 +116,7 @@ description = "The text of a recording, in segments"
 
 [concept.Transcript.structure]
 text = { type = "text", required = true, description = "The whole transcript" }
-segments = { type = "list", item_type = "concept", item_concept_ref = "native.TranscriptSegment", required = true, description = "The segments of the transcript, in the order spoken" }
+segments = { type = "list", item_type = "concept", item_concept_ref = "native.TranscriptSegment", required = true, description = "The segments of the transcript, in the order spoken, keeping the spaces and punctuation around their words, so that their texts concatenated with nothing between them give text exactly" }
 language = { type = "text", description = "The language spoken in the recording, as a BCP 47 language tag such as fr or en-US, when the producer reports or was given one" }
 duration_seconds = { type = "number", description = "The length of the recording, in seconds, when the producer reports one", minimum = 0 }
 ```
