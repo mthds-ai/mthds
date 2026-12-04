@@ -5403,7 +5403,7 @@
 <tr>
 <td><code>GET</code></td>
 <td><code>/models</code></td>
-<td>The models this runner can route to. Optional <code>?type=</code> filter on the <a href="#model-categories">model category</a> (<code>llm</code> · <code>extract</code> · <code>img_gen</code> · <code>search</code> · <code>judgment</code>).</td>
+<td>The models this runner can route to. Optional <code>?type=</code> filter on the <a href="#model-categories">model category</a> (<code>llm</code> · <code>extract</code> · <code>img_gen</code> · <code>search</code> · <code>judgment</code> · <code>transcription</code> · <code>speech_gen</code>).</td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -5763,7 +5763,7 @@ https://api.example.com/v1/execute
 <p><code>GET /models</code> returns the runner's model deck — the models it can route to (<code>{name, type}</code> entries), optionally filtered by category. Implementations may add their own routing metadata (aliases, fallback chains, anything else) as additional properties.</p>
 <p><code>GET /version</code> is always public (no auth). It returns <code>protocol_version</code> (required), an optional <code>runner_version</code>, an optional <code>blob_store</code> flag, which is <code>true</code> for a runner that keeps a blob store and serves the <a href="#sending-files-by-hash">blob routes</a>, and <code>false</code> or absent for one that does not, and an optional <code>run_store</code> flag, which is <code>true</code> for a runner that keeps a run store, serves the <a href="#reading-a-run-and-idempotency-keys">run reads</a> and honours idempotency keys, and <code>false</code> or absent for one that does not — implementations may add their own identification on top:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"protocol_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.0.1"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"protocol_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.1.0"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"runner_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.3.0"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"blob_store"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"run_store"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
@@ -5805,6 +5805,16 @@ https://api.example.com/v1/execute
 <td><code>judgment</code></td>
 <td><a href="../mthds-format/#inline-judgment-settings"><code>JudgmentSetting</code></a></td>
 <td><code>PipeJudge</code></td>
+</tr>
+<tr>
+<td><code>transcription</code></td>
+<td><a href="../mthds-format/#inline-transcription-settings"><code>TranscriptionSetting</code></a></td>
+<td><code>PipeTranscribe</code></td>
+</tr>
+<tr>
+<td><code>speech_gen</code></td>
+<td><a href="../mthds-format/#inline-speech-generation-settings"><code>SpeechGenSetting</code></a></td>
+<td><code>PipeSpeechGen</code></td>
 </tr>
 </tbody>
 </table>
@@ -6219,7 +6229,7 @@ https://api.example.com/v1/execute
 <h2 id="extension-policy">Extension policy</h2>
 <p>Implementations may extend the surface — extra routes, extra optional request properties, extra response properties — but <strong>must not change the meaning or shape of the protocol routes</strong>. Both sides of the wire are extension-open: request bodies accept implementation-defined args, and the protocol's response schemas declare only the base fields (<code>additionalProperties</code> allowed). A client written against the MTHDS Protocol runs unmodified against any compliant runner; a vendor's superset may accept and return more, but never diverges on the surface defined here.</p>
 <h2 id="conformance">Conformance</h2>
-<p>An implementation claiming conformance states it as: <em>implements MTHDS Protocol v2.0</em>. Conformance means: the five required routes exist with the request/response shapes of <a href="../openapi/mthds-protocol.openapi.yaml"><code>mthds-protocol.openapi.yaml</code></a>, every error is an RFC 9457 problem document carrying the core members, with a registered code, <code>/version</code> is public, a runner that declares <code>blob_store: true</code> serves <code>POST /blobs/missing</code> and resolves hash entries from its blob store, and a runner that declares <code>run_store: true</code> serves both run reads and honours an idempotency key on <code>/execute</code> and <code>/start</code> as <a href="#reading-a-run-and-idempotency-keys">Reading a run and idempotency keys</a> describes.</p>
+<p>An implementation claiming conformance states it as: <em>implements MTHDS Protocol v2.1</em>. Conformance means: the five required routes exist with the request/response shapes of <a href="../openapi/mthds-protocol.openapi.yaml"><code>mthds-protocol.openapi.yaml</code></a>, every error is an RFC 9457 problem document carrying the core members, with a registered code, <code>/version</code> is public, a runner that declares <code>blob_store: true</code> serves <code>POST /blobs/missing</code> and resolves hash entries from its blob store, and a runner that declares <code>run_store: true</code> serves both run reads and honours an idempotency key on <code>/execute</code> and <code>/start</code> as <a href="#reading-a-run-and-idempotency-keys">Reading a run and idempotency keys</a> describes.</p>
 <p>The protocol number moves under its own rule — a new route, a new optional field or a new <a href="#model-categories">model category</a> is a minor bump, a changed shape or meaning is a major one — independently of the standard version. The recommended extension fields above are not such an addition: they are shaped by their own specification pages and ride a report that is extension-open by policy, so naming one moves no protocol number. See <a href="../versioning/#the-protocol-version">Versioning</a>.</p>
 <h2 id="route-reference">Route reference</h2>
 <p>Everything below is rendered at build time from the normative OpenAPI document — do not edit it by hand; edit <a href="../openapi/mthds-protocol.openapi.yaml"><code>mthds-protocol.openapi.yaml</code></a>.</p>
@@ -6897,7 +6907,9 @@ Most likely, it is not desirable to edit this file by hand!
 <span class="w">                            </span><span class="s2">"extract"</span><span class="p">,</span>
 <span class="w">                            </span><span class="s2">"img_gen"</span><span class="p">,</span>
 <span class="w">                            </span><span class="s2">"search"</span><span class="p">,</span>
-<span class="w">                            </span><span class="s2">"judgment"</span>
+<span class="w">                            </span><span class="s2">"judgment"</span><span class="p">,</span>
+<span class="w">                            </span><span class="s2">"transcription"</span><span class="p">,</span>
+<span class="w">                            </span><span class="s2">"speech_gen"</span>
 <span class="w">                        </span><span class="p">],</span>
 <span class="w">                        </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The model's category: the inline settings family of the language that the model serves, and so the pipes that can name it, as the table under \"Model categories\" on the protocol page states. A runner MUST NOT emit a value outside this enum. A client reading a model list MUST NOT fail it because an entry carries a category it does not recognize; it keeps that entry with its raw value or leaves it out. The enum is the emitter's contract: a client that derives its types or its validation from this document widens this field to any string.\n"</span>
 <span class="w">                    </span><span class="p">}</span>

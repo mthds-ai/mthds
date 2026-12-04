@@ -110,11 +110,12 @@ The rule is `presence != "optional"` and not (`kind == "list"` without `item_cou
 | `enum` | one of a fixed set of values | `choices` (list of strings) — **required**, the option values, and always a list **even for a single choice**, so that no consumer has to read a single-value form; `options` (list of objects) — optional, the [words and tones](#choice-options-on-a-descriptor) of the options |
 | `document` | a document supplied as a file or a URL | — |
 | `image` | an image, which a renderer may preview | — |
+| `audio` | an audio recording supplied as a file or a URL, which a renderer may play | — |
 | `object` | a structured concept | `fields` (list of field descriptors) — **required**; the concept's resolved payload fields, in declared order |
 | `list` | an array of one element type | `item` (field descriptor) — **required**; `item_count` (integer) — optional, present exactly on a fixed `[N]` slot, where `N` is always at least 2 |
 | `unknown` | not honestly describable as any of the above | — |
 
-`document` and `image` carry no accept-list and no upload affordance: *what the value is* rides `concept_ref` and `refines`, and how a renderer offers a file is the renderer's decision.
+`document`, `image` and `audio` carry no accept-list and no upload affordance: *what the value is* rides `concept_ref` and `refines`, and how a renderer offers a file is the renderer's decision.
 
 `unknown` is the **escape hatch, and it is mandatory rather than optional**: a producer that cannot map a node honestly MUST report `unknown` rather than guess a kind. A renderer then falls back to raw entry against the slot's [`json_schema`](./pipe-io-contracts.md#the-input-schema). A derivation is total — every node gets a descriptor — and `unknown` is what makes totality truthful.
 
@@ -150,7 +151,8 @@ A concept that resolves to no structure is text-valued, per the language's own r
 | `Time` | `text` | `format: "time"` |
 | `Document` | `document` | — |
 | `Image` | `image` | — |
-| `Date`, `Html`, `Page`, `TextAndImages`, `SearchResult`, `Choice`, `Rating` | `object` | `fields` from the pinned definition |
+| `Audio` | `audio` | — |
+| `Date`, `Html`, `Page`, `TextAndImages`, `SearchResult`, `Choice`, `Rating`, `Transcript`, `TranscriptSegment` | `object` | `fields` from the pinned definition |
 | `Dynamic`, `JSON`, `Anything`, `Composite` | `unknown` | — |
 
 `YesNo` stays `boolean` although its definition carries an optional `probability` beside `yes_no`, and `Date`, whose optional `time` makes it an `object`, is not its precedent. A `Date`'s time is part of the value a caller supplies; a `YesNo`'s probability is a measurement a judging model reports about its own verdict, which a caller supplying a yes or a no has no reason to state. So a `YesNo` input is a boolean, and a runtime given one builds a `YesNo` with `yes_no` alone. An output carries the probability a producer reported, which is why the [output-form descriptor](./output-form-descriptor.md#a-yesno-is-an-object) states a `YesNo` as an `object`. `Choice` and `Rating` are `object`s like the other structured natives: a bare option key at a `Choice` position would read exactly as a `Text` does, and a bare level as a `Number`, so their fields are stated in full.

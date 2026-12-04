@@ -1,6 +1,6 @@
 # Model References
 
-Model references tell pipes which AI model to use. Every `PipeLLM`, `PipeStructure`, `PipeImgGen`, `PipeExtract`, `PipeSearch`, and `PipeJudge` accepts an optional `model` field — a string that identifies the model and, depending on its prefix, how that model is configured.
+Model references tell pipes which AI model to use. Every `PipeLLM`, `PipeStructure`, `PipeImgGen`, `PipeExtract`, `PipeSearch`, `PipeJudge`, `PipeTranscribe`, and `PipeSpeechGen` accepts an optional `model` field — a string that identifies the model and, depending on its prefix, how that model is configured.
 
 ## At a Glance
 
@@ -94,6 +94,8 @@ The following operator pipe types accept the `model` field:
 | `PipeExtract` | Document extraction (e.g., PDF to pages). |
 | `PipeSearch` | Web search with structured results. |
 | `PipeJudge` | Verdicts on closed questions about an evidence, with their uncertainty. |
+| `PipeTranscribe` | Transcription of a recording into text. |
+| `PipeSpeechGen` | Speech generation from a text. A preset names a model together with a voice and its settings. |
 
 All four reference forms (`$`, `@`, `~`, bare) work identically across these pipe types.
 
@@ -119,6 +121,8 @@ Each pipe type that accepts `model` has a corresponding inline settings structur
 - **PipeExtract** uses `ExtractSetting` — includes `model`, `max_nb_images`, `image_min_size`.
 - **PipeSearch** uses `SearchSetting` — includes `model`, `include_images`, `include_inline_citations`, `max_results`.
 - **PipeJudge** uses `JudgmentSetting` — `model` and `description` only.
+- **PipeTranscribe** uses `TranscriptionSetting` — `model` and `description` only.
+- **PipeSpeechGen** uses `SpeechGenSetting` — includes `model`, `voice`, `speed`. A `voice` or `speed` set on the pipe itself overrides the one the settings carry.
 
 All require a `model` field (the model handle) and accept an optional `description`.
 
@@ -169,6 +173,18 @@ inputs      = { topic = "Text" }
 output      = "SearchResult"
 prompt      = "What are the main details about $topic?"
 model       = { model = "linkup-deep", include_images = false }
+```
+
+**Example — PipeSpeechGen with inline settings:**
+
+```toml
+[pipe.read_instructions]
+type        = "PipeSpeechGen"
+description = "Read safety instructions aloud"
+inputs      = { instructions = "Text" }
+output      = "Audio"
+text        = "$instructions"
+model       = { model = "speech-standard", voice = "en-GB-RyanNeural", speed = 0.85 }
 ```
 
 Inline settings and string references are mutually exclusive — the `model` field is either a string or a table, never both.

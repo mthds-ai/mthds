@@ -3658,6 +3658,11 @@
 <td>—</td>
 </tr>
 <tr>
+<td><code>audio</code></td>
+<td>an audio recording supplied as a file or a URL, which a renderer may play</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>object</code></td>
 <td>a structured concept</td>
 <td><code>fields</code> (list of field descriptors) — <strong>required</strong>; the concept's resolved payload fields, in declared order</td>
@@ -3674,7 +3679,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>document</code> and <code>image</code> carry no accept-list and no upload affordance: <em>what the value is</em> rides <code>concept_ref</code> and <code>refines</code>, and how a renderer offers a file is the renderer's decision.</p>
+<p><code>document</code>, <code>image</code> and <code>audio</code> carry no accept-list and no upload affordance: <em>what the value is</em> rides <code>concept_ref</code> and <code>refines</code>, and how a renderer offers a file is the renderer's decision.</p>
 <p><code>unknown</code> is the <strong>escape hatch, and it is mandatory rather than optional</strong>: a producer that cannot map a node honestly MUST report <code>unknown</code> rather than guess a kind. A renderer then falls back to raw entry against the slot's <a href="../pipe-io-contracts/#the-input-schema"><code>json_schema</code></a>. A derivation is total — every node gets a descriptor — and <code>unknown</code> is what makes totality truthful.</p>
 <p>The constraint slots (<code>min_length</code>, <code>max_length</code>, <code>pattern</code>, <code>format</code> on the text kinds; the four numeric bounds on <code>number</code>) and the description slots (<code>unit</code> and <code>aggregate</code> on <code>number</code>) carry the node's <a href="#contract-facts-on-a-descriptor">contract facts</a>. <code>format</code> carries one of the language's <a href="../mthds-format/#formats">formats</a>, or <code>time</code>, which the <code>time</code> field type and <code>native.Time</code> produce.</p>
 <h3 id="kind-assignment">Kind Assignment</h3>
@@ -3754,7 +3759,12 @@
 <td>—</td>
 </tr>
 <tr>
-<td><code>Date</code>, <code>Html</code>, <code>Page</code>, <code>TextAndImages</code>, <code>SearchResult</code>, <code>Choice</code>, <code>Rating</code></td>
+<td><code>Audio</code></td>
+<td><code>audio</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Date</code>, <code>Html</code>, <code>Page</code>, <code>TextAndImages</code>, <code>SearchResult</code>, <code>Choice</code>, <code>Rating</code>, <code>Transcript</code>, <code>TranscriptSegment</code></td>
 <td><code>object</code></td>
 <td><code>fields</code> from the pinned definition</td>
 </tr>

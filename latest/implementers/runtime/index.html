@@ -3353,7 +3353,7 @@
 </ol>
 <p>Validation libraries such as Pydantic (Python) or Zod (TypeScript) are natural fits for implementing these checks. Beyond mapping MTHDS concept structures to schema definitions, these libraries also support custom validation logic — expressed in Python or TypeScript — that goes beyond what the MTHDS standard defines.</p>
 <h2 id="model-references">Model References</h2>
-<p>MTHDS defines several forms of model reference (<code>$</code> preset, <code>@</code> alias, <code>~</code> waterfall, and bare handle) that method authors use in the <code>model</code> field of <code>PipeLLM</code>, <code>PipeStructure</code>, <code>PipeImgGen</code>, <code>PipeExtract</code>, <code>PipeSearch</code>, and <code>PipeJudge</code>. See <a href="../../language/model-references/">Model References</a> for the full description and examples.</p>
+<p>MTHDS defines several forms of model reference (<code>$</code> preset, <code>@</code> alias, <code>~</code> waterfall, and bare handle) that method authors use in the <code>model</code> field of <code>PipeLLM</code>, <code>PipeStructure</code>, <code>PipeImgGen</code>, <code>PipeExtract</code>, <code>PipeSearch</code>, <code>PipeJudge</code>, <code>PipeTranscribe</code>, and <code>PipeSpeechGen</code>. See <a href="../../language/model-references/">Model References</a> for the full description and examples.</p>
 <p>A runtime must resolve each form to a concrete model configuration. The recommended approach:</p>
 <ol>
 <li><strong>Parse the prefix</strong> — inspect the first character of the <code>model</code> string to determine the reference kind (<code>$</code>, <code>@</code>, <code>~</code>, or no prefix).</li>
@@ -3401,7 +3401,7 @@
 </tbody>
 </table>
 <p>The <code>category</code> field influences which Jinja2 filters are available. For example, <code>html</code> templates get HTML-specific filters, while <code>llm_prompt</code> templates get prompt-specific filters. The reference implementation registers different filter sets per category.</p>
-<p><strong>Shorthand preprocessor:</strong> A compliant runtime SHOULD expand the <code>$</code>, <code>@</code>, and <code>@?</code> shorthand patterns into their Jinja2 equivalents before template rendering. See the <a href="../../spec/mthds-format/#template-mode">specification</a> for the normative expansion rules. The preprocessor runs on the <code>template</code> field of PipeCompose, the <code>prompt</code> and <code>system_prompt</code> fields of PipeLLM, the <code>prompt</code> and <code>negative_prompt</code> fields of PipeImgGen, the <code>prompt</code> field of PipeSearch, and the <code>prompt</code> and question fields of PipeJudge.</p>
+<p><strong>Shorthand preprocessor:</strong> A compliant runtime SHOULD expand the <code>$</code>, <code>@</code>, and <code>@?</code> shorthand patterns into their Jinja2 equivalents before template rendering. See the <a href="../../spec/mthds-format/#template-mode">specification</a> for the normative expansion rules. The preprocessor runs on the <code>template</code> field of PipeCompose, the <code>prompt</code> and <code>system_prompt</code> fields of PipeLLM, the <code>prompt</code> and <code>negative_prompt</code> fields of PipeImgGen, the <code>prompt</code> field of PipeSearch, the <code>prompt</code> and question fields of PipeJudge, and the <code>text</code> field of PipeSpeechGen.</p>
 <p><strong>Filter registration per category:</strong> The reference implementation registers the following Jinja2 filters based on the template category:</p>
 <table>
 <thead>

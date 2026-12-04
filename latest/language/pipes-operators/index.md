@@ -62,7 +62,7 @@ function_name   = "funcs.report.render_pdf"
 output_filename = "{{ counterparty }} - NDA review"
 ```
 
-A pipe whose output is a `Document` or an `Image` can name the file it writes with `output_filename`, a template over its inputs: this one produces `Acme Corp - NDA review.pdf`. See [Naming Produced Files](../spec/mthds-format.md#naming-produced-files).
+A pipe whose output is a `Document`, an `Image` or an `Audio` can name the file it writes with `output_filename`, a template over its inputs: this one produces `Acme Corp - NDA review.pdf`. See [Naming Produced Files](../spec/mthds-format.md#naming-produced-files).
 
 ## PipeLLM
 
@@ -128,7 +128,7 @@ Dotted paths are supported: `{{ doc_request.document_type }}`, `@doc_request.pri
 
 For the full reference on shorthand syntax, template categories, and available filters, see [PipeCompose — Template Mode](#template-mode) below.
 
-Every variable referenced in the prompt must correspond to a declared input, and every declared input must be referenced in the prompt or system prompt, or in [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image` or a `Document`. Unused inputs are rejected.
+Every variable referenced in the prompt must correspond to a declared input, and every declared input must be referenced in the prompt or system prompt, or in [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image`, a `Document` or an `Audio`. Unused inputs are rejected.
 
 ### Image Inputs
 
@@ -200,6 +200,10 @@ prompt      = "Compare these two documents and describe their similarities and d
 ```
 
 Text, image, and document inputs can be freely combined in the same pipe.
+
+### Audio Inputs
+
+A language model does not listen to audio: a PipeLLM whose prompt reads an `Audio` is rejected. Transcribe the recording first with a [PipeTranscribe](#pipetranscribe), and have the prompt read the `Transcript` or `Text` it produces.
 
 ### Structuring Method
 
@@ -688,6 +692,7 @@ review   = "queue_for_review"
 - The output of a single question must be `YesNo`, `Choice` or `Rating` according to the kind, or a concept that refines it, such as a `Department` concept refining `Choice`.
 - The output is never a list. To judge each item of a list, map the PipeJudge over it with a [PipeBatch](pipes-controllers.md#pipebatch).
 - A question cannot read an image or a document: only `prompt` presents files.
+- Neither `prompt` nor a question can read a recording: judge its transcript, produced by a [PipeTranscribe](#pipetranscribe).
 - A model that reports no uncertainty leaves the uncertainty fields out, and a threshold then has nothing to apply to: the model's own yes or no stands.
 
 ### Several questions
@@ -726,6 +731,97 @@ levels   = ["Damaged beyond use", "Worn", "Like new"]
 Each question is answered on its own over the same evidence, and none sees another's answer. When a question depends on another's answer, ask it in a later pipe of a [PipeSequence](pipes-controllers.md#pipesequence), which reads the first verdict as an input.
 
 **When the model refuses one of the questions,** its field is left absent when the field is optional, as `condition` is above, and the run fails when the field is `required`.
+
+## PipeTranscribe
+
+Turns a recording into text using a transcription model.
+
+```toml
+[pipe.transcribe_interview]
+type        = "PipeTranscribe"
+description = "Transcribe a recorded interview, telling the speakers apart"
+inputs      = { interview = "Audio" }
+output      = "Transcript"
+language    = "fr"
+vocabulary  = ["Lefèvre", "Saint-Malo"]
+speakers    = true
+```
+
+**What this does:** Sends the `Audio` input to a transcription model and produces a `Transcript`: the whole text, and the same text cut into segments in the order spoken, each carrying who speaks and when, as far as the model tells. Declare `output = "Text"` instead to keep the words alone.
+
+**Key fields:**
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `model` | No | Model identifier, model reference (see [Model References](model-references.md)), or an inline settings table (see [Inline Settings](model-references.md#inline-settings)). |
+| `language` | No | The language spoken, as a language tag such as `fr` or `en-US`. Leave it out to let the model detect the language. |
+| `vocabulary` | No | Words to expect, such as names, products and terms of a trade, written in the method. A vocabulary helps the model and never guarantees a spelling. |
+| `speakers` | No | `true` when the transcript must tell its speakers apart. Default: `false`. |
+
+**Constraints:** PipeTranscribe requires exactly one input, an `Audio` or a concept refining it. The output must be `Transcript` or `Text`, or a concept that refines one of them, and is never a list: to transcribe a list of recordings, map the PipeTranscribe over it with a [PipeBatch](pipes-controllers.md#pipebatch). `speakers = true` cannot be combined with a `Text` output, which has nowhere to put a speaker.
+
+**What the model gives.** A transcript holds only what the model provides: a model that does not split its text gives a single segment, a model that cannot tell speakers apart gives no speaker, and a recording in which nothing is said gives an empty text with no segments. A speaker is a label such as `Speaker 1`; a later step that has worked out who spoke may give names instead. A method asking for `speakers = true` is refused before it runs on a model that cannot tell speakers apart, rather than running and receiving none, and so is a `vocabulary` the model cannot take. With `speakers = true`, a model that still leaves a segment without a speaker fails the step with `model.speaker_missing`, since a speaker is never invented.
+
+A language model does not listen to a recording: read the transcript instead. A `PipeLLM` that summarizes a meeting reads the `Transcript` a PipeTranscribe produced, never the `Audio`.
+
+```toml
+[pipe.summarize_meeting]
+type        = "PipeSequence"
+description = "Transcribe a meeting recording and summarize it"
+inputs      = { recording = "Audio" }
+output      = "Text"
+steps = [
+    { pipe = "transcribe_meeting", result = "transcript" },
+    { pipe = "write_summary", result = "summary" },
+]
+
+[pipe.transcribe_meeting]
+type        = "PipeTranscribe"
+description = "Transcribe the meeting"
+inputs      = { recording = "Audio" }
+output      = "Transcript"
+speakers    = true
+
+[pipe.write_summary]
+type        = "PipeLLM"
+description = "Summarize the meeting from its transcript"
+inputs      = { transcript = "Transcript" }
+output      = "Text"
+prompt      = "Summarize this meeting, naming who decided what: @transcript"
+```
+
+## PipeSpeechGen
+
+Turns a text into spoken audio using a speech generation model.
+
+```toml
+[pipe.read_summary_aloud]
+type            = "PipeSpeechGen"
+description     = "Read a meeting summary aloud"
+inputs          = { summary = "Text", meeting_title = "Text" }
+output          = "Audio"
+text            = "Summary of $meeting_title. $summary"
+model           = "$speech-narration"
+speed           = 0.9
+output_format   = "mp3"
+output_filename = "{{ meeting_title }} - summary"
+```
+
+**What this does:** Renders the `text` template with the inputs, has a speech generation model speak it, and produces an `Audio`. The audio carries the text it speaks in `source_text`, which is how every surface that plays it knows the voice is generated.
+
+**Key fields:**
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `text` | Yes | The text to speak, as a template. Supports Jinja2 and the `$variable` shorthand. It is spoken as rendered: no markup in it is interpreted. |
+| `model` | No | Model identifier, model reference (see [Model References](model-references.md)), or an inline settings table (see [Inline Settings](model-references.md#inline-settings)). A preset names a model together with a voice and its settings. |
+| `voice` | No | The voice that speaks, overriding the voice the model reference sets. |
+| `speed` | No | The pace of speech: `1` is the voice's normal pace, from `0.5` to `2`. |
+| `output_format` | No | Audio file format. Values: `mp3`, `wav`, `ogg_opus`. |
+
+Every variable referenced in `text` must correspond to a declared input, and every declared input must be referenced in `text` or in [`output_filename`](../spec/mthds-format.md#naming-produced-files). A variable that reaches an image, a document or a recording is rejected: only text is spoken.
+
+**Constraints:** The output must be `Audio` or a concept that refines it, and is never a list. The voices are the model's own: a `voice` the model does not have is refused before the run wherever the runtime knows the model's voices. A text longer than the model takes is refused before the model is called. Emotion, speaking style, pronunciation and translation are not settings of the pipe.
 
 ## PipeCompose
 
@@ -846,7 +942,7 @@ category = "basic"
 version = "2.0"
 ```
 
-Every variable referenced in the template must correspond to a declared input or an `extra_context` key, and every declared input must be referenced in the template, or in [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image` or a `Document`. Unused inputs are rejected.
+Every variable referenced in the template must correspond to a declared input or an `extra_context` key, and every declared input must be referenced in the template, or in [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image`, a `Document` or an `Audio`. Unused inputs are rejected.
 
 **`category` values:** `basic`, `expression`, `html`, `markdown`, `mermaid`, `llm_prompt`, `img_gen_prompt`.
 
@@ -880,7 +976,7 @@ Each field in the `construct` table defines how a field of the output concept is
 | `{ template = "..." }` | Template | The field value is rendered from a Jinja2 template string. |
 | Nested table (no `from` or `template` key) | Nested construct | The field is recursively composed. |
 
-The root of every `from` path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image` or a `Document`. Unused inputs are rejected.
+The root of every `from` path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image`, a `Document` or an `Audio`. Unused inputs are rejected.
 
 **Constraint:** PipeCompose output must be a single concept — multiplicity (`[]` or `[N]`) is not allowed.
 

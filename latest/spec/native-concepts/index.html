@@ -1855,15 +1855,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-pinned-set-pinned-at-mthds-900" class="md-nav__link">
+  <a href="#the-pinned-set-pinned-at-mthds-1000" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Pinned Set — Pinned at MTHDS 9.0.0
+        The Pinned Set — Pinned at MTHDS 10.0.0
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The Pinned Set — Pinned at MTHDS 9.0.0">
+    <nav class="md-nav" aria-label="The Pinned Set — Pinned at MTHDS 10.0.0">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1904,6 +1904,39 @@
     <span class="md-ellipsis">
       
         native.Document
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nativeaudio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        native.Audio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nativetranscript" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        native.Transcript
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nativetranscriptsegment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        native.TranscriptSegment
       
     </span>
   </a>
@@ -2069,6 +2102,17 @@
   
     <nav class="md-nav" aria-label="Changes Between Pinned Sets">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#from-the-set-pinned-at-900" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Set Pinned at 9.0.0
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#from-the-set-pinned-at-500" class="md-nav__link">
@@ -3316,15 +3360,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-pinned-set-pinned-at-mthds-900" class="md-nav__link">
+  <a href="#the-pinned-set-pinned-at-mthds-1000" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The Pinned Set — Pinned at MTHDS 9.0.0
+        The Pinned Set — Pinned at MTHDS 10.0.0
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="The Pinned Set — Pinned at MTHDS 9.0.0">
+    <nav class="md-nav" aria-label="The Pinned Set — Pinned at MTHDS 10.0.0">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3365,6 +3409,39 @@
     <span class="md-ellipsis">
       
         native.Document
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nativeaudio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        native.Audio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nativetranscript" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        native.Transcript
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nativetranscriptsegment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        native.TranscriptSegment
       
     </span>
   </a>
@@ -3532,6 +3609,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#from-the-set-pinned-at-900" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Set Pinned at 9.0.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#from-the-set-pinned-at-500" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3602,18 +3690,18 @@
 
 <h1 id="native-concept-definitions">Native Concept Definitions</h1>
 <p>Native concepts are the built-in vocabulary of the MTHDS standard: always available in every bundle, never declared by authors. This page pins their <strong>normative definitions</strong> — the exact blueprint form of each native concept, expressed in the same structure language authors use for their own concepts (see <a href="../mthds-format/#concept-structure-fields">Concept Structure Fields</a>).</p>
-<p>These definitions are <strong>pinned per MTHDS standard version</strong>. The set below was pinned at MTHDS <code>9.0.0</code>, and is normative for every standard version from <code>9.0.0</code> until a later version pins a new one: an implementation of standard version <code>V</code> materializes the pinned set of the greatest version less than or equal to <code>V</code> (see <a href="../versioning/#the-pinned-native-set-under-one-number">Versioning</a>). Any change to a definition — a field added, a type changed, a description reworded — is a change to the standard, <a href="../versioning/#what-bumps-the-standard-version">bumps the standard version</a>, and re-pins the set at that version. An implementation MUST NOT derive these definitions from its own runtime types (reflection over internal classes makes one implementation's quirks the de-facto standard); it materializes them by <strong>lookup into this pinned set</strong>.</p>
+<p>These definitions are <strong>pinned per MTHDS standard version</strong>. The set below was pinned at MTHDS <code>10.0.0</code>, and is normative for every standard version from <code>10.0.0</code> until a later version pins a new one: an implementation of standard version <code>V</code> materializes the pinned set of the greatest version less than or equal to <code>V</code> (see <a href="../versioning/#the-pinned-native-set-under-one-number">Versioning</a>). Any change to a definition — a field added, a type changed, a description reworded — is a change to the standard, <a href="../versioning/#what-bumps-the-standard-version">bumps the standard version</a>, and re-pins the set at that version. An implementation MUST NOT derive these definitions from its own runtime types (reflection over internal classes makes one implementation's quirks the de-facto standard); it materializes them by <strong>lookup into this pinned set</strong>.</p>
 <p>Three consequences follow:</p>
 <ul>
 <li><strong>Crate materialization is a copy, not a computation.</strong> When a <a href="../library-crate/">library crate</a> expands native concepts (<a href="../library-crate/#4-expand-native-concepts">normalization step 4</a>), each referenced native is materialized into <code>concepts</code> as the <code>native.&lt;Code&gt;</code> concept object equivalent to its definition below. The crate's <code>mthds_version</code> records which pinned set was used.</li>
 <li><strong>Fingerprints byte-agree across implementations.</strong> Because the materialized form derives from this page rather than from any implementation's internals, two independent implementations normalizing the same library produce the same materialized natives — and therefore the same <a href="../library-crate/#fingerprint">fingerprint</a>. Every part of a definition participates in the hash, including field <code>description</code> strings.</li>
-<li><strong>Some definitions reference other definitions.</strong> <code>native.TextAndImages</code> references <code>native.Text</code> and <code>native.Image</code>; <code>native.Page</code> references <code>native.TextAndImages</code> and <code>native.Image</code>; <code>native.SearchResult</code> references <code>native.Document</code>. Every other definition in the pinned set is a leaf, and the graph is acyclic, so materializing a native into a crate pulls in at most two further hops and always terminates. A crate MUST carry that whole transitive closure — materializing <code>native.Page</code> without <code>native.TextAndImages</code>, <code>native.Image</code>, and <code>native.Text</code> produces a crate that is not closed (<a href="../library-crate/#4-expand-native-concepts">normalization step 4</a>).</li>
+<li><strong>Some definitions reference other definitions.</strong> <code>native.TextAndImages</code> references <code>native.Text</code> and <code>native.Image</code>; <code>native.Page</code> references <code>native.TextAndImages</code> and <code>native.Image</code>; <code>native.SearchResult</code> references <code>native.Document</code>; <code>native.Transcript</code> references <code>native.TranscriptSegment</code>. Every other definition in the pinned set is a leaf, and the graph is acyclic, so materializing a native into a crate pulls in at most two further hops and always terminates. A crate MUST carry that whole transitive closure — materializing <code>native.Page</code> without <code>native.TextAndImages</code>, <code>native.Image</code>, and <code>native.Text</code> produces a crate that is not closed (<a href="../library-crate/#4-expand-native-concepts">normalization step 4</a>).</li>
 </ul>
 <h2 id="reading-the-definitions">Reading the Definitions</h2>
 <p>Each definition is written in authored TOML form. In a crate, the same definition appears as the JSON concept object keyed <code>native.&lt;Code&gt;</code>: the <code>description</code>, and the <code>structure</code> table with one field blueprint per field, exactly as pinned — field order preserved, <code>required</code> explicit only where <code>true</code> (the default is <code>false</code>). Materialized natives carry no <code>source</code> field: they originate from this page, not from a file in the closure. The preserved field order governs the crate's <em>emitted encodings</em>; the <a href="../library-crate/#fingerprint">fingerprint</a> is computed separately over the canonicalized (key-sorted) hash payload, per the crate spec's canonicalization rules.</p>
 <p>Three natives are <strong>structureless by design</strong>: their shape is intentionally open, so they carry a <code>description</code> and no <code>structure</code>. A consumer treats them per the <a href="../library-crate/#sufficiency-guarantee">sufficiency guarantee</a>: surface the openness (an opaque, pass-through type), never invent a shape.</p>
 <p>One reserved marker: <code>value_type = "Any"</code> on a <code>dict</code> field declares the value type <strong>unspecified</strong> — the values are arbitrary; a consumer surfaces this as declared imprecision (e.g. <code>dict[str, Any]</code> with a caveat), never as a guessed value shape.</p>
-<h2 id="the-pinned-set-pinned-at-mthds-900">The Pinned Set — Pinned at MTHDS 9.0.0</h2>
+<h2 id="the-pinned-set-pinned-at-mthds-1000">The Pinned Set — Pinned at MTHDS 10.0.0</h2>
 <h3 id="nativedynamic">native.Dynamic</h3>
 <p>Structureless by design — a dynamically-typed value whose shape is determined at runtime.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[concept.Dynamic]</span>
@@ -3660,6 +3748,43 @@
 <span class="n">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The title of the document or source"</span><span class="w"> </span><span class="p">}</span>
 <span class="n">snippet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"A text snippet or excerpt from the document"</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
+<h3 id="nativeaudio">native.Audio</h3>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.Audio]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"An audio recording"</span>
+
+<span class="k">[concept.Audio.structure]</span>
+<span class="n">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The audio file URL: a storage URI, an HTTP(S) URL, or a base64 data URL"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">public_url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The public HTTPS URL of the audio file"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">mime_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The MIME type of the audio file"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The original filename of the audio file"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The title of the recording"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">duration_seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"number"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The length of the recording, in seconds"</span><span class="p">,</span><span class="w"> </span><span class="n">minimum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
+<span class="n">source_text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The text that was spoken to generate the audio, present only on generated speech"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>An <code>Audio</code> is a file, like an <code>Image</code> or a <code>Document</code>, and is its own native: it refines neither of them and neither refines it, so an <code>Audio</code> is never accepted where a <code>Document</code> is expected, nor a <code>Document</code> where an <code>Audio</code> is. <code>duration_seconds</code> is optional, and a producer that does not know the length leaves it absent; when present, it is never negative.</p>
+<p id="generated-speech"><strong>Generated speech.</strong> <code>source_text</code> is what tells a reader that the audio is generated speech. A producer that synthesizes speech from a text, as a <a href="../mthds-format/#operator-pipespeechgen"><code>PipeSpeechGen</code></a> does, MUST set <code>source_text</code> to the plain text the model was given to speak, and a producer MUST NOT set it on any other audio: a recording carries none, and a transcript of a recording is never its <code>source_text</code>. The member travels with the value, so a copy of a generated <code>Audio</code>, or the same audio converted to another file format, keeps it. A reader presenting an <code>Audio</code> that carries <code>source_text</code> SHOULD tell its listener that the voice is generated, on every surface that plays or offers the file. The absence of <code>source_text</code> states nothing: it says that no producer marked the audio as generated, not that it was recorded, since an audio file received from outside a method may hold generated speech that nobody marked.</p>
+<h3 id="nativetranscript">native.Transcript</h3>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.Transcript]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"The text of a recording, in segments"</span>
+
+<span class="k">[concept.Transcript.structure]</span>
+<span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The whole transcript"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">segments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"list"</span><span class="p">,</span><span class="w"> </span><span class="n">item_type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"concept"</span><span class="p">,</span><span class="w"> </span><span class="n">item_concept_ref</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"native.TranscriptSegment"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The segments of the transcript, in the order spoken, keeping the spaces and punctuation around their words, so that their texts concatenated with nothing between them give text exactly"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">language</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The language spoken in the recording, as a BCP 47 language tag such as fr or en-US, when the producer reports or was given one"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">duration_seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"number"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The length of the recording, in seconds, when the producer reports one"</span><span class="p">,</span><span class="w"> </span><span class="n">minimum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<h3 id="nativetranscriptsegment">native.TranscriptSegment</h3>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.TranscriptSegment]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"A stretch of a transcript"</span>
+
+<span class="k">[concept.TranscriptSegment.structure]</span>
+<span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The words of the segment"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">speaker</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Who speaks in the segment: a label such as Speaker 1, or a name, when the producer tells speakers apart"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">start_seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"number"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"When the segment starts, in seconds from the start of the recording, when the producer reports it"</span><span class="p">,</span><span class="w"> </span><span class="n">minimum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
+<span class="n">end_seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"number"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"When the segment ends, in seconds from the start of the recording, when the producer reports it"</span><span class="p">,</span><span class="w"> </span><span class="n">minimum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p id="transcripts">A <code>Transcript</code> has <strong>one shape for every producer</strong>, and every element beyond the words is present only when the producer gives it. <code>text</code> holds the whole transcript, and <code>segments</code> is always present: the segments, in the order spoken, together hold the whole of <code>text</code>, so that their <code>text</code>s, concatenated in order with nothing put between them, give <code>text</code> exactly. A segment keeps the spaces and punctuation around its words, which is what lets a transcript in a language written without spaces be cut the same way. A producer that does not split its text gives a single segment holding all of it, so a reader handles one shape whatever produced the transcript, and a recording in which nothing is said gives an empty <code>text</code> and an empty list. A producer MUST NOT invent what it does not have: no <code>speaker</code> guessed, no time that the model did not report for the segment or for the words it holds, no <code>language</code> assumed. <code>start_seconds</code> and <code>end_seconds</code> are each optional and never negative, and when a segment carries both, <code>start_seconds</code> is not greater than <code>end_seconds</code>. A <code>Transcript</code>'s <code>duration_seconds</code> is likewise never negative.</p>
+<p><code>speaker</code> is a label, not an identity. The labels a model gives, such as <code>Speaker 1</code> and <code>Speaker 2</code>, tell the speakers of one transcript apart and mean nothing across transcripts; a later step of a method that has worked out who spoke may replace them with names. A <code>Transcript</code> is what a <a href="../mthds-format/#operator-pipetranscribe"><code>PipeTranscribe</code></a> produces, and any other producer fills it under the same rules.</p>
 <h3 id="nativehtml">native.Html</h3>
 <div class="highlight"><pre><span></span><code><span class="k">[concept.Html]</span>
 <span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HTML content"</span>
@@ -3778,6 +3903,11 @@
 </code></pre></div>
 <h2 id="changes-between-pinned-sets">Changes Between Pinned Sets</h2>
 <p>Each earlier pinned set stays normative for the crates stamped with the versions it governs, so this page records how each set differs from the one before it, newest first.</p>
+<h3 id="from-the-set-pinned-at-900">From the Set Pinned at 9.0.0</h3>
+<ul>
+<li><code>native.Audio</code>, <code>native.Transcript</code> and <code>native.TranscriptSegment</code> are added.</li>
+</ul>
+<p>No definition of the set pinned at <code>9.0.0</code> changes. A crate stamped with a version from <code>9.0.0</code> to <code>9.2.2</code> materialized the set pinned at <code>9.0.0</code>, which holds none of them, so a library referencing none of them keeps its <a href="../library-crate/#fingerprint">fingerprint</a> when it is normalized again against a <code>10.0.0</code> implementation, since the stamp is not hashed. The set pinned at <code>9.0.0</code> is this page as published with the <code>9.0.x</code> to <code>9.2.x</code> versions of the standard.</p>
 <h3 id="from-the-set-pinned-at-500">From the Set Pinned at 5.0.0</h3>
 <ul>
 <li><code>native.Text</code>'s <code>text</code>, <code>native.Html</code>'s <code>inner_html</code> and <code>native.JSON</code>'s <code>json_obj</code> are no longer <code>required</code>.</li>

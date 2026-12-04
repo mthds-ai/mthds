@@ -3236,12 +3236,12 @@
 <h2 id="guarding-templates">Guarding Templates</h2>
 <p>Templates that reference optional inputs must guard those references. Valid guard forms include:</p>
 <ul>
-<li><code>@?note</code> shorthand in fields that run shorthand preprocessing: <code>PipeLLM.prompt</code>, <code>PipeLLM.system_prompt</code>, <code>PipeImgGen.prompt</code>, <code>PipeImgGen.negative_prompt</code>, <code>PipeSearch.prompt</code>, <code>PipeJudge.prompt</code>, every PipeJudge question, and <code>PipeCompose.template</code>. It renders content only when present.</li>
+<li><code>@?note</code> shorthand in fields that run shorthand preprocessing: <code>PipeLLM.prompt</code>, <code>PipeLLM.system_prompt</code>, <code>PipeImgGen.prompt</code>, <code>PipeImgGen.negative_prompt</code>, <code>PipeSearch.prompt</code>, <code>PipeJudge.prompt</code>, every PipeJudge question, <code>PipeSpeechGen.text</code>, and <code>PipeCompose.template</code>. It renders content only when present.</li>
 <li>Raw Jinja2 <code>{% if note %}...{% endif %}</code> blocks for Jinja2-rendered fields, including fields where shorthand preprocessing does not run.</li>
 <li>Inline conditionals such as <code>{{ note.text if note else "" }}</code>.</li>
 </ul>
 <p>Unguarded optional references are validation errors.</p>
-<p>Being optional does not exempt an input from being read: <code>PipeLLM</code>, <code>PipeImgGen</code>, <code>PipeSearch</code>, <code>PipeJudge</code> and <code>PipeCompose</code> reject a declared input they never read, whether it is optional or not. A guarded reference such as <code>@?note</code> counts as a read.</p>
+<p>Being optional does not exempt an input from being read: <code>PipeLLM</code>, <code>PipeImgGen</code>, <code>PipeSearch</code>, <code>PipeJudge</code>, <code>PipeSpeechGen</code> and <code>PipeCompose</code> reject a declared input they never read, whether it is optional or not. A guarded reference such as <code>@?note</code> counts as a read.</p>
 <h2 id="controllers-under-absence">Controllers Under Absence</h2>
 <ul>
 <li><code>PipeSequence</code> propagates skipped outputs through later steps. If the final output can be absent, the sequence output must be declared <code>?</code>.</li>

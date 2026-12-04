@@ -2,7 +2,7 @@
 
 Every code of the MTHDS core error registry has a page here, at the URL a problem's `type` names: `https://mthds.ai/errors/<code>`. Each page says what its code means, who must act and what to do, and gives the code's steps, parameters and templates. The [Error Registry](../spec/error-registry.md) page describes the registry itself, and the [HTTP Runner Protocol](../spec/protocol.md#errors) how a problem document carries a code.
 
-These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `9.2.2` of the registry.
+These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `10.0.0` of the registry.
 
 ## Extension prefixes
 
@@ -136,6 +136,7 @@ A pipe failing at run time because of what the method does.
 | [`pipe.input_unresolved`](pipe/input_unresolved.md) | A step could not read a value it needs | `method` | `no` | `422` |
 | [`pipe.forced_input_absent`](pipe/forced_input_absent.md) | A value the method counts on was missing | `method` | `no` | `422` |
 | [`pipe.prompt_empty`](pipe/prompt_empty.md) | A step's prompt came out empty | `input` | `no` | `422` |
+| [`pipe.prompt_too_long`](pipe/prompt_too_long.md) | A step's prompt came out longer than its model takes | `input` | `no` | `422` |
 | [`pipe.stack_overflow`](pipe/stack_overflow.md) | The run nested its steps deeper than the limit | `method` | `no` | `422` |
 
 ## model
@@ -151,6 +152,7 @@ The model a step names.
 | [`model.context_exceeded`](model/context_exceeded.md) | The inputs exceed what the model can read | `input` | `no` | `422` |
 | [`model.output_truncated`](model/output_truncated.md) | The model's answer was cut off at the method's length limit | `method` | `no` | `422` |
 | [`model.output_schema_mismatch`](model/output_schema_mismatch.md) | The model's answer did not have the expected structure | `runtime` | `yes` | `502` |
+| [`model.speaker_missing`](model/speaker_missing.md) | The model did not name a speaker for part of the recording | `method` | `no` | `422` |
 | [`model.content_refused`](model/content_refused.md) | The provider refused the content | `input` | `no` | `422` |
 | [`model.no_result`](model/no_result.md) | The model found nothing for this request | `input` | `no` | `422` |
 

@@ -30,7 +30,7 @@ After parsing TOML into a dictionary, validate the bundle structure:
 2. `domain` MUST be a valid domain code: one or more `snake_case` segments (`[a-z][a-z0-9_]*`) separated by `.`.
 3. `main_pipe`, if present, MUST be `snake_case` and MUST reference a pipe defined in the same bundle.
 4. Concept codes MUST be `PascalCase` (`[A-Z][a-zA-Z0-9]*`).
-5. Concept codes MUST NOT match any native concept code (`Dynamic`, `Text`, `Image`, `Document`, `Html`, `TextAndImages`, `Number`, `YesNo`, `Choice`, `Rating`, `Date`, `Time`, `Page`, `JSON`, `SearchResult`, `Anything`, `Composite`).
+5. Concept codes MUST NOT match any native concept code (`Dynamic`, `Text`, `Image`, `Document`, `Audio`, `Html`, `TextAndImages`, `Number`, `YesNo`, `Choice`, `Rating`, `Date`, `Time`, `Page`, `JSON`, `SearchResult`, `Transcript`, `TranscriptSegment`, `Anything`, `Composite`).
 6. Pipe codes MUST be `snake_case` (`[a-z][a-z0-9_]*`).
 7. Input names MUST be plain `snake_case` identifiers (`[a-z][a-z0-9_]*`), never dotted. Any other input name MUST be rejected, and the refusal SHOULD be reported as `method.identifier_invalid`.
 8. `refines` and `structure` MUST NOT both be set on the same concept.
@@ -65,6 +65,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 
 - All prompt and system_prompt variables MUST have matching inputs.
 - All inputs MUST be referenced in prompt or system_prompt, or in `output_filename` when the output is file-valued.
+- A prompt or system_prompt variable MUST NOT reach an `Audio`, single or a list. The refusal SHOULD be reported as `method.schema_violation`, its `field_path` the template field and its `finding` naming the variable and pointing to PipeTranscribe (see [No model listens to audio through a template](../spec/mthds-format.md#no-model-listens-to-audio)). The same holds for the templates of PipeImgGen, PipeSearch, PipeJudge and PipeSpeechGen.
 
 **PipeStructure:**
 
@@ -110,10 +111,32 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - All prompt and question variables MUST have matching inputs.
 - All inputs MUST be referenced in `prompt` or in a question.
 - A question variable MUST NOT reach an `Image` or a `Document`, single or a list; only `prompt` presents files.
+- A prompt variable or a question variable MUST NOT reach an `Audio`, single or a list.
 - `options` and `levels` MUST NOT both be present on one question. `options` MUST hold at least two entries with non-empty keys. `levels` MUST hold at least two levels, each a non-empty string or a table carrying a non-empty `label`, a non-empty `description` or both and no other key; either every level carries a `label` or none does, and no two labels of one scale are equal.
 - `criteria` and `threshold` MUST NOT be present beside `options` or `levels`. `criteria` MUST carry both `yes` and `no`, each non-empty, and no other key; a table declaring one side is rejected, and the message SHOULD suggest writing the missing side as the complement of the other. `threshold` MUST be strictly between 0 and 1.
 - With `question`, `output` MUST be `YesNo` (no `options` or `levels`), `Choice` (`options`) or `Rating` (`levels`), or a concept that refines it, and MUST NOT use multiplicity brackets.
 - With `questions`, there MUST be at least one question, each key a valid structure field name, and each question table MUST carry `question` and only `options`, `levels`, `criteria` and `threshold` beside it; those four MUST NOT be present on the pipe itself. `output` MUST be a structured concept without multiplicity brackets whose fields are exactly the question names, each declared `type = "concept"` with a `concept_ref` naming the verdict native of its question's kind or a concept that refines it.
+
+**PipeTranscribe:**
+
+- `inputs` MUST contain exactly one entry, `Audio` or a concept that refines it, without multiplicity brackets.
+- `output` MUST be `Transcript` or `Text`, or a concept that refines one of them, without multiplicity brackets.
+- `language`, if present, MUST be a non-empty BCP 47 language tag.
+- `vocabulary`, if present, MUST hold at least one entry, each a non-empty string.
+- `speakers = true` MUST NOT be present when `output` is `Text` or refines it.
+- When the implementation knows the resolved model, `speakers = true` on a model that cannot tell speakers apart, and a `vocabulary` the model cannot take, MUST be rejected before any run, and SHOULD be reported as `model.capability_unsupported` (see [PipeTranscribe](../spec/mthds-format.md#operator-pipetranscribe)).
+- With `speakers = true`, a model response that leaves a segment without a speaker is found only at run time, not at validation: the step fails rather than having a speaker invented, and SHOULD report `model.speaker_missing`.
+
+**PipeSpeechGen:**
+
+- `text` MUST be present and non-empty.
+- All `text` variables MUST have matching inputs.
+- All inputs MUST be referenced in `text` or `output_filename`.
+- A `text` variable MUST NOT reach an `Image`, a `Document` or an `Audio`, single or a list.
+- `output` MUST be `Audio` or a concept that refines it, without multiplicity brackets.
+- `voice`, if present, MUST be a non-empty string; `speed`, if present, MUST be a number from `0.5` to `2`, both included; `output_format`, if present, MUST be `mp3`, `wav` or `ogg_opus`. The same `voice` and `speed` rules hold in an inline `SpeechGenSetting`.
+- When the implementation holds the list of voices of the resolved model, a `voice` outside it MUST be rejected before any run, and SHOULD be reported as `model.capability_unsupported`; an implementation holding no such list accepts the voice (see [PipeSpeechGen](../spec/mthds-format.md#operator-pipespeechgen)).
+- When the implementation knows the file formats the resolved model writes, an `output_format` outside them SHOULD be rejected before any run, and reported as `model.capability_unsupported`, unless the implementation converts the model's audio to that format.
 
 **PipeCompose:**
 
@@ -163,7 +186,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 **Every pipe:**
 
 - `activity`, if present, MUST be a non-empty string with no line break, and a contract-only signature MUST NOT carry it (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)).
-- `output_filename`, if present, MUST sit on an operator whose output is `Image` or `Document`, or refines one of them, MUST parse as a Jinja2 template, MUST read only declared inputs, and MUST guard each reference to an optional input with a `{% if %}` block or an inline conditional, or be rejected as `method.optional_unhandled` with the site `template`. It counts among the fields that read a pipe's inputs (see [Naming Produced Files](../spec/mthds-format.md#naming-produced-files)).
+- `output_filename`, if present, MUST sit on an operator whose output is `Image`, `Document` or `Audio`, or refines one of them, MUST parse as a Jinja2 template, MUST read only declared inputs, and MUST guard each reference to an optional input with a `{% if %}` block or an inline conditional, or be rejected as `method.optional_unhandled` with the site `template`. It counts among the fields that read a pipe's inputs (see [Naming Produced Files](../spec/mthds-format.md#naming-produced-files)).
 - An expanded input slot MAY carry `description`, a non-empty string, on any slot. Contract facts MAY sit only on a slot whose concept is text-, number-, date- or time-valued, under the rules of Stage 3, and never `aggregate`; on a slot of no value class they are rejected as `method.contract_fact_invalid` with the reason `not_value_slot`. `choices` MAY sit only on a text-valued slot: on a number-, date- or time-valued slot it is rejected with the reason `inapplicable`, and on a slot of no value class with the reason `not_value_slot`. Beside `choices`, a slot sets none of `min_length`, `max_length`, `pattern`, `format` and `examples`, reported with the reason `inapplicable` (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations)).
 
 **PipeBatch:**

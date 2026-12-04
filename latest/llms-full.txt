@@ -87,7 +87,7 @@ A `.mthds` file is a valid [TOML](https://toml.io/) document with structure and 
 
 - **Concepts** — typed data declarations. A concept is a named type that describes a kind of data: a `ContractClause`, a `CandidateProfile`, a `Joke`. Concepts can have internal structure (fields with types like `text`, `integer`, `boolean`, `list`, `number`, `date`, `datetime`, `time`, `dict`, and `concept`) or they can be simple semantic labels. Concepts can refine other concepts — `NonCompeteClause` refines `ContractClause`, meaning it can be used anywhere a `ContractClause` is expected.
 
-- **Pipes** — typed transformations. A concrete pipe declares its inputs (concepts), its output (a concept), and its type — what kind of work it does. A contract-only signature omits `type` until it is implemented. MTHDS defines **operators** (PipeLLM for language model generation, PipeStructure for turning text, or a spreadsheet's rows, into structured concepts, PipeFunc for Python functions, PipeImgGen for image generation, PipeExtract for document extraction, PipeSearch for web search, PipeJudge for verdicts on closed questions, PipeCompose for templating and assembly) and **controllers** (PipeSequence for sequential steps, PipeParallel for concurrent branches, PipeCondition for conditional routing, PipeBatch for mapping over lists).
+- **Pipes** — typed transformations. A concrete pipe declares its inputs (concepts), its output (a concept), and its type — what kind of work it does. A contract-only signature omits `type` until it is implemented. MTHDS defines **operators** (PipeLLM for language model generation, PipeStructure for turning text, or a spreadsheet's rows, into structured concepts, PipeFunc for Python functions, PipeImgGen for image generation, PipeExtract for document extraction, PipeSearch for web search, PipeJudge for verdicts on closed questions, PipeTranscribe for turning a recording into text, PipeSpeechGen for turning a text into speech, PipeCompose for templating and assembly) and **controllers** (PipeSequence for sequential steps, PipeParallel for concurrent branches, PipeCondition for conditional routing, PipeBatch for mapping over lists).
 
 - **Domains** — namespaces that organize concepts and pipes. A domain like `legal.contracts` tells you what a bundle is about and prevents naming collisions between unrelated definitions.
 
@@ -793,6 +793,7 @@ MTHDS provides a set of built-in concepts that are always available in every bun
 | `Text` | A text string. |
 | `Image` | An image (binary). |
 | `Document` | A document (e.g., PDF, web page). |
+| `Audio` | An audio recording, or generated speech. |
 | `Html` | HTML content. |
 | `TextAndImages` | Combined text and image content. |
 | `Number` | A numeric value. |
@@ -804,6 +805,8 @@ MTHDS provides a set of built-in concepts that are always available in every bun
 | `Page` | A single page extracted from a document. |
 | `JSON` | A JSON value. |
 | `SearchResult` | A web search result with answer and sources. |
+| `Transcript` | The text of a recording, in segments. |
+| `TranscriptSegment` | A stretch of a transcript, with its speaker and times when known. |
 | `Anything` | Accepts any type. |
 | `Composite` | A named composition of contents. |
 
@@ -820,6 +823,12 @@ The most commonly used native concepts have the following fields. A native that 
 **Image** — `url` (location of the image: a storage URI, an HTTP(S) URL, or a base64 data URL), `source_prompt` (the prompt used to generate it, if applicable), `caption` (descriptive text), `width` / `height` (pixel dimensions, present together or not at all).
 
 **Document** — `url` (location of the document file or web page), `mime_type` (e.g., `"application/pdf"`), `title` (optional display name), `snippet` (optional text excerpt).
+
+**Audio** — `url` (location of the audio file), `mime_type` (e.g., `"audio/mpeg"`), `filename`, `title` (optional display name), `duration_seconds` (optional length in seconds, never negative), and `source_text` (the text that was spoken, present only on generated speech). An `Audio` carrying `source_text` is generated speech, and a surface playing it says that the voice is generated; one without it states nothing either way. An `Audio` is not a `Document`, and neither is accepted where the other is expected.
+
+**Transcript** — `text` (the whole transcript), `segments` (a list of `TranscriptSegment`, in the order spoken, always present), `language` (optional language tag) and `duration_seconds` (optional length of the recording, in seconds, never negative). A model that does not split its text gives one segment, and a silent recording gives an empty list.
+
+**TranscriptSegment** — `text` (the words of the segment), plus `speaker` (a label such as `Speaker 1`, or a name), `start_seconds` and `end_seconds` when the model gives them, never negative, the start never after the end. Nothing the model does not give is filled in.
 
 **Number** — a single `number` field (integer or floating-point).
 
@@ -921,7 +930,7 @@ function_name   = "funcs.report.render_pdf"
 output_filename = "{{ counterparty }} - NDA review"
 ```
 
-A pipe whose output is a `Document` or an `Image` can name the file it writes with `output_filename`, a template over its inputs: this one produces `Acme Corp - NDA review.pdf`. See [Naming Produced Files](../spec/mthds-format.md#naming-produced-files).
+A pipe whose output is a `Document`, an `Image` or an `Audio` can name the file it writes with `output_filename`, a template over its inputs: this one produces `Acme Corp - NDA review.pdf`. See [Naming Produced Files](../spec/mthds-format.md#naming-produced-files).
 
 ## PipeLLM
 
@@ -987,7 +996,7 @@ Dotted paths are supported: `{{ doc_request.document_type }}`, `@doc_request.pri
 
 For the full reference on shorthand syntax, template categories, and available filters, see [PipeCompose — Template Mode](#template-mode) below.
 
-Every variable referenced in the prompt must correspond to a declared input, and every declared input must be referenced in the prompt or system prompt, or in [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image` or a `Document`. Unused inputs are rejected.
+Every variable referenced in the prompt must correspond to a declared input, and every declared input must be referenced in the prompt or system prompt, or in [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image`, a `Document` or an `Audio`. Unused inputs are rejected.
 
 ### Image Inputs
 
@@ -1059,6 +1068,10 @@ prompt      = "Compare these two documents and describe their similarities and d
 ```
 
 Text, image, and document inputs can be freely combined in the same pipe.
+
+### Audio Inputs
+
+A language model does not listen to audio: a PipeLLM whose prompt reads an `Audio` is rejected. Transcribe the recording first with a [PipeTranscribe](#pipetranscribe), and have the prompt read the `Transcript` or `Text` it produces.
 
 ### Structuring Method
 
@@ -1547,6 +1560,7 @@ review   = "queue_for_review"
 - The output of a single question must be `YesNo`, `Choice` or `Rating` according to the kind, or a concept that refines it, such as a `Department` concept refining `Choice`.
 - The output is never a list. To judge each item of a list, map the PipeJudge over it with a [PipeBatch](pipes-controllers.md#pipebatch).
 - A question cannot read an image or a document: only `prompt` presents files.
+- Neither `prompt` nor a question can read a recording: judge its transcript, produced by a [PipeTranscribe](#pipetranscribe).
 - A model that reports no uncertainty leaves the uncertainty fields out, and a threshold then has nothing to apply to: the model's own yes or no stands.
 
 ### Several questions
@@ -1585,6 +1599,97 @@ levels   = ["Damaged beyond use", "Worn", "Like new"]
 Each question is answered on its own over the same evidence, and none sees another's answer. When a question depends on another's answer, ask it in a later pipe of a [PipeSequence](pipes-controllers.md#pipesequence), which reads the first verdict as an input.
 
 **When the model refuses one of the questions,** its field is left absent when the field is optional, as `condition` is above, and the run fails when the field is `required`.
+
+## PipeTranscribe
+
+Turns a recording into text using a transcription model.
+
+```toml
+[pipe.transcribe_interview]
+type        = "PipeTranscribe"
+description = "Transcribe a recorded interview, telling the speakers apart"
+inputs      = { interview = "Audio" }
+output      = "Transcript"
+language    = "fr"
+vocabulary  = ["Lefèvre", "Saint-Malo"]
+speakers    = true
+```
+
+**What this does:** Sends the `Audio` input to a transcription model and produces a `Transcript`: the whole text, and the same text cut into segments in the order spoken, each carrying who speaks and when, as far as the model tells. Declare `output = "Text"` instead to keep the words alone.
+
+**Key fields:**
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `model` | No | Model identifier, model reference (see [Model References](model-references.md)), or an inline settings table (see [Inline Settings](model-references.md#inline-settings)). |
+| `language` | No | The language spoken, as a language tag such as `fr` or `en-US`. Leave it out to let the model detect the language. |
+| `vocabulary` | No | Words to expect, such as names, products and terms of a trade, written in the method. A vocabulary helps the model and never guarantees a spelling. |
+| `speakers` | No | `true` when the transcript must tell its speakers apart. Default: `false`. |
+
+**Constraints:** PipeTranscribe requires exactly one input, an `Audio` or a concept refining it. The output must be `Transcript` or `Text`, or a concept that refines one of them, and is never a list: to transcribe a list of recordings, map the PipeTranscribe over it with a [PipeBatch](pipes-controllers.md#pipebatch). `speakers = true` cannot be combined with a `Text` output, which has nowhere to put a speaker.
+
+**What the model gives.** A transcript holds only what the model provides: a model that does not split its text gives a single segment, a model that cannot tell speakers apart gives no speaker, and a recording in which nothing is said gives an empty text with no segments. A speaker is a label such as `Speaker 1`; a later step that has worked out who spoke may give names instead. A method asking for `speakers = true` is refused before it runs on a model that cannot tell speakers apart, rather than running and receiving none, and so is a `vocabulary` the model cannot take. With `speakers = true`, a model that still leaves a segment without a speaker fails the step with `model.speaker_missing`, since a speaker is never invented.
+
+A language model does not listen to a recording: read the transcript instead. A `PipeLLM` that summarizes a meeting reads the `Transcript` a PipeTranscribe produced, never the `Audio`.
+
+```toml
+[pipe.summarize_meeting]
+type        = "PipeSequence"
+description = "Transcribe a meeting recording and summarize it"
+inputs      = { recording = "Audio" }
+output      = "Text"
+steps = [
+    { pipe = "transcribe_meeting", result = "transcript" },
+    { pipe = "write_summary", result = "summary" },
+]
+
+[pipe.transcribe_meeting]
+type        = "PipeTranscribe"
+description = "Transcribe the meeting"
+inputs      = { recording = "Audio" }
+output      = "Transcript"
+speakers    = true
+
+[pipe.write_summary]
+type        = "PipeLLM"
+description = "Summarize the meeting from its transcript"
+inputs      = { transcript = "Transcript" }
+output      = "Text"
+prompt      = "Summarize this meeting, naming who decided what: @transcript"
+```
+
+## PipeSpeechGen
+
+Turns a text into spoken audio using a speech generation model.
+
+```toml
+[pipe.read_summary_aloud]
+type            = "PipeSpeechGen"
+description     = "Read a meeting summary aloud"
+inputs          = { summary = "Text", meeting_title = "Text" }
+output          = "Audio"
+text            = "Summary of $meeting_title. $summary"
+model           = "$speech-narration"
+speed           = 0.9
+output_format   = "mp3"
+output_filename = "{{ meeting_title }} - summary"
+```
+
+**What this does:** Renders the `text` template with the inputs, has a speech generation model speak it, and produces an `Audio`. The audio carries the text it speaks in `source_text`, which is how every surface that plays it knows the voice is generated.
+
+**Key fields:**
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `text` | Yes | The text to speak, as a template. Supports Jinja2 and the `$variable` shorthand. It is spoken as rendered: no markup in it is interpreted. |
+| `model` | No | Model identifier, model reference (see [Model References](model-references.md)), or an inline settings table (see [Inline Settings](model-references.md#inline-settings)). A preset names a model together with a voice and its settings. |
+| `voice` | No | The voice that speaks, overriding the voice the model reference sets. |
+| `speed` | No | The pace of speech: `1` is the voice's normal pace, from `0.5` to `2`. |
+| `output_format` | No | Audio file format. Values: `mp3`, `wav`, `ogg_opus`. |
+
+Every variable referenced in `text` must correspond to a declared input, and every declared input must be referenced in `text` or in [`output_filename`](../spec/mthds-format.md#naming-produced-files). A variable that reaches an image, a document or a recording is rejected: only text is spoken.
+
+**Constraints:** The output must be `Audio` or a concept that refines it, and is never a list. The voices are the model's own: a `voice` the model does not have is refused before the run wherever the runtime knows the model's voices. A text longer than the model takes is refused before the model is called. Emotion, speaking style, pronunciation and translation are not settings of the pipe.
 
 ## PipeCompose
 
@@ -1705,7 +1810,7 @@ category = "basic"
 version = "2.0"
 ```
 
-Every variable referenced in the template must correspond to a declared input or an `extra_context` key, and every declared input must be referenced in the template, or in [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image` or a `Document`. Unused inputs are rejected.
+Every variable referenced in the template must correspond to a declared input or an `extra_context` key, and every declared input must be referenced in the template, or in [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image`, a `Document` or an `Audio`. Unused inputs are rejected.
 
 **`category` values:** `basic`, `expression`, `html`, `markdown`, `mermaid`, `llm_prompt`, `img_gen_prompt`.
 
@@ -1739,7 +1844,7 @@ Each field in the `construct` table defines how a field of the output concept is
 | `{ template = "..." }` | Template | The field value is rendered from a Jinja2 template string. |
 | Nested table (no `from` or `template` key) | Nested construct | The field is recursively composed. |
 
-The root of every `from` path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image` or a `Document`. Unused inputs are rejected.
+The root of every `from` path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image`, a `Document` or an `Audio`. Unused inputs are rejected.
 
 **Constraint:** PipeCompose output must be a single concept — multiplicity (`[]` or `[N]`) is not allowed.
 
@@ -2008,13 +2113,13 @@ A completed pipe always resolves its declared output: either a value or a record
 
 Templates that reference optional inputs must guard those references. Valid guard forms include:
 
-- `@?note` shorthand in fields that run shorthand preprocessing: `PipeLLM.prompt`, `PipeLLM.system_prompt`, `PipeImgGen.prompt`, `PipeImgGen.negative_prompt`, `PipeSearch.prompt`, `PipeJudge.prompt`, every PipeJudge question, and `PipeCompose.template`. It renders content only when present.
+- `@?note` shorthand in fields that run shorthand preprocessing: `PipeLLM.prompt`, `PipeLLM.system_prompt`, `PipeImgGen.prompt`, `PipeImgGen.negative_prompt`, `PipeSearch.prompt`, `PipeJudge.prompt`, every PipeJudge question, `PipeSpeechGen.text`, and `PipeCompose.template`. It renders content only when present.
 - Raw Jinja2 `{% if note %}...{% endif %}` blocks for Jinja2-rendered fields, including fields where shorthand preprocessing does not run.
 - Inline conditionals such as `{{ note.text if note else "" }}`.
 
 Unguarded optional references are validation errors.
 
-Being optional does not exempt an input from being read: `PipeLLM`, `PipeImgGen`, `PipeSearch`, `PipeJudge` and `PipeCompose` reject a declared input they never read, whether it is optional or not. A guarded reference such as `@?note` counts as a read.
+Being optional does not exempt an input from being read: `PipeLLM`, `PipeImgGen`, `PipeSearch`, `PipeJudge`, `PipeSpeechGen` and `PipeCompose` reject a declared input they never read, whether it is optional or not. A guarded reference such as `@?note` counts as a read.
 
 ## Controllers Under Absence
 
@@ -2393,7 +2498,7 @@ Only include entities that are explicitly named.
 
 # Model References
 
-Model references tell pipes which AI model to use. Every `PipeLLM`, `PipeStructure`, `PipeImgGen`, `PipeExtract`, `PipeSearch`, and `PipeJudge` accepts an optional `model` field — a string that identifies the model and, depending on its prefix, how that model is configured.
+Model references tell pipes which AI model to use. Every `PipeLLM`, `PipeStructure`, `PipeImgGen`, `PipeExtract`, `PipeSearch`, `PipeJudge`, `PipeTranscribe`, and `PipeSpeechGen` accepts an optional `model` field — a string that identifies the model and, depending on its prefix, how that model is configured.
 
 ## At a Glance
 
@@ -2487,6 +2592,8 @@ The following operator pipe types accept the `model` field:
 | `PipeExtract` | Document extraction (e.g., PDF to pages). |
 | `PipeSearch` | Web search with structured results. |
 | `PipeJudge` | Verdicts on closed questions about an evidence, with their uncertainty. |
+| `PipeTranscribe` | Transcription of a recording into text. |
+| `PipeSpeechGen` | Speech generation from a text. A preset names a model together with a voice and its settings. |
 
 All four reference forms (`$`, `@`, `~`, bare) work identically across these pipe types.
 
@@ -2512,6 +2619,8 @@ Each pipe type that accepts `model` has a corresponding inline settings structur
 - **PipeExtract** uses `ExtractSetting` — includes `model`, `max_nb_images`, `image_min_size`.
 - **PipeSearch** uses `SearchSetting` — includes `model`, `include_images`, `include_inline_citations`, `max_results`.
 - **PipeJudge** uses `JudgmentSetting` — `model` and `description` only.
+- **PipeTranscribe** uses `TranscriptionSetting` — `model` and `description` only.
+- **PipeSpeechGen** uses `SpeechGenSetting` — includes `model`, `voice`, `speed`. A `voice` or `speed` set on the pipe itself overrides the one the settings carry.
 
 All require a `model` field (the model handle) and accept an optional `description`.
 
@@ -2562,6 +2671,18 @@ inputs      = { topic = "Text" }
 output      = "SearchResult"
 prompt      = "What are the main details about $topic?"
 model       = { model = "linkup-deep", include_images = false }
+```
+
+**Example — PipeSpeechGen with inline settings:**
+
+```toml
+[pipe.read_instructions]
+type        = "PipeSpeechGen"
+description = "Read safety instructions aloud"
+inputs      = { instructions = "Text" }
+output      = "Audio"
+text        = "$instructions"
+model       = { model = "speech-standard", voice = "en-GB-RyanNeural", speed = 0.85 }
 ```
 
 Inline settings and string references are mutually exclusive — the `model` field is either a string or a table, never both.
@@ -3060,7 +3181,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=9.2.2"
+mthds_version = ">=10.0.0"
 main_pipe     = "analyze_nda"
 
 [exports.legal]
@@ -3088,7 +3209,7 @@ The `[package]` section defines the package's identity:
 | `description` | Yes | Human-readable summary of the package's purpose. Must not be empty. |
 | `authors` | No | List of author identifiers (e.g., `"Name <email>"`). Default: empty list. |
 | `license` | No | [SPDX license identifier](https://spdx.org/licenses/) (e.g., `"MIT"`, `"Apache-2.0"`). |
-| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `9.2.2`. |
+| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `10.0.0`. |
 | `main_pipe` | No | The package's entry-point pipe. Auto-exported by virtue of being `main_pipe`. See [Main Pipe](#main-pipe) below. |
 | `exclude` | No | Patterns, in `.gitignore` syntax, naming files to keep out of the package's method tree. See [Exclude](#exclude) below. |
 | `categories` | No | The categories the method belongs to, as lowercase slugs (e.g., `["legal", "customer-support"]`). See [Categories](#categories) below. |
@@ -4252,8 +4373,8 @@ MTHDS carries **two version numbers**, and they move independently:
 
 | Number | Governs | Current |
 |---|---|---|
-| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff, the core error registry | `9.2.2` |
-| **Protocol version** | The HTTP runner contract — its routes, their request and response shapes, and the problem document every error is | `2.0.1` |
+| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff, the core error registry | `10.0.0` |
+| **Protocol version** | The HTTP runner contract — its routes, their request and response shapes, and the problem document every error is | `2.1.0` |
 
 Both are [Semantic Versioning 2.0.0](https://semver.org/) numbers. Everything else that carries a version — a package's own `version`, a runner's `runner_version`, an implementation's release number — belongs to that package, runner, or implementation and is governed by whoever publishes it.
 
@@ -4816,6 +4937,7 @@ Native concepts are built-in types that are always available in every bundle wit
 | `Text` | `native.Text` | A text string. |
 | `Image` | `native.Image` | An image (binary). |
 | `Document` | `native.Document` | A document (e.g., PDF, web page). |
+| `Audio` | `native.Audio` | An audio recording, or generated speech. |
 | `Html` | `native.Html` | HTML content. |
 | `TextAndImages` | `native.TextAndImages` | Combined text and image content. |
 | `Number` | `native.Number` | A numeric value. |
@@ -4827,6 +4949,8 @@ Native concepts are built-in types that are always available in every bundle wit
 | `Page` | `native.Page` | A single page extracted from a document. |
 | `JSON` | `native.JSON` | A JSON value. |
 | `SearchResult` | `native.SearchResult` | A web search result with answer and sources. |
+| `Transcript` | `native.Transcript` | The text of a recording, in segments. |
+| `TranscriptSegment` | `native.TranscriptSegment` | A stretch of a transcript, with its speaker and times when known. |
 | `Anything` | `native.Anything` | Accepts any type. |
 | `Composite` | `native.Composite` | A named composition of contents. |
 
@@ -4977,6 +5101,8 @@ MTHDS defines pipe types in two categories:
 | PipeExtract | `"PipeExtract"` | Extracts structured content from documents. |
 | PipeSearch | `"PipeSearch"` | Searches the web and returns structured results. |
 | PipeJudge | `"PipeJudge"` | Asks a judging model one or several closed questions about the evidence its prompt presents, and returns a verdict for each. |
+| PipeTranscribe | `"PipeTranscribe"` | Turns a recording into text using a transcription model. |
+| PipeSpeechGen | `"PipeSpeechGen"` | Turns a text into spoken audio using a speech generation model. |
 | PipeCompose | `"PipeCompose"` | Composes output from templates or constructs. |
 
 **Controllers** — pipes that orchestrate other pipes:
@@ -5013,7 +5139,7 @@ signature_for = "PipeLLM"
 
 ### Inputs Read Through Templates
 
-PipeLLM, PipeImgGen, PipeSearch, PipeJudge and PipeCompose read their inputs through templates, and the validation rules of each operator name the fields that do the reading. For these five operators the input rule runs in both directions: every variable those fields reference MUST correspond to a declared input, apart from the names the operator's own rules exclude, and every declared input MUST be read by at least one of them. A declared input that no such field reads is rejected. On an operator whose output is file-valued, [`output_filename`](#naming-produced-files) is one of those fields.
+PipeLLM, PipeImgGen, PipeSearch, PipeJudge, PipeSpeechGen and PipeCompose read their inputs through templates, and the validation rules of each operator name the fields that do the reading. For these operators the input rule runs in both directions: every variable those fields reference MUST correspond to a declared input, apart from the names the operator's own rules exclude, and every declared input MUST be read by at least one of them. A declared input that no such field reads is rejected. On an operator whose output is file-valued, [`output_filename`](#naming-produced-files) is one of those fields.
 
 A template variable is a dotted path whose first segment, its root, names an input, and whose following segments, if any, name fields reached through that input's concept. A variable corresponds to the declared input its root names, and reads that input. The match is made by the root alone and is the same on every operator, a PipeJudge's questions and a PipeCompose construct's `from` paths included, with no per-operator exception:
 
@@ -5022,6 +5148,9 @@ A template variable is a dotted path whose first segment, its root, names an inp
 - An optional (`?`) input is not exempt. A conditional reference such as `@?note` or `{% if note %}…{% endif %}` reads it.
 
 A variable's value and its concept are what its path reaches through the root's declared concept. Each segment after the root names a field of the concept reached so far, found in that concept's `structure`, or, for a native concept, in its [pinned definition](./native-concepts.md). An operator that handles a value according to its concept MUST handle a variable according to the concept its path reaches, never the root's concept: PipeLLM's attachment of images and documents to the model call, PipeImgGen's injection of reference images, and PipeJudge's presentation of images and documents with its evidence apply to the reached concept, whether the path reaches a single value or a list. With `page = "Page"`, `@page.page_view` reaches the `page_view` field of the pinned `Page` definition, an `Image`, so PipeLLM attaches it as an image, PipeImgGen injects it as a reference image, and a PipeJudge's `prompt` presents it as an image.
+
+**No model listens to audio through a template.** A variable whose path reaches an `Audio`, a single value or a list, MUST NOT be read by a template of PipeLLM, PipeImgGen, PipeSearch, PipeJudge or PipeSpeechGen, since none of them presents audio to its model in this version of the standard. A bundle in which one does is rejected, and the refusal SHOULD be reported as `method.schema_violation`, its `field_path` the key path of the template field and its `finding` naming the variable and pointing to [PipeTranscribe](#operator-pipetranscribe), which turns a recording into text that these operators read. It is not `method.input_concept_mismatch`: the root input's concept may be one the pipe accepts, as `Meeting` is when `$meeting.recording` is the variable, and what is refused is the path. A field of an `Audio` that holds text, such as `$recording.title`, is not audio and is read as text.
+{ #no-model-listens-to-audio }
 
 ### What a Run Shows
 
@@ -5057,7 +5186,7 @@ A person following a run sees its steps. A pipe's `description` is written for t
 
 | Pipe | In a view of a run |
 |---|---|
-| PipeLLM, PipeStructure, PipeImgGen, PipeExtract, PipeSearch, PipeJudge | **A step.** Each calls a model, reads a file, extracts or searches. |
+| PipeLLM, PipeStructure, PipeImgGen, PipeExtract, PipeSearch, PipeJudge, PipeTranscribe, PipeSpeechGen | **A step.** Each calls a model, reads a file, extracts or searches. |
 | PipeFunc whose output is [file-valued](#naming-produced-files) | **A step.** It produces a file. |
 | PipeFunc whose output is not file-valued | **Plumbing.** |
 | PipeCompose | **Plumbing.** It only reshapes data already in working memory. |
@@ -5091,7 +5220,7 @@ output_filename = "{{ counterparty }} - NDA review"
 
 A pipe that writes a file may name it for the person who downloads it. With a `counterparty` of `Acme Corp`, the document this pipe produces is named `Acme Corp - NDA review.pdf`, where it would otherwise carry the name the runtime generates.
 
-A pipe's output is **file-valued** when its concept is `native.Image` or `native.Document`, or a concept whose refinement chain reaches one of them, single or plural.
+A pipe's output is **file-valued** when its concept is `native.Image`, `native.Document` or `native.Audio`, or a concept whose refinement chain reaches one of them, single or plural.
 
 **Validation rules for `output_filename`:**
 
@@ -5108,7 +5237,7 @@ A pipe's output is **file-valued** when its concept is `native.Image` or `native
 4. When rendering fails, as it does on an error in the template, or when nothing is left before the extension, the file keeps the name the runtime would have given it, and the runtime SHOULD record a warning. Naming a file never fails a run.
 5. A plural output renders the template once, so its items would share one name: the second and later items take ` (2)`, ` (3)` and so on before the extension, in item order. A runtime MAY tell apart in the same way two files of one run that other pipes named alike.
 
-The name becomes the `filename` of each `Image` or `Document` the pipe produces, so it travels with the value wherever the value goes. It is what a download is called, and it never decides where or how a runtime stores the file.
+The name becomes the `filename` of each `Image`, `Document` or `Audio` the pipe produces, so it travels with the value wherever the value goes. It is what a download is called, and it never decides where or how a runtime stores the file.
 
 | Declaration | Verdict |
 |---|---|
@@ -5149,6 +5278,7 @@ Generates output by invoking a large language model with a prompt.
 
 - Every variable referenced in `prompt` and `system_prompt` MUST correspond to a declared input (by root name). Internal variables starting with `_` and the special names `preliminary_text` and `place_holder` are excluded from this check.
 - Every declared input MUST be referenced by at least one variable in `prompt` or `system_prompt`, or in [`output_filename`](#naming-produced-files) when the output is file-valued. Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
+- A variable referenced in `prompt` or `system_prompt` MUST NOT reach an `Audio`, single or a list: a language model does not listen to audio in this version of the standard. The refusal SHOULD be reported as `method.schema_violation`, and its `finding` SHOULD point to [PipeTranscribe](#operator-pipetranscribe), whose transcript the prompt can read instead (see [No model listens to audio through a template](#no-model-listens-to-audio)).
 
 **Example:**
 
@@ -5317,7 +5447,7 @@ A CSV file is one implicit table: comma-separated UTF-8 text, a byte order mark 
 
 A field that is not required and that no header matches holds no value in any row, as under an empty cell: it takes its `default_value` when it declares one and is null otherwise.
 
-A runtime MAY refuse a file or a region that exceeds its own size limits, such as the file's uncompressed size or the number of cells in the Table, named range or sheet range it reads, counted as its header row and data rows times its columns, and it reports the refusal as [`input.too_large`](../errors/input/too_large.md). The standard sets no such limit.
+A runtime MAY refuse a file or a region that exceeds its own size limits, such as the file's uncompressed size or the number of cells in the Table, named range or sheet range it reads, counted as its header row and data rows times its columns, and it reports the refusal as [`input.too_large`](../errors/input/too_large.md), whose `unit` is `bytes` for a file's size and `cells` for a region's cells. The standard sets no such limit.
 
 **Values.** Each cell is read with its own type, a number as a number and a date as a date, and converted to the type of the field its column matches. A cell the workbook types as a number, a date, a datetime or a boolean converts as follows:
 
@@ -5699,6 +5829,7 @@ With `questions`, the fields `options`, `levels`, `criteria` and `threshold` are
 - `question`, when set, MUST NOT be empty.
 - Every variable referenced in `prompt` or in a question MUST correspond to a declared input, and every declared input MUST be read by `prompt` or by at least one question. Unread inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
 - A variable referenced in a question MUST NOT reach an `Image` or a `Document`, whether a single value or a list: only `prompt` presents files.
+- A variable referenced in `prompt` or in a question MUST NOT reach an `Audio`, whether a single value or a list: the judging model reads a transcript of a recording, not the recording (see [No model listens to audio through a template](#no-model-listens-to-audio)).
 - `options` and `levels` MUST NOT both be set.
 - `options`, when set, MUST hold at least two options. Each key MUST be a non-empty string, and each value a string; an empty string is an option with no description.
 - `levels`, when set, MUST hold at least two levels. A level's position in the array is its index, counted from `0`. A level written as a string MUST NOT be empty. A level table MUST carry `label`, `description` or both, each a non-empty string, and any other key MUST be rejected. Either every level carries a `label` or none does, and no two levels of one scale carry the same label.
@@ -5870,6 +6001,167 @@ question    = "Is the email unsolicited bulk advertising?"
 model       = { model = "verdict-small", description = "A fast model for screening" }
 ```
 
+## Operator: PipeTranscribe
+
+Turns a recording into text using a transcription model. The pipe reads exactly one `Audio` and produces either a [`Transcript`](./native-concepts.md#nativetranscript), which keeps the segments, the speakers and the times the model gives, or a plain `Text`, which keeps the words alone.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `type` | `"PipeTranscribe"` | Yes | — |
+| `description` | string | Yes | — |
+| `inputs` | table | Yes | MUST contain exactly one input: an `Audio`, or a concept that refines it. |
+| `output` | string | Yes | `Transcript` or `Text`, or a concept that refines one of them. |
+| `model` | string or table | No | Model identifier, model reference (see [Model References](../language/model-references.md)), or an inline [transcription settings](#inline-transcription-settings) table. |
+| `language` | string | No | The language spoken in the recording, as a BCP 47 language tag such as `fr` or `en-US`. When it is absent, the model detects the language. |
+| `vocabulary` | array of strings | No | Words the recording is expected to hold, such as names, products and terms of a trade, which the model is told to expect. |
+| `speakers` | boolean | No | Whether the transcript must tell its speakers apart. Default: `false`. |
+
+**Validation rules:**
+
+- `inputs` MUST contain exactly one entry, whose concept is `Audio` or a concept that refines it, without a multiplicity suffix. To transcribe each recording of a list, map the PipeTranscribe over it with a [PipeBatch](#controller-pipebatch).
+- `output` MUST be `Transcript` or `Text`, or a concept that refines one of them, and MUST NOT carry a multiplicity suffix: one recording gives one transcript.
+- `language`, when set, MUST be a non-empty BCP 47 language tag.
+- `vocabulary`, when set, MUST hold at least one entry, and each entry MUST be a non-empty string. It is written in the method and is not a template: `$` and `@` mean nothing in it.
+- `speakers = true` MUST NOT be set when `output` is `Text` or a concept that refines it, since a plain text has nowhere to put a speaker.
+
+**What the model can do.** Whether a model tells speakers apart, which vocabulary it takes, and which file formats and lengths of recording it reads are properties of the model, not of the language. An implementation that knows the resolved model's capabilities MUST reject, before any run, a PipeTranscribe with `speakers = true` whose model cannot tell speakers apart, and one with a `vocabulary` the model cannot take, a list longer than the model accepts included, and SHOULD report either as `model.capability_unsupported`: a method that asks for speakers never runs to receive none. An implementation that does not know the model, such as one that names a model no backend of its own serves, accepts the pipe, and the implementation that runs the step makes the same checks before it calls the model.
+
+**Before the model is called.** A recording whose file format the resolved model cannot read, or whose length exceeds what the model accepts, MUST be refused before the model is called. The first SHOULD be reported as `input.file_type_unsupported`, and the second as `input.too_large` with the `unit` `seconds`, or `bytes` when the model's bound is the size of the file. An implementation MAY instead convert the recording to a format the model reads, and then sends the converted file in place of the original. What can be known before the call is refused before the call, so that no inference is paid for a recording the model cannot take.
+
+**The transcript.** With a `Transcript` output, the pipe fills the native under its [rules](./native-concepts.md#transcripts): `text` holds the whole transcript, `segments` holds it in the order spoken, their `text`s concatenated with nothing between them giving `text` exactly, a model that does not split its text gives a single segment, and a recording in which nothing is said gives an empty `text` and an empty list. `language` is the language the model reports, or the one the pipe's `language` names when the model reports none, and `duration_seconds` is the length of the recording when the implementation knows it. A segment's `speaker`, `start_seconds` and `end_seconds` are set only from what the model gives, never invented. With `speakers = true`, every segment carries a `speaker` and holds the words of one speaker only: an implementation cuts the model's text at each change of speaker the model reports, and a response that leaves a segment without a speaker fails the step rather than having one invented, and SHOULD be reported as `model.speaker_missing`, naming the first segment the model left without one. With `speakers` false, the implementation does not ask the model to tell speakers apart, and a segment carries a `speaker` only when the model gives one anyway. With a `Text` output, the text is the whole transcript, the same as a `Transcript`'s `text`.
+
+A transcription is idempotent: repeating the call after a failure yields the same work, so an implementation MAY retry it.
+
+**Example:**
+
+```toml
+[pipe.transcribe_interview]
+type        = "PipeTranscribe"
+description = "Transcribe a recorded interview, telling the speakers apart"
+inputs      = { interview = "Audio" }
+output      = "Transcript"
+language    = "fr"
+vocabulary  = ["Lefèvre", "Saint-Malo"]
+speakers    = true
+```
+
+**Example — the words alone:**
+
+```toml
+[pipe.transcribe_voice_note]
+type        = "PipeTranscribe"
+description = "Turn a voice note into text"
+inputs      = { note = "Audio" }
+output      = "Text"
+```
+
+### Inline Transcription Settings
+
+When the `model` field is a table instead of a string, it defines inline model settings using the `TranscriptionSetting` structure:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `model` | string | Yes | The model handle. |
+| `description` | string | No | Human-readable description of this model configuration. |
+
+**Example — inline transcription settings:**
+
+```toml
+[pipe.transcribe_call]
+type        = "PipeTranscribe"
+description = "Transcribe a support call"
+inputs      = { call = "Audio" }
+output      = "Transcript"
+speakers    = true
+model       = { model = "transcribe-large", description = "A model that tells speakers apart" }
+```
+
+## Operator: PipeSpeechGen
+
+Turns a text into spoken audio using a speech generation model. The pipe carries a required `text` template over its inputs, and produces an [`Audio`](./native-concepts.md#nativeaudio) that says it is [generated speech](./native-concepts.md#generated-speech).
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `type` | `"PipeSpeechGen"` | Yes | — |
+| `description` | string | Yes | — |
+| `inputs` | table | No | — |
+| `output` | string | Yes | `Audio` or a concept that refines it. |
+| `text` | string | Yes | The text to speak, as a template. Supports Jinja2 syntax and the `@variable` / `$variable` shorthand. |
+| `model` | string or table | No | Model identifier, model reference (see [Model References](../language/model-references.md)), or an inline [speech generation settings](#inline-speech-generation-settings) table. A preset names a model together with a voice and its settings. |
+| `voice` | string | No | The voice that speaks, overriding the voice the model reference sets. |
+| `speed` | number | No | The pace of speech relative to the voice's normal pace: `1` is normal, `0.5` half as fast, `2` twice as fast. |
+| `output_format` | string | No | Audio file format. Values: `mp3`, `wav`, `ogg_opus`. |
+
+**The text.** `text` is rendered with the pipe's inputs and spoken as rendered. It is plain text: no markup in it is interpreted, and its variables are rendered without a tag and as plain text, as `tag_style = "no_tag"` and `text_format = "plain"` render them, since whatever is rendered is spoken. An optional input is read through a guarded reference such as `@?note`, which renders nothing when the input is absent. Emotion, speaking style, pronunciation and translation are not settings of the pipe.
+
+**Validation rules:**
+
+- `text` MUST be set, and MUST NOT be empty.
+- Every variable referenced in `text` MUST correspond to a declared input, and every declared input MUST be read by `text` or by [`output_filename`](#naming-produced-files). Unread inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
+- A variable referenced in `text` MUST NOT reach an `Image`, a `Document` or an `Audio`, whether a single value or a list: only text is spoken.
+- `output` MUST be `Audio` or a concept that refines it, and MUST NOT carry a multiplicity suffix. To speak each text of a list, map the PipeSpeechGen over it with a [PipeBatch](#controller-pipebatch).
+- `voice`, when set, MUST be a non-empty string.
+- `speed`, when set, MUST be a number from `0.5` to `2`, both included.
+- `output_format`, when set, MUST be one of the values above.
+
+**What the model can do.** The voices are the model's own, and so are the file formats it writes and the length of text it takes. An implementation that holds the list of voices of the resolved model MUST reject, before any run, a `voice` that is not in it, and SHOULD report it as `model.capability_unsupported`. An implementation that holds no such list, such as one that names a model no backend of its own serves, accepts the voice unchecked, and the implementation that runs the step refuses a voice its model lacks before it calls the model. An `output_format` the model cannot write SHOULD be rejected in the same way, unless the implementation converts the model's audio to that format.
+
+**Before the model is called.** A rendered text longer than the resolved model takes MUST be refused before the model is called, and SHOULD be reported as `pipe.prompt_too_long` with the part `speech_text`, which names the pipe rather than an input, since the limit bounds the whole rendered text, its literal words included. An implementation states the limit of a model whose own limit is a length of audio as a number of characters. A rendered text that is empty fails the step before the model is called, and SHOULD be reported as `pipe.prompt_empty` with the part `speech_text`.
+
+**The audio.** The pipe produces an `Audio` whose `source_text` is the rendered text, exactly as the model was given it, whose `mime_type` is that of the file written, and whose `duration_seconds` is the length of the audio when the implementation knows it. With [`output_filename`](#naming-produced-files), the rendered name becomes its `filename`.
+
+Generating speech is not idempotent, as generating an image is not: a call that fails after its request was sent may have produced and billed its audio. An implementation does not repeat such a call within the run, and reports it as `provider.outcome_unknown`.
+
+**Example:**
+
+```toml
+[pipe.read_summary_aloud]
+type        = "PipeSpeechGen"
+description = "Read a meeting summary aloud"
+inputs      = { summary = "Text", meeting_title = "Text" }
+output      = "Audio"
+text        = "Summary of $meeting_title. $summary"
+model       = "$speech-narration"
+speed       = 0.9
+output_format   = "mp3"
+output_filename = "{{ meeting_title }} - summary"
+```
+
+**Example — an explicit voice:**
+
+```toml
+[pipe.announce_delay]
+type        = "PipeSpeechGen"
+description = "Announce a delivery delay to a customer"
+inputs      = { customer_name = "Text", new_date = "Date" }
+output      = "Audio"
+text        = "Hello $customer_name. Your delivery is now planned for $new_date."
+voice       = "en-US-AvaNeural"
+```
+
+### Inline Speech Generation Settings
+
+When the `model` field is a table instead of a string, it defines inline model settings using the `SpeechGenSetting` structure:
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `model` | string | Yes | The model handle. |
+| `voice` | string | No | The voice that speaks, a non-empty string as the pipe's `voice` is. The pipe's own `voice`, when set, overrides it. |
+| `speed` | number | No | The pace of speech, as the pipe's `speed`, from `0.5` to `2`. The pipe's own `speed`, when set, overrides it. |
+| `description` | string | No | Human-readable description of this model configuration. |
+
+**Example — inline speech generation settings:**
+
+```toml
+[pipe.read_instructions]
+type        = "PipeSpeechGen"
+description = "Read safety instructions aloud"
+inputs      = { instructions = "Text" }
+output      = "Audio"
+text        = "$instructions"
+model       = { model = "speech-standard", voice = "en-GB-RyanNeural", speed = 0.85 }
+```
+
 ## Operator: PipeCompose
 
 Composes output by assembling data from working memory using either a template or a construct. Exactly one of `template` or `construct` MUST be provided.
@@ -5903,7 +6195,7 @@ MTHDS defines three shorthand patterns that a compliant preprocessor MUST expand
 - When a matched name ends with a `.` (dot), the preprocessor MUST strip the trailing dot from the variable name and place it after the expanded expression (treating it as sentence punctuation).
 - Raw Jinja2 syntax (`{{ }}`, `{% %}`) MUST always be accepted alongside the shorthands.
 
-These shorthands apply to the `template` field of PipeCompose, the `prompt` and `system_prompt` fields of PipeLLM, the `prompt` and `negative_prompt` fields of PipeImgGen, the `prompt` field of PipeSearch, the `prompt` and `question` fields of PipeJudge and the `question` of each of its `questions`. See [Pipes — Operators: Template Mode](../language/pipes-operators.md#template-mode) for the full reference on categories and filters.
+These shorthands apply to the `template` field of PipeCompose, the `prompt` and `system_prompt` fields of PipeLLM, the `prompt` and `negative_prompt` fields of PipeImgGen, the `prompt` field of PipeSearch, the `prompt` and `question` fields of PipeJudge and the `question` of each of its `questions`, and the `text` field of PipeSpeechGen. See [Pipes — Operators: Template Mode](../language/pipes-operators.md#template-mode) for the full reference on categories and filters.
 
 **Template blueprint fields (table form):**
 
@@ -6707,13 +6999,13 @@ The [lock file](./lock-format.md) records each fetched dependency's tree digest,
 
 Native concepts are the built-in vocabulary of the MTHDS standard: always available in every bundle, never declared by authors. This page pins their **normative definitions** — the exact blueprint form of each native concept, expressed in the same structure language authors use for their own concepts (see [Concept Structure Fields](./mthds-format.md#concept-structure-fields)).
 
-These definitions are **pinned per MTHDS standard version**. The set below was pinned at MTHDS `9.0.0`, and is normative for every standard version from `9.0.0` until a later version pins a new one: an implementation of standard version `V` materializes the pinned set of the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). Any change to a definition — a field added, a type changed, a description reworded — is a change to the standard, [bumps the standard version](./versioning.md#what-bumps-the-standard-version), and re-pins the set at that version. An implementation MUST NOT derive these definitions from its own runtime types (reflection over internal classes makes one implementation's quirks the de-facto standard); it materializes them by **lookup into this pinned set**.
+These definitions are **pinned per MTHDS standard version**. The set below was pinned at MTHDS `10.0.0`, and is normative for every standard version from `10.0.0` until a later version pins a new one: an implementation of standard version `V` materializes the pinned set of the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). Any change to a definition — a field added, a type changed, a description reworded — is a change to the standard, [bumps the standard version](./versioning.md#what-bumps-the-standard-version), and re-pins the set at that version. An implementation MUST NOT derive these definitions from its own runtime types (reflection over internal classes makes one implementation's quirks the de-facto standard); it materializes them by **lookup into this pinned set**.
 
 Three consequences follow:
 
 - **Crate materialization is a copy, not a computation.** When a [library crate](./library-crate.md) expands native concepts ([normalization step 4](./library-crate.md#4-expand-native-concepts)), each referenced native is materialized into `concepts` as the `native.<Code>` concept object equivalent to its definition below. The crate's `mthds_version` records which pinned set was used.
 - **Fingerprints byte-agree across implementations.** Because the materialized form derives from this page rather than from any implementation's internals, two independent implementations normalizing the same library produce the same materialized natives — and therefore the same [fingerprint](./library-crate.md#fingerprint). Every part of a definition participates in the hash, including field `description` strings.
-- **Some definitions reference other definitions.** `native.TextAndImages` references `native.Text` and `native.Image`; `native.Page` references `native.TextAndImages` and `native.Image`; `native.SearchResult` references `native.Document`. Every other definition in the pinned set is a leaf, and the graph is acyclic, so materializing a native into a crate pulls in at most two further hops and always terminates. A crate MUST carry that whole transitive closure — materializing `native.Page` without `native.TextAndImages`, `native.Image`, and `native.Text` produces a crate that is not closed ([normalization step 4](./library-crate.md#4-expand-native-concepts)).
+- **Some definitions reference other definitions.** `native.TextAndImages` references `native.Text` and `native.Image`; `native.Page` references `native.TextAndImages` and `native.Image`; `native.SearchResult` references `native.Document`; `native.Transcript` references `native.TranscriptSegment`. Every other definition in the pinned set is a leaf, and the graph is acyclic, so materializing a native into a crate pulls in at most two further hops and always terminates. A crate MUST carry that whole transitive closure — materializing `native.Page` without `native.TextAndImages`, `native.Image`, and `native.Text` produces a crate that is not closed ([normalization step 4](./library-crate.md#4-expand-native-concepts)).
 
 ## Reading the Definitions
 
@@ -6723,7 +7015,7 @@ Three natives are **structureless by design**: their shape is intentionally open
 
 One reserved marker: `value_type = "Any"` on a `dict` field declares the value type **unspecified** — the values are arbitrary; a consumer surfaces this as declared imprecision (e.g. `dict[str, Any]` with a caveat), never as a guessed value shape.
 
-## The Pinned Set — Pinned at MTHDS 9.0.0
+## The Pinned Set — Pinned at MTHDS 10.0.0
 
 ### native.Dynamic
 
@@ -6787,6 +7079,58 @@ filename = { type = "text", description = "The original filename of the document
 title = { type = "text", description = "The title of the document or source" }
 snippet = { type = "text", description = "A text snippet or excerpt from the document" }
 ```
+
+### native.Audio
+
+```toml
+[concept.Audio]
+description = "An audio recording"
+
+[concept.Audio.structure]
+url = { type = "text", required = true, description = "The audio file URL: a storage URI, an HTTP(S) URL, or a base64 data URL" }
+public_url = { type = "text", description = "The public HTTPS URL of the audio file" }
+mime_type = { type = "text", description = "The MIME type of the audio file" }
+filename = { type = "text", description = "The original filename of the audio file" }
+title = { type = "text", description = "The title of the recording" }
+duration_seconds = { type = "number", description = "The length of the recording, in seconds", minimum = 0 }
+source_text = { type = "text", description = "The text that was spoken to generate the audio, present only on generated speech" }
+```
+
+An `Audio` is a file, like an `Image` or a `Document`, and is its own native: it refines neither of them and neither refines it, so an `Audio` is never accepted where a `Document` is expected, nor a `Document` where an `Audio` is. `duration_seconds` is optional, and a producer that does not know the length leaves it absent; when present, it is never negative.
+
+**Generated speech.** `source_text` is what tells a reader that the audio is generated speech. A producer that synthesizes speech from a text, as a [`PipeSpeechGen`](./mthds-format.md#operator-pipespeechgen) does, MUST set `source_text` to the plain text the model was given to speak, and a producer MUST NOT set it on any other audio: a recording carries none, and a transcript of a recording is never its `source_text`. The member travels with the value, so a copy of a generated `Audio`, or the same audio converted to another file format, keeps it. A reader presenting an `Audio` that carries `source_text` SHOULD tell its listener that the voice is generated, on every surface that plays or offers the file. The absence of `source_text` states nothing: it says that no producer marked the audio as generated, not that it was recorded, since an audio file received from outside a method may hold generated speech that nobody marked.
+{ #generated-speech }
+
+### native.Transcript
+
+```toml
+[concept.Transcript]
+description = "The text of a recording, in segments"
+
+[concept.Transcript.structure]
+text = { type = "text", required = true, description = "The whole transcript" }
+segments = { type = "list", item_type = "concept", item_concept_ref = "native.TranscriptSegment", required = true, description = "The segments of the transcript, in the order spoken, keeping the spaces and punctuation around their words, so that their texts concatenated with nothing between them give text exactly" }
+language = { type = "text", description = "The language spoken in the recording, as a BCP 47 language tag such as fr or en-US, when the producer reports or was given one" }
+duration_seconds = { type = "number", description = "The length of the recording, in seconds, when the producer reports one", minimum = 0 }
+```
+
+### native.TranscriptSegment
+
+```toml
+[concept.TranscriptSegment]
+description = "A stretch of a transcript"
+
+[concept.TranscriptSegment.structure]
+text = { type = "text", required = true, description = "The words of the segment" }
+speaker = { type = "text", description = "Who speaks in the segment: a label such as Speaker 1, or a name, when the producer tells speakers apart" }
+start_seconds = { type = "number", description = "When the segment starts, in seconds from the start of the recording, when the producer reports it", minimum = 0 }
+end_seconds = { type = "number", description = "When the segment ends, in seconds from the start of the recording, when the producer reports it", minimum = 0 }
+```
+
+A `Transcript` has **one shape for every producer**, and every element beyond the words is present only when the producer gives it. `text` holds the whole transcript, and `segments` is always present: the segments, in the order spoken, together hold the whole of `text`, so that their `text`s, concatenated in order with nothing put between them, give `text` exactly. A segment keeps the spaces and punctuation around its words, which is what lets a transcript in a language written without spaces be cut the same way. A producer that does not split its text gives a single segment holding all of it, so a reader handles one shape whatever produced the transcript, and a recording in which nothing is said gives an empty `text` and an empty list. A producer MUST NOT invent what it does not have: no `speaker` guessed, no time that the model did not report for the segment or for the words it holds, no `language` assumed. `start_seconds` and `end_seconds` are each optional and never negative, and when a segment carries both, `start_seconds` is not greater than `end_seconds`. A `Transcript`'s `duration_seconds` is likewise never negative.
+{ #transcripts }
+
+`speaker` is a label, not an identity. The labels a model gives, such as `Speaker 1` and `Speaker 2`, tell the speakers of one transcript apart and mean nothing across transcripts; a later step of a method that has worked out who spoke may replace them with names. A `Transcript` is what a [`PipeTranscribe`](./mthds-format.md#operator-pipetranscribe) produces, and any other producer fills it under the same rules.
 
 ### native.Html
 
@@ -6957,6 +7301,12 @@ description = "A named composition of contents"
 ## Changes Between Pinned Sets
 
 Each earlier pinned set stays normative for the crates stamped with the versions it governs, so this page records how each set differs from the one before it, newest first.
+
+### From the Set Pinned at 9.0.0
+
+- `native.Audio`, `native.Transcript` and `native.TranscriptSegment` are added.
+
+No definition of the set pinned at `9.0.0` changes. A crate stamped with a version from `9.0.0` to `9.2.2` materialized the set pinned at `9.0.0`, which holds none of them, so a library referencing none of them keeps its [fingerprint](./library-crate.md#fingerprint) when it is normalized again against a `10.0.0` implementation, since the stamp is not hashed. The set pinned at `9.0.0` is this page as published with the `9.0.x` to `9.2.x` versions of the standard.
 
 ### From the Set Pinned at 5.0.0
 
@@ -7437,7 +7787,7 @@ MAJOR.MINOR.PATCH[-pre-release][+build-metadata]
 
 The `mthds_version` field, if present, declares which versions of the MTHDS standard this package is compatible with. It uses version constraint syntax (see [Version Constraint Syntax](#version-constraint-syntax)).
 
-The current MTHDS standard version is `9.2.2`. See [Versioning](./versioning.md) for what moves it.
+The current MTHDS standard version is `10.0.0`. See [Versioning](./versioning.md) for what moves it.
 
 ### Main Pipe
 
@@ -7614,7 +7964,7 @@ A method may ship example inputs of its own, as files carried in its tree. Every
 - Each entry is a [file reference](./method-tree.md#file-references) in path context, resolved against the root, and MUST name a file of the method's tree, or it is refused as `method.resource_missing`. A file named `inputs.json` is never a member of the tree (see [Run Inputs Files](./method-tree.md#run-inputs-files)), so it cannot be an example. The order of the entries is the order a consumer offers them in.
 - Each file MUST hold a JSON object in the form of [flat inputs](./cli-io-contract.md#flat-inputs): each key an input name of the main pipe, each value a stuff in the [wire form](./cli-io-contract.md#stuffs-on-the-wire), its `concept` the crate key. A bare value in place of a stuff is not accepted in an example, though a runtime may accept one from a caller, so that every engine reads an example alike.
 - Each file MUST be a valid set of inputs for the main pipe: every key names one of its inputs, every input whose [input-form descriptor](./input-form-descriptor.md) has `required` true, since its presence is not marked optional with `?`, is present, a required input of variable multiplicity (`Foo[]`) being present when it holds an empty list `[]`, every stuff's `concept` is the crate key of its input's declared concept or of a concept that refines it, and every content satisfies its input's [JSON Schema](./pipe-io-contracts.md#the-input-schema), contract facts included. A file that is not MUST be refused as `method.package_invalid` with the reason `example_invalid` and the file's tree path.
-- Only the `url` of a value whose concept is or refines `native.Image` or `native.Document`, wherever that value sits in the content — a whole stuff, a field of a structure, an item of a list — can be a file reference; every other key named `url` is ordinary content, left as written. Such a `url` that names a scheme, such as `https:` or `data:`, is a URL and is left as written. One that names no scheme is a file reference in path context, resolved against the directory of the example file, and MUST name a file of the tree, or it is refused as `method.resource_missing`. A runtime running the example reads that file of the tree, so `mutual-nda.pdf` above is `examples/mutual-nda.pdf`.
+- Only the `url` of a value whose concept is or refines `native.Image`, `native.Document` or `native.Audio`, wherever that value sits in the content — a whole stuff, a field of a structure, an item of a list — can be a file reference; every other key named `url` is ordinary content, left as written. Such a `url` that names a scheme, such as `https:` or `data:`, is a URL and is left as written. One that names no scheme is a file reference in path context, resolved against the directory of the example file, and MUST name a file of the tree, or it is refused as `method.resource_missing`. A runtime running the example reads that file of the tree, so `mutual-nda.pdf` above is `examples/mutual-nda.pdf`.
 
 Examples travel with the method wherever it goes, so they hold synthetic data, never a real person's or a real client's.
 
@@ -7630,7 +7980,7 @@ Examples travel with the method wherever it goes, so they hold synthetic data, n
 | an example whose `counterparty` is the bare string `"Acme Corp"` | refused: an example's values are stuffs |
 | an example whose `nda` stuff has `"concept": "native.Text"` | refused: the concept is neither the input's nor one refining it |
 | an example whose `nda` content has `"url": "missing.pdf"`, no such file | refused: the reference names no file of the tree |
-| an example whose structured input has a text field named `url` holding `site/index.html`, no such file | accepted: a `url` outside an image or a document is content |
+| an example whose structured input has a text field named `url` holding `site/index.html`, no such file | accepted: a `url` outside an image, a document or an audio is content |
 
 ## The `[dependencies]` Section
 
@@ -7807,7 +8157,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=9.2.2"
+mthds_version = ">=10.0.0"
 main_pipe     = "analyze_nda"
 exclude       = ["drafts/"]
 categories    = ["legal", "compliance"]
@@ -8037,7 +8387,7 @@ Flattening is also where a concept's **effective hints** are assembled. While th
 
 ### 4. Expand Native Concepts
 
-References to native concepts (`Dynamic`, `Text`, `Image`, `Document`, `Html`, `TextAndImages`, `Number`, `YesNo`, `Choice`, `Rating`, `Date`, `Time`, `Page`, `JSON`, `SearchResult`, `Anything`, `Composite`) are rewritten to their canonical `native.<Code>` qualified form, and for every native concept a crate references, its definition is **materialized into `concepts`** as a `native.<Code>` entry — the same concept-object shape as any other concept. A consumer therefore needs no hardcoded native-concept table: every native a crate uses is present in the crate itself.
+References to native concepts (`Dynamic`, `Text`, `Image`, `Document`, `Audio`, `Html`, `TextAndImages`, `Number`, `YesNo`, `Choice`, `Rating`, `Date`, `Time`, `Page`, `JSON`, `SearchResult`, `Transcript`, `TranscriptSegment`, `Anything`, `Composite`) are rewritten to their canonical `native.<Code>` qualified form, and for every native concept a crate references, its definition is **materialized into `concepts`** as a `native.<Code>` entry — the same concept-object shape as any other concept. A consumer therefore needs no hardcoded native-concept table: every native a crate uses is present in the crate itself.
 
 Materialization is a **lookup, not a computation**: each materialized entry is the [pinned normative definition](./native-concepts.md) of that native for the crate's `mthds_version`, copied verbatim — the set pinned at the greatest standard version less than or equal to that stamp, since a standard version that changes nothing normative does not re-pin the set ([Versioning](./versioning.md#the-pinned-native-set-under-one-number)). An implementation MUST NOT derive the materialized form from its own runtime types — pinning is what makes two independent implementations byte-agree on materialized natives, and therefore on the [fingerprint](#fingerprint). The `mthds_version` member records which pinned set was used, so a consumer can confirm it understands the definitions; it is a version stamp, not a lookup key the consumer must resolve externally.
 
@@ -8442,11 +8792,12 @@ The rule is `presence != "optional"` and not (`kind == "list"` without `item_cou
 | `enum` | one of a fixed set of values | `choices` (list of strings) — **required**, the option values, and always a list **even for a single choice**, so that no consumer has to read a single-value form; `options` (list of objects) — optional, the [words and tones](#choice-options-on-a-descriptor) of the options |
 | `document` | a document supplied as a file or a URL | — |
 | `image` | an image, which a renderer may preview | — |
+| `audio` | an audio recording supplied as a file or a URL, which a renderer may play | — |
 | `object` | a structured concept | `fields` (list of field descriptors) — **required**; the concept's resolved payload fields, in declared order |
 | `list` | an array of one element type | `item` (field descriptor) — **required**; `item_count` (integer) — optional, present exactly on a fixed `[N]` slot, where `N` is always at least 2 |
 | `unknown` | not honestly describable as any of the above | — |
 
-`document` and `image` carry no accept-list and no upload affordance: *what the value is* rides `concept_ref` and `refines`, and how a renderer offers a file is the renderer's decision.
+`document`, `image` and `audio` carry no accept-list and no upload affordance: *what the value is* rides `concept_ref` and `refines`, and how a renderer offers a file is the renderer's decision.
 
 `unknown` is the **escape hatch, and it is mandatory rather than optional**: a producer that cannot map a node honestly MUST report `unknown` rather than guess a kind. A renderer then falls back to raw entry against the slot's [`json_schema`](./pipe-io-contracts.md#the-input-schema). A derivation is total — every node gets a descriptor — and `unknown` is what makes totality truthful.
 
@@ -8482,7 +8833,8 @@ A concept that resolves to no structure is text-valued, per the language's own r
 | `Time` | `text` | `format: "time"` |
 | `Document` | `document` | — |
 | `Image` | `image` | — |
-| `Date`, `Html`, `Page`, `TextAndImages`, `SearchResult`, `Choice`, `Rating` | `object` | `fields` from the pinned definition |
+| `Audio` | `audio` | — |
+| `Date`, `Html`, `Page`, `TextAndImages`, `SearchResult`, `Choice`, `Rating`, `Transcript`, `TranscriptSegment` | `object` | `fields` from the pinned definition |
 | `Dynamic`, `JSON`, `Anything`, `Composite` | `unknown` | — |
 
 `YesNo` stays `boolean` although its definition carries an optional `probability` beside `yes_no`, and `Date`, whose optional `time` makes it an `object`, is not its precedent. A `Date`'s time is part of the value a caller supplies; a `YesNo`'s probability is a measurement a judging model reports about its own verdict, which a caller supplying a yes or a no has no reason to state. So a `YesNo` input is a boolean, and a runtime given one builds a `YesNo` with `yes_no` alone. An output carries the probability a producer reported, which is why the [output-form descriptor](./output-form-descriptor.md#a-yesno-is-an-object) states a `YesNo` as an `object`. `Choice` and `Rating` are `object`s like the other structured natives: a bare option key at a `Choice` position would read exactly as a `Text` does, and a bare level as a `Number`, so their fields are stated in full.
@@ -8885,7 +9237,7 @@ Each segment of a domain path MUST be `snake_case`:
 
 When resolving a bare concept code (no domain qualifier, no package prefix):
 
-1. **Native concepts** — check if the code matches a native concept code (`Dynamic`, `Text`, `Image`, `Document`, `Html`, `TextAndImages`, `Number`, `YesNo`, `Choice`, `Rating`, `Date`, `Time`, `Page`, `JSON`, `SearchResult`, `Anything`, `Composite`). Native concepts always take priority.
+1. **Native concepts** — check if the code matches a native concept code (`Dynamic`, `Text`, `Image`, `Document`, `Audio`, `Html`, `TextAndImages`, `Number`, `YesNo`, `Choice`, `Rating`, `Date`, `Time`, `Page`, `JSON`, `SearchResult`, `Transcript`, `TranscriptSegment`, `Anything`, `Composite`). Native concepts always take priority.
 2. **Current bundle** — check concepts declared in the same `.mthds` file.
 3. **Same domain, other bundles** — if the bundle is part of a package, check concepts in other bundles that declare the same domain.
 4. **Error** — if not found in any of the above, the reference is invalid.
@@ -9409,7 +9761,7 @@ The normative artifact is the OpenAPI document: [`mthds-protocol.openapi.yaml`](
 | `POST` | `/execute` | Execute a method synchronously; the full output comes back in the response. |
 | `POST` | `/start` | Start a method asynchronously; returns its `pipeline_run_id` immediately (202). Completion delivery is implementation-defined. |
 | `POST` | `/validate` | Parse, validate, and dry-run an MTHDS bundle. |
-| `GET` | `/models` | The models this runner can route to. Optional `?type=` filter on the [model category](#model-categories) (`llm` · `extract` · `img_gen` · `search` · `judgment`). |
+| `GET` | `/models` | The models this runner can route to. Optional `?type=` filter on the [model category](#model-categories) (`llm` · `extract` · `img_gen` · `search` · `judgment` · `transcription` · `speech_gen`). |
 | `GET` | `/version` | Always public. Protocol and runner versions — the handshake clients use for feature detection. |
 | `POST` | `/blobs/missing` | Optional, served by a runner that keeps a [blob store](#sending-files-by-hash). Which of the listed blobs the runner lacks, and where to upload each. |
 | `PUT` | `/blobs/{sha256}` | Optional. Uploads one blob's bytes to a runner that stores them itself. |
@@ -9723,7 +10075,7 @@ Every code in the table below is a core code that the run reads and idempotency 
 
 ```json
 {
-  "protocol_version": "2.0.1",
+  "protocol_version": "2.1.0",
   "runner_version": "2.3.0",
   "blob_store": true,
   "run_store": true
@@ -9743,6 +10095,8 @@ A deck entry's `type` is its model category. A category is a settings family of 
 | `img_gen` | [`ImgGenSetting`](./mthds-format.md#inline-image-generation-settings) | `PipeImgGen` |
 | `search` | [`SearchSetting`](./mthds-format.md#inline-search-settings) | `PipeSearch` |
 | `judgment` | [`JudgmentSetting`](./mthds-format.md#inline-judgment-settings) | `PipeJudge` |
+| `transcription` | [`TranscriptionSetting`](./mthds-format.md#inline-transcription-settings) | `PipeTranscribe` |
+| `speech_gen` | [`SpeechGenSetting`](./mthds-format.md#inline-speech-generation-settings) | `PipeSpeechGen` |
 
 The category follows the settings family, not the operator: `PipeStructure` takes `LLMSetting`, so its models are listed under `llm`. When the standard adds a settings family, the protocol adds its category in its next minor version.
 
@@ -9956,7 +10310,7 @@ Implementations may extend the surface — extra routes, extra optional request 
 
 ## Conformance
 
-An implementation claiming conformance states it as: *implements MTHDS Protocol v2.0*. Conformance means: the five required routes exist with the request/response shapes of [`mthds-protocol.openapi.yaml`](openapi/mthds-protocol.openapi.yaml), every error is an RFC 9457 problem document carrying the core members, with a registered code, `/version` is public, a runner that declares `blob_store: true` serves `POST /blobs/missing` and resolves hash entries from its blob store, and a runner that declares `run_store: true` serves both run reads and honours an idempotency key on `/execute` and `/start` as [Reading a run and idempotency keys](#reading-a-run-and-idempotency-keys) describes.
+An implementation claiming conformance states it as: *implements MTHDS Protocol v2.1*. Conformance means: the five required routes exist with the request/response shapes of [`mthds-protocol.openapi.yaml`](openapi/mthds-protocol.openapi.yaml), every error is an RFC 9457 problem document carrying the core members, with a registered code, `/version` is public, a runner that declares `blob_store: true` serves `POST /blobs/missing` and resolves hash entries from its blob store, and a runner that declares `run_store: true` serves both run reads and honours an idempotency key on `/execute` and `/start` as [Reading a run and idempotency keys](#reading-a-run-and-idempotency-keys) describes.
 
 The protocol number moves under its own rule — a new route, a new optional field or a new [model category](#model-categories) is a minor bump, a changed shape or meaning is a major one — independently of the standard version. The recommended extension fields above are not such an addition: they are shaped by their own specification pages and ride a report that is extension-open by policy, so naming one moves no protocol number. See [Versioning](./versioning.md#the-protocol-version).
 
@@ -10656,7 +11010,9 @@ The model deck available on this runner.
                                         "extract",
                                         "img_gen",
                                         "search",
-                                        "judgment"
+                                        "judgment",
+                                        "transcription",
+                                        "speech_gen"
                                     ],
                                     "description": "The model's category: the inline settings family of the language that the model serves, and so the pipes that can name it, as the table under \"Model categories\" on the protocol page states. A runner MUST NOT emit a value outside this enum. A client reading a model list MUST NOT fail it because an entry carries a category it does not recognize; it keeps that entry with its raw value or leaves it out. The enum is the emitter's contract: a client that derives its types or its validation from this document widens this field to any string.\n"
                                 }
@@ -12722,7 +13078,7 @@ The core registry is part of the standard, and its `version` is the standard ver
 
 Every code of the MTHDS core error registry has a page here, at the URL a problem's `type` names: `https://mthds.ai/errors/<code>`. Each page says what its code means, who must act and what to do, and gives the code's steps, parameters and templates. The [Error Registry](../spec/error-registry.md) page describes the registry itself, and the [HTTP Runner Protocol](../spec/protocol.md#errors) how a problem document carries a code.
 
-These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `9.2.2` of the registry.
+These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `10.0.0` of the registry.
 
 ## Extension prefixes
 
@@ -12856,6 +13212,7 @@ A pipe failing at run time because of what the method does.
 | [`pipe.input_unresolved`](pipe/input_unresolved.md) | A step could not read a value it needs | `method` | `no` | `422` |
 | [`pipe.forced_input_absent`](pipe/forced_input_absent.md) | A value the method counts on was missing | `method` | `no` | `422` |
 | [`pipe.prompt_empty`](pipe/prompt_empty.md) | A step's prompt came out empty | `input` | `no` | `422` |
+| [`pipe.prompt_too_long`](pipe/prompt_too_long.md) | A step's prompt came out longer than its model takes | `input` | `no` | `422` |
 | [`pipe.stack_overflow`](pipe/stack_overflow.md) | The run nested its steps deeper than the limit | `method` | `no` | `422` |
 
 ## model
@@ -12871,6 +13228,7 @@ The model a step names.
 | [`model.context_exceeded`](model/context_exceeded.md) | The inputs exceed what the model can read | `input` | `no` | `422` |
 | [`model.output_truncated`](model/output_truncated.md) | The model's answer was cut off at the method's length limit | `method` | `no` | `422` |
 | [`model.output_schema_mismatch`](model/output_schema_mismatch.md) | The model's answer did not have the expected structure | `runtime` | `yes` | `502` |
+| [`model.speaker_missing`](model/speaker_missing.md) | The model did not name a speaker for part of the recording | `method` | `no` | `422` |
 | [`model.content_refused`](model/content_refused.md) | The provider refused the content | `input` | `no` | `422` |
 | [`model.no_result`](model/no_result.md) | The model found nothing for this request | `input` | `no` | `422` |
 
@@ -13349,9 +13707,9 @@ The schema defines the complete structure of an `.mthds` bundle:
 
 - **Header fields**: `domain`, `description`, `system_prompt`, `main_pipe`.
 - **Concept definitions**: both simple (string) and structured forms, including `structure` fields, `refines`, and all field types (`text`, `integer`, `number`, `boolean`, `date`, `datetime`, `time`, `list`, `dict`, `concept`) and the `choices` enum mechanism.
-- **Pipe definitions**: all concrete pipe types with their specific fields — `PipeLLM`, `PipeStructure`, `PipeFunc`, `PipeImgGen`, `PipeExtract`, `PipeSearch`, `PipeJudge`, `PipeDocGen`, `PipeCompose`, `PipeSequence`, `PipeParallel`, `PipeCondition`, `PipeBatch` — plus contract-only `PipeSignature` sections where `type` is omitted. Every `inputs` table accepts only plain input names, matching `[a-z][a-z0-9_]*`.
+- **Pipe definitions**: all concrete pipe types with their specific fields — `PipeLLM`, `PipeStructure`, `PipeFunc`, `PipeImgGen`, `PipeExtract`, `PipeSearch`, `PipeJudge`, `PipeTranscribe`, `PipeSpeechGen`, `PipeDocGen`, `PipeCompose`, `PipeSequence`, `PipeParallel`, `PipeCondition`, `PipeBatch` — plus contract-only `PipeSignature` sections where `type` is omitted. Every `inputs` table accepts only plain input names, matching `[a-z][a-z0-9_]*`.
 - **Sub-pipe blueprints**: the `steps`, `branches`, `outcomes`, and `construct` structures used by controllers and PipeCompose. A sequence step is either a pipe step or a binding step (`from` and `result`), while a parallel branch is always a pipe step whose `batch_over` is a plain name.
-- **Inline model settings**: the `LLMSetting`, `ImgGenSetting`, `ExtractSetting`, `SearchSetting`, `JudgmentSetting`, and `DocGenSetting` objects that can be used in place of string model references.
+- **Inline model settings**: the `LLMSetting`, `ImgGenSetting`, `ExtractSetting`, `SearchSetting`, `JudgmentSetting`, `TranscriptionSetting`, `SpeechGenSetting`, and `DocGenSetting` objects that can be used in place of string model references.
 
 ## Schema Version
 
@@ -13614,7 +13972,7 @@ version       = "0.1.0"
 description   = "Text summarization and document classification methods"
 authors       = ["Your Name <you@example.com>"]
 license       = "MIT"
-mthds_version = ">=9.2.2"
+mthds_version = ">=10.0.0"
 ```
 
 ## Step 5: Validate
@@ -13966,7 +14324,7 @@ Validation libraries such as Pydantic (Python) or Zod (TypeScript) are natural f
 
 ## Model References
 
-MTHDS defines several forms of model reference (`$` preset, `@` alias, `~` waterfall, and bare handle) that method authors use in the `model` field of `PipeLLM`, `PipeStructure`, `PipeImgGen`, `PipeExtract`, `PipeSearch`, and `PipeJudge`. See [Model References](../language/model-references.md) for the full description and examples.
+MTHDS defines several forms of model reference (`$` preset, `@` alias, `~` waterfall, and bare handle) that method authors use in the `model` field of `PipeLLM`, `PipeStructure`, `PipeImgGen`, `PipeExtract`, `PipeSearch`, `PipeJudge`, `PipeTranscribe`, and `PipeSpeechGen`. See [Model References](../language/model-references.md) for the full description and examples.
 
 A runtime must resolve each form to a concrete model configuration. The recommended approach:
 
@@ -13993,7 +14351,7 @@ When the `template` field of a `PipeCompose` pipe is a table (rather than a plai
 
 The `category` field influences which Jinja2 filters are available. For example, `html` templates get HTML-specific filters, while `llm_prompt` templates get prompt-specific filters. The reference implementation registers different filter sets per category.
 
-**Shorthand preprocessor:** A compliant runtime SHOULD expand the `$`, `@`, and `@?` shorthand patterns into their Jinja2 equivalents before template rendering. See the [specification](../spec/mthds-format.md#template-mode) for the normative expansion rules. The preprocessor runs on the `template` field of PipeCompose, the `prompt` and `system_prompt` fields of PipeLLM, the `prompt` and `negative_prompt` fields of PipeImgGen, the `prompt` field of PipeSearch, and the `prompt` and question fields of PipeJudge.
+**Shorthand preprocessor:** A compliant runtime SHOULD expand the `$`, `@`, and `@?` shorthand patterns into their Jinja2 equivalents before template rendering. See the [specification](../spec/mthds-format.md#template-mode) for the normative expansion rules. The preprocessor runs on the `template` field of PipeCompose, the `prompt` and `system_prompt` fields of PipeLLM, the `prompt` and `negative_prompt` fields of PipeImgGen, the `prompt` field of PipeSearch, the `prompt` and question fields of PipeJudge, and the `text` field of PipeSpeechGen.
 
 **Filter registration per category:** The reference implementation registers the following Jinja2 filters based on the template category:
 
@@ -14056,7 +14414,7 @@ After parsing TOML into a dictionary, validate the bundle structure:
 2. `domain` MUST be a valid domain code: one or more `snake_case` segments (`[a-z][a-z0-9_]*`) separated by `.`.
 3. `main_pipe`, if present, MUST be `snake_case` and MUST reference a pipe defined in the same bundle.
 4. Concept codes MUST be `PascalCase` (`[A-Z][a-zA-Z0-9]*`).
-5. Concept codes MUST NOT match any native concept code (`Dynamic`, `Text`, `Image`, `Document`, `Html`, `TextAndImages`, `Number`, `YesNo`, `Choice`, `Rating`, `Date`, `Time`, `Page`, `JSON`, `SearchResult`, `Anything`, `Composite`).
+5. Concept codes MUST NOT match any native concept code (`Dynamic`, `Text`, `Image`, `Document`, `Audio`, `Html`, `TextAndImages`, `Number`, `YesNo`, `Choice`, `Rating`, `Date`, `Time`, `Page`, `JSON`, `SearchResult`, `Transcript`, `TranscriptSegment`, `Anything`, `Composite`).
 6. Pipe codes MUST be `snake_case` (`[a-z][a-z0-9_]*`).
 7. Input names MUST be plain `snake_case` identifiers (`[a-z][a-z0-9_]*`), never dotted. Any other input name MUST be rejected, and the refusal SHOULD be reported as `method.identifier_invalid`.
 8. `refines` and `structure` MUST NOT both be set on the same concept.
@@ -14091,6 +14449,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 
 - All prompt and system_prompt variables MUST have matching inputs.
 - All inputs MUST be referenced in prompt or system_prompt, or in `output_filename` when the output is file-valued.
+- A prompt or system_prompt variable MUST NOT reach an `Audio`, single or a list. The refusal SHOULD be reported as `method.schema_violation`, its `field_path` the template field and its `finding` naming the variable and pointing to PipeTranscribe (see [No model listens to audio through a template](../spec/mthds-format.md#no-model-listens-to-audio)). The same holds for the templates of PipeImgGen, PipeSearch, PipeJudge and PipeSpeechGen.
 
 **PipeStructure:**
 
@@ -14136,10 +14495,32 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - All prompt and question variables MUST have matching inputs.
 - All inputs MUST be referenced in `prompt` or in a question.
 - A question variable MUST NOT reach an `Image` or a `Document`, single or a list; only `prompt` presents files.
+- A prompt variable or a question variable MUST NOT reach an `Audio`, single or a list.
 - `options` and `levels` MUST NOT both be present on one question. `options` MUST hold at least two entries with non-empty keys. `levels` MUST hold at least two levels, each a non-empty string or a table carrying a non-empty `label`, a non-empty `description` or both and no other key; either every level carries a `label` or none does, and no two labels of one scale are equal.
 - `criteria` and `threshold` MUST NOT be present beside `options` or `levels`. `criteria` MUST carry both `yes` and `no`, each non-empty, and no other key; a table declaring one side is rejected, and the message SHOULD suggest writing the missing side as the complement of the other. `threshold` MUST be strictly between 0 and 1.
 - With `question`, `output` MUST be `YesNo` (no `options` or `levels`), `Choice` (`options`) or `Rating` (`levels`), or a concept that refines it, and MUST NOT use multiplicity brackets.
 - With `questions`, there MUST be at least one question, each key a valid structure field name, and each question table MUST carry `question` and only `options`, `levels`, `criteria` and `threshold` beside it; those four MUST NOT be present on the pipe itself. `output` MUST be a structured concept without multiplicity brackets whose fields are exactly the question names, each declared `type = "concept"` with a `concept_ref` naming the verdict native of its question's kind or a concept that refines it.
+
+**PipeTranscribe:**
+
+- `inputs` MUST contain exactly one entry, `Audio` or a concept that refines it, without multiplicity brackets.
+- `output` MUST be `Transcript` or `Text`, or a concept that refines one of them, without multiplicity brackets.
+- `language`, if present, MUST be a non-empty BCP 47 language tag.
+- `vocabulary`, if present, MUST hold at least one entry, each a non-empty string.
+- `speakers = true` MUST NOT be present when `output` is `Text` or refines it.
+- When the implementation knows the resolved model, `speakers = true` on a model that cannot tell speakers apart, and a `vocabulary` the model cannot take, MUST be rejected before any run, and SHOULD be reported as `model.capability_unsupported` (see [PipeTranscribe](../spec/mthds-format.md#operator-pipetranscribe)).
+- With `speakers = true`, a model response that leaves a segment without a speaker is found only at run time, not at validation: the step fails rather than having a speaker invented, and SHOULD report `model.speaker_missing`.
+
+**PipeSpeechGen:**
+
+- `text` MUST be present and non-empty.
+- All `text` variables MUST have matching inputs.
+- All inputs MUST be referenced in `text` or `output_filename`.
+- A `text` variable MUST NOT reach an `Image`, a `Document` or an `Audio`, single or a list.
+- `output` MUST be `Audio` or a concept that refines it, without multiplicity brackets.
+- `voice`, if present, MUST be a non-empty string; `speed`, if present, MUST be a number from `0.5` to `2`, both included; `output_format`, if present, MUST be `mp3`, `wav` or `ogg_opus`. The same `voice` and `speed` rules hold in an inline `SpeechGenSetting`.
+- When the implementation holds the list of voices of the resolved model, a `voice` outside it MUST be rejected before any run, and SHOULD be reported as `model.capability_unsupported`; an implementation holding no such list accepts the voice (see [PipeSpeechGen](../spec/mthds-format.md#operator-pipespeechgen)).
+- When the implementation knows the file formats the resolved model writes, an `output_format` outside them SHOULD be rejected before any run, and reported as `model.capability_unsupported`, unless the implementation converts the model's audio to that format.
 
 **PipeCompose:**
 
@@ -14189,7 +14570,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 **Every pipe:**
 
 - `activity`, if present, MUST be a non-empty string with no line break, and a contract-only signature MUST NOT carry it (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)).
-- `output_filename`, if present, MUST sit on an operator whose output is `Image` or `Document`, or refines one of them, MUST parse as a Jinja2 template, MUST read only declared inputs, and MUST guard each reference to an optional input with a `{% if %}` block or an inline conditional, or be rejected as `method.optional_unhandled` with the site `template`. It counts among the fields that read a pipe's inputs (see [Naming Produced Files](../spec/mthds-format.md#naming-produced-files)).
+- `output_filename`, if present, MUST sit on an operator whose output is `Image`, `Document` or `Audio`, or refines one of them, MUST parse as a Jinja2 template, MUST read only declared inputs, and MUST guard each reference to an optional input with a `{% if %}` block or an inline conditional, or be rejected as `method.optional_unhandled` with the site `template`. It counts among the fields that read a pipe's inputs (see [Naming Produced Files](../spec/mthds-format.md#naming-produced-files)).
 - An expanded input slot MAY carry `description`, a non-empty string, on any slot. Contract facts MAY sit only on a slot whose concept is text-, number-, date- or time-valued, under the rules of Stage 3, and never `aggregate`; on a slot of no value class they are rejected as `method.contract_fact_invalid` with the reason `not_value_slot`. `choices` MAY sit only on a text-valued slot: on a number-, date- or time-valued slot it is rejected with the reason `inapplicable`, and on a slot of no value class with the reason `not_value_slot`. Beside `choices`, a slot sets none of `min_length`, `max_length`, `pattern`, `format` and `examples`, reported with the reason `inapplicable` (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations)).
 
 **PipeBatch:**
@@ -14520,7 +14901,7 @@ The following integration points describe the full scope of MTHDS-aware language
 
 # Roadmap
 
-The MTHDS standard is at version `9.2.2`. This page outlines planned and potential directions for future development.
+The MTHDS standard is at version `10.0.0`. This page outlines planned and potential directions for future development.
 
 ## Near-Term
 

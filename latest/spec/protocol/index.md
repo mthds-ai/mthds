@@ -11,7 +11,7 @@ The normative artifact is the OpenAPI document: [`mthds-protocol.openapi.yaml`](
 | `POST` | `/execute` | Execute a method synchronously; the full output comes back in the response. |
 | `POST` | `/start` | Start a method asynchronously; returns its `pipeline_run_id` immediately (202). Completion delivery is implementation-defined. |
 | `POST` | `/validate` | Parse, validate, and dry-run an MTHDS bundle. |
-| `GET` | `/models` | The models this runner can route to. Optional `?type=` filter on the [model category](#model-categories) (`llm` · `extract` · `img_gen` · `search` · `judgment`). |
+| `GET` | `/models` | The models this runner can route to. Optional `?type=` filter on the [model category](#model-categories) (`llm` · `extract` · `img_gen` · `search` · `judgment` · `transcription` · `speech_gen`). |
 | `GET` | `/version` | Always public. Protocol and runner versions — the handshake clients use for feature detection. |
 | `POST` | `/blobs/missing` | Optional, served by a runner that keeps a [blob store](#sending-files-by-hash). Which of the listed blobs the runner lacks, and where to upload each. |
 | `PUT` | `/blobs/{sha256}` | Optional. Uploads one blob's bytes to a runner that stores them itself. |
@@ -325,7 +325,7 @@ Every code in the table below is a core code that the run reads and idempotency 
 
 ```json
 {
-  "protocol_version": "2.0.1",
+  "protocol_version": "2.1.0",
   "runner_version": "2.3.0",
   "blob_store": true,
   "run_store": true
@@ -345,6 +345,8 @@ A deck entry's `type` is its model category. A category is a settings family of 
 | `img_gen` | [`ImgGenSetting`](./mthds-format.md#inline-image-generation-settings) | `PipeImgGen` |
 | `search` | [`SearchSetting`](./mthds-format.md#inline-search-settings) | `PipeSearch` |
 | `judgment` | [`JudgmentSetting`](./mthds-format.md#inline-judgment-settings) | `PipeJudge` |
+| `transcription` | [`TranscriptionSetting`](./mthds-format.md#inline-transcription-settings) | `PipeTranscribe` |
+| `speech_gen` | [`SpeechGenSetting`](./mthds-format.md#inline-speech-generation-settings) | `PipeSpeechGen` |
 
 The category follows the settings family, not the operator: `PipeStructure` takes `LLMSetting`, so its models are listed under `llm`. When the standard adds a settings family, the protocol adds its category in its next minor version.
 
@@ -558,7 +560,7 @@ Implementations may extend the surface — extra routes, extra optional request 
 
 ## Conformance
 
-An implementation claiming conformance states it as: *implements MTHDS Protocol v2.0*. Conformance means: the five required routes exist with the request/response shapes of [`mthds-protocol.openapi.yaml`](openapi/mthds-protocol.openapi.yaml), every error is an RFC 9457 problem document carrying the core members, with a registered code, `/version` is public, a runner that declares `blob_store: true` serves `POST /blobs/missing` and resolves hash entries from its blob store, and a runner that declares `run_store: true` serves both run reads and honours an idempotency key on `/execute` and `/start` as [Reading a run and idempotency keys](#reading-a-run-and-idempotency-keys) describes.
+An implementation claiming conformance states it as: *implements MTHDS Protocol v2.1*. Conformance means: the five required routes exist with the request/response shapes of [`mthds-protocol.openapi.yaml`](openapi/mthds-protocol.openapi.yaml), every error is an RFC 9457 problem document carrying the core members, with a registered code, `/version` is public, a runner that declares `blob_store: true` serves `POST /blobs/missing` and resolves hash entries from its blob store, and a runner that declares `run_store: true` serves both run reads and honours an idempotency key on `/execute` and `/start` as [Reading a run and idempotency keys](#reading-a-run-and-idempotency-keys) describes.
 
 The protocol number moves under its own rule — a new route, a new optional field or a new [model category](#model-categories) is a minor bump, a changed shape or meaning is a major one — independently of the standard version. The recommended extension fields above are not such an addition: they are shaped by their own specification pages and ride a report that is extension-open by policy, so naming one moves no protocol number. See [Versioning](./versioning.md#the-protocol-version).
 
@@ -1258,7 +1260,9 @@ The model deck available on this runner.
                                         "extract",
                                         "img_gen",
                                         "search",
-                                        "judgment"
+                                        "judgment",
+                                        "transcription",
+                                        "speech_gen"
                                     ],
                                     "description": "The model's category: the inline settings family of the language that the model serves, and so the pipes that can name it, as the table under \"Model categories\" on the protocol page states. A runner MUST NOT emit a value outside this enum. A client reading a model list MUST NOT fail it because an entry carries a category it does not recognize; it keeps that entry with its raw value or leaves it out. The enum is the emitter's contract: a client that derives its types or its validation from this document widens this field to any string.\n"
                                 }

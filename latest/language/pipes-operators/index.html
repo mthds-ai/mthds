@@ -3,7 +3,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   
-    <meta name="description" content="Discover MTHDS operator pipes: PipeLLM, PipeStructure, PipeFunc, PipeImgGen, PipeExtract, PipeSearch, PipeJudge, and PipeCompose for single-step AI transformations.">
+    <meta name="description" content="Discover MTHDS operator pipes: PipeLLM, PipeStructure, PipeFunc, PipeImgGen, PipeExtract, PipeSearch, PipeJudge, PipeTranscribe, PipeSpeechGen, and PipeCompose for single-step AI transformations.">
   
   
   
@@ -147,14 +147,14 @@
 <meta property="og:site_name" content="MTHDS">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Pipes — Operators">
-<meta property="og:description" content="Discover MTHDS operator pipes: PipeLLM, PipeStructure, PipeFunc, PipeImgGen, PipeExtract, PipeSearch, PipeJudge, and PipeCompose for single-step AI transformations.">
+<meta property="og:description" content="Discover MTHDS operator pipes: PipeLLM, PipeStructure, PipeFunc, PipeImgGen, PipeExtract, PipeSearch, PipeJudge, PipeTranscribe, PipeSpeechGen, and PipeCompose for single-step AI transformations.">
 <meta property="og:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mthds.ai/latest/language/pipes-operators/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pipes — Operators">
-<meta name="twitter:description" content="Discover MTHDS operator pipes: PipeLLM, PipeStructure, PipeFunc, PipeImgGen, PipeExtract, PipeSearch, PipeJudge, and PipeCompose for single-step AI transformations.">
+<meta name="twitter:description" content="Discover MTHDS operator pipes: PipeLLM, PipeStructure, PipeFunc, PipeImgGen, PipeExtract, PipeSearch, PipeJudge, PipeTranscribe, PipeSpeechGen, and PipeCompose for single-step AI transformations.">
 <meta name="twitter:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
 <script type="application/ld+json">
 {
@@ -173,7 +173,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Pipes \u2014 Operators",
-  "description": "Discover MTHDS operator pipes: PipeLLM, PipeStructure, PipeFunc, PipeImgGen, PipeExtract, PipeSearch, PipeJudge, and PipeCompose for single-step AI transformations.",
+  "description": "Discover MTHDS operator pipes: PipeLLM, PipeStructure, PipeFunc, PipeImgGen, PipeExtract, PipeSearch, PipeJudge, PipeTranscribe, PipeSpeechGen, and PipeCompose for single-step AI transformations.",
   "url": "https://mthds.ai/latest/language/pipes-operators/",
   "publisher": {
     "@type": "Organization",
@@ -1036,6 +1036,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#audio-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audio Inputs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#structuring-method" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1181,6 +1192,28 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pipetranscribe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PipeTranscribe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pipespeechgen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PipeSpeechGen
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3414,6 +3447,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#audio-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audio Inputs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#structuring-method" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3559,6 +3603,28 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pipetranscribe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PipeTranscribe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pipespeechgen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PipeSpeechGen
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3783,7 +3849,7 @@
 <span class="n">function_name</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"funcs.report.render_pdf"</span>
 <span class="n">output_filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ counterparty }} - NDA review"</span>
 </code></pre></div>
-<p>A pipe whose output is a <code>Document</code> or an <code>Image</code> can name the file it writes with <code>output_filename</code>, a template over its inputs: this one produces <code>Acme Corp - NDA review.pdf</code>. See <a href="../../spec/mthds-format/#naming-produced-files">Naming Produced Files</a>.</p>
+<p>A pipe whose output is a <code>Document</code>, an <code>Image</code> or an <code>Audio</code> can name the file it writes with <code>output_filename</code>, a template over its inputs: this one produces <code>Acme Corp - NDA review.pdf</code>. See <a href="../../spec/mthds-format/#naming-produced-files">Naming Produced Files</a>.</p>
 <h2 id="pipellm">PipeLLM</h2>
 <p>Generates output by invoking a large language model with a prompt.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.analyze_cv]</span>
@@ -3863,7 +3929,7 @@
 <p>Here, <code>$topic</code> is inline (part of the sentence), <code>@article_text</code> is block-level (inserted as a standalone block), and <code>@?additional_context</code> is conditionally inserted — it only appears if the variable has a value. All three conventions aid readability — they are not enforced by the runtime.</p>
 <p>Dotted paths are supported: <code>{{ doc_request.document_type }}</code>, <code>@doc_request.priority</code>.</p>
 <p>For the full reference on shorthand syntax, template categories, and available filters, see <a href="#template-mode">PipeCompose — Template Mode</a> below.</p>
-<p>Every variable referenced in the prompt must correspond to a declared input, and every declared input must be referenced in the prompt or system prompt, or in <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a> when the output is an <code>Image</code> or a <code>Document</code>. Unused inputs are rejected.</p>
+<p>Every variable referenced in the prompt must correspond to a declared input, and every declared input must be referenced in the prompt or system prompt, or in <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a> when the output is an <code>Image</code>, a <code>Document</code> or an <code>Audio</code>. Unused inputs are rejected.</p>
 <h3 id="image-inputs">Image Inputs</h3>
 <p>PipeLLM supports vision language models that process both text and images. Declare image inputs in the <code>inputs</code> field — they are passed to the model alongside the text prompt. An image reached through a field of a structured input is passed the same way, as the example on reading an image field below shows.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.describe_image]</span>
@@ -3914,6 +3980,8 @@
 <span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Compare these two documents and describe their similarities and differences: $first_doc and $second_doc"</span>
 </code></pre></div>
 <p>Text, image, and document inputs can be freely combined in the same pipe.</p>
+<h3 id="audio-inputs">Audio Inputs</h3>
+<p>A language model does not listen to audio: a PipeLLM whose prompt reads an <code>Audio</code> is rejected. Transcribe the recording first with a <a href="#pipetranscribe">PipeTranscribe</a>, and have the prompt read the <code>Transcript</code> or <code>Text</code> it produces.</p>
 <h3 id="structuring-method">Structuring Method</h3>
 <p>The <code>structuring_method</code> field is a directive that controls how PipeLLM produces structured output (when the output concept has a <code>structure</code> table):</p>
 <ul>
@@ -4493,6 +4561,7 @@
 <li>The output of a single question must be <code>YesNo</code>, <code>Choice</code> or <code>Rating</code> according to the kind, or a concept that refines it, such as a <code>Department</code> concept refining <code>Choice</code>.</li>
 <li>The output is never a list. To judge each item of a list, map the PipeJudge over it with a <a href="../pipes-controllers/#pipebatch">PipeBatch</a>.</li>
 <li>A question cannot read an image or a document: only <code>prompt</code> presents files.</li>
+<li>Neither <code>prompt</code> nor a question can read a recording: judge its transcript, produced by a <a href="#pipetranscribe">PipeTranscribe</a>.</li>
 <li>A model that reports no uncertainty leaves the uncertainty fields out, and a threshold then has nothing to apply to: the model's own yes or no stands.</li>
 </ul>
 <h3 id="several-questions">Several questions</h3>
@@ -4526,6 +4595,130 @@
 </code></pre></div>
 <p>Each question is answered on its own over the same evidence, and none sees another's answer. When a question depends on another's answer, ask it in a later pipe of a <a href="../pipes-controllers/#pipesequence">PipeSequence</a>, which reads the first verdict as an input.</p>
 <p><strong>When the model refuses one of the questions,</strong> its field is left absent when the field is optional, as <code>condition</code> is above, and the run fails when the field is <code>required</code>.</p>
+<h2 id="pipetranscribe">PipeTranscribe</h2>
+<p>Turns a recording into text using a transcription model.</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.transcribe_interview]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeTranscribe"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Transcribe a recorded interview, telling the speakers apart"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">interview</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Audio"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Transcript"</span>
+<span class="n">language</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"fr"</span>
+<span class="n">vocabulary</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"Lefèvre"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Saint-Malo"</span><span class="p">]</span>
+<span class="n">speakers</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<p><strong>What this does:</strong> Sends the <code>Audio</code> input to a transcription model and produces a <code>Transcript</code>: the whole text, and the same text cut into segments in the order spoken, each carrying who speaks and when, as far as the model tells. Declare <code>output = "Text"</code> instead to keep the words alone.</p>
+<p><strong>Key fields:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td>No</td>
+<td>Model identifier, model reference (see <a href="../model-references/">Model References</a>), or an inline settings table (see <a href="../model-references/#inline-settings">Inline Settings</a>).</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td>No</td>
+<td>The language spoken, as a language tag such as <code>fr</code> or <code>en-US</code>. Leave it out to let the model detect the language.</td>
+</tr>
+<tr>
+<td><code>vocabulary</code></td>
+<td>No</td>
+<td>Words to expect, such as names, products and terms of a trade, written in the method. A vocabulary helps the model and never guarantees a spelling.</td>
+</tr>
+<tr>
+<td><code>speakers</code></td>
+<td>No</td>
+<td><code>true</code> when the transcript must tell its speakers apart. Default: <code>false</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Constraints:</strong> PipeTranscribe requires exactly one input, an <code>Audio</code> or a concept refining it. The output must be <code>Transcript</code> or <code>Text</code>, or a concept that refines one of them, and is never a list: to transcribe a list of recordings, map the PipeTranscribe over it with a <a href="../pipes-controllers/#pipebatch">PipeBatch</a>. <code>speakers = true</code> cannot be combined with a <code>Text</code> output, which has nowhere to put a speaker.</p>
+<p><strong>What the model gives.</strong> A transcript holds only what the model provides: a model that does not split its text gives a single segment, a model that cannot tell speakers apart gives no speaker, and a recording in which nothing is said gives an empty text with no segments. A speaker is a label such as <code>Speaker 1</code>; a later step that has worked out who spoke may give names instead. A method asking for <code>speakers = true</code> is refused before it runs on a model that cannot tell speakers apart, rather than running and receiving none, and so is a <code>vocabulary</code> the model cannot take. With <code>speakers = true</code>, a model that still leaves a segment without a speaker fails the step with <code>model.speaker_missing</code>, since a speaker is never invented.</p>
+<p>A language model does not listen to a recording: read the transcript instead. A <code>PipeLLM</code> that summarizes a meeting reads the <code>Transcript</code> a PipeTranscribe produced, never the <code>Audio</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.summarize_meeting]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeSequence"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Transcribe a meeting recording and summarize it"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">recording</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Audio"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text"</span>
+<span class="n">steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"transcribe_meeting"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"transcript"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"write_summary"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"summary"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">]</span>
+
+<span class="k">[pipe.transcribe_meeting]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeTranscribe"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Transcribe the meeting"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">recording</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Audio"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Transcript"</span>
+<span class="n">speakers</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+
+<span class="k">[pipe.write_summary]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Summarize the meeting from its transcript"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">transcript</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Transcript"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Summarize this meeting, naming who decided what: @transcript"</span>
+</code></pre></div>
+<h2 id="pipespeechgen">PipeSpeechGen</h2>
+<p>Turns a text into spoken audio using a speech generation model.</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.read_summary_aloud]</span>
+<span class="n">type</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeSpeechGen"</span>
+<span class="n">description</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"Read a meeting summary aloud"</span>
+<span class="n">inputs</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">summary</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="p">,</span><span class="w"> </span><span class="n">meeting_title</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="s2">"Audio"</span>
+<span class="n">text</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s2">"Summary of $meeting_title. $summary"</span>
+<span class="n">model</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="s2">"$speech-narration"</span>
+<span class="n">speed</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="mf">0.9</span>
+<span class="n">output_format</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"mp3"</span>
+<span class="n">output_filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ meeting_title }} - summary"</span>
+</code></pre></div>
+<p><strong>What this does:</strong> Renders the <code>text</code> template with the inputs, has a speech generation model speak it, and produces an <code>Audio</code>. The audio carries the text it speaks in <code>source_text</code>, which is how every surface that plays it knows the voice is generated.</p>
+<p><strong>Key fields:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td>Yes</td>
+<td>The text to speak, as a template. Supports Jinja2 and the <code>$variable</code> shorthand. It is spoken as rendered: no markup in it is interpreted.</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td>No</td>
+<td>Model identifier, model reference (see <a href="../model-references/">Model References</a>), or an inline settings table (see <a href="../model-references/#inline-settings">Inline Settings</a>). A preset names a model together with a voice and its settings.</td>
+</tr>
+<tr>
+<td><code>voice</code></td>
+<td>No</td>
+<td>The voice that speaks, overriding the voice the model reference sets.</td>
+</tr>
+<tr>
+<td><code>speed</code></td>
+<td>No</td>
+<td>The pace of speech: <code>1</code> is the voice's normal pace, from <code>0.5</code> to <code>2</code>.</td>
+</tr>
+<tr>
+<td><code>output_format</code></td>
+<td>No</td>
+<td>Audio file format. Values: <code>mp3</code>, <code>wav</code>, <code>ogg_opus</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Every variable referenced in <code>text</code> must correspond to a declared input, and every declared input must be referenced in <code>text</code> or in <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a>. A variable that reaches an image, a document or a recording is rejected: only text is spoken.</p>
+<p><strong>Constraints:</strong> The output must be <code>Audio</code> or a concept that refines it, and is never a list. The voices are the model's own: a <code>voice</code> the model does not have is refused before the run wherever the runtime knows the model's voices. A text longer than the model takes is refused before the model is called. Emotion, speaking style, pronunciation and translation are not settings of the pipe.</p>
 <h2 id="pipecompose">PipeCompose</h2>
 <p>Composes output by assembling data from working memory. PipeCompose has two modes: <strong>template mode</strong> and <strong>construct mode</strong>. Exactly one must be used.</p>
 <h3 id="template-mode">Template Mode</h3>
@@ -4722,7 +4915,7 @@
 <span class="k">[pipe.format_report.template.extra_context]</span>
 <span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"2.0"</span>
 </code></pre></div>
-<p>Every variable referenced in the template must correspond to a declared input or an <code>extra_context</code> key, and every declared input must be referenced in the template, or in <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a> when the output is an <code>Image</code> or a <code>Document</code>. Unused inputs are rejected.</p>
+<p>Every variable referenced in the template must correspond to a declared input or an <code>extra_context</code> key, and every declared input must be referenced in the template, or in <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a> when the output is an <code>Image</code>, a <code>Document</code> or an <code>Audio</code>. Unused inputs are rejected.</p>
 <p><strong><code>category</code> values:</strong> <code>basic</code>, <code>expression</code>, <code>html</code>, <code>markdown</code>, <code>mermaid</code>, <code>llm_prompt</code>, <code>img_gen_prompt</code>.</p>
 <p>The optional <code>templating_style</code> table controls output formatting with <code>tag_style</code> (<code>no_tag</code>, <code>ticks</code>, <code>xml</code>, <code>square_brackets</code>) and <code>text_format</code> (<code>plain</code>, <code>markdown</code>, <code>html</code>, <code>json</code>). See the <a href="../../spec/mthds-format/#templating-style">specification</a> for details.</p>
 <h3 id="construct-mode">Construct Mode</h3>
@@ -4776,7 +4969,7 @@
 </tr>
 </tbody>
 </table>
-<p>The root of every <code>from</code> path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a> when the output is an <code>Image</code> or a <code>Document</code>. Unused inputs are rejected.</p>
+<p>The root of every <code>from</code> path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a> when the output is an <code>Image</code>, a <code>Document</code> or an <code>Audio</code>. Unused inputs are rejected.</p>
 <p><strong>Constraint:</strong> PipeCompose output must be a single concept — multiplicity (<code>[]</code> or <code>[N]</code>) is not allowed.</p>
 <h2 id="see-also">See Also</h2>
 <ul>

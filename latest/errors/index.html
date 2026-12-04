@@ -3331,7 +3331,7 @@
 
 <h1 id="error-codes">Error Codes</h1>
 <p>Every code of the MTHDS core error registry has a page here, at the URL a problem's <code>type</code> names: <code>https://mthds.ai/errors/&lt;code&gt;</code>. Each page says what its code means, who must act and what to do, and gives the code's steps, parameters and templates. The <a href="../spec/error-registry/">Error Registry</a> page describes the registry itself, and the <a href="../spec/protocol/#errors">HTTP Runner Protocol</a> how a problem document carries a code.</p>
-<p>These pages are generated from the registry's data, which is published with every release of the standard as <a href="../spec/openapi/mthds-error-registry.json"><code>mthds-error-registry.json</code></a>. This is version <code>9.2.2</code> of the registry.</p>
+<p>These pages are generated from the registry's data, which is published with every release of the standard as <a href="../spec/openapi/mthds-error-registry.json"><code>mthds-error-registry.json</code></a>. This is version <code>10.0.0</code> of the registry.</p>
 <h2 id="extension-prefixes">Extension prefixes</h2>
 <p>A code that is not a core code starts with a registered prefix, and its page is published by the prefix's owner, under the base URL the prefix is registered with.</p>
 <table>
@@ -4020,6 +4020,13 @@
 <td><code>422</code></td>
 </tr>
 <tr>
+<td><a href="pipe/prompt_too_long/"><code>pipe.prompt_too_long</code></a></td>
+<td>A step's prompt came out longer than its model takes</td>
+<td><code>input</code></td>
+<td><code>no</code></td>
+<td><code>422</code></td>
+</tr>
+<tr>
 <td><a href="pipe/stack_overflow/"><code>pipe.stack_overflow</code></a></td>
 <td>The run nested its steps deeper than the limit</td>
 <td><code>method</code></td>
@@ -4089,6 +4096,13 @@
 <td><code>runtime</code></td>
 <td><code>yes</code></td>
 <td><code>502</code></td>
+</tr>
+<tr>
+<td><a href="model/speaker_missing/"><code>model.speaker_missing</code></a></td>
+<td>The model did not name a speaker for part of the recording</td>
+<td><code>method</code></td>
+<td><code>no</code></td>
+<td><code>422</code></td>
 </tr>
 <tr>
 <td><a href="model/content_refused/"><code>model.content_refused</code></a></td>

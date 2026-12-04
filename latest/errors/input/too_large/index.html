@@ -3080,9 +3080,9 @@
 </tbody>
 </table>
 <h2 id="what-it-means">What it means</h2>
-<p>An input, or what a template renders from it, passes a bound of the runtime or of the pipe that reads it.</p>
+<p>An input, or what a template renders from it, passes a bound of the runtime or of the pipe that reads it. <code>unit</code> says what the bound counts, so that a client tells a file too heavy from a recording too long.</p>
 <h2 id="what-to-do">What to do</h2>
-<p>Shrink the input below <code>params.limit</code>, by splitting a document or reducing an image's resolution, for instance.</p>
+<p>Shrink the input to at most <code>params.limit</code>, counted in <code>params.unit</code>, by splitting a document, reducing an image's resolution or cutting a recording, for instance.</p>
 <h2 id="next-steps">Next steps</h2>
 <p>A problem carries the <a href="../../../spec/protocol/#next-steps">step</a> aimed at whoever reads it: the first when its reader is the domain's actor, the caller, and the second for any other reader.</p>
 <table>
@@ -3097,19 +3097,19 @@
 <tr>
 <td>The domain's actor</td>
 <td><code>change_input</code></td>
-<td>Make the input '<code>{input}</code>' smaller than <code>{limit}</code>, then send the request again.</td>
+<td>Make the input '<code>{input}</code>' at most <code>{limit}</code> <code>{unit}</code>, then send the request again.</td>
 </tr>
 <tr>
 <td>Any other reader</td>
 <td><code>change_input</code></td>
-<td>Pass this to the caller, who must make the input '<code>{input}</code>' smaller.</td>
+<td>Pass this to the caller, who must make the input '<code>{input}</code>' at most <code>{limit}</code> <code>{unit}</code>.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="detail">Detail</h2>
 <p>The problem's <code>detail</code> is written from this template, filled with the occurrence's parameters:</p>
 <blockquote>
-<p>The input '<code>{input}</code>' reaches <code>{size}</code>, past the limit of <code>{limit}</code>.</p>
+<p>The input '<code>{input}</code>' reaches <code>{size}</code> <code>{unit}</code>, past the limit of <code>{limit}</code> <code>{unit}</code>.</p>
 </blockquote>
 <h2 id="parameters">Parameters</h2>
 <p>Every parameter is present on every occurrence of the code.</p>
@@ -3130,12 +3130,17 @@
 <tr>
 <td><code>limit</code></td>
 <td><code>integer</code></td>
-<td>The bound the input passes.</td>
+<td>The bound the input passes, counted in <code>unit</code>.</td>
 </tr>
 <tr>
 <td><code>size</code></td>
 <td><code>integer</code></td>
-<td>The size the input, or what a template renders from it, reached.</td>
+<td>The size the input, or what a template renders from it, reached, counted in <code>unit</code> and rounded up to a whole unit, so that a recording a fraction of a second past its limit reaches more than the limit.</td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td>one of <code>bytes</code>, <code>cells</code>, <code>seconds</code></td>
+<td>What <code>size</code> and <code>limit</code> count: the bytes of a file, the cells of a table a pipe reads, or the seconds of a recording.</td>
 </tr>
 </tbody>
 </table>

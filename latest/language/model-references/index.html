@@ -3237,7 +3237,7 @@
 
 
 <h1 id="model-references">Model References</h1>
-<p>Model references tell pipes which AI model to use. Every <code>PipeLLM</code>, <code>PipeStructure</code>, <code>PipeImgGen</code>, <code>PipeExtract</code>, <code>PipeSearch</code>, and <code>PipeJudge</code> accepts an optional <code>model</code> field — a string that identifies the model and, depending on its prefix, how that model is configured.</p>
+<p>Model references tell pipes which AI model to use. Every <code>PipeLLM</code>, <code>PipeStructure</code>, <code>PipeImgGen</code>, <code>PipeExtract</code>, <code>PipeSearch</code>, <code>PipeJudge</code>, <code>PipeTranscribe</code>, and <code>PipeSpeechGen</code> accepts an optional <code>model</code> field — a string that identifies the model and, depending on its prefix, how that model is configured.</p>
 <h2 id="at-a-glance">At a Glance</h2>
 <p>MTHDS defines the following forms of model reference, most distinguished by a single-character prefix:</p>
 <table>
@@ -3358,6 +3358,14 @@
 <td><code>PipeJudge</code></td>
 <td>Verdicts on closed questions about an evidence, with their uncertainty.</td>
 </tr>
+<tr>
+<td><code>PipeTranscribe</code></td>
+<td>Transcription of a recording into text.</td>
+</tr>
+<tr>
+<td><code>PipeSpeechGen</code></td>
+<td>Speech generation from a text. A preset names a model together with a voice and its settings.</td>
+</tr>
 </tbody>
 </table>
 <p>All four reference forms (<code>$</code>, <code>@</code>, <code>~</code>, bare) work identically across these pipe types.</p>
@@ -3382,6 +3390,8 @@
 <li><strong>PipeExtract</strong> uses <code>ExtractSetting</code> — includes <code>model</code>, <code>max_nb_images</code>, <code>image_min_size</code>.</li>
 <li><strong>PipeSearch</strong> uses <code>SearchSetting</code> — includes <code>model</code>, <code>include_images</code>, <code>include_inline_citations</code>, <code>max_results</code>.</li>
 <li><strong>PipeJudge</strong> uses <code>JudgmentSetting</code> — <code>model</code> and <code>description</code> only.</li>
+<li><strong>PipeTranscribe</strong> uses <code>TranscriptionSetting</code> — <code>model</code> and <code>description</code> only.</li>
+<li><strong>PipeSpeechGen</strong> uses <code>SpeechGenSetting</code> — includes <code>model</code>, <code>voice</code>, <code>speed</code>. A <code>voice</code> or <code>speed</code> set on the pipe itself overrides the one the settings carry.</li>
 </ul>
 <p>All require a <code>model</code> field (the model handle) and accept an optional <code>description</code>.</p>
 <p><strong>Example — PipeLLM with inline settings:</strong></p>
@@ -3420,6 +3430,15 @@
 <span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"SearchResult"</span>
 <span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"What are the main details about $topic?"</span>
 <span class="n">model</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"linkup-deep"</span><span class="p">,</span><span class="w"> </span><span class="n">include_images</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p><strong>Example — PipeSpeechGen with inline settings:</strong></p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.read_instructions]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeSpeechGen"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Read safety instructions aloud"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">instructions</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Audio"</span>
+<span class="n">text</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"$instructions"</span>
+<span class="n">model</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">model</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"speech-standard"</span><span class="p">,</span><span class="w"> </span><span class="n">voice</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"en-GB-RyanNeural"</span><span class="p">,</span><span class="w"> </span><span class="n">speed</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mf">0.85</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>Inline settings and string references are mutually exclusive — the <code>model</code> field is either a string or a table, never both.</p>
 <p>For the full field reference of each settings structure, see the <a href="../../spec/mthds-format/#inline-llm-settings">.mthds File Format specification</a>.</p>

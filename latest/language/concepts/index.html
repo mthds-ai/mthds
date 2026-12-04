@@ -3746,6 +3746,10 @@
 <td>A document (e.g., PDF, web page).</td>
 </tr>
 <tr>
+<td><code>Audio</code></td>
+<td>An audio recording, or generated speech.</td>
+</tr>
+<tr>
 <td><code>Html</code></td>
 <td>HTML content.</td>
 </tr>
@@ -3790,6 +3794,14 @@
 <td>A web search result with answer and sources.</td>
 </tr>
 <tr>
+<td><code>Transcript</code></td>
+<td>The text of a recording, in segments.</td>
+</tr>
+<tr>
+<td><code>TranscriptSegment</code></td>
+<td>A stretch of a transcript, with its speaker and times when known.</td>
+</tr>
+<tr>
 <td><code>Anything</code></td>
 <td>Accepts any type.</td>
 </tr>
@@ -3806,6 +3818,9 @@
 <p><strong>Text</strong> — <code>text</code>, the string value. A large text may be stored rather than carried inline: it then carries <code>url</code> (where the text is stored: a storage URI, an HTTP(S) URL, or a base64 data URL) in place of <code>text</code>, with <code>size</code> (its length in bytes), <code>mime_type</code> (<code>text/plain</code> or <code>text/markdown</code>) and <code>preview</code> (its first few hundred characters) beside it. A value holds exactly one of <code>text</code> and <code>url</code>. <code>url</code>, <code>size</code>, <code>mime_type</code> and <code>preview</code> describe the stored form and are not readable by dot notation: <code>$note</code> in a prompt renders the text whichever form it takes.</p>
 <p><strong>Image</strong> — <code>url</code> (location of the image: a storage URI, an HTTP(S) URL, or a base64 data URL), <code>source_prompt</code> (the prompt used to generate it, if applicable), <code>caption</code> (descriptive text), <code>width</code> / <code>height</code> (pixel dimensions, present together or not at all).</p>
 <p><strong>Document</strong> — <code>url</code> (location of the document file or web page), <code>mime_type</code> (e.g., <code>"application/pdf"</code>), <code>title</code> (optional display name), <code>snippet</code> (optional text excerpt).</p>
+<p><strong>Audio</strong> — <code>url</code> (location of the audio file), <code>mime_type</code> (e.g., <code>"audio/mpeg"</code>), <code>filename</code>, <code>title</code> (optional display name), <code>duration_seconds</code> (optional length in seconds, never negative), and <code>source_text</code> (the text that was spoken, present only on generated speech). An <code>Audio</code> carrying <code>source_text</code> is generated speech, and a surface playing it says that the voice is generated; one without it states nothing either way. An <code>Audio</code> is not a <code>Document</code>, and neither is accepted where the other is expected.</p>
+<p><strong>Transcript</strong> — <code>text</code> (the whole transcript), <code>segments</code> (a list of <code>TranscriptSegment</code>, in the order spoken, always present), <code>language</code> (optional language tag) and <code>duration_seconds</code> (optional length of the recording, in seconds, never negative). A model that does not split its text gives one segment, and a silent recording gives an empty list.</p>
+<p><strong>TranscriptSegment</strong> — <code>text</code> (the words of the segment), plus <code>speaker</code> (a label such as <code>Speaker 1</code>, or a name), <code>start_seconds</code> and <code>end_seconds</code> when the model gives them, never negative, the start never after the end. Nothing the model does not give is filled in.</p>
 <p><strong>Number</strong> — a single <code>number</code> field (integer or floating-point).</p>
 <p><strong>YesNo</strong> — <code>yes_no</code> (boolean), and <code>probability</code> (optional, the probability that the answer is yes, from 0 to 1) when the producer reports one. Renders as <code>yes</code> when true and <code>no</code> when false.</p>
 <p><strong>Choice</strong> — <code>choice</code> (the key of the selected option), plus <code>confidence</code> (from 0 to 1) and <code>probabilities</code> (one per option key) when the producer reports them. Renders as its key, so <code>$team</code> in a later prompt reads <code>billing</code>, and <code>$team.confidence</code> reaches the confidence.</p>

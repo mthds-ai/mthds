@@ -3262,7 +3262,7 @@
 <li><code>domain</code> MUST be a valid domain code: one or more <code>snake_case</code> segments (<code>[a-z][a-z0-9_]*</code>) separated by <code>.</code>.</li>
 <li><code>main_pipe</code>, if present, MUST be <code>snake_case</code> and MUST reference a pipe defined in the same bundle.</li>
 <li>Concept codes MUST be <code>PascalCase</code> (<code>[A-Z][a-zA-Z0-9]*</code>).</li>
-<li>Concept codes MUST NOT match any native concept code (<code>Dynamic</code>, <code>Text</code>, <code>Image</code>, <code>Document</code>, <code>Html</code>, <code>TextAndImages</code>, <code>Number</code>, <code>YesNo</code>, <code>Choice</code>, <code>Rating</code>, <code>Date</code>, <code>Time</code>, <code>Page</code>, <code>JSON</code>, <code>SearchResult</code>, <code>Anything</code>, <code>Composite</code>).</li>
+<li>Concept codes MUST NOT match any native concept code (<code>Dynamic</code>, <code>Text</code>, <code>Image</code>, <code>Document</code>, <code>Audio</code>, <code>Html</code>, <code>TextAndImages</code>, <code>Number</code>, <code>YesNo</code>, <code>Choice</code>, <code>Rating</code>, <code>Date</code>, <code>Time</code>, <code>Page</code>, <code>JSON</code>, <code>SearchResult</code>, <code>Transcript</code>, <code>TranscriptSegment</code>, <code>Anything</code>, <code>Composite</code>).</li>
 <li>Pipe codes MUST be <code>snake_case</code> (<code>[a-z][a-z0-9_]*</code>).</li>
 <li>Input names MUST be plain <code>snake_case</code> identifiers (<code>[a-z][a-z0-9_]*</code>), never dotted. Any other input name MUST be rejected, and the refusal SHOULD be reported as <code>method.identifier_invalid</code>.</li>
 <li><code>refines</code> and <code>structure</code> MUST NOT both be set on the same concept.</li>
@@ -3293,6 +3293,7 @@
 <ul>
 <li>All prompt and system_prompt variables MUST have matching inputs.</li>
 <li>All inputs MUST be referenced in prompt or system_prompt, or in <code>output_filename</code> when the output is file-valued.</li>
+<li>A prompt or system_prompt variable MUST NOT reach an <code>Audio</code>, single or a list. The refusal SHOULD be reported as <code>method.schema_violation</code>, its <code>field_path</code> the template field and its <code>finding</code> naming the variable and pointing to PipeTranscribe (see <a href="../../spec/mthds-format/#no-model-listens-to-audio">No model listens to audio through a template</a>). The same holds for the templates of PipeImgGen, PipeSearch, PipeJudge and PipeSpeechGen.</li>
 </ul>
 <p><strong>PipeStructure:</strong></p>
 <ul>
@@ -3338,10 +3339,32 @@
 <li>All prompt and question variables MUST have matching inputs.</li>
 <li>All inputs MUST be referenced in <code>prompt</code> or in a question.</li>
 <li>A question variable MUST NOT reach an <code>Image</code> or a <code>Document</code>, single or a list; only <code>prompt</code> presents files.</li>
+<li>A prompt variable or a question variable MUST NOT reach an <code>Audio</code>, single or a list.</li>
 <li><code>options</code> and <code>levels</code> MUST NOT both be present on one question. <code>options</code> MUST hold at least two entries with non-empty keys. <code>levels</code> MUST hold at least two levels, each a non-empty string or a table carrying a non-empty <code>label</code>, a non-empty <code>description</code> or both and no other key; either every level carries a <code>label</code> or none does, and no two labels of one scale are equal.</li>
 <li><code>criteria</code> and <code>threshold</code> MUST NOT be present beside <code>options</code> or <code>levels</code>. <code>criteria</code> MUST carry both <code>yes</code> and <code>no</code>, each non-empty, and no other key; a table declaring one side is rejected, and the message SHOULD suggest writing the missing side as the complement of the other. <code>threshold</code> MUST be strictly between 0 and 1.</li>
 <li>With <code>question</code>, <code>output</code> MUST be <code>YesNo</code> (no <code>options</code> or <code>levels</code>), <code>Choice</code> (<code>options</code>) or <code>Rating</code> (<code>levels</code>), or a concept that refines it, and MUST NOT use multiplicity brackets.</li>
 <li>With <code>questions</code>, there MUST be at least one question, each key a valid structure field name, and each question table MUST carry <code>question</code> and only <code>options</code>, <code>levels</code>, <code>criteria</code> and <code>threshold</code> beside it; those four MUST NOT be present on the pipe itself. <code>output</code> MUST be a structured concept without multiplicity brackets whose fields are exactly the question names, each declared <code>type = "concept"</code> with a <code>concept_ref</code> naming the verdict native of its question's kind or a concept that refines it.</li>
+</ul>
+<p><strong>PipeTranscribe:</strong></p>
+<ul>
+<li><code>inputs</code> MUST contain exactly one entry, <code>Audio</code> or a concept that refines it, without multiplicity brackets.</li>
+<li><code>output</code> MUST be <code>Transcript</code> or <code>Text</code>, or a concept that refines one of them, without multiplicity brackets.</li>
+<li><code>language</code>, if present, MUST be a non-empty BCP 47 language tag.</li>
+<li><code>vocabulary</code>, if present, MUST hold at least one entry, each a non-empty string.</li>
+<li><code>speakers = true</code> MUST NOT be present when <code>output</code> is <code>Text</code> or refines it.</li>
+<li>When the implementation knows the resolved model, <code>speakers = true</code> on a model that cannot tell speakers apart, and a <code>vocabulary</code> the model cannot take, MUST be rejected before any run, and SHOULD be reported as <code>model.capability_unsupported</code> (see <a href="../../spec/mthds-format/#operator-pipetranscribe">PipeTranscribe</a>).</li>
+<li>With <code>speakers = true</code>, a model response that leaves a segment without a speaker is found only at run time, not at validation: the step fails rather than having a speaker invented, and SHOULD report <code>model.speaker_missing</code>.</li>
+</ul>
+<p><strong>PipeSpeechGen:</strong></p>
+<ul>
+<li><code>text</code> MUST be present and non-empty.</li>
+<li>All <code>text</code> variables MUST have matching inputs.</li>
+<li>All inputs MUST be referenced in <code>text</code> or <code>output_filename</code>.</li>
+<li>A <code>text</code> variable MUST NOT reach an <code>Image</code>, a <code>Document</code> or an <code>Audio</code>, single or a list.</li>
+<li><code>output</code> MUST be <code>Audio</code> or a concept that refines it, without multiplicity brackets.</li>
+<li><code>voice</code>, if present, MUST be a non-empty string; <code>speed</code>, if present, MUST be a number from <code>0.5</code> to <code>2</code>, both included; <code>output_format</code>, if present, MUST be <code>mp3</code>, <code>wav</code> or <code>ogg_opus</code>. The same <code>voice</code> and <code>speed</code> rules hold in an inline <code>SpeechGenSetting</code>.</li>
+<li>When the implementation holds the list of voices of the resolved model, a <code>voice</code> outside it MUST be rejected before any run, and SHOULD be reported as <code>model.capability_unsupported</code>; an implementation holding no such list accepts the voice (see <a href="../../spec/mthds-format/#operator-pipespeechgen">PipeSpeechGen</a>).</li>
+<li>When the implementation knows the file formats the resolved model writes, an <code>output_format</code> outside them SHOULD be rejected before any run, and reported as <code>model.capability_unsupported</code>, unless the implementation converts the model's audio to that format.</li>
 </ul>
 <p><strong>PipeCompose:</strong></p>
 <ul>
@@ -3391,7 +3414,7 @@
 <p><strong>Every pipe:</strong></p>
 <ul>
 <li><code>activity</code>, if present, MUST be a non-empty string with no line break, and a contract-only signature MUST NOT carry it (see <a href="../../spec/mthds-format/#what-a-run-shows">What a Run Shows</a>).</li>
-<li><code>output_filename</code>, if present, MUST sit on an operator whose output is <code>Image</code> or <code>Document</code>, or refines one of them, MUST parse as a Jinja2 template, MUST read only declared inputs, and MUST guard each reference to an optional input with a <code>{% if %}</code> block or an inline conditional, or be rejected as <code>method.optional_unhandled</code> with the site <code>template</code>. It counts among the fields that read a pipe's inputs (see <a href="../../spec/mthds-format/#naming-produced-files">Naming Produced Files</a>).</li>
+<li><code>output_filename</code>, if present, MUST sit on an operator whose output is <code>Image</code>, <code>Document</code> or <code>Audio</code>, or refines one of them, MUST parse as a Jinja2 template, MUST read only declared inputs, and MUST guard each reference to an optional input with a <code>{% if %}</code> block or an inline conditional, or be rejected as <code>method.optional_unhandled</code> with the site <code>template</code>. It counts among the fields that read a pipe's inputs (see <a href="../../spec/mthds-format/#naming-produced-files">Naming Produced Files</a>).</li>
 <li>An expanded input slot MAY carry <code>description</code>, a non-empty string, on any slot. Contract facts MAY sit only on a slot whose concept is text-, number-, date- or time-valued, under the rules of Stage 3, and never <code>aggregate</code>; on a slot of no value class they are rejected as <code>method.contract_fact_invalid</code> with the reason <code>not_value_slot</code>. <code>choices</code> MAY sit only on a text-valued slot: on a number-, date- or time-valued slot it is rejected with the reason <code>inapplicable</code>, and on a slot of no value class with the reason <code>not_value_slot</code>. Beside <code>choices</code>, a slot sets none of <code>min_length</code>, <code>max_length</code>, <code>pattern</code>, <code>format</code> and <code>examples</code>, reported with the reason <code>inapplicable</code> (see <a href="../../spec/mthds-format/#input-slot-declarations">Input slot declarations</a>).</li>
 </ul>
 <p><strong>PipeBatch:</strong></p>

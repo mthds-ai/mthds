@@ -3082,7 +3082,7 @@
 <h2 id="what-it-means">What it means</h2>
 <p>The package's layout, manifest, lock, files or size break a rule: a symbolic link, too many files or bytes, no manifest, no source, or file names that clash or cannot be loaded. The protocol's refusals of a <code>files</code> map that is not a tree, and of a blob or a tree past a runner's limits, are this code.</p>
 <h2 id="what-to-do">What to do</h2>
-<p>Read <code>params.reason</code>, and <code>params.path</code> or <code>params.limit</code> when they are given, then fix the tree: remove the symbolic link, rename the clashing file, or trim the tree under the limit.</p>
+<p>Read <code>params.reason</code>, and <code>params.path</code> or <code>params.limit</code> when they are given, then fix the tree: remove the symbolic link, rename the clashing file, or trim the tree to within the limit.</p>
 <h2 id="next-steps">Next steps</h2>
 <p>A problem carries the <a href="../../../spec/protocol/#next-steps">step</a> aimed at whoever reads it: the first when its reader is the domain's actor, the method's author, and the second for any other reader.</p>
 <table>

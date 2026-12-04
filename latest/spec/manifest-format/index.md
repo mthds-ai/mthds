@@ -116,7 +116,7 @@ MAJOR.MINOR.PATCH[-pre-release][+build-metadata]
 
 The `mthds_version` field, if present, declares which versions of the MTHDS standard this package is compatible with. It uses version constraint syntax (see [Version Constraint Syntax](#version-constraint-syntax)).
 
-The current MTHDS standard version is `9.2.2`. See [Versioning](./versioning.md) for what moves it.
+The current MTHDS standard version is `10.0.0`. See [Versioning](./versioning.md) for what moves it.
 
 ### Main Pipe
 
@@ -293,7 +293,7 @@ A method may ship example inputs of its own, as files carried in its tree. Every
 - Each entry is a [file reference](./method-tree.md#file-references) in path context, resolved against the root, and MUST name a file of the method's tree, or it is refused as `method.resource_missing`. A file named `inputs.json` is never a member of the tree (see [Run Inputs Files](./method-tree.md#run-inputs-files)), so it cannot be an example. The order of the entries is the order a consumer offers them in.
 - Each file MUST hold a JSON object in the form of [flat inputs](./cli-io-contract.md#flat-inputs): each key an input name of the main pipe, each value a stuff in the [wire form](./cli-io-contract.md#stuffs-on-the-wire), its `concept` the crate key. A bare value in place of a stuff is not accepted in an example, though a runtime may accept one from a caller, so that every engine reads an example alike.
 - Each file MUST be a valid set of inputs for the main pipe: every key names one of its inputs, every input whose [input-form descriptor](./input-form-descriptor.md) has `required` true, since its presence is not marked optional with `?`, is present, a required input of variable multiplicity (`Foo[]`) being present when it holds an empty list `[]`, every stuff's `concept` is the crate key of its input's declared concept or of a concept that refines it, and every content satisfies its input's [JSON Schema](./pipe-io-contracts.md#the-input-schema), contract facts included. A file that is not MUST be refused as `method.package_invalid` with the reason `example_invalid` and the file's tree path.
-- Only the `url` of a value whose concept is or refines `native.Image` or `native.Document`, wherever that value sits in the content — a whole stuff, a field of a structure, an item of a list — can be a file reference; every other key named `url` is ordinary content, left as written. Such a `url` that names a scheme, such as `https:` or `data:`, is a URL and is left as written. One that names no scheme is a file reference in path context, resolved against the directory of the example file, and MUST name a file of the tree, or it is refused as `method.resource_missing`. A runtime running the example reads that file of the tree, so `mutual-nda.pdf` above is `examples/mutual-nda.pdf`.
+- Only the `url` of a value whose concept is or refines `native.Image`, `native.Document` or `native.Audio`, wherever that value sits in the content — a whole stuff, a field of a structure, an item of a list — can be a file reference; every other key named `url` is ordinary content, left as written. Such a `url` that names a scheme, such as `https:` or `data:`, is a URL and is left as written. One that names no scheme is a file reference in path context, resolved against the directory of the example file, and MUST name a file of the tree, or it is refused as `method.resource_missing`. A runtime running the example reads that file of the tree, so `mutual-nda.pdf` above is `examples/mutual-nda.pdf`.
 
 Examples travel with the method wherever it goes, so they hold synthetic data, never a real person's or a real client's.
 
@@ -309,7 +309,7 @@ Examples travel with the method wherever it goes, so they hold synthetic data, n
 | an example whose `counterparty` is the bare string `"Acme Corp"` | refused: an example's values are stuffs |
 | an example whose `nda` stuff has `"concept": "native.Text"` | refused: the concept is neither the input's nor one refining it |
 | an example whose `nda` content has `"url": "missing.pdf"`, no such file | refused: the reference names no file of the tree |
-| an example whose structured input has a text field named `url` holding `site/index.html`, no such file | accepted: a `url` outside an image or a document is content |
+| an example whose structured input has a text field named `url` holding `site/index.html`, no such file | accepted: a `url` outside an image, a document or an audio is content |
 
 ## The `[dependencies]` Section
 
@@ -486,7 +486,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=9.2.2"
+mthds_version = ">=10.0.0"
 main_pipe     = "analyze_nda"
 exclude       = ["drafts/"]
 categories    = ["legal", "compliance"]

@@ -3082,7 +3082,7 @@
 <h2 id="what-it-means">What it means</h2>
 <p>The body, or a file in it, is larger than a size bound of the route. Each implementation sets its own bounds.</p>
 <h2 id="what-to-do">What to do</h2>
-<p>Make the request fit under <code>params.limit</code>. A method's large files can travel by hash to a runner whose <code>GET /version</code> declares <code>blob_store: true</code>, which keeps them out of the body.</p>
+<p>Make the request at most <code>params.limit</code> bytes. A method's large files can travel by hash to a runner whose <code>GET /version</code> declares <code>blob_store: true</code>, which keeps them out of the body.</p>
 <h2 id="next-steps">Next steps</h2>
 <p>A problem carries the <a href="../../../spec/protocol/#next-steps">step</a> aimed at whoever reads it: the first when its reader is the domain's actor, the caller, and the second for any other reader.</p>
 <table>
@@ -3097,12 +3097,12 @@
 <tr>
 <td>The domain's actor</td>
 <td><code>change_input</code></td>
-<td>Make the request smaller than <code>{limit}</code> bytes, then send it again.</td>
+<td>Make the request at most <code>{limit}</code> bytes, then send it again.</td>
 </tr>
 <tr>
 <td>Any other reader</td>
 <td><code>change_input</code></td>
-<td>Pass this to the caller, who must make the request smaller than <code>{limit}</code> bytes.</td>
+<td>Pass this to the caller, who must make the request at most <code>{limit}</code> bytes.</td>
 </tr>
 </tbody>
 </table>

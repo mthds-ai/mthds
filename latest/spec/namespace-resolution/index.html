@@ -3631,7 +3631,7 @@
 <h2 id="resolution-order-for-bare-concept-references">Resolution Order for Bare Concept References</h2>
 <p>When resolving a bare concept code (no domain qualifier, no package prefix):</p>
 <ol>
-<li><strong>Native concepts</strong> — check if the code matches a native concept code (<code>Dynamic</code>, <code>Text</code>, <code>Image</code>, <code>Document</code>, <code>Html</code>, <code>TextAndImages</code>, <code>Number</code>, <code>YesNo</code>, <code>Choice</code>, <code>Rating</code>, <code>Date</code>, <code>Time</code>, <code>Page</code>, <code>JSON</code>, <code>SearchResult</code>, <code>Anything</code>, <code>Composite</code>). Native concepts always take priority.</li>
+<li><strong>Native concepts</strong> — check if the code matches a native concept code (<code>Dynamic</code>, <code>Text</code>, <code>Image</code>, <code>Document</code>, <code>Audio</code>, <code>Html</code>, <code>TextAndImages</code>, <code>Number</code>, <code>YesNo</code>, <code>Choice</code>, <code>Rating</code>, <code>Date</code>, <code>Time</code>, <code>Page</code>, <code>JSON</code>, <code>SearchResult</code>, <code>Transcript</code>, <code>TranscriptSegment</code>, <code>Anything</code>, <code>Composite</code>). Native concepts always take priority.</li>
 <li><strong>Current bundle</strong> — check concepts declared in the same <code>.mthds</code> file.</li>
 <li><strong>Same domain, other bundles</strong> — if the bundle is part of a package, check concepts in other bundles that declare the same domain.</li>
 <li><strong>Error</strong> — if not found in any of the above, the reference is invalid.</li>
