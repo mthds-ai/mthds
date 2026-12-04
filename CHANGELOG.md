@@ -1,8 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [v10.0.0] - 2026-12-04
 
-**Next release: v10.0.0 · MTHDS standard 10.0.0 · MTHDS Protocol 2.1.0**
+**MTHDS standard 10.0.0 · MTHDS Protocol 2.1.0**
 
 ### Added
 
@@ -27,6 +27,7 @@
 - **`pipe.prompt_empty` reports an empty speech text (Breaking)** (`spec/openapi/mthds-error-registry.yaml`, `spec/mthds-format.md`): its `part` parameter gains `speech_text`, which a PipeSpeechGen whose `text` renders empty reports, so a client that reads `part` as a closed list must accept it.
 - **The published MTHDS JSON Schema accepts PipeTranscribe and PipeSpeechGen** (`mthds_schema.json`, `tooling/json-schema.md`): `mthds_schema.json`, served at `https://mthds.ai/mthds_schema.json`, is regenerated from the reference implementation's audio runtime, so an editor or validator reading it accepts a `PipeTranscribe` with its `model`, `language`, `vocabulary` and `speakers`, a `PipeSpeechGen` with its `text`, `model`, `voice`, `speed` (0.5 to 2) and `output_format` (`mp3`, `wav` or `ogg_opus`), and the inline `TranscriptionSetting` and `SpeechGenSetting`, every bundle example in the documentation included. The schema holds concept references as strings, so the `Audio`, `Transcript` and `TranscriptSegment` natives need no change to it. It drops nothing it accepted before. It holds the operators' validation rules that bound a field's own value, so it refuses a PipeTranscribe whose `language` is empty or is not a well-formed BCP 47 tag by the grammar of RFC 5646, whose `vocabulary` is empty or holds an empty entry, or whose `inputs` does not hold exactly one entry, and a PipeSpeechGen whose `text` or `voice` is empty, whose `speed` lies outside 0.5 to 2 or whose `output_format` is not one of its values, the `voice` and `speed` of a `SpeechGenSetting` included. Its `language` pattern takes private-use and grandfathered tags such as `x-acme` and `i-klingon` and refuses malformed ones such as `en-a`, but it checks a tag's form and not the registry, so a well-formed tag naming no registered language passes it. It still accepts what only the standard's other validation rules refuse, so a validator reading it alone lets these through, among others: a PipeTranscribe whose one input is neither `Audio` nor a refinement of it, whose input or `output` carries a multiplicity suffix such as `Audio[]` or `Transcript[]`, whose `output` is neither `Transcript` nor `Text`, or that sets `speakers = true` beside a `Text` output, and a PipeSpeechGen whose `output` is not `Audio` or carries a multiplicity suffix. As for every operator's templates, the schema does not check a PipeSpeechGen's `text` against its inputs, so a variable that reaches an `Image`, a `Document` or an `Audio`, and a declared input that `text` never reads, pass it too.
 - **A size limit's advice includes the limit itself** (`spec/openapi/mthds-error-registry.yaml`): the steps and advice of `request.too_large`, `input.too_large`, `pipe.prompt_too_long` and `method.package_invalid` asked for something smaller than, fewer than or under the limit, while their detail only refuses what goes past it. They now ask for at most the limit, so a client no longer tells its user that a size the runner accepts is still too large.
+- **Documentation versions served on mthds.ai**: this release stops serving `9.2.1`, so links into that version no longer resolve and should point at `/latest/`. The site serves `10.0.0`, which `/latest/` also serves, and `9.2.2`, and keeps both numbered directories out of search indexes, so that only `/latest/` is indexed.
 
 ## [v9.2.2] - 2026-11-30
 

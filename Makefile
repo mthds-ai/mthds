@@ -49,6 +49,7 @@ Allow: /sitemap.xml
 Allow: /llms.txt
 Allow: /llms-full.txt
 Disallow: /9.
+Disallow: /10.
 Disallow: /pre-release/
 Disallow: /404.html
 
