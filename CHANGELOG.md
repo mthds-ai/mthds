@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+**Next release: v11.0.0 · MTHDS standard 11.0.0 · MTHDS Protocol 2.1.0**
+
+### Changed
+
+- **A contract fact's `pattern` is bounded by its source and by its written-out size (Breaking)** (`spec/mthds-format.md`, `implementers/validation-rules.md`): a `pattern` MUST be written with at most 4,096 characters, and MUST hold at most 10,000 positions once its counted repetitions are written out at their lower counts, a character class counting as many positions as the characters it is written with. A pattern past either bound is refused as `method.contract_fact_invalid` with the reason `malformed`, so `[a-z]{2001}` no longer loads. Shorten the pattern, or lower the counts on its classes.
+
 ## [v10.0.0] - 2026-12-04
 
 **MTHDS standard 10.0.0 · MTHDS Protocol 2.1.0**
