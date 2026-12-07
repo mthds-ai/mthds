@@ -58,13 +58,13 @@
       ]
     },
     {
-      "source": "/9.(.*)",
+      "source": "/10.(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, follow" }
       ]
     },
     {
-      "source": "/10.(.*)",
+      "source": "/11.(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, follow" }
       ]
