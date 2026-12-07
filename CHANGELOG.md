@@ -1,5 +1,16 @@
 # Changelog
 
+## [v11.0.0] - 2026-12-07
+
+**MTHDS standard 11.0.0 · MTHDS Protocol 2.1.0**
+
+### Changed
+
+- **A contract fact's `pattern` is bounded by its source and by its written-out size (Breaking)** (`spec/mthds-format.md`, `implementers/validation-rules.md`): a `pattern` MUST be written with at most 4,096 code points, and MUST hold at most 10,000 positions once its counted repetitions are written out at their lower counts, every character of its source counting one position, anchors and operators included, a backslash with the character after it counting one, and a character class counting as many positions as the characters it is written with. A pattern past either bound is refused as `method.contract_fact_invalid` with the reason `malformed`, so `[a-z]{2001}` and `^[a-z]{2000}$` no longer load. Shorten the pattern, or lower the counts on its classes.
+- **A PipeExtract's `page_views_dpi` is at least 1 (Breaking)** (`spec/mthds-format.md`, `language/pipes-operators.md`, `implementers/validation-rules.md`, `mthds_schema.json`): `page_views_dpi`, when set, MUST be an integer of at least `1`, so a bundle setting it to `0` or below is refused when it is validated, where no rule bounded it before: the reference implementation drew a `0` at its default resolution, ignored the value when page views were off, and failed on a negative value only when it drew the page views. Leave the key out to get the implementation's default resolution. No upper bound is set: an implementation bounds the pixels of the page views it draws on its own terms. Because the rule refuses a bundle the previous version did not, the standard moves to 11.0.0. The published MTHDS JSON Schema, `mthds_schema.json`, served at `https://mthds.ai/mthds_schema.json`, refuses such a value too, so an editor reading it flags it as the bundle is written.
+- **The published MTHDS JSON Schema does not check a contract fact's `pattern` bounds** (`mthds_schema.json`, `tooling/json-schema.md`): `mthds_schema.json`, served at `https://mthds.ai/mthds_schema.json`, still accepts a `pattern` past either bound this release sets, the 4,096 code points of its source and the 10,000 positions it holds once written out, so a validator reading the schema alone lets such a pattern through and only the standard's own validation refuses it. The positions bound is not something a JSON Schema can state; a later release of the site publishes a schema that bounds the source's length.
+- **Documentation versions served on mthds.ai**: this release stops serving `9.2.2`, so links into that version no longer resolve and should point at `/latest/`. The site serves `11.0.0`, which `/latest/` also serves, and `10.0.0`, and keeps both numbered directories out of search indexes, so that only `/latest/` is indexed.
+
 ## [v10.0.0] - 2026-12-04
 
 **MTHDS standard 10.0.0 · MTHDS Protocol 2.1.0**
