@@ -303,7 +303,7 @@ A contract fact on a field of a concept-typed value class constrains the value t
 | `count = { type = "integer", description = "Count", max_length = 3 }` | refused: `max_length` does not apply to a number-valued field |
 | `po_ref = { type = "text", description = "Reference", pattern = "^PO-[0-9]{6}$" }` | accepted |
 | `po_ref = { type = "text", description = "Reference", pattern = "^PO-[0-9" }` | refused: the pattern does not compile |
-| `po_ref = { type = "text", description = "Reference", pattern = "^[A-Z0-9]{1000}$" }` | refused: the class, written with eight characters, repeats past 10,000 positions |
+| `po_ref = { type = "text", description = "Reference", pattern = "^[A-Z0-9]{1300}$" }` | refused: the class, written with eight characters, repeats past 10,000 positions |
 | `tags = { type = "list", item_type = "text", description = "Tags", max_length = 20 }` | refused: a `list` field belongs to no value class |
 | `level = { description = "Level", choices = ["low", "high"], examples = ["low"] }` | refused: an enumeration field belongs to no value class |
 | `code = { type = "text", description = "Code", max_length = 6, examples = ["ABCDEFGH"] }` | refused: the example breaks `max_length` |
