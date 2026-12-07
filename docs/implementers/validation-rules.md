@@ -99,6 +99,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 
 - `inputs` MUST contain exactly one entry.
 - `output` MUST be `"Page[]"`.
+- `page_views_dpi`, if present, MUST be an integer of at least `1`.
 
 **PipeSearch:**
 

@@ -1183,7 +1183,7 @@ Extracts structured content from documents (e.g., PDF, web pages).
 | `max_page_images` | integer | No | Maximum number of page images to process. |
 | `page_image_captions` | boolean | No | Whether to generate captions for page images. |
 | `page_views` | boolean | No | Whether to generate page views. |
-| `page_views_dpi` | integer | No | DPI for page view rendering. |
+| `page_views_dpi` | integer | No | DPI for page view rendering, at least `1`. |
 | `render_js` | boolean | No | Web-page extraction only: render JavaScript before fetching the page content. Honored by backends that support headless rendering. Default: `false`. |
 | `include_raw_html` | boolean | No | Web-page extraction only: include the fetched HTML in each extracted `Page`'s `raw_html` field. Default: `false`. |
 
@@ -1191,6 +1191,7 @@ Extracts structured content from documents (e.g., PDF, web pages).
 
 - `inputs` MUST contain exactly one entry. The input concept SHOULD be `Document` or a concept that refines `Document` or `Image`.
 - `output` MUST be `"Page[]"` (a variable-length list of `Page`).
+- `page_views_dpi`, when set, MUST be an integer of at least `1`. No upper bound is set: an implementation bounds the pixels of the page views it draws on its own terms.
 - When the document URL is a web page, PipeExtract fetches and extracts the page content. `render_js` and `include_raw_html` apply only to this case; backends that target local documents (PDFs, images) MAY ignore them.
 
 **Example:**
