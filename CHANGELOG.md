@@ -6,7 +6,7 @@
 
 ### Changed
 
-- **A contract fact's `pattern` is bounded by its source and by its written-out size (Breaking)** (`spec/mthds-format.md`, `implementers/validation-rules.md`): a `pattern` MUST be written with at most 4,096 characters, and MUST hold at most 10,000 positions once its counted repetitions are written out at their lower counts, a character class counting as many positions as the characters it is written with. A pattern past either bound is refused as `method.contract_fact_invalid` with the reason `malformed`, so `[a-z]{2001}` no longer loads. Shorten the pattern, or lower the counts on its classes.
+- **A contract fact's `pattern` is bounded by its source and by its written-out size (Breaking)** (`spec/mthds-format.md`, `implementers/validation-rules.md`): a `pattern` MUST be written with at most 4,096 code points, and MUST hold at most 10,000 positions once its counted repetitions are written out at their lower counts, every character of its source counting one position, anchors and operators included, a backslash with the character after it counting one, and a character class counting as many positions as the characters it is written with. A pattern past either bound is refused as `method.contract_fact_invalid` with the reason `malformed`, so `[a-z]{2001}` and `^[a-z]{2000}$` no longer load. Shorten the pattern, or lower the counts on its classes.
 
 ## [v10.0.0] - 2026-12-04
 
