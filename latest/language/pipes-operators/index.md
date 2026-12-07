@@ -545,7 +545,7 @@ model       = "@default-extract-web-page"
 | `max_page_images` | No | Maximum number of page images to process. |
 | `page_image_captions` | No | Whether to generate captions for page images. |
 | `page_views` | No | Whether to generate page views. |
-| `page_views_dpi` | No | DPI for page view rendering. |
+| `page_views_dpi` | No | DPI for page view rendering, at least `1`. |
 | `render_js` | No | For web-page extraction: render JavaScript before fetching the page content (when the backend supports it). Default: `false`. |
 | `include_raw_html` | No | For web-page extraction: include the page's raw HTML in each extracted `Page`'s `raw_html` field. Default: `false`. |
 

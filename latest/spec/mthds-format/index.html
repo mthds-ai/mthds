@@ -5285,6 +5285,7 @@
 <li>Each numeric bound MUST be a finite number, and on an <code>integer</code> field an integer. <code>minimum</code> and <code>exclusive_minimum</code> MUST NOT both be set, and neither may <code>maximum</code> and <code>exclusive_maximum</code>. The range the bounds leave MUST hold at least one value of the field: <code>minimum = 5, maximum = 1</code> is refused, and so is <code>exclusive_minimum = 1, exclusive_maximum = 2</code> on an <code>integer</code> field, while the same pair on a <code>number</code> field is accepted. A contradiction SHOULD be reported with the reason <code>contradictory</code>.</li>
 <li><code>min_length</code> and <code>max_length</code> MUST be integers of at least <code>0</code>, and <code>min_length</code> MUST NOT exceed <code>max_length</code>. A length counts Unicode code points, as JSON Schema counts the characters of a string. A runtime written in a language whose strings count UTF-16 code units, such as JavaScript, MUST count code points, so that <code>"😀"</code> is one character on every engine.</li>
 <li><code>pattern</code> MUST be a valid regular expression in the ECMA-262 dialect that JSON Schema's <code>pattern</code> keyword uses, and a pattern that does not compile is refused with the reason <code>malformed</code>. It matches anywhere in the value unless it is anchored, as JSON Schema's <code>pattern</code> does, so <code>"^PO-[0-9]{6}$"</code> matches a whole value and <code>"PO-"</code> any value holding <code>PO-</code>. An author SHOULD keep to the <a href="https://json-schema.org/draft/2020-12/json-schema-core#name-regular-expressions" target="_blank" rel="noopener">interoperable subset JSON Schema recommends</a>, which every engine reads alike.</li>
+<li>A <code>pattern</code> MUST be written with at most 4,096 characters, a character here, as in a length, being one Unicode code point. Once each of its counted repetitions is written out at its lower count, it MUST also hold at most 10,000 positions, counted over its source from left to right: each character is one position, anchors and operators such as <code>^</code>, <code>$</code>, <code>|</code>, <code>.</code>, <code>*</code>, <code>+</code> and <code>?</code> included; a backslash and the one character after it are one position together, and any further character of a longer escape is one more, so <code>\d</code> holds one position and <code>\x41</code> three; a character class holds as many positions as the characters it is written with, its brackets included, so <code>[a-z]</code> holds five; a group's parentheses and the prefix of a special group, such as <code>?:</code>, <code>?=</code> or <code>?&lt;=</code>, hold none, and a group holds the positions of its contents; and a count <code>{n}</code>, <code>{n,}</code> or <code>{n,m}</code>, written with digits alone, holds none itself and adds <code>n - 1</code> copies of the character, escape, class or group just before it, so its upper count plays no part and a lower count of <code>0</code> leaves the one copy already counted. Braces that do not hold such a count, or that follow a group holding no position, are characters like any other. So <code>[a-z]{2000}</code> holds 10,000 positions and is accepted, <code>a{0,1000000}</code> holds one and <code>(a{3}){4}</code> twelve, while <code>^[a-z]{2000}$</code>, <code>[a-z]{2001}</code> and <code>(ab){1000000}</code> pass 10,000 and are refused. A pattern past either bound is refused with the reason <code>malformed</code>, so every runtime refuses the same patterns whatever its engine can compile.</li>
 <li><code>format</code> MUST be one of the <a href="#formats">formats</a> below, and <code>unit</code> a <a href="#units">unit identifier</a>. Any other value is refused with the reason <code>malformed</code>.</li>
 <li><code>aggregate</code> MUST be <code>"sum"</code> or <code>"average"</code>, and applies to fields only: an input slot holds one value of a pipe, never a column of records, so <code>aggregate</code> on a slot is refused with the reason <code>inapplicable</code>.</li>
 <li><code>examples</code> MUST be a non-empty array. Each example is written as the value itself, never as a concept's content object: a string for a text-valued site, a number for a number-valued site (an integer on an <code>integer</code> field), a TOML local date for a <code>date</code> field, a TOML date-time for a <code>datetime</code> field, either of the two for a date-valued concept, and a TOML local time for a time-valued site. Each example MUST be a valid value of its site and satisfy every constraint the site declares, so <code>examples = ["PO-12"]</code> beside <code>pattern = "^PO-[0-9]{6}$"</code> is refused with the reason <code>value_breaks_contract</code>. <code>examples</code> and <code>choices</code> MUST NOT both be set on one site, since the options already list every value.</li>
@@ -5341,6 +5342,10 @@
 <tr>
 <td><code>po_ref = { type = "text", description = "Reference", pattern = "^PO-[0-9" }</code></td>
 <td>refused: the pattern does not compile</td>
+</tr>
+<tr>
+<td><code>po_ref = { type = "text", description = "Reference", pattern = "^[A-Z0-9]{1300}$" }</code></td>
+<td>refused: the class, written with eight characters, repeats past 10,000 positions</td>
 </tr>
 <tr>
 <td><code>tags = { type = "list", item_type = "text", description = "Tags", max_length = 20 }</code></td>
@@ -7149,7 +7154,7 @@
 <td><code>page_views_dpi</code></td>
 <td>integer</td>
 <td>No</td>
-<td>DPI for page view rendering.</td>
+<td>DPI for page view rendering, at least <code>1</code>.</td>
 </tr>
 <tr>
 <td><code>render_js</code></td>
@@ -7169,6 +7174,7 @@
 <ul>
 <li><code>inputs</code> MUST contain exactly one entry. The input concept SHOULD be <code>Document</code> or a concept that refines <code>Document</code> or <code>Image</code>.</li>
 <li><code>output</code> MUST be <code>"Page[]"</code> (a variable-length list of <code>Page</code>).</li>
+<li><code>page_views_dpi</code>, when set, MUST be an integer of at least <code>1</code>. No upper bound is set: an implementation bounds the pixels of the page views it draws on its own terms.</li>
 <li>When the document URL is a web page, PipeExtract fetches and extracts the page content. <code>render_js</code> and <code>include_raw_html</code> apply only to this case; backends that target local documents (PDFs, images) MAY ignore them.</li>
 </ul>
 <p><strong>Example:</strong></p>

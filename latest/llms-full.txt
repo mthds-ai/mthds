@@ -1413,7 +1413,7 @@ model       = "@default-extract-web-page"
 | `max_page_images` | No | Maximum number of page images to process. |
 | `page_image_captions` | No | Whether to generate captions for page images. |
 | `page_views` | No | Whether to generate page views. |
-| `page_views_dpi` | No | DPI for page view rendering. |
+| `page_views_dpi` | No | DPI for page view rendering, at least `1`. |
 | `render_js` | No | For web-page extraction: render JavaScript before fetching the page content (when the backend supports it). Default: `false`. |
 | `include_raw_html` | No | For web-page extraction: include the page's raw HTML in each extracted `Page`'s `raw_html` field. Default: `false`. |
 
@@ -3181,7 +3181,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=10.0.0"
+mthds_version = ">=11.0.0"
 main_pipe     = "analyze_nda"
 
 [exports.legal]
@@ -3209,7 +3209,7 @@ The `[package]` section defines the package's identity:
 | `description` | Yes | Human-readable summary of the package's purpose. Must not be empty. |
 | `authors` | No | List of author identifiers (e.g., `"Name <email>"`). Default: empty list. |
 | `license` | No | [SPDX license identifier](https://spdx.org/licenses/) (e.g., `"MIT"`, `"Apache-2.0"`). |
-| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `10.0.0`. |
+| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `11.0.0`. |
 | `main_pipe` | No | The package's entry-point pipe. Auto-exported by virtue of being `main_pipe`. See [Main Pipe](#main-pipe) below. |
 | `exclude` | No | Patterns, in `.gitignore` syntax, naming files to keep out of the package's method tree. See [Exclude](#exclude) below. |
 | `categories` | No | The categories the method belongs to, as lowercase slugs (e.g., `["legal", "customer-support"]`). See [Categories](#categories) below. |
@@ -4373,7 +4373,7 @@ MTHDS carries **two version numbers**, and they move independently:
 
 | Number | Governs | Current |
 |---|---|---|
-| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff, the core error registry | `10.0.0` |
+| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff, the core error registry | `11.0.0` |
 | **Protocol version** | The HTTP runner contract — its routes, their request and response shapes, and the problem document every error is | `2.1.0` |
 
 Both are [Semantic Versioning 2.0.0](https://semver.org/) numbers. Everything else that carries a version — a package's own `version`, a runner's `runner_version`, an implementation's release number — belongs to that package, runner, or implementation and is governed by whoever publishes it.
@@ -4774,6 +4774,7 @@ A contract fact on a field of a concept-typed value class constrains the value t
 - Each numeric bound MUST be a finite number, and on an `integer` field an integer. `minimum` and `exclusive_minimum` MUST NOT both be set, and neither may `maximum` and `exclusive_maximum`. The range the bounds leave MUST hold at least one value of the field: `minimum = 5, maximum = 1` is refused, and so is `exclusive_minimum = 1, exclusive_maximum = 2` on an `integer` field, while the same pair on a `number` field is accepted. A contradiction SHOULD be reported with the reason `contradictory`.
 - `min_length` and `max_length` MUST be integers of at least `0`, and `min_length` MUST NOT exceed `max_length`. A length counts Unicode code points, as JSON Schema counts the characters of a string. A runtime written in a language whose strings count UTF-16 code units, such as JavaScript, MUST count code points, so that `"😀"` is one character on every engine.
 - `pattern` MUST be a valid regular expression in the ECMA-262 dialect that JSON Schema's `pattern` keyword uses, and a pattern that does not compile is refused with the reason `malformed`. It matches anywhere in the value unless it is anchored, as JSON Schema's `pattern` does, so `"^PO-[0-9]{6}$"` matches a whole value and `"PO-"` any value holding `PO-`. An author SHOULD keep to the [interoperable subset JSON Schema recommends](https://json-schema.org/draft/2020-12/json-schema-core#name-regular-expressions), which every engine reads alike.
+- A `pattern` MUST be written with at most 4,096 characters, a character here, as in a length, being one Unicode code point. Once each of its counted repetitions is written out at its lower count, it MUST also hold at most 10,000 positions, counted over its source from left to right: each character is one position, anchors and operators such as `^`, `$`, `|`, `.`, `*`, `+` and `?` included; a backslash and the one character after it are one position together, and any further character of a longer escape is one more, so `\d` holds one position and `\x41` three; a character class holds as many positions as the characters it is written with, its brackets included, so `[a-z]` holds five; a group's parentheses and the prefix of a special group, such as `?:`, `?=` or `?<=`, hold none, and a group holds the positions of its contents; and a count `{n}`, `{n,}` or `{n,m}`, written with digits alone, holds none itself and adds `n - 1` copies of the character, escape, class or group just before it, so its upper count plays no part and a lower count of `0` leaves the one copy already counted. Braces that do not hold such a count, or that follow a group holding no position, are characters like any other. So `[a-z]{2000}` holds 10,000 positions and is accepted, `a{0,1000000}` holds one and `(a{3}){4}` twelve, while `^[a-z]{2000}$`, `[a-z]{2001}` and `(ab){1000000}` pass 10,000 and are refused. A pattern past either bound is refused with the reason `malformed`, so every runtime refuses the same patterns whatever its engine can compile.
 - `format` MUST be one of the [formats](#formats) below, and `unit` a [unit identifier](#units). Any other value is refused with the reason `malformed`.
 - `aggregate` MUST be `"sum"` or `"average"`, and applies to fields only: an input slot holds one value of a pipe, never a column of records, so `aggregate` on a slot is refused with the reason `inapplicable`.
 - `examples` MUST be a non-empty array. Each example is written as the value itself, never as a concept's content object: a string for a text-valued site, a number for a number-valued site (an integer on an `integer` field), a TOML local date for a `date` field, a TOML date-time for a `datetime` field, either of the two for a date-valued concept, and a TOML local time for a time-valued site. Each example MUST be a valid value of its site and satisfy every constraint the site declares, so `examples = ["PO-12"]` beside `pattern = "^PO-[0-9]{6}$"` is refused with the reason `value_breaks_contract`. `examples` and `choices` MUST NOT both be set on one site, since the options already list every value.
@@ -4792,6 +4793,7 @@ A contract fact on a field of a concept-typed value class constrains the value t
 | `count = { type = "integer", description = "Count", max_length = 3 }` | refused: `max_length` does not apply to a number-valued field |
 | `po_ref = { type = "text", description = "Reference", pattern = "^PO-[0-9]{6}$" }` | accepted |
 | `po_ref = { type = "text", description = "Reference", pattern = "^PO-[0-9" }` | refused: the pattern does not compile |
+| `po_ref = { type = "text", description = "Reference", pattern = "^[A-Z0-9]{1300}$" }` | refused: the class, written with eight characters, repeats past 10,000 positions |
 | `tags = { type = "list", item_type = "text", description = "Tags", max_length = 20 }` | refused: a `list` field belongs to no value class |
 | `level = { description = "Level", choices = ["low", "high"], examples = ["low"] }` | refused: an enumeration field belongs to no value class |
 | `code = { type = "text", description = "Code", max_length = 6, examples = ["ABCDEFGH"] }` | refused: the example breaks `max_length` |
@@ -5671,7 +5673,7 @@ Extracts structured content from documents (e.g., PDF, web pages).
 | `max_page_images` | integer | No | Maximum number of page images to process. |
 | `page_image_captions` | boolean | No | Whether to generate captions for page images. |
 | `page_views` | boolean | No | Whether to generate page views. |
-| `page_views_dpi` | integer | No | DPI for page view rendering. |
+| `page_views_dpi` | integer | No | DPI for page view rendering, at least `1`. |
 | `render_js` | boolean | No | Web-page extraction only: render JavaScript before fetching the page content. Honored by backends that support headless rendering. Default: `false`. |
 | `include_raw_html` | boolean | No | Web-page extraction only: include the fetched HTML in each extracted `Page`'s `raw_html` field. Default: `false`. |
 
@@ -5679,6 +5681,7 @@ Extracts structured content from documents (e.g., PDF, web pages).
 
 - `inputs` MUST contain exactly one entry. The input concept SHOULD be `Document` or a concept that refines `Document` or `Image`.
 - `output` MUST be `"Page[]"` (a variable-length list of `Page`).
+- `page_views_dpi`, when set, MUST be an integer of at least `1`. No upper bound is set: an implementation bounds the pixels of the page views it draws on its own terms.
 - When the document URL is a web page, PipeExtract fetches and extracts the page content. `render_js` and `include_raw_html` apply only to this case; backends that target local documents (PDFs, images) MAY ignore them.
 
 **Example:**
@@ -7787,7 +7790,7 @@ MAJOR.MINOR.PATCH[-pre-release][+build-metadata]
 
 The `mthds_version` field, if present, declares which versions of the MTHDS standard this package is compatible with. It uses version constraint syntax (see [Version Constraint Syntax](#version-constraint-syntax)).
 
-The current MTHDS standard version is `10.0.0`. See [Versioning](./versioning.md) for what moves it.
+The current MTHDS standard version is `11.0.0`. See [Versioning](./versioning.md) for what moves it.
 
 ### Main Pipe
 
@@ -8157,7 +8160,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=10.0.0"
+mthds_version = ">=11.0.0"
 main_pipe     = "analyze_nda"
 exclude       = ["drafts/"]
 categories    = ["legal", "compliance"]
@@ -13078,7 +13081,7 @@ The core registry is part of the standard, and its `version` is the standard ver
 
 Every code of the MTHDS core error registry has a page here, at the URL a problem's `type` names: `https://mthds.ai/errors/<code>`. Each page says what its code means, who must act and what to do, and gives the code's steps, parameters and templates. The [Error Registry](../spec/error-registry.md) page describes the registry itself, and the [HTTP Runner Protocol](../spec/protocol.md#errors) how a problem document carries a code.
 
-These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `10.0.0` of the registry.
+These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `11.0.0` of the registry.
 
 ## Extension prefixes
 
@@ -13972,7 +13975,7 @@ version       = "0.1.0"
 description   = "Text summarization and document classification methods"
 authors       = ["Your Name <you@example.com>"]
 license       = "MIT"
-mthds_version = ">=10.0.0"
+mthds_version = ">=11.0.0"
 ```
 
 ## Step 5: Validate
@@ -14436,7 +14439,7 @@ For each field in a concept's `structure`:
 10. Field names MUST NOT start with `_`.
 11. Each option of `choices` MUST be a string or an option table carrying a non-empty `value` and only `label`, `description` (each a non-empty string) and `tone` (`positive`, `caution`, `negative` or `neutral`). An option table MUST NOT share its value with another option, and no two options share a label. An empty string option, or two string options sharing a value, are accepted with a `method.choice_option_dubious` warning (see [Choice Options](../spec/mthds-format.md#choice-options)).
 12. Each [contract fact](../spec/mthds-format.md#contract-facts) MUST apply to the field's value class — bounds, `unit` and `aggregate` to a number-valued field, lengths, `pattern` and `format` to a text-valued field, `examples` to a text-, number-, date- or time-valued field — and a field of no value class, such as a `list`, `dict`, `boolean` or enumeration field, carries none.
-13. Numeric bounds MUST be finite numbers, integers on an `integer` field; `minimum` and `exclusive_minimum` MUST NOT both be set, nor `maximum` and `exclusive_maximum`; the range MUST hold at least one value. `min_length` and `max_length` MUST be integers of at least 0, `min_length` not above `max_length`, and lengths count Unicode code points. `pattern` MUST compile as an ECMA-262 regular expression. `format` MUST be one of the [formats](../spec/mthds-format.md#formats), `unit` a [unit identifier](../spec/mthds-format.md#units), and `aggregate` `sum` or `average`.
+13. Numeric bounds MUST be finite numbers, integers on an `integer` field; `minimum` and `exclusive_minimum` MUST NOT both be set, nor `maximum` and `exclusive_maximum`; the range MUST hold at least one value. `min_length` and `max_length` MUST be integers of at least 0, `min_length` not above `max_length`, and lengths count Unicode code points. `pattern` MUST compile as an ECMA-262 regular expression, be written with at most 4,096 code points, and hold at most 10,000 positions once each counted repetition is written out at its lower count, every character of its source counting one position, anchors and operators included, a backslash with the character after it one, and a character class as many as the characters it is written with, as [Contract Facts](../spec/mthds-format.md#contract-facts) counts them. `format` MUST be one of the [formats](../spec/mthds-format.md#formats), `unit` a [unit identifier](../spec/mthds-format.md#units), and `aggregate` `sum` or `average`.
 14. Every example, and a `default_value`, MUST satisfy the field's type and constraints. `examples` MUST NOT be set beside `choices`.
 
 Rules 11 to 14 are reported as `method.contract_fact_invalid`.
@@ -14479,6 +14482,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 
 - `inputs` MUST contain exactly one entry.
 - `output` MUST be `"Page[]"`.
+- `page_views_dpi`, if present, MUST be an integer of at least `1`.
 
 **PipeSearch:**
 
@@ -14901,7 +14905,7 @@ The following integration points describe the full scope of MTHDS-aware language
 
 # Roadmap
 
-The MTHDS standard is at version `10.0.0`. This page outlines planned and potential directions for future development.
+The MTHDS standard is at version `11.0.0`. This page outlines planned and potential directions for future development.
 
 ## Near-Term
 

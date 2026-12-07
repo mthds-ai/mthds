@@ -52,7 +52,7 @@ For each field in a concept's `structure`:
 10. Field names MUST NOT start with `_`.
 11. Each option of `choices` MUST be a string or an option table carrying a non-empty `value` and only `label`, `description` (each a non-empty string) and `tone` (`positive`, `caution`, `negative` or `neutral`). An option table MUST NOT share its value with another option, and no two options share a label. An empty string option, or two string options sharing a value, are accepted with a `method.choice_option_dubious` warning (see [Choice Options](../spec/mthds-format.md#choice-options)).
 12. Each [contract fact](../spec/mthds-format.md#contract-facts) MUST apply to the field's value class — bounds, `unit` and `aggregate` to a number-valued field, lengths, `pattern` and `format` to a text-valued field, `examples` to a text-, number-, date- or time-valued field — and a field of no value class, such as a `list`, `dict`, `boolean` or enumeration field, carries none.
-13. Numeric bounds MUST be finite numbers, integers on an `integer` field; `minimum` and `exclusive_minimum` MUST NOT both be set, nor `maximum` and `exclusive_maximum`; the range MUST hold at least one value. `min_length` and `max_length` MUST be integers of at least 0, `min_length` not above `max_length`, and lengths count Unicode code points. `pattern` MUST compile as an ECMA-262 regular expression. `format` MUST be one of the [formats](../spec/mthds-format.md#formats), `unit` a [unit identifier](../spec/mthds-format.md#units), and `aggregate` `sum` or `average`.
+13. Numeric bounds MUST be finite numbers, integers on an `integer` field; `minimum` and `exclusive_minimum` MUST NOT both be set, nor `maximum` and `exclusive_maximum`; the range MUST hold at least one value. `min_length` and `max_length` MUST be integers of at least 0, `min_length` not above `max_length`, and lengths count Unicode code points. `pattern` MUST compile as an ECMA-262 regular expression, be written with at most 4,096 code points, and hold at most 10,000 positions once each counted repetition is written out at its lower count, every character of its source counting one position, anchors and operators included, a backslash with the character after it one, and a character class as many as the characters it is written with, as [Contract Facts](../spec/mthds-format.md#contract-facts) counts them. `format` MUST be one of the [formats](../spec/mthds-format.md#formats), `unit` a [unit identifier](../spec/mthds-format.md#units), and `aggregate` `sum` or `average`.
 14. Every example, and a `default_value`, MUST satisfy the field's type and constraints. `examples` MUST NOT be set beside `choices`.
 
 Rules 11 to 14 are reported as `method.contract_fact_invalid`.
@@ -95,6 +95,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 
 - `inputs` MUST contain exactly one entry.
 - `output` MUST be `"Page[]"`.
+- `page_views_dpi`, if present, MUST be an integer of at least `1`.
 
 **PipeSearch:**
 
