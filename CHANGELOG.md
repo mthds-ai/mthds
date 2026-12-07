@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+**Next release: v11.0.0 · MTHDS standard 11.0.0 · MTHDS Protocol 2.1.0**
+
+### Changed
+
+- **A PipeExtract's `page_views_dpi` is at least 1 (Breaking)** (`spec/mthds-format.md`, `language/pipes-operators.md`, `implementers/validation-rules.md`): `page_views_dpi`, when set, MUST be an integer of at least `1`, so a bundle setting it to `0` or below is refused when it is validated, where no rule bounded it and a runtime could only fail when it drew the page views. No upper bound is set: an implementation bounds the pixels of the page views it draws on its own terms. Because the rule refuses a bundle the previous version did not, the standard moves to 11.0.0. The published schema copy, `mthds_schema.json`, follows with the reference implementation release that refuses it.
+
 ## [v10.0.0] - 2026-12-04
 
 **MTHDS standard 10.0.0 · MTHDS Protocol 2.1.0**
