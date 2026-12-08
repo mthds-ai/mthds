@@ -58,7 +58,7 @@ The split is deliberate, and the two governing rules explain it: they bind the *
 
 ## The Intent Vocabulary
 
-The `intent` key takes one word from a closed vocabulary, pinned per standard version like the [native concept definitions](./native-concepts.md). The vocabularies on this page — the intent words, the [role words](#the-role-vocabulary), the [part words](#the-part-vocabulary) and the set of defined keys — were pinned together at MTHDS `9.2.0`, and are normative for every standard version from `9.2.0` until a later version pins new ones: an implementation of standard version `V` reads the vocabularies pinned at the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). How they differ from the vocabulary pinned before is recorded under [Changes Between Pinned Vocabularies](#changes-between-pinned-vocabularies). The intent vocabulary defines:
+The `intent` key takes one word from a closed vocabulary, pinned per standard version like the [native concept definitions](./native-concepts.md). The vocabularies on this page — the intent words, the [role words](#the-role-vocabulary), the [part words](#the-part-vocabulary) and the set of defined keys — were pinned together at MTHDS `11.1.0`, and are normative for every standard version from `11.1.0` until a later version pins new ones: an implementation of standard version `V` reads the vocabularies pinned at the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). How they differ from the vocabulary pinned before is recorded under [Changes Between Pinned Vocabularies](#changes-between-pinned-vocabularies). The intent vocabulary defines:
 
 | `intent` | Applies to | Declares |
 |----------|------------|----------|
@@ -72,6 +72,7 @@ The `intent` key takes one word from a closed vocabulary, pinned per standard ve
 | `photo` | image-valued sites | The value is a picture taken of the world with a camera. |
 | `screenshot` | image-valued sites | The value is a capture of a screen. |
 | `scan` | image-valued and document-valued sites | The value is a paper document captured by a scanner or a camera. |
+| `webpage` | document-valued sites | The value is a page on the web, given by its address. |
 
 **Applicability:**
 
@@ -81,7 +82,7 @@ The `intent` key takes one word from a closed vocabulary, pinned per standard ve
 - On a **plural site** — an input slot or an `output` with `[]` or `[N]` multiplicity, or a structure field with `type = "list"` — applicability is judged against the item as if it stood alone: a slot's or an output's item is its concept; a list field's item is a field of its `item_type`, which for `item_type = "concept"` is the concept its `item_concept_ref` names. An applicable word refines the presentation of each item. The collection's own presentation follows from its semantics. An item that is itself plural is judged by the same rule again. A site with no type, a `dict` field, and any site of a type not named above is of none of these classes, and no intent word of this version applies to it.
 - An intent word attached to a site it does not apply to has no defined meaning: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.
 
-How a consumer honors a word is the consumer's decision, and this specification deliberately names no controls. A consumer might give `prose` room to write, keep `label` to a single line, present a `rating` against its bounds where the semantic layer provides them, set `code` and `identifier` in a monospace face without spell-checking, make a `question` the main box of the page, offer the camera first for a `photo`, a paste from the clipboard for a `screenshot` and a document capture for a `scan` — or do none of that and remain conformant.
+How a consumer honors a word is the consumer's decision, and this specification deliberately names no controls. A consumer might give `prose` room to write, keep `label` to a single line, present a `rating` against its bounds where the semantic layer provides them, set `code` and `identifier` in a monospace face without spell-checking, make a `question` the main box of the page, offer the camera first for a `photo`, a paste from the clipboard for a `screenshot` and a document capture for a `scan`, ask for the page's address first for a `webpage` — or do none of that and remain conformant.
 
 ## The Role Vocabulary
 
@@ -230,9 +231,15 @@ A key or a word belongs in the hints table, rather than in the semantic layer, o
 2. **It changes no verdict.** A method computes the same output, validates the same payloads and starts the same runs whatever the hint says.
 3. **A consumer can ignore it.** Every site stays presentable without it, from the consumer's defaults.
 
-The keys and words of this version pass them. A `role` changes nothing a method computes, so a slot keeps its meaning without one; a `part` changes no field's type or validity; and the picture and text words refine how a value is offered or shown, never what it may hold. What fails the tests goes elsewhere: a bound, a unit or a format changes what a value is and belongs to the [contract facts](./mthds-format.md#contract-facts); the words of a choice option and its `tone` sit on the [option table](./mthds-format.md#choice-options), where a flat hints map has no place; and a pipe's [`activity`](./mthds-format.md#what-a-run-shows) is free text, as a description is, not a word from a vocabulary.
+The keys and words of this version pass them. A `role` changes nothing a method computes, so a slot keeps its meaning without one; a `part` changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a `webpage` is a document like any other, and its address is one way of providing it. What fails the tests goes elsewhere: a bound, a unit or a format changes what a value is and belongs to the [contract facts](./mthds-format.md#contract-facts); the words of a choice option and its `tone` sit on the [option table](./mthds-format.md#choice-options), where a flat hints map has no place; and a pipe's [`activity`](./mthds-format.md#what-a-run-shows) is free text, as a description is, not a word from a vocabulary.
 
 ## Changes Between Pinned Vocabularies
+
+### From the Vocabulary Pinned at 9.2.0
+
+- The intent word `webpage` is added, applying to document-valued sites.
+
+A bundle that used `webpage` under a standard version from `9.2.0` to `11.0.0` carried it as an unknown word, which an implementation warned about and preserved, so its meaning was the consumer's defaults. Under `11.1.0` the same bundle means what this page defines, and it validates as before.
 
 ### From the Vocabulary Pinned at 2.0.0
 
