@@ -1,12 +1,16 @@
 # Changelog
 
-## [Unreleased]
+## [v11.1.0] - 2026-12-08
 
-**Next release: v11.1.0 · MTHDS standard 11.1.0 · MTHDS Protocol 2.1.0**
+**MTHDS standard 11.1.0 · MTHDS Protocol 2.1.0**
 
 ### Added
 
 - **The `webpage` intent word** (`spec/intent-hints.md`, `spec/input-form-descriptor.md`): a document-valued site may carry `hints = { intent = "webpage" }`, which declares that the value is a page on the web, given by its address, so a consumer might ask for the page's address first rather than for an uploaded file. Like every intent word it names no control and changes no verdict, and on an input-form descriptor it leaves the `document` kind as it is and rides the node's `hints` for the renderer. The vocabularies are re-pinned at 11.1.0. A bundle that already carried `webpage` read it as an unknown word, warned about and preserved, and validates as before.
+
+### Changed
+
+- **Documentation versions served on mthds.ai**: this release stops serving `10.0.0`, so links into that version no longer resolve and should point at `/latest/`. The site serves `11.1.0`, which `/latest/` also serves, and `11.0.0`, and keeps both numbered directories out of search indexes, so that only `/latest/` is indexed.
 
 ## [v11.0.0] - 2026-12-07
 
