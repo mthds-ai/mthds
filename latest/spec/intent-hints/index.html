@@ -2061,6 +2061,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#from-the-vocabulary-pinned-at-920" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Vocabulary Pinned at 9.2.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#from-the-vocabulary-pinned-at-200" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3389,6 +3400,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#from-the-vocabulary-pinned-at-920" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Vocabulary Pinned at 9.2.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#from-the-vocabulary-pinned-at-200" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3484,7 +3506,7 @@
 <p>The split is deliberate, and the two governing rules explain it: they bind the <em>meaning</em> of hints, not the well-formedness of the bundle. A malformed <code>hints</code> member is not a hint — it is broken structure, and it fails loudly at author time. A well-formed hint an implementation does not recognize is content from a newer vocabulary, and it passes through untouched.</p>
 <p><strong>The flatness invariant:</strong> the <code>hints</code> table is, and will remain, a flat map of string keys to string values. Future versions of the standard MAY define new keys and new intent words; they will not change the shape. This is what lets an implementation validate the shape strictly while staying lenient about content it does not know — a bundle authored against a newer standard version never fails an older implementation's shape check because of its hints.</p>
 <h2 id="the-intent-vocabulary">The Intent Vocabulary</h2>
-<p>The <code>intent</code> key takes one word from a closed vocabulary, pinned per standard version like the <a href="../native-concepts/">native concept definitions</a>. The vocabularies on this page — the intent words, the <a href="#the-role-vocabulary">role words</a>, the <a href="#the-part-vocabulary">part words</a> and the set of defined keys — were pinned together at MTHDS <code>9.2.0</code>, and are normative for every standard version from <code>9.2.0</code> until a later version pins new ones: an implementation of standard version <code>V</code> reads the vocabularies pinned at the greatest version less than or equal to <code>V</code> (see <a href="../versioning/#the-pinned-native-set-under-one-number">Versioning</a>). How they differ from the vocabulary pinned before is recorded under <a href="#changes-between-pinned-vocabularies">Changes Between Pinned Vocabularies</a>. The intent vocabulary defines:</p>
+<p>The <code>intent</code> key takes one word from a closed vocabulary, pinned per standard version like the <a href="../native-concepts/">native concept definitions</a>. The vocabularies on this page — the intent words, the <a href="#the-role-vocabulary">role words</a>, the <a href="#the-part-vocabulary">part words</a> and the set of defined keys — were pinned together at MTHDS <code>11.1.0</code>, and are normative for every standard version from <code>11.1.0</code> until a later version pins new ones: an implementation of standard version <code>V</code> reads the vocabularies pinned at the greatest version less than or equal to <code>V</code> (see <a href="../versioning/#the-pinned-native-set-under-one-number">Versioning</a>). How they differ from the vocabulary pinned before is recorded under <a href="#changes-between-pinned-vocabularies">Changes Between Pinned Vocabularies</a>. The intent vocabulary defines:</p>
 <table>
 <thead>
 <tr>
@@ -3544,6 +3566,11 @@
 <td>image-valued and document-valued sites</td>
 <td>The value is a paper document captured by a scanner or a camera.</td>
 </tr>
+<tr>
+<td><code>webpage</code></td>
+<td>document-valued sites</td>
+<td>The value is a page on the web, given by its address.</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Applicability:</strong></p>
@@ -3554,7 +3581,7 @@
 <li>On a <strong>plural site</strong> — an input slot or an <code>output</code> with <code>[]</code> or <code>[N]</code> multiplicity, or a structure field with <code>type = "list"</code> — applicability is judged against the item as if it stood alone: a slot's or an output's item is its concept; a list field's item is a field of its <code>item_type</code>, which for <code>item_type = "concept"</code> is the concept its <code>item_concept_ref</code> names. An applicable word refines the presentation of each item. The collection's own presentation follows from its semantics. An item that is itself plural is judged by the same rule again. A site with no type, a <code>dict</code> field, and any site of a type not named above is of none of these classes, and no intent word of this version applies to it.</li>
 <li>An intent word attached to a site it does not apply to has no defined meaning: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.</li>
 </ul>
-<p>How a consumer honors a word is the consumer's decision, and this specification deliberately names no controls. A consumer might give <code>prose</code> room to write, keep <code>label</code> to a single line, present a <code>rating</code> against its bounds where the semantic layer provides them, set <code>code</code> and <code>identifier</code> in a monospace face without spell-checking, make a <code>question</code> the main box of the page, offer the camera first for a <code>photo</code>, a paste from the clipboard for a <code>screenshot</code> and a document capture for a <code>scan</code> — or do none of that and remain conformant.</p>
+<p>How a consumer honors a word is the consumer's decision, and this specification deliberately names no controls. A consumer might give <code>prose</code> room to write, keep <code>label</code> to a single line, present a <code>rating</code> against its bounds where the semantic layer provides them, set <code>code</code> and <code>identifier</code> in a monospace face without spell-checking, make a <code>question</code> the main box of the page, offer the camera first for a <code>photo</code>, a paste from the clipboard for a <code>screenshot</code> and a document capture for a <code>scan</code>, ask for the page's address first for a <code>webpage</code> — or do none of that and remain conformant.</p>
 <h2 id="the-role-vocabulary">The Role Vocabulary</h2>
 <p>The <code>role</code> key says what part an input plays in the job the method does:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.review_nda.inputs]</span>
@@ -3728,8 +3755,13 @@
 <li><strong>It changes no verdict.</strong> A method computes the same output, validates the same payloads and starts the same runs whatever the hint says.</li>
 <li><strong>A consumer can ignore it.</strong> Every site stays presentable without it, from the consumer's defaults.</li>
 </ol>
-<p>The keys and words of this version pass them. A <code>role</code> changes nothing a method computes, so a slot keeps its meaning without one; a <code>part</code> changes no field's type or validity; and the picture and text words refine how a value is offered or shown, never what it may hold. What fails the tests goes elsewhere: a bound, a unit or a format changes what a value is and belongs to the <a href="../mthds-format/#contract-facts">contract facts</a>; the words of a choice option and its <code>tone</code> sit on the <a href="../mthds-format/#choice-options">option table</a>, where a flat hints map has no place; and a pipe's <a href="../mthds-format/#what-a-run-shows"><code>activity</code></a> is free text, as a description is, not a word from a vocabulary.</p>
+<p>The keys and words of this version pass them. A <code>role</code> changes nothing a method computes, so a slot keeps its meaning without one; a <code>part</code> changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a <code>webpage</code> is a document like any other, and its address is one way of providing it. What fails the tests goes elsewhere: a bound, a unit or a format changes what a value is and belongs to the <a href="../mthds-format/#contract-facts">contract facts</a>; the words of a choice option and its <code>tone</code> sit on the <a href="../mthds-format/#choice-options">option table</a>, where a flat hints map has no place; and a pipe's <a href="../mthds-format/#what-a-run-shows"><code>activity</code></a> is free text, as a description is, not a word from a vocabulary.</p>
 <h2 id="changes-between-pinned-vocabularies">Changes Between Pinned Vocabularies</h2>
+<h3 id="from-the-vocabulary-pinned-at-920">From the Vocabulary Pinned at 9.2.0</h3>
+<ul>
+<li>The intent word <code>webpage</code> is added, applying to document-valued sites.</li>
+</ul>
+<p>A bundle that used <code>webpage</code> under a standard version from <code>9.2.0</code> to <code>11.0.0</code> carried it as an unknown word, which an implementation warned about and preserved, so its meaning was the consumer's defaults. Under <code>11.1.0</code> the same bundle means what this page defines, and it validates as before.</p>
 <h3 id="from-the-vocabulary-pinned-at-200">From the Vocabulary Pinned at 2.0.0</h3>
 <ul>
 <li>The <code>role</code> key is defined, with the words <code>subject</code>, <code>context</code>, <code>guidance</code>, <code>reference</code> and <code>setting</code>.</li>

@@ -3181,7 +3181,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=11.0.0"
+mthds_version = ">=11.1.0"
 main_pipe     = "analyze_nda"
 
 [exports.legal]
@@ -3209,7 +3209,7 @@ The `[package]` section defines the package's identity:
 | `description` | Yes | Human-readable summary of the package's purpose. Must not be empty. |
 | `authors` | No | List of author identifiers (e.g., `"Name <email>"`). Default: empty list. |
 | `license` | No | [SPDX license identifier](https://spdx.org/licenses/) (e.g., `"MIT"`, `"Apache-2.0"`). |
-| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `11.0.0`. |
+| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `11.1.0`. |
 | `main_pipe` | No | The package's entry-point pipe. Auto-exported by virtue of being `main_pipe`. See [Main Pipe](#main-pipe) below. |
 | `exclude` | No | Patterns, in `.gitignore` syntax, naming files to keep out of the package's method tree. See [Exclude](#exclude) below. |
 | `categories` | No | The categories the method belongs to, as lowercase slugs (e.g., `["legal", "customer-support"]`). See [Categories](#categories) below. |
@@ -4373,7 +4373,7 @@ MTHDS carries **two version numbers**, and they move independently:
 
 | Number | Governs | Current |
 |---|---|---|
-| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff, the core error registry | `11.0.0` |
+| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff, the core error registry | `11.1.0` |
 | **Protocol version** | The HTTP runner contract — its routes, their request and response shapes, and the problem document every error is | `2.1.0` |
 
 Both are [Semantic Versioning 2.0.0](https://semver.org/) numbers. Everything else that carries a version — a package's own `version`, a runner's `runner_version`, an implementation's release number — belongs to that package, runner, or implementation and is governed by whoever publishes it.
@@ -7472,7 +7472,7 @@ The split is deliberate, and the two governing rules explain it: they bind the *
 
 ## The Intent Vocabulary
 
-The `intent` key takes one word from a closed vocabulary, pinned per standard version like the [native concept definitions](./native-concepts.md). The vocabularies on this page — the intent words, the [role words](#the-role-vocabulary), the [part words](#the-part-vocabulary) and the set of defined keys — were pinned together at MTHDS `9.2.0`, and are normative for every standard version from `9.2.0` until a later version pins new ones: an implementation of standard version `V` reads the vocabularies pinned at the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). How they differ from the vocabulary pinned before is recorded under [Changes Between Pinned Vocabularies](#changes-between-pinned-vocabularies). The intent vocabulary defines:
+The `intent` key takes one word from a closed vocabulary, pinned per standard version like the [native concept definitions](./native-concepts.md). The vocabularies on this page — the intent words, the [role words](#the-role-vocabulary), the [part words](#the-part-vocabulary) and the set of defined keys — were pinned together at MTHDS `11.1.0`, and are normative for every standard version from `11.1.0` until a later version pins new ones: an implementation of standard version `V` reads the vocabularies pinned at the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). How they differ from the vocabulary pinned before is recorded under [Changes Between Pinned Vocabularies](#changes-between-pinned-vocabularies). The intent vocabulary defines:
 
 | `intent` | Applies to | Declares |
 |----------|------------|----------|
@@ -7486,6 +7486,7 @@ The `intent` key takes one word from a closed vocabulary, pinned per standard ve
 | `photo` | image-valued sites | The value is a picture taken of the world with a camera. |
 | `screenshot` | image-valued sites | The value is a capture of a screen. |
 | `scan` | image-valued and document-valued sites | The value is a paper document captured by a scanner or a camera. |
+| `webpage` | document-valued sites | The value is a page on the web, given by its address. |
 
 **Applicability:**
 
@@ -7495,7 +7496,7 @@ The `intent` key takes one word from a closed vocabulary, pinned per standard ve
 - On a **plural site** — an input slot or an `output` with `[]` or `[N]` multiplicity, or a structure field with `type = "list"` — applicability is judged against the item as if it stood alone: a slot's or an output's item is its concept; a list field's item is a field of its `item_type`, which for `item_type = "concept"` is the concept its `item_concept_ref` names. An applicable word refines the presentation of each item. The collection's own presentation follows from its semantics. An item that is itself plural is judged by the same rule again. A site with no type, a `dict` field, and any site of a type not named above is of none of these classes, and no intent word of this version applies to it.
 - An intent word attached to a site it does not apply to has no defined meaning: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.
 
-How a consumer honors a word is the consumer's decision, and this specification deliberately names no controls. A consumer might give `prose` room to write, keep `label` to a single line, present a `rating` against its bounds where the semantic layer provides them, set `code` and `identifier` in a monospace face without spell-checking, make a `question` the main box of the page, offer the camera first for a `photo`, a paste from the clipboard for a `screenshot` and a document capture for a `scan` — or do none of that and remain conformant.
+How a consumer honors a word is the consumer's decision, and this specification deliberately names no controls. A consumer might give `prose` room to write, keep `label` to a single line, present a `rating` against its bounds where the semantic layer provides them, set `code` and `identifier` in a monospace face without spell-checking, make a `question` the main box of the page, offer the camera first for a `photo`, a paste from the clipboard for a `screenshot` and a document capture for a `scan`, ask for the page's address first for a `webpage` — or do none of that and remain conformant.
 
 ## The Role Vocabulary
 
@@ -7644,9 +7645,15 @@ A key or a word belongs in the hints table, rather than in the semantic layer, o
 2. **It changes no verdict.** A method computes the same output, validates the same payloads and starts the same runs whatever the hint says.
 3. **A consumer can ignore it.** Every site stays presentable without it, from the consumer's defaults.
 
-The keys and words of this version pass them. A `role` changes nothing a method computes, so a slot keeps its meaning without one; a `part` changes no field's type or validity; and the picture and text words refine how a value is offered or shown, never what it may hold. What fails the tests goes elsewhere: a bound, a unit or a format changes what a value is and belongs to the [contract facts](./mthds-format.md#contract-facts); the words of a choice option and its `tone` sit on the [option table](./mthds-format.md#choice-options), where a flat hints map has no place; and a pipe's [`activity`](./mthds-format.md#what-a-run-shows) is free text, as a description is, not a word from a vocabulary.
+The keys and words of this version pass them. A `role` changes nothing a method computes, so a slot keeps its meaning without one; a `part` changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a `webpage` is a document like any other, and its address is one way of providing it. What fails the tests goes elsewhere: a bound, a unit or a format changes what a value is and belongs to the [contract facts](./mthds-format.md#contract-facts); the words of a choice option and its `tone` sit on the [option table](./mthds-format.md#choice-options), where a flat hints map has no place; and a pipe's [`activity`](./mthds-format.md#what-a-run-shows) is free text, as a description is, not a word from a vocabulary.
 
 ## Changes Between Pinned Vocabularies
+
+### From the Vocabulary Pinned at 9.2.0
+
+- The intent word `webpage` is added, applying to document-valued sites.
+
+A bundle that used `webpage` under a standard version from `9.2.0` to `11.0.0` carried it as an unknown word, which an implementation warned about and preserved, so its meaning was the consumer's defaults. Under `11.1.0` the same bundle means what this page defines, and it validates as before.
 
 ### From the Vocabulary Pinned at 2.0.0
 
@@ -7790,7 +7797,7 @@ MAJOR.MINOR.PATCH[-pre-release][+build-metadata]
 
 The `mthds_version` field, if present, declares which versions of the MTHDS standard this package is compatible with. It uses version constraint syntax (see [Version Constraint Syntax](#version-constraint-syntax)).
 
-The current MTHDS standard version is `11.0.0`. See [Versioning](./versioning.md) for what moves it.
+The current MTHDS standard version is `11.1.0`. See [Versioning](./versioning.md) for what moves it.
 
 ### Main Pipe
 
@@ -8160,7 +8167,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=11.0.0"
+mthds_version = ">=11.1.0"
 main_pipe     = "analyze_nda"
 exclude       = ["drafts/"]
 categories    = ["legal", "compliance"]
@@ -8884,7 +8891,7 @@ On a **plural node** the merged hints appear on the `list` node *and* on its `it
 
 A node with **no effective hints has no `hints` member**, so a hint-free method's descriptor is byte-identical to what it would have been before hints existed.
 
-An applicable `intent` word is an **input to kind assignment, never a second answer competing with it**. On a text-valued node, an effective `intent` of `prose`, `code` or `question` yields `kind: "prose"`, and `label` or `identifier` yields `kind: "text"`, since the first three are written over several lines and the last two on one. An absent, unknown, or inapplicable word leaves the kind that [kind assignment](#kind-assignment) already decided. `rating` and `quantity` never change a kind — both describe a `number`, and this version's union has no finer kind — and neither do `photo`, `screenshot` and `scan`, which describe an `image` or a `document`: they ride the slot for the renderer. A text-valued node whose kind is `enum`, because it declares `choices`, keeps that kind whatever its intent.
+An applicable `intent` word is an **input to kind assignment, never a second answer competing with it**. On a text-valued node, an effective `intent` of `prose`, `code` or `question` yields `kind: "prose"`, and `label` or `identifier` yields `kind: "text"`, since the first three are written over several lines and the last two on one. An absent, unknown, or inapplicable word leaves the kind that [kind assignment](#kind-assignment) already decided. `rating` and `quantity` never change a kind — both describe a `number`, and this version's union has no finer kind — and neither do `photo`, `screenshot`, `scan` and `webpage`, which describe an `image` or a `document`: they ride the slot for the renderer. A text-valued node whose kind is `enum`, because it declares `choices`, keeps that kind whatever its intent.
 
 The `role` and `part` keys never change a kind either. They ride `hints` like every other key, and a renderer reads them there: `role` on a top-level field, `part` on a nested one.
 
@@ -13081,7 +13088,7 @@ The core registry is part of the standard, and its `version` is the standard ver
 
 Every code of the MTHDS core error registry has a page here, at the URL a problem's `type` names: `https://mthds.ai/errors/<code>`. Each page says what its code means, who must act and what to do, and gives the code's steps, parameters and templates. The [Error Registry](../spec/error-registry.md) page describes the registry itself, and the [HTTP Runner Protocol](../spec/protocol.md#errors) how a problem document carries a code.
 
-These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `11.0.0` of the registry.
+These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `11.1.0` of the registry.
 
 ## Extension prefixes
 
@@ -13975,7 +13982,7 @@ version       = "0.1.0"
 description   = "Text summarization and document classification methods"
 authors       = ["Your Name <you@example.com>"]
 license       = "MIT"
-mthds_version = ">=11.0.0"
+mthds_version = ">=11.1.0"
 ```
 
 ## Step 5: Validate
@@ -14905,7 +14912,7 @@ The following integration points describe the full scope of MTHDS-aware language
 
 # Roadmap
 
-The MTHDS standard is at version `11.0.0`. This page outlines planned and potential directions for future development.
+The MTHDS standard is at version `11.1.0`. This page outlines planned and potential directions for future development.
 
 ## Near-Term
 
