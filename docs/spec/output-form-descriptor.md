@@ -136,9 +136,9 @@ That is where a result view finds the anatomy of a record. The [`part`](./intent
 
 ## Contract Facts on an Output Node
 
-Every node inside an output carries the [contract facts](./input-form-descriptor.md#contract-facts-on-a-descriptor) of its field, under the input page's rules: the bounds and lengths, `pattern` and `format`, the effective `unit`, `aggregate`, `examples`, and an `enum` node's `options`. A result view reads them to present what the run produced: a number with a `unit` as money or a percentage, a bounded score as a meter, a column whose field declares an `aggregate` with its total or average, a status by its option's label and tone, and a generated text against its `max_length`.
+Every node inside an output carries the [contract facts](./input-form-descriptor.md#contract-facts-on-a-descriptor) of its field, under the input page's rules: the bounds and lengths, `pattern` and `format`, the effective `unit`, `aggregate`, `examples`, the effective `file_formats` of a file node, and an `enum` node's `options`. A result view reads them to present what the run produced: a number with a `unit` as money or a percentage, a bounded score as a meter, a column whose field declares an `aggregate` with its total or average, a status by its option's label and tone, and a generated text against its `max_length`.
 
-The output node itself is no slot, so it carries only what its concept states: the effective unit of a concept that refines `native.Number` and declares one. Contract facts written on input slots never reach an output.
+The output node itself is no slot, so it carries only what its concept states: the effective unit of a concept that refines `native.Number` and declares one, and the effective file formats of a file-valued concept that declares them, so a consumer can tell that a step's output is a Word document before any run. Contract facts written on input slots never reach an output.
 
 ## Reading It With the Contract
 

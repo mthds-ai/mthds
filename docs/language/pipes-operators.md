@@ -22,6 +22,8 @@ All concrete pipe types share these base fields. Contract-only signatures omit `
 | `inputs` | No | Input declarations. Keys are input names (plain `snake_case`, never dotted), values are input slot declarations — a concept reference, or the expanded form `{ concept = "...", description = "...", hints = { ... } }`, which can also carry bounds, lengths, a format, a unit, examples and choices on a slot holding a text, a number, a date or a time (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations) and [Intent Hints](../spec/intent-hints.md)). |
 | `output` | Yes | The output concept reference. |
 | `activity` | No | What the pipe is doing, in the present tense, for a person watching a run, such as `"Reading the NDA"`. |
+| `action` | No | The pipe's task, in the imperative, for a person reading the method, such as `"Read the NDA"`. |
+| `hints` | No | What part the step plays: its `stage`, its `task`, its `focus` and its `stakes` (see [The Pipe Vocabularies](../spec/intent-hints.md#the-pipe-vocabularies)). |
 
 **Pipe codes** are the keys in `[pipe.<pipe_code>]` tables. They must be `snake_case`, matching `[a-z][a-z0-9_]*`.
 
@@ -53,13 +55,15 @@ The description is shown in place of the concept's own, which describes a contra
 
 ### Wording a Step and Naming a File
 
-A person following a run sees its steps worded by each pipe's `activity`, or by its `description` when it has none. Steps that only reshape data, such as a PipeCompose, are not shown (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)).
+A person following a run sees its steps worded by each pipe's `activity`, or by its `description` when it has none. Steps that only reshape data, such as a PipeCompose, are not shown (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)). A person reading the method, such as on a drawing of it, sees each step titled by its `action`, the same task in the imperative. Write both: neither is derived from the other.
 
 ```toml
 [pipe.write_review_pdf]
 type            = "PipeFunc"
 description     = "Render the NDA review as a PDF"
 activity        = "Writing the review"
+action          = "Write the review"
+hints           = { stage = "delivery", focus = "minor" }
 inputs          = { review = "legal.NdaReview", counterparty = "Text" }
 output          = "Document"
 function_name   = "funcs.report.render_pdf"
@@ -67,6 +71,8 @@ output_filename = "{{ counterparty }} - NDA review"
 ```
 
 A pipe whose output is a `Document`, an `Image` or an `Audio` can name the file it writes with `output_filename`, a template over its inputs: this one produces `Acme Corp - NDA review.pdf`. See [Naming Produced Files](../spec/mthds-format.md#naming-produced-files).
+
+Its `hints` say that the step hands the deliverable over and that a reader of the method can pass over it. They change nothing the step does, and a consumer that ignores them guesses as much from the pipe type and the output.
 
 ## PipeLLM
 

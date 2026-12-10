@@ -105,6 +105,7 @@ When using the structured form `[concept.<ConceptCode>]`:
 | `refines` | No | A concept reference indicating specialization of another concept. |
 | `hints` | No | Optional [intent hints](../spec/intent-hints.md) — non-normative presentation intent that travels with the concept. |
 | `unit` | No | The [unit](../spec/mthds-format.md#units) a number of this concept is counted in, such as `"EUR"` or `"percent"`. Only on a concept that refines `Number`. |
+| `file_formats` | No | The [file formats](../spec/mthds-format.md#file-formats) a file of this concept may be, such as `["xlsx", "csv"]`. Only on a concept that refines `Document`, `Image` or `Audio`. |
 
 `refines` and `structure` cannot both be present on the same concept. A concept either refines another concept or defines its own structure, not both.
 
@@ -149,6 +150,7 @@ The complete set of attributes available on each field in a concept's `structure
 | `unit` | No | The unit a number field is counted in. |
 | `aggregate` | No | `sum` or `average`: how the values of a number field combine across records. |
 | `examples` | No | Examples of a good value. |
+| `file_formats` | No | The formats a file field's file may be, on a field whose concept refines `Document`, `Image` or `Audio`. |
 
 ## A Complete Example
 
@@ -200,6 +202,17 @@ unit        = "EUR"
 ```
 
 A field or an input slot typed by `Amount` is counted in euros unless it declares a `unit` of its own.
+
+A concept that refines `Document`, `Image` or `Audio` can say which files it may be:
+
+```toml
+[concept.SalesWorkbook]
+description  = "The quarter's sales figures, as a spreadsheet"
+refines      = "Document"
+file_formats = ["xlsx", "csv"]
+```
+
+A `SalesWorkbook` is an Excel workbook or a CSV file, and a run given a PDF in its place is refused before it starts. A form offers only those files, and a drawing of the method shows a spreadsheet. A field or an input slot typed by `SalesWorkbook` takes the same formats unless it declares a `file_formats` list of its own, which replaces them. The [specification](../spec/mthds-format.md#file-formats) lists every format token with its media types.
 
 ## Choices With Words
 
