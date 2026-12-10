@@ -1,5 +1,22 @@
 # Changelog
 
+## [Unreleased]
+
+**Next release: v11.2.0 · MTHDS standard 11.2.0 · MTHDS Protocol 2.1.0**
+
+### Added
+
+- **A pipe's `action`** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `spec/library-crate.md`, `language/pipes-operators.md`): every concrete pipe may carry `action`, its task in the imperative for a person reading the method (`"Read the NDA"`), beside `activity`, the same step in the present tense for a person watching a run (`"Reading the NDA"`). It follows `activity`'s rules: a non-empty string with no line break, plain text, refused on a contract-only signature. A consumer presenting the method's steps shows `action`, else `activity`, else the description, a run view shows `activity`, else `action`, and neither form is ever derived from the other.
+- **Hints on a pipe: `stage`, `task`, `focus` and `stakes`** (`spec/intent-hints.md`, `spec/mthds-format.md`, `implementers/validation-rules.md`, `language/pipes-operators.md`): a concrete pipe may carry a `hints` table saying what part the step plays, `stage` (`intake`, `research`, `analysis`, `judgment`, `drafting`, `delivery`, `review`, `support`), `task` (`extraction`, `classification`, `scoring`, `comparison`, `decision`, `summarization`, `writing`, `translation`, `transformation`, `planning`, `verification`, `ranking`, `calculation`, `inspection`), `focus` (`key`, `standard`, `minor`, applying to a controller's whole group) and `stakes` (`high`). Like every hint they change no run and no verdict, an unknown word is warned about and preserved, and a contract-only signature carries none. The vocabularies are re-pinned at 11.2.0.
+- **`file_formats`, the formats a file may be** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `implementers/runtime.md`, `spec/pipe-io-contracts.md`, `spec/library-crate.md`, `language/concepts.md`): a concept refining `Document`, `Image` or `Audio`, and a field or an input slot holding one, may declare a list of format tokens (`pdf`, `docx`, `xlsx`, `pptx`, `csv`, `txt`, `md`, `html`; `png`, `jpeg`, `webp`, `gif`, `svg`; `mp3`, `wav`, `m4a`, `ogg`), each mapped to its media types, inherited along `refines` and replaced whole by a field or a slot. It is a constraint of a new file-valued class: a file in none of the formats is refused at the input gate as `input.invalid` on `mime_type`, and a value given by address, `webpage` intent or not, is checked on the type its fetch returns. A PipeImgGen's or PipeSpeechGen's `output_format`, or a PipeDocGen's `format`, that its output's formats do not hold is refused, and so is a PipeDocGen whose `template_input` formats do not hold its `format`.
+
+### Changed
+
+- **`method.hint_invalid` reports findings about the pipe keys (Breaking)** (`spec/openapi/mthds-error-registry.yaml`): its `reason` gains `unknown_stage`, `inapplicable_stage`, `unknown_task`, `inapplicable_task`, `unknown_focus`, `inapplicable_focus`, `unknown_stakes` and `inapplicable_stakes`, so a client that reads the reason as a closed list must accept them. The code stays a warning that never makes a method invalid.
+- **The form descriptors carry the file formats (Breaking)** (`spec/input-form-descriptor.md`, `spec/output-form-descriptor.md`): a `document`, `image` or `audio` node carries `file_formats`, the site's effective list, as the accept-list a renderer may narrow its file picker to, replacing the rule that a file node carries no accept-list, so a strict consumer must accept the new member. A method that declares no file formats keeps the descriptor it had, so the release stays a minor one.
+- **`method.contract_fact_invalid` covers file formats** (`spec/openapi/mthds-error-registry.yaml`): `file_formats` is reported under the existing reasons, `contradictory` naming a step whose format its output's or its template's formats do not hold, and `input.invalid` names a file in none of its site's formats.
+- **The published MTHDS JSON Schema does not describe this release's additions yet** (`mthds_schema.json`): the copy served at `https://mthds.ai/mthds_schema.json` predates them, so a tool validating bundles against it rejects a pipe's `action` and `hints` and every `file_formats`, the documentation's examples of them included. None of this release's refusals makes the copy accept something the standard now rejects, since each concerns a key the copy rejects outright. A later release of this site publishes the schema of the runtime release that implements them.
+
 ## [v11.1.0] - 2026-12-08
 
 **MTHDS standard 11.1.0 · MTHDS Protocol 2.1.0**
