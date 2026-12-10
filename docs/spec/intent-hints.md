@@ -1,10 +1,10 @@
 ---
-description: "Formal specification of MTHDS intent hints — optional, non-normative presentation intent attached to concepts, structure fields, and pipe input slots."
+description: "Formal specification of MTHDS intent hints — optional, non-normative presentation intent attached to concepts, structure fields, pipe input slots, and pipes."
 ---
 
 # Intent Hints
 
-Intent hints let a bundle author state what a value *is* to the person providing or reading it — so any consumer rendering the method (a fill-in form, a result view, a documentation page) can present it well without guessing.
+Intent hints let a bundle author state what a value *is* to the person providing or reading it, and what part a step plays in the method — so any consumer rendering the method (a fill-in form, a result view, a drawing of the method, a documentation page) can present it well without guessing.
 
 ```toml
 [concept.Instructions]
@@ -19,7 +19,7 @@ Hints are strictly optional and strictly presentational. Everything a value *is*
 
 ## Specification Status
 
-This document specifies a forward contract, and the reference implementation now realizes its **authoring surface**: as of `pipelex` v0.55.0 the blueprint models carry the `hints` members and the expanded input slot form, and the published MTHDS schema (`mthds_schema.json`), regenerated from those models, describes both. It follows the same convention as the not-yet-implemented sections of the [Library Crate Format](./library-crate.md#specification-status) — implementations are brought into conformance with this document, and conformance is asserted as each piece lands — so an authoring surface that exists is not the whole contract realized: a consumer must still accept the expanded slot form before it can honour a hint, and not every one does. The [Library Crate Format](./library-crate.md#crate-structure) rule that crate objects carry no members outside that schema is read against this regenerated schema. The copy committed here describes hints; mthds.ai serves it from the next site deploy.
+This document specifies a forward contract, and the reference implementation now realizes the **authoring surface** of the hints on concepts, structure fields and input slots: as of `pipelex` v0.55.0 the blueprint models carry those `hints` members and the expanded input slot form, and the published MTHDS schema (`mthds_schema.json`), regenerated from those models, describes both. The hints on a pipe, which this version of the standard adds, are forward contract: the published schema does not describe them yet. This document follows the same convention as the not-yet-implemented sections of the [Library Crate Format](./library-crate.md#specification-status) — implementations are brought into conformance with this document, and conformance is asserted as each piece lands — so an authoring surface that exists is not the whole contract realized: a consumer must still accept the expanded slot form before it can honour a hint, and not every one does. The published schema is generated from a release of an implementation and [can lag the standard](../tooling/json-schema.md), so it never decides which hints a bundle or a crate may carry: the [Library Crate Format](./library-crate.md#crate-structure) holds a crate's concept and pipe objects to the members the specification of the crate's `mthds_version` defines, the specification governing where the schema lags, so a producer carries a pipe's `hints` in a crate although the schema does not describe them yet, and a tool validating bundles against that schema rejects them until mthds.ai serves a schema that describes them.
 
 ## The Two Governing Rules
 
@@ -48,7 +48,7 @@ hints = { intent = "prose" }
 
 **Content rules (lenient):**
 
-- This version of the standard defines three keys: `intent`, whose value is a word from the [intent vocabulary](#the-intent-vocabulary); `role`, whose value is a word from the [role vocabulary](#the-role-vocabulary); and `part`, whose value is a word from the [part vocabulary](#the-part-vocabulary).
+- This version of the standard defines seven keys. Three describe a value: `intent`, whose value is a word from the [intent vocabulary](#the-intent-vocabulary); `role`, whose value is a word from the [role vocabulary](#the-role-vocabulary); and `part`, whose value is a word from the [part vocabulary](#the-part-vocabulary). Four describe a step, and their words are the [pipe vocabularies](#the-pipe-vocabularies): `stage`, `task`, `focus` and `stakes`.
 - An unknown key, or an unknown word of a defined key, MUST NOT be rejected. A validating implementation SHOULD report it as a warning, on whatever advisory diagnostics channel it provides. Well-formed unknown entries MUST be preserved when producing a [library crate](./library-crate.md).
 - An empty `hints` table is equivalent to no `hints` at all.
 
@@ -58,7 +58,7 @@ The split is deliberate, and the two governing rules explain it: they bind the *
 
 ## The Intent Vocabulary
 
-The `intent` key takes one word from a closed vocabulary, pinned per standard version like the [native concept definitions](./native-concepts.md). The vocabularies on this page — the intent words, the [role words](#the-role-vocabulary), the [part words](#the-part-vocabulary) and the set of defined keys — were pinned together at MTHDS `11.1.0`, and are normative for every standard version from `11.1.0` until a later version pins new ones: an implementation of standard version `V` reads the vocabularies pinned at the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). How they differ from the vocabulary pinned before is recorded under [Changes Between Pinned Vocabularies](#changes-between-pinned-vocabularies). The intent vocabulary defines:
+The `intent` key takes one word from a closed vocabulary, pinned per standard version like the [native concept definitions](./native-concepts.md). The vocabularies on this page — the intent words, the [role words](#the-role-vocabulary), the [part words](#the-part-vocabulary), the [pipe words](#the-pipe-vocabularies) and the set of defined keys — were pinned together at MTHDS `11.2.0`, and are normative for every standard version from `11.2.0` until a later version pins new ones: an implementation of standard version `V` reads the vocabularies pinned at the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). How they differ from the vocabulary pinned before is recorded under [Changes Between Pinned Vocabularies](#changes-between-pinned-vocabularies). The intent vocabulary defines:
 
 | `intent` | Applies to | Declares |
 |----------|------------|----------|
@@ -140,9 +140,103 @@ quote    = { type = "text", description = "The clause as the NDA words it", requ
 
 A part describes the record, not the side of the contract it sits on, so it holds wherever the record appears: as a method's result, as the input of the next method, as a row in a step's panel. Within one structure, `title`, `summary` and `verdict` SHOULD each be held by one field at most, and a validating implementation SHOULD warn about a second. A consumer reading a structure where two fields hold one of them takes the first in declared order, so two consumers pick the same field. A field without a `part` keeps the consumer's defaults, which a consumer derives from the semantic layer, such as the first text field as the title.
 
+## The Pipe Vocabularies
+
+Four keys describe a step rather than a value. They sit in a pipe's own `hints` table:
+
+```toml
+[pipe.split_clauses]
+type        = "PipeLLM"
+description = "Split the NDA's text into its clauses"
+hints       = { stage = "intake", task = "extraction" }
+inputs      = { nda_text = "Text" }
+output      = "legal.Clause[]"
+prompt      = "Split this NDA into its clauses: $nda_text"
+
+[pipe.decide_on_nda]
+type        = "PipeLLM"
+description = "Weigh the clause reviews and decide whether to sign, negotiate or refuse"
+hints       = { task = "decision", focus = "key", stakes = "high" }
+inputs      = { reviews = "legal.ClauseReview[]" }
+output      = "legal.NdaDecision"
+prompt      = "Decide whether to sign the NDA, given these clause reviews: @reviews"
+
+[pipe.brief_reviewer]
+type        = "PipeCompose"
+description = "Put the playbook's positions and the NDA's clauses into one brief"
+hints       = { focus = "minor" }
+inputs      = { playbook = "legal.Playbook", clauses = "legal.Clause[]" }
+output      = "Text"
+template    = "@playbook\n\n@clauses"
+```
+
+Most of what they say a consumer can guess from the semantics: a PipeExtract takes material in, a step producing a verdict judges, a PipeCompose only supports other steps. A pipe hint corrects the guess where the method's author knows better, which is why each key is optional and none is needed for a method to be presented well.
+
+### `stage`
+
+The `stage` key says where the step sits in the method's arc: take the material in, understand it, reach an answer, produce the deliverable.
+
+| `stage` | The step |
+|---|---|
+| `intake` | takes the material in and puts it in a workable form: reading a PDF, transcribing a recording, splitting a contract into clauses |
+| `research` | brings in knowledge from outside the inputs, such as a search of the web |
+| `analysis` | works out what the material says or means: profiling, comparing, measuring |
+| `judgment` | reaches the answer the reader came for |
+| `drafting` | writes the content of the deliverable |
+| `delivery` | lays the deliverable out as a file, or hands it over |
+| `review` | checks the work of another step |
+| `support` | assembles what other steps need: a brief, a template, a binding |
+
+### `task`
+
+The `task` key says what kind of work the step does. The pipe type says how a step runs, and for most types also what it does, as a PipeExtract reads and a PipeSearch searches; a step that calls a language model may classify, score, summarize or write, and nothing in the semantics says which. `task` takes one word.
+
+| `task` | The step |
+|---|---|
+| `extraction` | pulls named facts out of a material |
+| `classification` | sorts something into one of given kinds |
+| `scoring` | rates something on a scale |
+| `comparison` | holds one thing against another: a clause against a playbook, a CV against requirements |
+| `decision` | chooses what to do |
+| `summarization` | says the material in fewer words |
+| `writing` | writes new text for a person to read |
+| `translation` | says the same in another language |
+| `transformation` | reshapes data without judging it |
+| `planning` | lays out steps or a schedule |
+| `verification` | checks that something is right |
+| `ranking` | orders a list, best first |
+| `calculation` | computes a number from others |
+| `inspection` | looks at an image or a document and says what it shows |
+
+### `focus`
+
+The `focus` key says how much the step matters to a person reading the method. The stage does not settle it: drafting is the heart of a copywriting method and incidental when it writes a cover note.
+
+| `focus` | The step |
+|---|---|
+| `key` | is one the method exists for, which a reader looks at first |
+| `standard` | is an ordinary step of the method, as a step with no `focus` is |
+| `minor` | is one a reader can pass over |
+
+On a controller, `focus` applies to the group as a whole: a `minor` batch is one a reader can pass over with every step it runs, and a `key` parallel is one a reader opens.
+
+### `stakes`
+
+The `stakes` key says what a mistake at the step costs.
+
+| `stakes` | The step |
+|---|---|
+| `high` | is one whose error matters most, such as the decision that pays out money or the patch that ships, so that a reader reviewing the method, or a run of it, knows where to look first |
+
+`high` is the only word. A step with no `stakes` states nothing about what its mistakes cost. Whether a person must approve a step before a run goes on is an execution fact, not a hint, and no `stakes` word says it.
+
+### Applicability of the Pipe Keys
+
+`stage`, `task`, `focus` and `stakes` apply to **pipe sites** only, on any concrete pipe, operator or controller. One of them written in a concept's, a structure field's or an input slot's `hints` applies to nothing, and `intent`, `role` and `part` written in a pipe's `hints` apply to nothing: a consumer ignores them, and a validating implementation SHOULD report them as a warning, never as an error. Whether `stage` on a controller names a phase that the steps of its group belong to is left to a later version of the standard, and a consumer MAY ignore `stage` on a controller.
+
 ## Attachment Sites
 
-Hints attach at three sites, forming two levels. A concept and its structure fields carry **concept-level** knowledge that travels with the concept wherever it is used; a pipe input slot carries a **slot-level** override local to one use. A structure field is both at once: its hints travel with the concept that owns it, and they refine the concept its `concept_ref` or `item_concept_ref` names, when it has one (see [Precedence and Inheritance](#precedence-and-inheritance)).
+Value hints attach at three sites, forming two levels. A concept and its structure fields carry **concept-level** knowledge that travels with the concept wherever it is used; a pipe input slot carries a **slot-level** override local to one use. A structure field is both at once: its hints travel with the concept that owns it, and they refine the concept its `concept_ref` or `item_concept_ref` names, when it has one (see [Precedence and Inheritance](#precedence-and-inheritance)). A pipe is a fourth site, which describes the step rather than a value, and stands alone: nothing inherits its hints and it inherits none.
 
 ### On a Concept
 
@@ -186,6 +280,22 @@ instructions = { concept = "Text?", hints = { intent = "prose" } }
 
 Slot-level hints exist on inputs only. Result presentation is served by concept-level hints on the output concept.
 
+### On a Pipe
+
+Every concrete pipe accepts an optional `hints` key beside its `description` (see [What a Step Does](./mthds-format.md#what-a-step-does)), which carries the [pipe vocabularies](#the-pipe-vocabularies):
+
+```toml
+[pipe.review_clause]
+type        = "PipeLLM"
+description = "Hold one clause against the playbook's position on it"
+hints       = { task = "comparison" }
+inputs      = { clause = "legal.Clause", playbook = "legal.Playbook" }
+output      = "legal.ClauseReview"
+prompt      = "Compare this clause with the playbook: @clause\n\n@playbook"
+```
+
+A pipe's hints are its own. They do not reach the pipes a controller runs, the pipe's input slots or its output concept, and a contract-only signature carries none, the pipe implementing it carrying them instead.
+
 ## Precedence and Inheritance
 
 The effective hints of a site are assembled **key by key** from at most two layers:
@@ -193,7 +303,7 @@ The effective hints of a site are assembled **key by key** from at most two laye
 1. the hints of the concept that types the site — an input slot's concept, a `concept`-typed field's `concept_ref`, or a list field's `item_concept_ref` — where a refining concept inherits its base's hints along the refinement chain, a nearer declaration winning key by key; a site typed by a field type rather than a concept (`text`, `integer`, `number`, …) has no concept layer;
 2. the site's own hints — a structure field's `hints`, or an input slot's `hints` in the expanded form.
 
-The site layer wins, key by key. A key absent at every layer is absent, and the consumer's defaults apply.
+The site layer wins, key by key. A key absent at every layer is absent, and the consumer's defaults apply. A pipe's hints have one layer, the pipe's own.
 
 A key declared at a farther layer can be **overridden** at a nearer one, but not **cleared**: there is no syntax to unset an inherited key. An empty `hints` table is equivalent to no hints and so inherits everything; an empty string is an unknown word, not a clearing mark. An unknown word at a nearer layer still replaces the inherited one — the nearer layer wins — and a consumer then ignores it and falls back to its own defaults; that is a warning-bearing accident, not a clearing mechanism. A refinement or site that wants a different presentation names the intent it wants. Should a later version of the standard define a clearing mark, it is a vocabulary addition under [Vocabulary Growth and Versioning](#vocabulary-growth-and-versioning).
 
@@ -218,7 +328,7 @@ summary = { concept = "Summary", hints = { intent = "label" } }
 
 Hints ride the concept and pipe objects of the [normalized library crate](./library-crate.md) — they are blueprint content like any other. Normalization gives them their canonical form, each rule attached to the step that applies it:
 
-- Each concept carries its **effective hints** — the key-by-key merge along its refinement chain — assembled when refinement is flattened (see [Flatten Refinement](./library-crate.md#3-flatten-refinement)), the same pass that gives a flattened concept its complete effective field set. A consumer reads a concept's hints without walking any chain. A merge that yields nothing leaves the concept without a `hints` member. A structure field's and an input slot's `hints` are carried **as authored**: the site-over-concept merge of [Precedence and Inheritance](#precedence-and-inheritance) is the consumer's to perform, both layers being present in the crate.
+- Each concept carries its **effective hints** — the key-by-key merge along its refinement chain — assembled when refinement is flattened (see [Flatten Refinement](./library-crate.md#3-flatten-refinement)), the same pass that gives a flattened concept its complete effective field set. A consumer reads a concept's hints without walking any chain. A merge that yields nothing leaves the concept without a `hints` member. A structure field's and an input slot's `hints` are carried **as authored**: the site-over-concept merge of [Precedence and Inheritance](#precedence-and-inheritance) is the consumer's to perform, both layers being present in the crate. A pipe's `hints` are carried as authored too, on the pipe object.
 - Empty `hints` tables are removed when defaults and multiplicity are materialized (see [Materialize Defaults and Multiplicity](./library-crate.md#5-materialize-defaults-and-multiplicity)). Absent hints are an absent member — never `null`, never an empty table. An input slot carrying no hints, `description`, [contract fact](./mthds-format.md#contract-facts) or `choices` normalizes exactly as the string form does, whichever form authored it: `x = { concept = "S" }` and `x = "S"` are the same slot in the crate and hash identically; a slot carrying any of them is carried in the expanded form, those members beside the slot's concept reference, whose multiplicity and presence markers are materialized exactly as a string-form slot's are. In canonical serialization a `hints` table's entries are emitted sorted by key, like every map whose keys the schema does not fix. A slot, field, or concept carrying no hints therefore normalizes exactly as it did before hints existed, so a library that authors no hints keeps its fingerprint.
 
 Hints live inside the crate's hashed members and are therefore part of its [fingerprint](./library-crate.md#fingerprint): a hint edit is a change to the method's authored presentation, and two crates differing only in hints are distinct artifacts — the same reasoning that fingerprints a domain's `description`.
@@ -231,9 +341,22 @@ A key or a word belongs in the hints table, rather than in the semantic layer, o
 2. **It changes no verdict.** A method computes the same output, validates the same payloads and starts the same runs whatever the hint says.
 3. **A consumer can ignore it.** Every site stays presentable without it, from the consumer's defaults.
 
-The keys and words of this version pass them. A `role` changes nothing a method computes, so a slot keeps its meaning without one; a `part` changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a `webpage` is a document like any other, and its address is one way of providing it. What fails the tests goes elsewhere: a bound, a unit or a format changes what a value is and belongs to the [contract facts](./mthds-format.md#contract-facts); the words of a choice option and its `tone` sit on the [option table](./mthds-format.md#choice-options), where a flat hints map has no place; and a pipe's [`activity`](./mthds-format.md#what-a-run-shows) is free text, as a description is, not a word from a vocabulary.
+The keys and words of this version pass them. A `role` changes nothing a method computes, so a slot keeps its meaning without one; a `part` changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a `webpage` is a document like any other, and its address is one way of providing it. The pipe keys pass them one by one:
+
+- **`stage`** names the chapter of the method a step belongs to, `intake` or `judgment`, never a band, a colour or a lane. It changes nothing the step does, and a consumer that ignores it can still read a stage from the pipe type and the step's output, or draw no stages at all.
+- **`task`** names the kind of work, `comparison` or `ranking`, never an icon. The step's prompt and output decide what it computes, whatever its task says, and a consumer without it falls back on what the pipe type says.
+- **`focus`** names how much a step matters to a reader, `key` or `minor`, never `expanded` or `collapsed`. It changes no run and no verdict, and a consumer without it decides from the method's shape what to show first.
+- **`stakes`** names what a mistake costs, `high`, never a red outline. It asks for no approval and changes nothing a run does; a step a person must approve before a run goes on would be an execution fact, and would belong to the semantic layer. A consumer that ignores it marks no step.
+
+What fails the tests goes elsewhere: a bound, a unit, a text format or a file's [formats](./mthds-format.md#file-formats) change what a value is and belong to the [contract facts](./mthds-format.md#contract-facts); the words of a choice option and its `tone` sit on the [option table](./mthds-format.md#choice-options), where a flat hints map has no place; and a pipe's [`activity`](./mthds-format.md#what-a-run-shows) and [`action`](./mthds-format.md#what-a-step-does) are free text, as a description is, not words from a vocabulary.
 
 ## Changes Between Pinned Vocabularies
+
+### From the Vocabulary Pinned at 11.1.0
+
+- The `stage`, `task`, `focus` and `stakes` keys are defined, with the [pipe vocabularies](#the-pipe-vocabularies), and a pipe becomes a site of hints.
+
+A pipe carried no `hints` table before `11.2.0`, so no earlier bundle carries these keys on a pipe. A bundle that carried one of them on a concept, a field or an input slot carried it as an unknown key, which an implementation warned about and preserved; under `11.2.0` it is a key that applies to nothing there, still warned about and preserved, and the bundle validates as before.
 
 ### From the Vocabulary Pinned at 9.2.0
 
