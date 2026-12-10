@@ -438,7 +438,7 @@ codes:
     params:
       input: {type: identifier, description: "The input at fault."}
       field: {type: identifier, description: "The field of the input that fails, as a dotted path."}
-    meaning: "An input's value fails its concept's structure, such as a required field that is missing or a value of the wrong type, breaks the rules of its content type, or is a file in none of the formats its site's `file_formats` list, its media type unknown once its bytes are read included, which names the field `mime_type`. The problem names the field and never what the check found in the value, which a validator's message can quote and which is the content of the run's input."
+    meaning: "An input's value fails its concept's structure, such as a required field that is missing or a value of the wrong type, breaks the rules of its content type, or is a file in none of the formats its site's `file_formats` list, judged on the media type learned when its bytes are read, its declared `mime_type` deciding only when the read gives none, and a file whose media type is still unknown then included. Such a file is named by the dotted path to its `mime_type`: `mime_type` when the input is the file, an item of a plural input included, and the path of the field holding it followed by `mime_type` otherwise, such as `contract.mime_type`. The problem names the field and never what the check found in the value, which a validator's message can quote and which is the content of the run's input."
     what_to_do: "Compare the input with its concept's structure at the field `params.field` names, and correct the value."
     see:
       - {title: "Concepts", href: "language/concepts.md"}
@@ -1320,8 +1320,8 @@ codes:
     params:
       pipe: {type: identifier, description: "The pipe at fault."}
       output_concept: {type: identifier, description: "The concept the output is declared as."}
-      fields: {type: list, items: {type: identifier}, description: "The fields of the output that fail the concept's structure, `mime_type` for a produced file in none of its formats."}
-    meaning: "What a pipe produced fails its declared concept's structure, such as a required field that is missing or a value of the wrong type, or is a file in none of the formats its output concept's `file_formats` list, or of a media type the runtime cannot determine, which names the field `mime_type`."
+      fields: {type: list, items: {type: identifier}, description: "The fields of the output that fail the concept's structure, a produced file in none of its formats named by the dotted path to its `mime_type`: `mime_type` when the output is the file, and the path of the field holding it followed by `mime_type` otherwise, such as `report.mime_type`."}
+    meaning: "What a pipe produced fails its declared concept's structure, such as a required field that is missing or a value of the wrong type, or is a file in none of the formats its site's `file_formats` list, judged on the media type learned when its bytes are read before its declared `mime_type`, or of a media type the runtime cannot determine, which names the file by the dotted path to its `mime_type`."
     what_to_do: "Compare the pipe's output with the concept's structure at `params.fields`, then change the pipe, its prompt or its function, or the concept, so that they agree."
     see:
       - {title: "Concepts", href: "language/concepts.md"}

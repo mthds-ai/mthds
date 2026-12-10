@@ -296,7 +296,7 @@ This strictness is the opposite of the [protocol's extension policy](./protocol.
 ## Non-Goals
 
 - **No widget vocabulary.** Kinds and hints name intent; `textarea`, `slider`, and `dropdown` never appear on this wire.
-- **No validation semantics.** The descriptor never becomes something a machine consumer must read to validate a payload — [`json_schema`](./pipe-io-contracts.md#the-input-schema) keeps that job. A caller ignoring the descriptor entirely loses no fact it needs.
+- **No validation semantics.** The descriptor never becomes something a machine consumer must read to validate a payload's shape — [`json_schema`](./pipe-io-contracts.md#the-input-schema) keeps that job. The one exception is a file's formats: [`file_formats`](./mthds-format.md#file-formats) has no JSON Schema keyword and does not project into `json_schema`, so the descriptor is where a consumer reads it, and a caller ignoring the descriptor loses only the formats a file may be, which the runtime still checks when it reads the file. A caller ignoring the descriptor entirely loses no other fact it needs.
 - **No layout or styling.** Field order is the authored order, not a layout. Grouping, sizing, and theming belong to consumers.
 - **No committed artifacts.** The descriptor is derived on demand. Nothing is generated into a consumer's repository, stamped, or locked.
 - **No output description.** The descriptor describes a method's *inputs*. What a pipe resolves to is the [output-form descriptor](./output-form-descriptor.md)'s subject — the twin artifact over the other half of the contract — and presenting what one particular run produced is a separate concern neither addresses.
