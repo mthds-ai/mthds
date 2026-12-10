@@ -190,7 +190,7 @@ The `fingerprint` is a property of the *logical* crate (computed via the JSON ca
 
 The order of a concept's, a structure field's, an input slot's and a pipe's members is fixed by the specification of the crate's `mthds_version`, never by the copy of the published schema a producer holds: the schema [can lag the standard](../tooling/json-schema.md) and a refreshed copy may list members elsewhere, and an encoding's bytes, unlike the fingerprint, which sorts every key, depend on the order. Two producers of a crate of one `mthds_version` therefore emit the same bytes whether or not the schema they hold has been refreshed.
 
-For a crate whose `mthds_version` is `11.2.0`, the order is:
+The order is stated by the version of the standard that last changed it, the way the [pinned native set](./versioning.md#the-pinned-native-set-under-one-number) is. A crate uses the order stated by the greatest version less than or equal to its `mthds_version`, so a patch release, which is [normatively inert](./versioning.md#what-bumps-the-standard-version) and states no order of its own, carries the order of the version it patches. The order stated at `11.2.0`, which every later crate uses until a later version states its own, is:
 
 - every member the published MTHDS schema served with standard `11.1.0` describes, in the order that schema lists the properties of the object's blueprint, so that a pipe opens with `type`, `description`, `inputs`, `output` and `activity`, in that order, before the members of its pipe type;
 - a concrete pipe's `action` immediately after its `activity`, and its `hints` immediately after `action`, both before every member of the pipe type, such as a PipeLLM's `output_filename` or `model`;
