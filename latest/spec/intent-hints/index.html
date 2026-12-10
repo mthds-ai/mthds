@@ -3,7 +3,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   
-    <meta name="description" content="Formal specification of MTHDS intent hints — optional, non-normative presentation intent attached to concepts, structure fields, and pipe input slots.">
+    <meta name="description" content="Formal specification of MTHDS intent hints — optional, non-normative presentation intent attached to concepts, structure fields, pipe input slots, and pipes.">
   
   
   
@@ -147,14 +147,14 @@
 <meta property="og:site_name" content="MTHDS">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Intent Hints">
-<meta property="og:description" content="Formal specification of MTHDS intent hints — optional, non-normative presentation intent attached to concepts, structure fields, and pipe input slots.">
+<meta property="og:description" content="Formal specification of MTHDS intent hints — optional, non-normative presentation intent attached to concepts, structure fields, pipe input slots, and pipes.">
 <meta property="og:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mthds.ai/latest/spec/intent-hints/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Intent Hints">
-<meta name="twitter:description" content="Formal specification of MTHDS intent hints — optional, non-normative presentation intent attached to concepts, structure fields, and pipe input slots.">
+<meta name="twitter:description" content="Formal specification of MTHDS intent hints — optional, non-normative presentation intent attached to concepts, structure fields, pipe input slots, and pipes.">
 <meta name="twitter:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
 <script type="application/ld+json">
 {
@@ -173,7 +173,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Intent Hints",
-  "description": "Formal specification of MTHDS intent hints \u2014 optional, non-normative presentation intent attached to concepts, structure fields, and pipe input slots.",
+  "description": "Formal specification of MTHDS intent hints \u2014 optional, non-normative presentation intent attached to concepts, structure fields, pipe input slots, and pipes.",
   "url": "https://mthds.ai/latest/spec/intent-hints/",
   "publisher": {
     "@type": "Organization",
@@ -1966,6 +1966,78 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-pipe-vocabularies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Pipe Vocabularies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The Pipe Vocabularies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        task
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        focus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stakes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#applicability-of-the-pipe-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Applicability of the Pipe Keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#attachment-sites" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2004,6 +2076,17 @@
     <span class="md-ellipsis">
       
         On a Pipe Input Slot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#on-a-pipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a Pipe
       
     </span>
   </a>
@@ -2059,6 +2142,17 @@
   
     <nav class="md-nav" aria-label="Changes Between Pinned Vocabularies">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#from-the-vocabulary-pinned-at-1110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Vocabulary Pinned at 11.1.0
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#from-the-vocabulary-pinned-at-920" class="md-nav__link">
@@ -3305,6 +3399,78 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-pipe-vocabularies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Pipe Vocabularies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The Pipe Vocabularies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        task
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        focus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stakes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#applicability-of-the-pipe-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Applicability of the Pipe Keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#attachment-sites" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3343,6 +3509,17 @@
     <span class="md-ellipsis">
       
         On a Pipe Input Slot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#on-a-pipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a Pipe
       
     </span>
   </a>
@@ -3398,6 +3575,17 @@
   
     <nav class="md-nav" aria-label="Changes Between Pinned Vocabularies">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#from-the-vocabulary-pinned-at-1110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Vocabulary Pinned at 11.1.0
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#from-the-vocabulary-pinned-at-920" class="md-nav__link">
@@ -3469,7 +3657,7 @@
 
 
 <h1 id="intent-hints">Intent Hints</h1>
-<p>Intent hints let a bundle author state what a value <em>is</em> to the person providing or reading it — so any consumer rendering the method (a fill-in form, a result view, a documentation page) can present it well without guessing.</p>
+<p>Intent hints let a bundle author state what a value <em>is</em> to the person providing or reading it, and what part a step plays in the method — so any consumer rendering the method (a fill-in form, a result view, a drawing of the method, a documentation page) can present it well without guessing.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[concept.Instructions]</span>
 <span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Steering instructions for how the work should be done"</span>
 <span class="n">refines</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"native.Text"</span>
@@ -3478,7 +3666,7 @@
 <p>A hint names <strong>intent, never a widget</strong>. <code>prose</code> says the value is flowing natural language; it does not say <code>textarea</code>. Intent survives design systems and decades; widget names do not — the same lesson HTML's input types encode, where <code>type="tel"</code> names what the value is and each platform decides what that means for presentation.</p>
 <p>Hints are strictly optional and strictly presentational. Everything a value <em>is</em> structurally — its type, its structure, its allowed choices, its presence, its multiplicity — belongs to the semantic layer of the language, and hints never carry any of it.</p>
 <h2 id="specification-status">Specification Status</h2>
-<p>This document specifies a forward contract, and the reference implementation now realizes its <strong>authoring surface</strong>: as of <code>pipelex</code> v0.55.0 the blueprint models carry the <code>hints</code> members and the expanded input slot form, and the published MTHDS schema (<code>mthds_schema.json</code>), regenerated from those models, describes both. It follows the same convention as the not-yet-implemented sections of the <a href="../library-crate/#specification-status">Library Crate Format</a> — implementations are brought into conformance with this document, and conformance is asserted as each piece lands — so an authoring surface that exists is not the whole contract realized: a consumer must still accept the expanded slot form before it can honour a hint, and not every one does. The <a href="../library-crate/#crate-structure">Library Crate Format</a> rule that crate objects carry no members outside that schema is read against this regenerated schema. The copy committed here describes hints; mthds.ai serves it from the next site deploy.</p>
+<p>This document specifies a forward contract, and the reference implementation now realizes the <strong>authoring surface</strong> of the hints on concepts, structure fields and input slots: as of <code>pipelex</code> v0.55.0 the blueprint models carry those <code>hints</code> members and the expanded input slot form, and the published MTHDS schema (<code>mthds_schema.json</code>), regenerated from those models, describes both. The hints on a pipe, which this version of the standard adds, are forward contract: the published schema does not describe them yet. This document follows the same convention as the not-yet-implemented sections of the <a href="../library-crate/#specification-status">Library Crate Format</a> — implementations are brought into conformance with this document, and conformance is asserted as each piece lands — so an authoring surface that exists is not the whole contract realized: a consumer must still accept the expanded slot form before it can honour a hint, and not every one does. The published schema is generated from a release of an implementation and <a href="../../tooling/json-schema/">can lag the standard</a>, so it never decides which hints a bundle or a crate may carry: the <a href="../library-crate/#crate-structure">Library Crate Format</a> holds a crate's concept and pipe objects to the members the specification of the crate's <code>mthds_version</code> defines, the specification governing where the schema lags, so a producer carries a pipe's <code>hints</code> in a crate although the schema does not describe them yet, and a tool validating bundles against that schema rejects them until mthds.ai serves a schema that describes them.</p>
 <h2 id="the-two-governing-rules">The Two Governing Rules</h2>
 <p>Every hint, present and future, is bound by two rules:</p>
 <ol>
@@ -3499,14 +3687,14 @@
 </ul>
 <p><strong>Content rules (lenient):</strong></p>
 <ul>
-<li>This version of the standard defines three keys: <code>intent</code>, whose value is a word from the <a href="#the-intent-vocabulary">intent vocabulary</a>; <code>role</code>, whose value is a word from the <a href="#the-role-vocabulary">role vocabulary</a>; and <code>part</code>, whose value is a word from the <a href="#the-part-vocabulary">part vocabulary</a>.</li>
+<li>This version of the standard defines seven keys. Three describe a value: <code>intent</code>, whose value is a word from the <a href="#the-intent-vocabulary">intent vocabulary</a>; <code>role</code>, whose value is a word from the <a href="#the-role-vocabulary">role vocabulary</a>; and <code>part</code>, whose value is a word from the <a href="#the-part-vocabulary">part vocabulary</a>. Four describe a step, and their words are the <a href="#the-pipe-vocabularies">pipe vocabularies</a>: <code>stage</code>, <code>task</code>, <code>focus</code> and <code>stakes</code>.</li>
 <li>An unknown key, or an unknown word of a defined key, MUST NOT be rejected. A validating implementation SHOULD report it as a warning, on whatever advisory diagnostics channel it provides. Well-formed unknown entries MUST be preserved when producing a <a href="../library-crate/">library crate</a>.</li>
 <li>An empty <code>hints</code> table is equivalent to no <code>hints</code> at all.</li>
 </ul>
 <p>The split is deliberate, and the two governing rules explain it: they bind the <em>meaning</em> of hints, not the well-formedness of the bundle. A malformed <code>hints</code> member is not a hint — it is broken structure, and it fails loudly at author time. A well-formed hint an implementation does not recognize is content from a newer vocabulary, and it passes through untouched.</p>
 <p><strong>The flatness invariant:</strong> the <code>hints</code> table is, and will remain, a flat map of string keys to string values. Future versions of the standard MAY define new keys and new intent words; they will not change the shape. This is what lets an implementation validate the shape strictly while staying lenient about content it does not know — a bundle authored against a newer standard version never fails an older implementation's shape check because of its hints.</p>
 <h2 id="the-intent-vocabulary">The Intent Vocabulary</h2>
-<p>The <code>intent</code> key takes one word from a closed vocabulary, pinned per standard version like the <a href="../native-concepts/">native concept definitions</a>. The vocabularies on this page — the intent words, the <a href="#the-role-vocabulary">role words</a>, the <a href="#the-part-vocabulary">part words</a> and the set of defined keys — were pinned together at MTHDS <code>11.1.0</code>, and are normative for every standard version from <code>11.1.0</code> until a later version pins new ones: an implementation of standard version <code>V</code> reads the vocabularies pinned at the greatest version less than or equal to <code>V</code> (see <a href="../versioning/#the-pinned-native-set-under-one-number">Versioning</a>). How they differ from the vocabulary pinned before is recorded under <a href="#changes-between-pinned-vocabularies">Changes Between Pinned Vocabularies</a>. The intent vocabulary defines:</p>
+<p>The <code>intent</code> key takes one word from a closed vocabulary, pinned per standard version like the <a href="../native-concepts/">native concept definitions</a>. The vocabularies on this page — the intent words, the <a href="#the-role-vocabulary">role words</a>, the <a href="#the-part-vocabulary">part words</a>, the <a href="#the-pipe-vocabularies">pipe words</a> and the set of defined keys — were pinned together at MTHDS <code>11.2.0</code>, and are normative for every standard version from <code>11.2.0</code> until a later version pins new ones: an implementation of standard version <code>V</code> reads the vocabularies pinned at the greatest version less than or equal to <code>V</code> (see <a href="../versioning/#the-pinned-native-set-under-one-number">Versioning</a>). How they differ from the vocabulary pinned before is recorded under <a href="#changes-between-pinned-vocabularies">Changes Between Pinned Vocabularies</a>. The intent vocabulary defines:</p>
 <table>
 <thead>
 <tr>
@@ -3690,8 +3878,195 @@
 </table>
 <p><strong>Applicability:</strong> <code>part</code> applies to <strong>structure field sites</strong> only, and is judged against the field itself, never against a list field's item: <code>title</code>, <code>summary</code>, <code>verdict</code> and <code>metric</code> do not apply to a <code>list</code> field, while <code>body</code>, <code>evidence</code> and <code>detail</code> apply to any field. A concept MAY declare a <code>part</code> as the default for every field it types — a <code>ClauseHeading</code> concept is a title wherever it is a field — and a field overrides it under the ordinary <a href="#precedence-and-inheritance">precedence</a>. A <code>part</code> a concept declares means nothing where that concept types an input slot or an output, and a consumer ignores it there. A <code>part</code> written in an input slot's own <code>hints</code>, or a word attached to a field it does not apply to, has no defined meaning: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.</p>
 <p>A part describes the record, not the side of the contract it sits on, so it holds wherever the record appears: as a method's result, as the input of the next method, as a row in a step's panel. Within one structure, <code>title</code>, <code>summary</code> and <code>verdict</code> SHOULD each be held by one field at most, and a validating implementation SHOULD warn about a second. A consumer reading a structure where two fields hold one of them takes the first in declared order, so two consumers pick the same field. A field without a <code>part</code> keeps the consumer's defaults, which a consumer derives from the semantic layer, such as the first text field as the title.</p>
+<h2 id="the-pipe-vocabularies">The Pipe Vocabularies</h2>
+<p>Four keys describe a step rather than a value. They sit in a pipe's own <code>hints</code> table:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.split_clauses]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Split the NDA's text into its clauses"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">stage</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"intake"</span><span class="p">,</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"extraction"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">nda_text</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"legal.Clause[]"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Split this NDA into its clauses: $nda_text"</span>
+
+<span class="k">[pipe.decide_on_nda]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Weigh the clause reviews and decide whether to sign, negotiate or refuse"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"decision"</span><span class="p">,</span><span class="w"> </span><span class="n">focus</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"key"</span><span class="p">,</span><span class="w"> </span><span class="n">stakes</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"high"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">reviews</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.ClauseReview[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"legal.NdaDecision"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Decide whether to sign the NDA, given these clause reviews: @reviews"</span>
+
+<span class="k">[pipe.brief_reviewer]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeCompose"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Put the playbook's positions and the NDA's clauses into one brief"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">focus</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"minor"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">playbook</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Playbook"</span><span class="p">,</span><span class="w"> </span><span class="n">clauses</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Clause[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text"</span>
+<span class="n">template</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"@playbook</span><span class="se">\n\n</span><span class="s2">@clauses"</span>
+</code></pre></div>
+<p>Most of what they say a consumer can guess from the semantics: a PipeExtract takes material in, a step producing a verdict judges, a PipeCompose only supports other steps. A pipe hint corrects the guess where the method's author knows better, which is why each key is optional and none is needed for a method to be presented well.</p>
+<h3 id="stage"><code>stage</code></h3>
+<p>The <code>stage</code> key says where the step sits in the method's arc: take the material in, understand it, reach an answer, produce the deliverable.</p>
+<table>
+<thead>
+<tr>
+<th><code>stage</code></th>
+<th>The step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>intake</code></td>
+<td>takes the material in and puts it in a workable form: reading a PDF, transcribing a recording, splitting a contract into clauses</td>
+</tr>
+<tr>
+<td><code>research</code></td>
+<td>brings in knowledge from outside the inputs, such as a search of the web</td>
+</tr>
+<tr>
+<td><code>analysis</code></td>
+<td>works out what the material says or means: profiling, comparing, measuring</td>
+</tr>
+<tr>
+<td><code>judgment</code></td>
+<td>reaches the answer the reader came for</td>
+</tr>
+<tr>
+<td><code>drafting</code></td>
+<td>writes the content of the deliverable</td>
+</tr>
+<tr>
+<td><code>delivery</code></td>
+<td>lays the deliverable out as a file, or hands it over</td>
+</tr>
+<tr>
+<td><code>review</code></td>
+<td>checks the work of another step</td>
+</tr>
+<tr>
+<td><code>support</code></td>
+<td>assembles what other steps need: a brief, a template, a binding</td>
+</tr>
+</tbody>
+</table>
+<h3 id="task"><code>task</code></h3>
+<p>The <code>task</code> key says what kind of work the step does. The pipe type says how a step runs, and for most types also what it does, as a PipeExtract reads and a PipeSearch searches; a step that calls a language model may classify, score, summarize or write, and nothing in the semantics says which. <code>task</code> takes one word.</p>
+<table>
+<thead>
+<tr>
+<th><code>task</code></th>
+<th>The step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extraction</code></td>
+<td>pulls named facts out of a material</td>
+</tr>
+<tr>
+<td><code>classification</code></td>
+<td>sorts something into one of given kinds</td>
+</tr>
+<tr>
+<td><code>scoring</code></td>
+<td>rates something on a scale</td>
+</tr>
+<tr>
+<td><code>comparison</code></td>
+<td>holds one thing against another: a clause against a playbook, a CV against requirements</td>
+</tr>
+<tr>
+<td><code>decision</code></td>
+<td>chooses what to do</td>
+</tr>
+<tr>
+<td><code>summarization</code></td>
+<td>says the material in fewer words</td>
+</tr>
+<tr>
+<td><code>writing</code></td>
+<td>writes new text for a person to read</td>
+</tr>
+<tr>
+<td><code>translation</code></td>
+<td>says the same in another language</td>
+</tr>
+<tr>
+<td><code>transformation</code></td>
+<td>reshapes data without judging it</td>
+</tr>
+<tr>
+<td><code>consolidation</code></td>
+<td>merges several partial results into one, resolving where they overlap or conflict</td>
+</tr>
+<tr>
+<td><code>planning</code></td>
+<td>lays out steps or a schedule</td>
+</tr>
+<tr>
+<td><code>verification</code></td>
+<td>checks that something is right</td>
+</tr>
+<tr>
+<td><code>ranking</code></td>
+<td>orders a list, best first</td>
+</tr>
+<tr>
+<td><code>calculation</code></td>
+<td>computes a number from others</td>
+</tr>
+<tr>
+<td><code>inspection</code></td>
+<td>looks at an image or a document and says what it shows</td>
+</tr>
+</tbody>
+</table>
+<h3 id="focus"><code>focus</code></h3>
+<p>The <code>focus</code> key says how much the step matters to a person reading the method. The stage does not settle it: drafting is the heart of a copywriting method and incidental when it writes a cover note.</p>
+<table>
+<thead>
+<tr>
+<th><code>focus</code></th>
+<th>The step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td>is one the method exists for, which a reader looks at first</td>
+</tr>
+<tr>
+<td><code>standard</code></td>
+<td>is an ordinary step of the method, as a step with no <code>focus</code> is</td>
+</tr>
+<tr>
+<td><code>minor</code></td>
+<td>is one a reader can pass over</td>
+</tr>
+</tbody>
+</table>
+<p>On a controller, <code>focus</code> applies to the group as a whole: a <code>minor</code> batch is one a reader can pass over with every step it runs, and a <code>key</code> parallel is one a reader opens.</p>
+<h3 id="stakes"><code>stakes</code></h3>
+<p>The <code>stakes</code> key says what a mistake at the step costs.</p>
+<table>
+<thead>
+<tr>
+<th><code>stakes</code></th>
+<th>The step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>high</code></td>
+<td>is one whose error matters most, such as the decision that pays out money or the patch that ships, so that a reader reviewing the method, or a run of it, knows where to look first</td>
+</tr>
+</tbody>
+</table>
+<p><code>high</code> is the only word. A step with no <code>stakes</code> states nothing about what its mistakes cost. Whether a person must approve a step before a run goes on is an execution fact, not a hint, and no <code>stakes</code> word says it.</p>
+<h3 id="applicability-of-the-pipe-keys">Applicability of the Pipe Keys</h3>
+<p><code>stage</code>, <code>task</code>, <code>focus</code> and <code>stakes</code> apply to <strong>pipe sites</strong> only, on any concrete pipe, operator or controller. One of them written in a concept's, a structure field's or an input slot's <code>hints</code> applies to nothing, and <code>intent</code>, <code>role</code> and <code>part</code> written in a pipe's <code>hints</code> apply to nothing: a consumer ignores them, and a validating implementation SHOULD report them as a warning, never as an error. Whether <code>stage</code> on a controller names a phase that the steps of its group belong to is left to a later version of the standard, and a consumer MAY ignore <code>stage</code> on a controller.</p>
 <h2 id="attachment-sites">Attachment Sites</h2>
-<p>Hints attach at three sites, forming two levels. A concept and its structure fields carry <strong>concept-level</strong> knowledge that travels with the concept wherever it is used; a pipe input slot carries a <strong>slot-level</strong> override local to one use. A structure field is both at once: its hints travel with the concept that owns it, and they refine the concept its <code>concept_ref</code> or <code>item_concept_ref</code> names, when it has one (see <a href="#precedence-and-inheritance">Precedence and Inheritance</a>).</p>
+<p>Value hints attach at three sites, forming two levels. A concept and its structure fields carry <strong>concept-level</strong> knowledge that travels with the concept wherever it is used; a pipe input slot carries a <strong>slot-level</strong> override local to one use. A structure field is both at once: its hints travel with the concept that owns it, and they refine the concept its <code>concept_ref</code> or <code>item_concept_ref</code> names, when it has one (see <a href="#precedence-and-inheritance">Precedence and Inheritance</a>). A pipe is a fourth site, which describes the step rather than a value, and stands alone: nothing inherits its hints and it inherits none.</p>
 <h3 id="on-a-concept">On a Concept</h3>
 <p>The concept blueprint accepts an optional <code>hints</code> field beside <code>description</code>, <code>structure</code>, and <code>refines</code> (see <a href="../mthds-format/#concept-blueprint-fields">Concept Blueprint Fields</a>):</p>
 <div class="highlight"><pre><span></span><code><span class="k">[concept.Instructions]</span>
@@ -3719,13 +4094,24 @@
 <span class="n">instructions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text?"</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"prose"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>Slot-level hints exist on inputs only. Result presentation is served by concept-level hints on the output concept.</p>
+<h3 id="on-a-pipe">On a Pipe</h3>
+<p>Every concrete pipe accepts an optional <code>hints</code> key beside its <code>description</code> (see <a href="../mthds-format/#what-a-step-does">What a Step Does</a>), which carries the <a href="#the-pipe-vocabularies">pipe vocabularies</a>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.review_clause]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hold one clause against the playbook's position on it"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"comparison"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">clause</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Clause"</span><span class="p">,</span><span class="w"> </span><span class="n">playbook</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Playbook"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"legal.ClauseReview"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Compare this clause with the playbook: @clause</span><span class="se">\n\n</span><span class="s2">@playbook"</span>
+</code></pre></div>
+<p>A pipe's hints are its own. They do not reach the pipes a controller runs, the pipe's input slots or its output concept, and a contract-only signature carries none, the pipe implementing it carrying them instead.</p>
 <h2 id="precedence-and-inheritance">Precedence and Inheritance</h2>
 <p>The effective hints of a site are assembled <strong>key by key</strong> from at most two layers:</p>
 <ol>
 <li>the hints of the concept that types the site — an input slot's concept, a <code>concept</code>-typed field's <code>concept_ref</code>, or a list field's <code>item_concept_ref</code> — where a refining concept inherits its base's hints along the refinement chain, a nearer declaration winning key by key; a site typed by a field type rather than a concept (<code>text</code>, <code>integer</code>, <code>number</code>, …) has no concept layer;</li>
 <li>the site's own hints — a structure field's <code>hints</code>, or an input slot's <code>hints</code> in the expanded form.</li>
 </ol>
-<p>The site layer wins, key by key. A key absent at every layer is absent, and the consumer's defaults apply.</p>
+<p>The site layer wins, key by key. A key absent at every layer is absent, and the consumer's defaults apply. A pipe's hints have one layer, the pipe's own.</p>
 <p>A key declared at a farther layer can be <strong>overridden</strong> at a nearer one, but not <strong>cleared</strong>: there is no syntax to unset an inherited key. An empty <code>hints</code> table is equivalent to no hints and so inherits everything; an empty string is an unknown word, not a clearing mark. An unknown word at a nearer layer still replaces the inherited one — the nearer layer wins — and a consumer then ignores it and falls back to its own defaults; that is a warning-bearing accident, not a clearing mechanism. A refinement or site that wants a different presentation names the intent it wants. Should a later version of the standard define a clearing mark, it is a vocabulary addition under <a href="#vocabulary-growth-and-versioning">Vocabulary Growth and Versioning</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[concept.Summary]</span>
 <span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"A summary of the source material"</span>
@@ -3744,7 +4130,7 @@
 <h2 id="hints-in-the-library-crate">Hints in the Library Crate</h2>
 <p>Hints ride the concept and pipe objects of the <a href="../library-crate/">normalized library crate</a> — they are blueprint content like any other. Normalization gives them their canonical form, each rule attached to the step that applies it:</p>
 <ul>
-<li>Each concept carries its <strong>effective hints</strong> — the key-by-key merge along its refinement chain — assembled when refinement is flattened (see <a href="../library-crate/#3-flatten-refinement">Flatten Refinement</a>), the same pass that gives a flattened concept its complete effective field set. A consumer reads a concept's hints without walking any chain. A merge that yields nothing leaves the concept without a <code>hints</code> member. A structure field's and an input slot's <code>hints</code> are carried <strong>as authored</strong>: the site-over-concept merge of <a href="#precedence-and-inheritance">Precedence and Inheritance</a> is the consumer's to perform, both layers being present in the crate.</li>
+<li>Each concept carries its <strong>effective hints</strong> — the key-by-key merge along its refinement chain — assembled when refinement is flattened (see <a href="../library-crate/#3-flatten-refinement">Flatten Refinement</a>), the same pass that gives a flattened concept its complete effective field set. A consumer reads a concept's hints without walking any chain. A merge that yields nothing leaves the concept without a <code>hints</code> member. A structure field's and an input slot's <code>hints</code> are carried <strong>as authored</strong>: the site-over-concept merge of <a href="#precedence-and-inheritance">Precedence and Inheritance</a> is the consumer's to perform, both layers being present in the crate. A pipe's <code>hints</code> are carried as authored too, on the pipe object.</li>
 <li>Empty <code>hints</code> tables are removed when defaults and multiplicity are materialized (see <a href="../library-crate/#5-materialize-defaults-and-multiplicity">Materialize Defaults and Multiplicity</a>). Absent hints are an absent member — never <code>null</code>, never an empty table. An input slot carrying no hints, <code>description</code>, <a href="../mthds-format/#contract-facts">contract fact</a> or <code>choices</code> normalizes exactly as the string form does, whichever form authored it: <code>x = { concept = "S" }</code> and <code>x = "S"</code> are the same slot in the crate and hash identically; a slot carrying any of them is carried in the expanded form, those members beside the slot's concept reference, whose multiplicity and presence markers are materialized exactly as a string-form slot's are. In canonical serialization a <code>hints</code> table's entries are emitted sorted by key, like every map whose keys the schema does not fix. A slot, field, or concept carrying no hints therefore normalizes exactly as it did before hints existed, so a library that authors no hints keeps its fingerprint.</li>
 </ul>
 <p>Hints live inside the crate's hashed members and are therefore part of its <a href="../library-crate/#fingerprint">fingerprint</a>: a hint edit is a change to the method's authored presentation, and two crates differing only in hints are distinct artifacts — the same reasoning that fingerprints a domain's <code>description</code>.</p>
@@ -3755,8 +4141,20 @@
 <li><strong>It changes no verdict.</strong> A method computes the same output, validates the same payloads and starts the same runs whatever the hint says.</li>
 <li><strong>A consumer can ignore it.</strong> Every site stays presentable without it, from the consumer's defaults.</li>
 </ol>
-<p>The keys and words of this version pass them. A <code>role</code> changes nothing a method computes, so a slot keeps its meaning without one; a <code>part</code> changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a <code>webpage</code> is a document like any other, and its address is one way of providing it. What fails the tests goes elsewhere: a bound, a unit or a format changes what a value is and belongs to the <a href="../mthds-format/#contract-facts">contract facts</a>; the words of a choice option and its <code>tone</code> sit on the <a href="../mthds-format/#choice-options">option table</a>, where a flat hints map has no place; and a pipe's <a href="../mthds-format/#what-a-run-shows"><code>activity</code></a> is free text, as a description is, not a word from a vocabulary.</p>
+<p>The keys and words of this version pass them. A <code>role</code> changes nothing a method computes, so a slot keeps its meaning without one; a <code>part</code> changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a <code>webpage</code> is a document like any other, and its address is one way of providing it. The pipe keys pass them one by one:</p>
+<ul>
+<li><strong><code>stage</code></strong> names the chapter of the method a step belongs to, <code>intake</code> or <code>judgment</code>, never a band, a colour or a lane. It changes nothing the step does, and a consumer that ignores it can still read a stage from the pipe type and the step's output, or draw no stages at all.</li>
+<li><strong><code>task</code></strong> names the kind of work, <code>comparison</code> or <code>ranking</code>, never an icon. The step's prompt and output decide what it computes, whatever its task says, and a consumer without it falls back on what the pipe type says.</li>
+<li><strong><code>focus</code></strong> names how much a step matters to a reader, <code>key</code> or <code>minor</code>, never <code>expanded</code> or <code>collapsed</code>. It changes no run and no verdict, and a consumer without it decides from the method's shape what to show first.</li>
+<li><strong><code>stakes</code></strong> names what a mistake costs, <code>high</code>, never a red outline. It asks for no approval and changes nothing a run does; a step a person must approve before a run goes on would be an execution fact, and would belong to the semantic layer. A consumer that ignores it marks no step.</li>
+</ul>
+<p>What fails the tests goes elsewhere: a bound, a unit, a text format or a file's <a href="../mthds-format/#file-formats">formats</a> change what a value is and belong to the <a href="../mthds-format/#contract-facts">contract facts</a>; the words of a choice option and its <code>tone</code> sit on the <a href="../mthds-format/#choice-options">option table</a>, where a flat hints map has no place; and a pipe's <a href="../mthds-format/#what-a-run-shows"><code>activity</code></a> and <a href="../mthds-format/#what-a-step-does"><code>action</code></a> are free text, as a description is, not words from a vocabulary.</p>
 <h2 id="changes-between-pinned-vocabularies">Changes Between Pinned Vocabularies</h2>
+<h3 id="from-the-vocabulary-pinned-at-1110">From the Vocabulary Pinned at 11.1.0</h3>
+<ul>
+<li>The <code>stage</code>, <code>task</code>, <code>focus</code> and <code>stakes</code> keys are defined, with the <a href="#the-pipe-vocabularies">pipe vocabularies</a>, and a pipe becomes a site of hints.</li>
+</ul>
+<p>A pipe carried no <code>hints</code> table before <code>11.2.0</code>, so no earlier bundle carries these keys on a pipe. A bundle that carried one of them on a concept, a field or an input slot carried it as an unknown key, which an implementation warned about and preserved; under <code>11.2.0</code> it is a key that applies to nothing there, still warned about and preserved, and the bundle validates as before.</p>
 <h3 id="from-the-vocabulary-pinned-at-920">From the Vocabulary Pinned at 9.2.0</h3>
 <ul>
 <li>The intent word <code>webpage</code> is added, applying to document-valued sites.</li>

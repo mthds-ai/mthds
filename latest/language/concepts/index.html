@@ -3468,6 +3468,11 @@
 <td>No</td>
 <td>The <a href="../../spec/mthds-format/#units">unit</a> a number of this concept is counted in, such as <code>"EUR"</code> or <code>"percent"</code>. Only on a concept that refines <code>Number</code>.</td>
 </tr>
+<tr>
+<td><code>file_formats</code></td>
+<td>No</td>
+<td>The <a href="../../spec/mthds-format/#file-formats">file formats</a> a file of this concept may be, such as <code>["xlsx", "csv"]</code>. Only on a concept that refines <code>Document</code>, <code>Image</code> or <code>Audio</code>.</td>
+</tr>
 </tbody>
 </table>
 <p><code>refines</code> and <code>structure</code> cannot both be present on the same concept. A concept either refines another concept or defines its own structure, not both.</p>
@@ -3626,6 +3631,11 @@
 <td>No</td>
 <td>Examples of a good value.</td>
 </tr>
+<tr>
+<td><code>file_formats</code></td>
+<td>No</td>
+<td>The formats a file field's file may be, on a field whose concept is or refines <code>Document</code>, <code>Image</code> or <code>Audio</code>.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="a-complete-example">A Complete Example</h2>
@@ -3666,6 +3676,13 @@
 <span class="n">unit</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"EUR"</span>
 </code></pre></div>
 <p>A field or an input slot typed by <code>Amount</code> is counted in euros unless it declares a <code>unit</code> of its own.</p>
+<p>A concept that refines <code>Document</code>, <code>Image</code> or <code>Audio</code> can say which files it may be:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.SalesWorkbook]</span>
+<span class="n">description</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"The quarter's sales figures, as a spreadsheet"</span>
+<span class="n">refines</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Document"</span>
+<span class="n">file_formats</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"xlsx"</span><span class="p">,</span><span class="w"> </span><span class="s2">"csv"</span><span class="p">]</span>
+</code></pre></div>
+<p>A <code>SalesWorkbook</code> is an Excel workbook or a CSV file, and a run given a PDF in its place is refused, before it starts when the runtime reads the file then, and otherwise at the step that first reads it, such as a file given by an address fetched only then. A file's type is the one learned when its bytes are read, such as the type a web address answers with, and the <code>mime_type</code> the value declares counts only when that read gives none. A form offers only those files, and a drawing of the method shows a spreadsheet. A field or an input slot typed by <code>SalesWorkbook</code> takes the same formats unless it declares a <code>file_formats</code> list of its own, which replaces them and may only narrow them, as a concept refining <code>SalesWorkbook</code> may: a file outside a <code>SalesWorkbook</code>'s formats is not a <code>SalesWorkbook</code>, wherever it is used. The <a href="../../spec/mthds-format/#file-formats">specification</a> lists every format token with its media types.</p>
 <h2 id="choices-with-words">Choices With Words</h2>
 <p>An option of <code>choices</code> can be written as a table that gives it a label, a description and a tone:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[concept.ClauseReview.structure]</span>

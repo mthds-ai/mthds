@@ -616,6 +616,7 @@ When using the structured form `[concept.<ConceptCode>]`:
 | `refines` | No | A concept reference indicating specialization of another concept. |
 | `hints` | No | Optional [intent hints](../spec/intent-hints.md) — non-normative presentation intent that travels with the concept. |
 | `unit` | No | The [unit](../spec/mthds-format.md#units) a number of this concept is counted in, such as `"EUR"` or `"percent"`. Only on a concept that refines `Number`. |
+| `file_formats` | No | The [file formats](../spec/mthds-format.md#file-formats) a file of this concept may be, such as `["xlsx", "csv"]`. Only on a concept that refines `Document`, `Image` or `Audio`. |
 
 `refines` and `structure` cannot both be present on the same concept. A concept either refines another concept or defines its own structure, not both.
 
@@ -660,6 +661,7 @@ The complete set of attributes available on each field in a concept's `structure
 | `unit` | No | The unit a number field is counted in. |
 | `aggregate` | No | `sum` or `average`: how the values of a number field combine across records. |
 | `examples` | No | Examples of a good value. |
+| `file_formats` | No | The formats a file field's file may be, on a field whose concept is or refines `Document`, `Image` or `Audio`. |
 
 ## A Complete Example
 
@@ -711,6 +713,17 @@ unit        = "EUR"
 ```
 
 A field or an input slot typed by `Amount` is counted in euros unless it declares a `unit` of its own.
+
+A concept that refines `Document`, `Image` or `Audio` can say which files it may be:
+
+```toml
+[concept.SalesWorkbook]
+description  = "The quarter's sales figures, as a spreadsheet"
+refines      = "Document"
+file_formats = ["xlsx", "csv"]
+```
+
+A `SalesWorkbook` is an Excel workbook or a CSV file, and a run given a PDF in its place is refused, before it starts when the runtime reads the file then, and otherwise at the step that first reads it, such as a file given by an address fetched only then. A file's type is the one learned when its bytes are read, such as the type a web address answers with, and the `mime_type` the value declares counts only when that read gives none. A form offers only those files, and a drawing of the method shows a spreadsheet. A field or an input slot typed by `SalesWorkbook` takes the same formats unless it declares a `file_formats` list of its own, which replaces them and may only narrow them, as a concept refining `SalesWorkbook` may: a file outside a `SalesWorkbook`'s formats is not a `SalesWorkbook`, wherever it is used. The [specification](../spec/mthds-format.md#file-formats) lists every format token with its media types.
 
 ## Choices With Words
 
@@ -886,6 +899,8 @@ All concrete pipe types share these base fields. Contract-only signatures omit `
 | `inputs` | No | Input declarations. Keys are input names (plain `snake_case`, never dotted), values are input slot declarations — a concept reference, or the expanded form `{ concept = "...", description = "...", hints = { ... } }`, which can also carry bounds, lengths, a format, a unit, examples and choices on a slot holding a text, a number, a date or a time (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations) and [Intent Hints](../spec/intent-hints.md)). |
 | `output` | Yes | The output concept reference. |
 | `activity` | No | What the pipe is doing, in the present tense, for a person watching a run, such as `"Reading the NDA"`. |
+| `action` | No | The pipe's task, in the imperative, for a person reading the method, such as `"Read the NDA"`. |
+| `hints` | No | What part the step plays: its `stage`, its `task`, its `focus` and its `stakes` (see [The Pipe Vocabularies](../spec/intent-hints.md#the-pipe-vocabularies)). |
 
 **Pipe codes** are the keys in `[pipe.<pipe_code>]` tables. They must be `snake_case`, matching `[a-z][a-z0-9_]*`.
 
@@ -917,13 +932,15 @@ The description is shown in place of the concept's own, which describes a contra
 
 ### Wording a Step and Naming a File
 
-A person following a run sees its steps worded by each pipe's `activity`, or by its `description` when it has none. Steps that only reshape data, such as a PipeCompose, are not shown (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)).
+A person following a run sees its steps worded by each pipe's `activity`, by its `action` when it has none, and by its `description` when it has neither. Steps that only reshape data, such as a PipeCompose, are not shown (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)). A person reading the method, such as on a drawing of it, sees each step titled by its `action`, the same task in the imperative. Write both: neither is derived from the other.
 
 ```toml
 [pipe.write_review_pdf]
 type            = "PipeFunc"
 description     = "Render the NDA review as a PDF"
 activity        = "Writing the review"
+action          = "Write the review"
+hints           = { stage = "delivery", focus = "minor" }
 inputs          = { review = "legal.NdaReview", counterparty = "Text" }
 output          = "Document"
 function_name   = "funcs.report.render_pdf"
@@ -931,6 +948,8 @@ output_filename = "{{ counterparty }} - NDA review"
 ```
 
 A pipe whose output is a `Document`, an `Image` or an `Audio` can name the file it writes with `output_filename`, a template over its inputs: this one produces `Acme Corp - NDA review.pdf`. See [Naming Produced Files](../spec/mthds-format.md#naming-produced-files).
+
+Its `hints` say that the step hands the deliverable over and that a reader of the method can pass over it. They change nothing the step does, and a consumer that ignores them guesses as much from the pipe type and the output.
 
 ## PipeLLM
 
@@ -3181,7 +3200,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=11.1.0"
+mthds_version = ">=11.2.0"
 main_pipe     = "analyze_nda"
 
 [exports.legal]
@@ -3209,7 +3228,7 @@ The `[package]` section defines the package's identity:
 | `description` | Yes | Human-readable summary of the package's purpose. Must not be empty. |
 | `authors` | No | List of author identifiers (e.g., `"Name <email>"`). Default: empty list. |
 | `license` | No | [SPDX license identifier](https://spdx.org/licenses/) (e.g., `"MIT"`, `"Apache-2.0"`). |
-| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `11.1.0`. |
+| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `11.2.0`. |
 | `main_pipe` | No | The package's entry-point pipe. Auto-exported by virtue of being `main_pipe`. See [Main Pipe](#main-pipe) below. |
 | `exclude` | No | Patterns, in `.gitignore` syntax, naming files to keep out of the package's method tree. See [Exclude](#exclude) below. |
 | `categories` | No | The categories the method belongs to, as lowercase slugs (e.g., `["legal", "customer-support"]`). See [Categories](#categories) below. |
@@ -4373,7 +4392,7 @@ MTHDS carries **two version numbers**, and they move independently:
 
 | Number | Governs | Current |
 |---|---|---|
-| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff, the core error registry | `11.1.0` |
+| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff, the core error registry | `11.2.0` |
 | **Protocol version** | The HTTP runner contract — its routes, their request and response shapes, and the problem document every error is | `2.1.0` |
 
 Both are [Semantic Versioning 2.0.0](https://semver.org/) numbers. Everything else that carries a version — a package's own `version`, a runner's `runner_version`, an implementation's release number — belongs to that package, runner, or implementation and is governed by whoever publishes it.
@@ -4602,11 +4621,13 @@ When using the structured form `[concept.<ConceptCode>]`, the following fields a
 | `refines` | string | No | A concept reference indicating that this concept is a specialization of another concept. |
 | `hints` | table | No | Optional [intent hints](./intent-hints.md) for the concept — non-normative presentation intent that applies wherever the concept is presented. |
 | `unit` | string | No | The [unit](#units) a number of this concept is counted in. Allowed only on a concept whose refinement chain reaches `native.Number`. |
+| `file_formats` | array of strings | No | The [file formats](#file-formats) a file of this concept may be. Allowed only on a concept whose refinement chain reaches `native.Document`, `native.Image` or `native.Audio`. |
 
 **Validation rules:**
 
 - `refines` and `structure` MUST NOT both be present on the same concept. A concept either refines another concept or defines its own structure, not both.
 - `unit`, if present, MUST be a [unit identifier](#units), and the concept MUST be number-valued through its refinement chain: it refines `native.Number`, or refines a concept whose chain reaches `native.Number`. A `unit` on any other concept — a structured concept, a text concept, a concept refining `native.Document` — MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid`.
+- `file_formats`, if present, MUST follow the [rules of file formats](#file-formats), and the concept MUST be file-valued through its refinement chain: it refines `native.Document`, `native.Image` or `native.Audio`, or refines a concept whose chain reaches one of them. A `file_formats` on any other concept — a structured concept, a text concept, a concept refining `native.Number` — MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `inapplicable`.
 - `refines`, if present, MUST be a valid concept reference: either a bare concept code (`PascalCase`) or a domain-qualified reference (`domain.ConceptCode`). Cross-package references (`alias->domain.ConceptCode`) are also valid.
 - Concept codes MUST be `PascalCase`, matching the pattern `[A-Z][a-zA-Z0-9]*`.
 - Concept codes MUST NOT collide with native concept codes (see [Native Concepts](#native-concepts)).
@@ -4658,6 +4679,7 @@ Each field in a concept structure is defined by a field blueprint:
 | `unit` | string | No | The [unit](#units) a number-valued field is counted in. A [contract fact](#contract-facts). |
 | `aggregate` | string | No | How the values of a number-valued field combine across records: `sum` or `average`. A [contract fact](#contract-facts). |
 | `examples` | array | No | Examples of a good value. A [contract fact](#contract-facts). |
+| `file_formats` | array of strings | No | The [file formats](#file-formats) a file-valued field's file may be. A [contract fact](#contract-facts). |
 
 The keys of a field blueprint are a **closed set**, exactly like an [input slot table](#input-slot-declarations)'s. A key this table does not define MUST be rejected — a hopeful key (`min_value`, `placeholder`, `currency`, …) that validated green would be silently dropped, and an author would have no way to learn the field never carried what they wrote. The same holds for a key this table does define, written on a field it does not apply to: a [contract fact](#contract-facts) on a field of the wrong type is rejected, never accepted and ignored.
 
@@ -4715,7 +4737,7 @@ references       = { type = "list", item_type = "concept", item_concept_ref = "C
 
 #### Contract Facts { #contract-facts }
 
-A field may state facts about its value beyond its type: the range a number lies in, the length or shape of a text, the unit a number is counted in, how a column of such numbers combines, and examples of a good value.
+A field may state facts about its value beyond its type: the range a number lies in, the length or shape of a text, the unit a number is counted in, how a column of such numbers combines, examples of a good value, and the formats a file may be.
 
 ```toml
 [concept.SupplierReview]
@@ -4728,14 +4750,15 @@ on_time  = { type = "number", description = "Share of deliveries made on time", 
 contact  = { type = "text", description = "Who to write to", format = "email" }
 headline = { type = "text", description = "The review in one line", max_length = 120, examples = ["Reliable but slow to invoice"] }
 po_ref   = { type = "text", description = "The purchase order reference", pattern = "^PO-[0-9]{6}$", examples = ["PO-004211"] }
+contract = { type = "concept", concept_ref = "Document", description = "The signed framework agreement", file_formats = ["pdf"] }
 ```
 
 These keys are **contract facts**. Each one states what a value *is*, so it belongs to the semantic layer of the language, where it serves validation, tool-calling, documentation and presentation at once, as the [intent hints](./intent-hints.md#the-two-governing-rules) page requires of every such fact. They fall into two groups:
 
-- **Constraints**: the four numeric bounds, `min_length`, `max_length`, `pattern` and `format`. A value that breaks one is invalid. A compliant runtime validates a value against them wherever it validates the value's type, and they project into the [JSON Schema](./pipe-io-contracts.md#the-input-schema) of every slot that holds the field.
+- **Constraints**: the four numeric bounds, `min_length`, `max_length`, `pattern`, `format` and `file_formats`. A value that breaks one is invalid. A compliant runtime validates a value against them wherever it validates the value's type, and all but `file_formats` project into the [JSON Schema](./pipe-io-contracts.md#the-input-schema) of every slot that holds the field (see [File Formats](#file-formats) for why that one does not).
 - **Descriptions**: `unit`, `aggregate` and `examples`. They state what a number counts, how a column of numbers combines and what a good value looks like. No value is ever invalid because of them, and a runtime never refuses a value for them.
 
-Contract facts are carried by the same sites as [intent hints](./intent-hints.md#attachment-sites) are, but they are not hints: a hint may be ignored by every consumer, while a constraint is enforced and a description is a fact a consumer may rely on.
+Contract facts sit on the value sites that carry [value hints](./intent-hints.md#attachment-sites), a concept, a structure field and an input slot, and never on a pipe, which carries hints about the step rather than a value. They are not hints: a hint may be ignored by every consumer, while a constraint is enforced and a description is a fact a consumer may rely on.
 
 ##### Value Classes { #value-classes }
 
@@ -4747,10 +4770,11 @@ Which contract facts a field takes depends on the class of value it holds:
 | **number-valued** | a `type = "integer"` or `type = "number"` field, or a `type = "concept"` field whose `concept_ref` names `native.Number` or a concept whose refinement chain reaches it |
 | **date-valued** | a `type = "date"` or `type = "datetime"` field, or a `type = "concept"` field whose `concept_ref` names `native.Date` or a concept whose refinement chain reaches it |
 | **time-valued** | a `type = "time"` field, or a `type = "concept"` field whose `concept_ref` names `native.Time` or a concept whose refinement chain reaches it |
+| **file-valued** | a `type = "concept"` field whose `concept_ref` names `native.Document`, `native.Image` or `native.Audio`, or a concept whose refinement chain reaches one of them |
 
-Every other field belongs to no value class: a `boolean`, `list` or `dict` field, an enumeration field, and a `concept` field naming any other concept, such as a structured concept or `native.Document`. An [input slot](#input-slot-declarations) is classed the same way by its concept, so `x = { concept = "Number", minimum = 0 }` is a number-valued slot.
+The first four are the **plain** value classes: a site of one of them holds a plain value, a text, a number, a date or a time. A file-valued site holds a file, which takes `file_formats` and none of the other facts. Every other field belongs to no value class: a `boolean`, `list` or `dict` field, an enumeration field, and a `concept` field naming any other concept, such as a structured concept or `native.Page`. An [input slot](#input-slot-declarations) is classed the same way by its concept, so `x = { concept = "Number", minimum = 0 }` is a number-valued slot and `x = { concept = "Document", file_formats = ["pdf"] }` a file-valued one.
 
-A contract fact on a field of a concept-typed value class constrains the value the concept carries, not its content object: `minimum` on a field whose concept refines `native.Number` bounds that `Number`'s `number`, and `max_length` on a field whose concept refines `native.Text` bounds that `Text`'s text, whether the value travels inline or [stored](./native-concepts.md#stored-values).
+A contract fact on a field of a concept-typed value class constrains the value the concept carries, not its content object: `minimum` on a field whose concept refines `native.Number` bounds that `Number`'s `number`, `max_length` on a field whose concept refines `native.Text` bounds that `Text`'s text, whether the value travels inline or [stored](./native-concepts.md#stored-values), and `file_formats` on a field whose concept refines `native.Document` constrains the file that `Document` carries.
 
 ##### The Keys { #contract-fact-keys }
 
@@ -4767,6 +4791,7 @@ A contract fact on a field of a concept-typed value class constrains the value t
 | `unit` | string | number-valued | is counted in this [unit](#units) |
 | `aggregate` | `"sum"` or `"average"` | number-valued fields | combines across records by this rule (see [Aggregates](#aggregates)) |
 | `examples` | non-empty array | text-valued, number-valued, date-valued, time-valued | is like these examples |
+| `file_formats` | non-empty array of [format tokens](#file-formats) | file-valued | is a file in one of these formats |
 
 **Validation rules for contract facts:**
 
@@ -4779,6 +4804,7 @@ A contract fact on a field of a concept-typed value class constrains the value t
 - `aggregate` MUST be `"sum"` or `"average"`, and applies to fields only: an input slot holds one value of a pipe, never a column of records, so `aggregate` on a slot is refused with the reason `inapplicable`.
 - `examples` MUST be a non-empty array. Each example is written as the value itself, never as a concept's content object: a string for a text-valued site, a number for a number-valued site (an integer on an `integer` field), a TOML local date for a `date` field, a TOML date-time for a `datetime` field, either of the two for a date-valued concept, and a TOML local time for a time-valued site. Each example MUST be a valid value of its site and satisfy every constraint the site declares, so `examples = ["PO-12"]` beside `pattern = "^PO-[0-9]{6}$"` is refused with the reason `value_breaks_contract`. `examples` and `choices` MUST NOT both be set on one site, since the options already list every value.
 - A `default_value` MUST satisfy every constraint its field declares, and is refused with the reason `value_breaks_contract` when it does not.
+- `file_formats` MUST follow the rules of [File Formats](#file-formats): a list that is not a non-empty array of distinct format tokens is refused with the reason `malformed`, and a token that the site's file class does not take with the reason `inapplicable`, and a token outside the effective file formats of the site's concept with the reason `contradictory`.
 
 | Declaration | Verdict |
 |---|---|
@@ -4799,6 +4825,9 @@ A contract fact on a field of a concept-typed value class constrains the value t
 | `code = { type = "text", description = "Code", max_length = 6, examples = ["ABCDEFGH"] }` | refused: the example breaks `max_length` |
 | `size = { type = "integer", description = "Size", maximum = 10, default_value = 12 }` | refused: the default breaks `maximum` |
 | `when = { type = "date", description = "Date", examples = [2026-07-07] }` | accepted |
+| `contract = { type = "concept", concept_ref = "Document", description = "Contract", file_formats = ["pdf"] }` | accepted |
+| `name = { type = "text", description = "Name", file_formats = ["pdf"] }` | refused: `file_formats` does not apply to a text-valued field |
+| `contract = { type = "concept", concept_ref = "Document", description = "Contract", max_length = 80 }` | refused: `max_length` does not apply to a file-valued field |
 
 ##### Formats { #formats }
 
@@ -4882,6 +4911,121 @@ A consumer presenting several records of a structure together, such as the items
 | `amount = { type = "number", description = "Amount", unit = "EUR", aggregate = "sum" }` | accepted |
 | `rate = { type = "number", description = "Rate", aggregate = "median" }` | refused: `median` is not an aggregate |
 | `label = { type = "text", description = "Label", aggregate = "sum" }` | refused: `aggregate` does not apply to a text-valued field |
+
+##### File Formats { #file-formats }
+
+```toml
+[concept.SalesWorkbook]
+description  = "The quarter's sales figures, as a spreadsheet"
+refines      = "Document"
+file_formats = ["xlsx", "csv"]
+
+[concept.ClaimForm]
+description  = "A claim form filled in by hand, then scanned"
+refines      = "Document"
+file_formats = ["pdf", "jpeg"]
+hints        = { intent = "scan" }
+```
+
+`file_formats` lists the formats a file may be. A `SalesWorkbook` is an Excel workbook or a CSV file, and a file in any other format is not a valid `SalesWorkbook`. It is a [constraint](#contract-facts): it states what the value is, so a runtime refuses a file outside the list, a form can offer only those files, and a drawing of the method can show which kind of file goes in or comes out.
+
+**The tokens.** Each format is named by a token, and the standard maps each token to the media types a file in that format carries. The first media type of a row is the one a producer writes in a value's `mime_type`; the others are names in common use for the same format, which a runtime reading a value accepts as that format:
+
+| Token | The file is | Media types |
+|---|---|---|
+| `pdf` | a PDF document | `application/pdf` |
+| `docx` | a Word document | `application/vnd.openxmlformats-officedocument.wordprocessingml.document` |
+| `xlsx` | an Excel workbook | `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` |
+| `pptx` | a PowerPoint presentation | `application/vnd.openxmlformats-officedocument.presentationml.presentation` |
+| `csv` | comma-separated values | `text/csv` |
+| `txt` | plain text | `text/plain` |
+| `md` | Markdown text | `text/markdown` |
+| `html` | an HTML page | `text/html` |
+| `png` | a PNG image | `image/png` |
+| `jpeg` | a JPEG image | `image/jpeg`, `image/jpg` |
+| `webp` | a WebP image | `image/webp` |
+| `gif` | a GIF image | `image/gif` |
+| `svg` | an SVG drawing | `image/svg+xml` |
+| `mp3` | an MP3 recording | `audio/mpeg`, `audio/mp3` |
+| `wav` | a WAV recording | `audio/wav`, `audio/x-wav`, `audio/wave`, `audio/vnd.wave` |
+| `m4a` | an MPEG-4 audio recording | `audio/mp4`, `audio/x-m4a`, `audio/m4a` |
+| `ogg` | an Ogg audio recording, whatever its codec, such as Opus or Vorbis | `audio/ogg`, `application/ogg` |
+
+A media type is compared by its type and subtype, ignoring letter case and any parameter, so `Application/PDF` and `text/csv; charset=utf-8` are a `pdf` and a `csv`. The tokens are compared exactly, and nothing else is a format token. A token names a file format, a container, never a codec: an Ogg file is an `ogg` whether it holds Opus or Vorbis, and `audio/opus` and `audio/vorbis`, which name codecs as they travel in a stream rather than a file, name no format. `application/ogg` names an Ogg file of any content, but `ogg` is an audio format, which only an audio-valued site takes, so it is read there as an Ogg recording.
+
+**Which tokens a site takes.** The first eight tokens are document formats, the next five image formats and the last four audio formats. An image-valued site takes image formats only, and an audio-valued site audio formats only. A document-valued site takes document formats and image formats, since a document often arrives as a picture of its pages, a scan or a photo of a form, as `ClaimForm` does. A site is image-valued, document-valued or audio-valued by the native its concept's refinement chain reaches.
+
+**Validation rules for `file_formats`:**
+
+- `file_formats` MAY be declared on a concept whose refinement chain reaches `native.Document`, `native.Image` or `native.Audio`, on a file-valued structure field, and on a file-valued [input slot](#input-slot-declarations). On any other site it MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `inapplicable`. A `list` field belongs to no value class, so a list of files states its formats on its item's concept.
+- `file_formats` MUST be a non-empty array of strings, each a token of the table above, no token appearing twice. Any other value is refused with the reason `malformed`.
+- Each token MUST be one the site takes, as above, or it is refused with the reason `inapplicable`: `pdf` on an image-valued site, `png` on an audio-valued site.
+- On a plural slot (`[]` or `[N]`), `file_formats` applies to each item.
+- A list MAY only narrow the list it replaces: every token of a refining concept's own `file_formats` MUST be in the effective file formats of the concept it refines, and every token of a field's or an input slot's own `file_formats` in the effective file formats of the concept that types the site, when that concept has any. A list holding another token is refused, and SHOULD be reported as `method.contract_fact_invalid` with the reason `contradictory`.
+
+**Where the formats come from.** They are stated in two places, and they resolve as a [unit](#units) does:
+
+1. **The concept.** A file-valued concept may declare `file_formats`, and a refining concept inherits its base's list along the chain, the nearer declaration winning.
+2. **The site.** A file-valued field or input slot may declare `file_formats`, which replaces the list of its concept for that site. The two lists are not merged: the site's own list is the whole answer.
+
+The **effective file formats** of a site are the site's own `file_formats` when it declares them, and otherwise those of the concept that types it. A site with no effective file formats takes a file in any format, as before the key existed.
+
+**A list only narrows.** Unlike a [unit](#units), which describes a number and which a site may restate, `file_formats` is a constraint on what a value of the concept is: a file outside a `SalesWorkbook`'s formats is not a `SalesWorkbook`. So a list may narrow the one it replaces, never widen it. A concept that refines a PDF-only concept and declares `["docx"]` would make a Word document a valid value of the refinement but not of its base, and a refinement is [usable wherever its base is expected](#concept-refinement). A slot that widens its concept's list would let through the input gate a value that is no valid instance of its concept, which would then fail at the next site holding that concept, in the middle of the run. A narrower list is always safe: every value it takes is a valid value of the concept. To take formats a concept excludes, type the site with a concept that allows them.
+
+**How a file is checked.** A file is in a format when its media type is one of that format's media types. `application/octet-stream`, which says only that a file is bytes, names no format, and is no usable media type. Which media type decides follows one precedence, whenever the runtime reads the file:
+
+1. **The media type learned when the file's bytes are read is authoritative**: the `Content-Type` an HTTP(S) address answers with, or the media type the read otherwise reports, such as a data URL's, when it is usable; failing that, for a runtime that identifies a file's type from its bytes, what it finds in them.
+2. **The value's declared `mime_type` is provisional**: it decides only when the read gives no usable media type.
+3. **A file for which neither gives a usable media type is of unknown type**, and is in none of the formats.
+
+A runtime checks the deciding media type against the site's effective file formats when it first reads the file's bytes. A runtime that reads them at the input gate checks there, and refuses a file in none of the formats before the run starts; one that reads them only when a step does, such as a value given by an address it fetches then, checks them then, and a file in none of the formats fails that step. Both SHOULD be reported as `input.invalid`, whose `field` is the file's path, as stated below. A runtime that has not read a value's bytes MUST NOT refuse it on its declared `mime_type` alone, a value declaring no media type or `application/octet-stream` included. So the verdict on a value never depends on when the runtime reads it: a value declaring `application/pdf` whose address answers with `text/html` is an `html` file to every runtime, and only the moment a refusal comes differs, before the run or at the step that reads the file. A site with no effective file formats checks nothing, and a file of unknown type is valid there.
+
+A file a step produces is checked against its output's effective file formats when the step's output is validated, under the same precedence, and one in none of them, or of a type still unknown, fails the step as `pipe.output_invalid`, whose `fields` name the file's path.
+
+**The file's path.** A problem names a failing file by the dotted path from the value it checked to the file's `mime_type`: `mime_type` when the input or the output is the file itself, a plural one's items included, and otherwise the path of the field that holds the file followed by `mime_type`, such as `contract.mime_type` for the file in a `SupplierReview`'s `contract` field. A list adds no segment for an item's position.
+
+`file_formats` has no JSON Schema keyword, since a value may carry no `mime_type` and a media type is compared ignoring case and parameters, so it does not project into a slot's [JSON Schema](./pipe-io-contracts.md#the-input-schema); a consumer reads it from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor).
+
+**Formats and the `webpage` intent.** A document-valued site may carry the [intent](./intent-hints.md#the-intent-vocabulary) `webpage`, which says the value is a page on the web given by its address. The two are separate facts: `file_formats` says which files the value may be, and the intent, a hint, says how a person is likely to provide it. A value given by address is checked against the effective file formats on the media type its fetch returns, under the [precedence above](#file-formats), whatever `mime_type` it declares and whether or not its site carries the intent, since no verdict depends on a hint. So `file_formats = ["html", "pdf"]` beside `hints = { intent = "webpage" }` accepts the address of a web page or of a PDF and refuses one that answers with a Word document, and a `webpage` site that accepts every page lists `html` or declares no `file_formats`.
+
+**Steps that name their file's format.** Some operators state the format of the file they write: PipeImgGen's [`output_format`](#operator-pipeimggen) (`png`, `jpeg` or `webp`), PipeSpeechGen's [`output_format`](#operator-pipespeechgen) (`mp3`, `wav` or `ogg_opus`), and, on an implementation that provides it, `PipeDocGen`, an operator this version of the standard does not define, whose blueprint the published MTHDS JSON Schema describes: it lays its inputs out as a document in the format its `format` names (`pdf`, `docx`, `xlsx` or `pptx`), and may name in `template_input` the input whose file is the template it fills. Each of these values names the format token of the same name, `ogg_opus` naming `ogg`. Such a step and the sites it writes to or reads its template from MUST agree:
+
+- When the step's output concept has effective file formats, they MUST hold the token the step names.
+- When a `PipeDocGen` step names a `template_input`, that input slot's effective file formats, when it has any, MUST hold the token its `format` names.
+
+A step that breaks either rule is rejected, and SHOULD be reported as `method.contract_fact_invalid` with the fact `file_formats`, the reason `contradictory`, and the key path of the step's format key as its `field_path`. A step that names no format, such as a PipeImgGen without `output_format`, and a site that has no effective file formats, are not checked.
+
+| Declaration | Verdict |
+|---|---|
+| `[concept.SalesWorkbook]` with `refines = "Document"` and `file_formats = ["xlsx", "csv"]` | accepted |
+| `[concept.ClaimForm]` with `refines = "Document"` and `file_formats = ["pdf", "jpeg"]` | accepted: a document may be a picture of its pages |
+| `[concept.DamagePhoto]` with `refines = "Image"` and `file_formats = ["jpeg", "png", "webp"]` | accepted |
+| `[concept.DamagePhoto]` with `refines = "Image"` and `file_formats = ["pdf"]` | refused: `pdf` is not an image format, reason `inapplicable` |
+| `[concept.Interview]` with `refines = "Audio"` and `file_formats = ["mp3", "m4a"]` | accepted |
+| `[concept.Interview]` with `refines = "Audio"` and `file_formats = ["png"]` | refused: `png` is not an audio format, reason `inapplicable` |
+| `[concept.Report]` with `refines = "Document"` and `file_formats = ["doc"]` | refused: `doc` is not a format token, reason `malformed` |
+| `[concept.Report]` with `refines = "Document"` and `file_formats = []` | refused: an empty list, reason `malformed` |
+| `[concept.Report]` with `refines = "Document"` and `file_formats = ["pdf", "pdf"]` | refused: a token appears twice, reason `malformed` |
+| `[concept.Report]` with `refines = "Document"` and `file_formats = "pdf"` | refused: not an array, reason `malformed` |
+| `[concept.Amount]` with `refines = "Number"` and `file_formats = ["csv"]` | refused: the concept is not file-valued, reason `inapplicable` |
+| `[concept.Address]` with a `structure` and `file_formats = ["pdf"]` | refused: the concept is not file-valued, reason `inapplicable` |
+| `attachments = { type = "list", item_type = "concept", item_concept_ref = "Document", description = "Attachments", file_formats = ["pdf"] }` | refused: a `list` field belongs to no value class |
+| `cvs = { concept = "Document[]", file_formats = ["pdf", "docx"] }` | accepted, and each CV is a PDF or a Word document |
+| `nda = { concept = "legal.Nda", file_formats = ["docx"] }`, where `legal.Nda` refines `Document` and declares `["pdf", "docx"]` | accepted, and this slot takes a Word document only |
+| `nda = { concept = "legal.Nda", file_formats = ["pdf", "docx"] }`, where `legal.Nda` declares `["pdf"]` | refused: the slot's list widens its concept's, reason `contradictory` |
+| `[concept.SignedNda]` with `refines = "legal.Nda"` and `file_formats = ["pdf"]`, where `legal.Nda` declares `["pdf", "docx"]` | accepted, and a `SignedNda` is a PDF only |
+| `[concept.SignedNda]` with `refines = "legal.Nda"` and `file_formats = ["docx"]`, where `legal.Nda` declares `["pdf"]` | refused: the refinement's list holds a format its base excludes, reason `contradictory` |
+| `[concept.Scan]` with `refines = "Document"` and `file_formats = ["png", "jpeg"]`, `Document` declaring none | accepted: a native declares no file formats, so there is nothing to narrow |
+| `notes = { concept = "Text", file_formats = ["txt"] }` | refused: `file_formats` on a text-valued slot, reason `inapplicable` |
+| `review = { concept = "SupplierReview", file_formats = ["pdf"] }`, `SupplierReview` being structured | refused: `file_formats` on a slot holding no file, reason `inapplicable` |
+| A `PipeDocGen` with `format = "xlsx"` whose output concept declares `["xlsx"]` | accepted |
+| A `PipeDocGen` with `format = "pdf"` whose output concept declares `["docx"]` | refused: the output's formats do not hold `pdf`, reason `contradictory` |
+| A `PipeDocGen` with `format = "pptx"` and `template_input = "previous_deck"`, the slot's concept declaring `["pptx"]` | accepted |
+| A `PipeDocGen` with `format = "pptx"` and `template_input = "previous_deck"`, the slot's concept declaring `["pdf"]` | refused: the template's formats do not hold `pptx`, reason `contradictory` |
+| A `PipeDocGen` with `format = "docx"` whose output concept declares no `file_formats` | accepted: nothing to check |
+| A PipeSpeechGen with `output_format = "ogg_opus"` whose output concept declares `["ogg"]` | accepted |
+| A PipeImgGen with `output_format = "png"` whose output concept declares `["jpeg"]` | refused: the output's formats do not hold `png`, reason `contradictory` |
+| A PipeImgGen with no `output_format` whose output concept declares `["jpeg"]` | accepted: the step names no format |
 
 #### Choice Options { #choice-options }
 
@@ -4977,6 +5121,8 @@ Concrete pipe types share these base fields:
 | `inputs` | table | No | Input declarations. Keys are [input names](#input-names) (plain `snake_case`), values are input slot declarations (see [Input slot declarations](#input-slot-declarations)). |
 | `output` | string | Yes | The output concept reference with optional multiplicity. |
 | `activity` | string | No | What the pipe is doing, in the present tense, for a person watching a run: `"Reading the NDA"`. See [What a Run Shows](#what-a-run-shows). |
+| `action` | string | No | The pipe's task, in the imperative, for a person reading the method: `"Read the NDA"`. See [What a Step Does](#what-a-step-does). |
+| `hints` | table | No | Optional [intent hints](./intent-hints.md#the-pipe-vocabularies) for the pipe: its `stage`, `task`, `focus` and `stakes`. See [What a Step Does](#what-a-step-does). |
 
 **Pipe codes:**
 
@@ -5031,14 +5177,14 @@ contract     = "legal.Contract"
 instructions = { concept = "Text?", hints = { intent = "prose" } }
 ```
 
-The expanded form also carries what a slot means in this pipe: a description of the slot's use, and, on a slot holding a plain value, the same [contract facts](#contract-facts) and [choice options](#choice-options) a structure field takes:
+The expanded form also carries what a slot means in this pipe: a description of the slot's use; on a slot holding a plain value, the same [contract facts](#contract-facts) and [choice options](#choice-options) a structure field takes; and on a slot holding a file, the [file formats](#file-formats) it takes:
 
 ```toml
 [pipe.review_supplier]
 type        = "PipeLLM"
 description = "Review a supplier against its framework agreement"
 output      = "SupplierReview"
-prompt      = "Review the supplier of @contract, tier $tier, budget $budget. @?notes"
+prompt      = "Review the supplier of @contract, tier $tier, budget $budget, against its invoices @invoices. @?notes"
 
 [pipe.review_supplier.inputs]
 contract = { concept = "legal.Contract", description = "The supplier's signed framework agreement" }
@@ -5048,6 +5194,7 @@ tier     = { concept = "Text", description = "The supplier's tier", choices = [
 ] }
 budget   = { concept = "Number", description = "Budget for the year", minimum = 0, unit = "EUR" }
 notes    = { concept = "Text?", description = "Anything the reviewer should know", max_length = 2000, hints = { role = "guidance", intent = "prose" } }
+invoices = { concept = "Document[]", description = "The supplier's invoices for the year", file_formats = ["pdf"] }
 ```
 
 Rules for the expanded form:
@@ -5055,8 +5202,9 @@ Rules for the expanded form:
 - `concept` (string) is required and carries exactly the same grammar as the string form — a concept reference with optional multiplicity and optional presence marker. `x = "S"` and `x = { concept = "S" }` are equivalent.
 - `hints` (table) is optional and attaches [intent hints](./intent-hints.md) to the slot.
 - `description` (string) is optional and says what the slot is for in this pipe, which the concept's own description cannot say: a concept describes a contract in general, the slot describes *this* contract, the supplier's signed framework agreement. It is allowed on every slot, whatever its concept, and MUST NOT be empty. A consumer presenting the slot shows it in place of the concept's description.
-- The [contract facts](#contract-fact-keys) and `choices` are optional, and allowed only on a slot holding a plain value: a slot whose concept is text-valued, number-valued, date-valued or time-valued, as [Value Classes](#value-classes) defines them. Each key applies to the classes the [key table](#contract-fact-keys) gives it, and follows the validation rules a field's does. `choices` is allowed on a text-valued slot only, and carries [choice options](#choice-options) whose values the slot's text must be one of; on a number-, date- or time-valued slot it MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `inapplicable`. Beside `choices`, a slot MUST NOT set `min_length`, `max_length`, `pattern`, `format` or `examples`, as an enumeration field takes none of them, and one that does is rejected as `method.contract_fact_invalid` with the reason `inapplicable`. `aggregate` is never allowed on a slot.
-- On a slot whose concept belongs to no value class — a structured concept, `native.Document`, `native.Image`, `native.YesNo`, or any other — a contract fact or `choices` MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `not_value_slot`. The fields of a structure carry such facts themselves, and a concept stays the place for a constraint reused across pipes.
+- The [contract facts](#contract-fact-keys) other than `file_formats`, and `choices`, are optional, and allowed only on a slot holding a plain value: a slot whose concept is text-valued, number-valued, date-valued or time-valued, as [Value Classes](#value-classes) defines them. Each key applies to the classes the [key table](#contract-fact-keys) gives it, and follows the validation rules a field's does. `choices` is allowed on a text-valued slot only, and carries [choice options](#choice-options) whose values the slot's text must be one of; on a number-, date- or time-valued slot it MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `inapplicable`. Beside `choices`, a slot MUST NOT set `min_length`, `max_length`, `pattern`, `format` or `examples`, as an enumeration field takes none of them, and one that does is rejected as `method.contract_fact_invalid` with the reason `inapplicable`. `aggregate` is never allowed on a slot.
+- On a slot that holds no plain value — a file-valued slot, a structured concept, `native.YesNo`, or any other — a contract fact other than `file_formats`, or `choices`, MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `not_value_slot`. The fields of a structure carry such facts themselves, and a concept stays the place for a constraint reused across pipes.
+- `file_formats` is optional, and allowed only on a file-valued slot: a slot whose concept is `native.Document`, `native.Image` or `native.Audio`, or a concept whose refinement chain reaches one of them. It follows the [rules of file formats](#file-formats) and replaces its concept's list for that slot, which it may only narrow. On any other slot it MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `inapplicable`.
 - On a plural slot (`[]` or `[N]`) the contract facts and `choices` apply to each item, as [intent hints](./intent-hints.md#the-intent-vocabulary) do.
 - A slot's facts constrain the value its concept carries: the text of a `Text`, inline or [stored](./native-concepts.md#stored-values), the number of a `Number`, the date of a `Date`. A slot's `unit` replaces the unit of its concept for that slot (see [Units](#units)).
 - No other keys are defined in this version of the standard. An unknown key in an input slot table MUST be rejected.
@@ -5069,6 +5217,9 @@ Rules for the expanded form:
 | `names = { concept = "Text[]", max_length = 80 }` | accepted, and each name holds at most 80 characters |
 | `tier = { concept = "Text", choices = ["strategic", "tactical"] }` | accepted |
 | `contract = { concept = "legal.Contract", max_length = 80 }` | refused: a contract fact on a slot holding no plain value |
+| `contract = { concept = "Document", file_formats = ["pdf", "docx"] }` | accepted |
+| `photos = { concept = "Image[]", file_formats = ["jpeg", "png"] }` | accepted, and each photo is a JPEG or a PNG image |
+| `budget = { concept = "Number", file_formats = ["csv"] }` | refused: `file_formats` on a number-valued slot, reason `inapplicable` |
 | `review = { concept = "SupplierReview", examples = ["x"] }` | refused: a contract fact on a structured concept's slot |
 | `count = { concept = "Number", choices = ["1", "2"] }` | refused: `choices` on a number-valued slot, reason `inapplicable` |
 | `tier = { concept = "Text", choices = ["strategic", "tactical"], max_length = 20 }` | refused: a length beside `choices` |
@@ -5177,7 +5328,7 @@ inputs      = { nda = "legal.Nda" }
 output      = "Page[]"
 ```
 
-A person following a run sees its steps. A pipe's `description` is written for the people who build methods; its optional `activity` is written for the person waiting on a run, in the present tense, saying what the step is doing: `Reading the NDA`, `Checking each clause against your playbook`. A consumer presenting a running step shows its `activity`, and its `description` when it has none.
+A person following a run sees its steps. A pipe's `description` is written for the people who build methods; its optional `activity` is written for the person waiting on a run, in the present tense, saying what the step is doing: `Reading the NDA`, `Checking each clause against your playbook`. A consumer presenting a running step shows its `activity`, its [`action`](#what-a-step-does) when it has none, and its `description` when it has neither.
 
 **Validation rules for `activity`:**
 
@@ -5207,6 +5358,52 @@ A consumer presenting a run SHOULD NOT present a plumbing step. The table is the
 | `activity = "Reading\nthe NDA"` | refused: an activity holds no line break |
 | `activity = 3` | refused: an activity is a string |
 | `activity` on a typeless contract-only signature | refused: a signature carries no `activity` |
+
+### What a Step Does
+
+```toml
+[pipe.read_nda]
+type        = "PipeExtract"
+description = "Turn the NDA's PDF into clean text, page by page"
+activity    = "Reading the NDA"
+action      = "Read the NDA"
+inputs      = { nda = "legal.Nda" }
+output      = "Page[]"
+
+[pipe.decide_on_nda]
+type        = "PipeLLM"
+description = "Weigh the clause reviews and decide whether to sign, negotiate or refuse"
+activity    = "Deciding whether to sign"
+action      = "Decide whether to sign"
+hints       = { task = "decision", focus = "key", stakes = "high" }
+inputs      = { reviews = "legal.ClauseReview[]" }
+output      = "legal.NdaDecision"
+prompt      = "Decide whether to sign the NDA, given these clause reviews: @reviews"
+```
+
+A person reading a method, rather than watching a run of it, sees its steps as tasks: `Read the NDA`, `Decide whether to sign`. A pipe's optional `action` names its task that way, in the imperative, for a consumer presenting the method's steps, such as a drawing of the method; its `activity` says what the step is doing, in the present tense, for a person watching a run. The two are written by the method's author, never derived from one another: turning `Reading the NDA` into `Read the NDA` works on some English verbs at most, and a consumer MUST NOT derive either from the other's words. A consumer presenting a method's steps shows each step's `action`, its `activity` when it has none, and its `description` when it has neither; a consumer presenting a running step shows its `activity`, its `action` when it has none, and its `description` when it has neither.
+
+A pipe may also carry [intent hints](./intent-hints.md#the-pipe-vocabularies) of its own, which say what part the step plays in the method: its `stage`, the kind of work it does (`task`), how much it matters to a reader (`focus`), and what a mistake at it costs (`stakes`). Like every hint, they change nothing a run does and no verdict, and a consumer that ignores them still presents the method from its semantics.
+
+**Validation rules for `action` and a pipe's `hints`:**
+
+- `action` MAY be set on any concrete pipe. It MUST be a non-empty string holding no line break. It is plain text, not a template: `$`, `@` and `{{` mean nothing in it. It SHOULD be a short phrase in the imperative, with no final full stop.
+- A pipe's `hints` MAY be set on any concrete pipe, and follow the [shape rules](./intent-hints.md#the-hints-table) of every `hints` table: a malformed table is rejected, while an unknown key or word is warned about and preserved.
+- A [contract-only signature](#contract-only-pipe-signatures) carries neither `action` nor `hints`, as it carries no `activity`: the pipe that implements the signature does. A signature carrying one is rejected.
+
+| Declaration | Verdict |
+|---|---|
+| `action = "Read the NDA"` on a PipeExtract | accepted |
+| `action = "Lay out the review"` on a PipeCompose | accepted |
+| `action = ""` | refused: an empty action |
+| `action = "Read\nthe NDA"` | refused: an action holds no line break |
+| `action = 3` | refused: an action is a string |
+| `action` on a typeless contract-only signature | refused: a signature carries no `action` |
+| `hints = { task = "decision", focus = "key", stakes = "high" }` on a PipeLLM | accepted |
+| `hints = { focus = "key" }` on a PipeSequence | accepted, and the whole group is key |
+| `hints = { task = "guessing" }` on a PipeLLM | accepted, with a warning: `guessing` is not a task word |
+| `hints = { focus = 1 }` on a PipeLLM | refused: a hint's value is a string |
+| `hints = { focus = "key" }` on a typeless contract-only signature | refused: a signature carries no `hints` |
 
 ### Naming Produced Files
 
@@ -7418,7 +7615,7 @@ These questions belong to the campaign that builds the anchors, and are recorded
 
 # Intent Hints
 
-Intent hints let a bundle author state what a value *is* to the person providing or reading it — so any consumer rendering the method (a fill-in form, a result view, a documentation page) can present it well without guessing.
+Intent hints let a bundle author state what a value *is* to the person providing or reading it, and what part a step plays in the method — so any consumer rendering the method (a fill-in form, a result view, a drawing of the method, a documentation page) can present it well without guessing.
 
 ```toml
 [concept.Instructions]
@@ -7433,7 +7630,7 @@ Hints are strictly optional and strictly presentational. Everything a value *is*
 
 ## Specification Status
 
-This document specifies a forward contract, and the reference implementation now realizes its **authoring surface**: as of `pipelex` v0.55.0 the blueprint models carry the `hints` members and the expanded input slot form, and the published MTHDS schema (`mthds_schema.json`), regenerated from those models, describes both. It follows the same convention as the not-yet-implemented sections of the [Library Crate Format](./library-crate.md#specification-status) — implementations are brought into conformance with this document, and conformance is asserted as each piece lands — so an authoring surface that exists is not the whole contract realized: a consumer must still accept the expanded slot form before it can honour a hint, and not every one does. The [Library Crate Format](./library-crate.md#crate-structure) rule that crate objects carry no members outside that schema is read against this regenerated schema. The copy committed here describes hints; mthds.ai serves it from the next site deploy.
+This document specifies a forward contract, and the reference implementation now realizes the **authoring surface** of the hints on concepts, structure fields and input slots: as of `pipelex` v0.55.0 the blueprint models carry those `hints` members and the expanded input slot form, and the published MTHDS schema (`mthds_schema.json`), regenerated from those models, describes both. The hints on a pipe, which this version of the standard adds, are forward contract: the published schema does not describe them yet. This document follows the same convention as the not-yet-implemented sections of the [Library Crate Format](./library-crate.md#specification-status) — implementations are brought into conformance with this document, and conformance is asserted as each piece lands — so an authoring surface that exists is not the whole contract realized: a consumer must still accept the expanded slot form before it can honour a hint, and not every one does. The published schema is generated from a release of an implementation and [can lag the standard](../tooling/json-schema.md), so it never decides which hints a bundle or a crate may carry: the [Library Crate Format](./library-crate.md#crate-structure) holds a crate's concept and pipe objects to the members the specification of the crate's `mthds_version` defines, the specification governing where the schema lags, so a producer carries a pipe's `hints` in a crate although the schema does not describe them yet, and a tool validating bundles against that schema rejects them until mthds.ai serves a schema that describes them.
 
 ## The Two Governing Rules
 
@@ -7462,7 +7659,7 @@ hints = { intent = "prose" }
 
 **Content rules (lenient):**
 
-- This version of the standard defines three keys: `intent`, whose value is a word from the [intent vocabulary](#the-intent-vocabulary); `role`, whose value is a word from the [role vocabulary](#the-role-vocabulary); and `part`, whose value is a word from the [part vocabulary](#the-part-vocabulary).
+- This version of the standard defines seven keys. Three describe a value: `intent`, whose value is a word from the [intent vocabulary](#the-intent-vocabulary); `role`, whose value is a word from the [role vocabulary](#the-role-vocabulary); and `part`, whose value is a word from the [part vocabulary](#the-part-vocabulary). Four describe a step, and their words are the [pipe vocabularies](#the-pipe-vocabularies): `stage`, `task`, `focus` and `stakes`.
 - An unknown key, or an unknown word of a defined key, MUST NOT be rejected. A validating implementation SHOULD report it as a warning, on whatever advisory diagnostics channel it provides. Well-formed unknown entries MUST be preserved when producing a [library crate](./library-crate.md).
 - An empty `hints` table is equivalent to no `hints` at all.
 
@@ -7472,7 +7669,7 @@ The split is deliberate, and the two governing rules explain it: they bind the *
 
 ## The Intent Vocabulary
 
-The `intent` key takes one word from a closed vocabulary, pinned per standard version like the [native concept definitions](./native-concepts.md). The vocabularies on this page — the intent words, the [role words](#the-role-vocabulary), the [part words](#the-part-vocabulary) and the set of defined keys — were pinned together at MTHDS `11.1.0`, and are normative for every standard version from `11.1.0` until a later version pins new ones: an implementation of standard version `V` reads the vocabularies pinned at the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). How they differ from the vocabulary pinned before is recorded under [Changes Between Pinned Vocabularies](#changes-between-pinned-vocabularies). The intent vocabulary defines:
+The `intent` key takes one word from a closed vocabulary, pinned per standard version like the [native concept definitions](./native-concepts.md). The vocabularies on this page — the intent words, the [role words](#the-role-vocabulary), the [part words](#the-part-vocabulary), the [pipe words](#the-pipe-vocabularies) and the set of defined keys — were pinned together at MTHDS `11.2.0`, and are normative for every standard version from `11.2.0` until a later version pins new ones: an implementation of standard version `V` reads the vocabularies pinned at the greatest version less than or equal to `V` (see [Versioning](./versioning.md#the-pinned-native-set-under-one-number)). How they differ from the vocabulary pinned before is recorded under [Changes Between Pinned Vocabularies](#changes-between-pinned-vocabularies). The intent vocabulary defines:
 
 | `intent` | Applies to | Declares |
 |----------|------------|----------|
@@ -7554,9 +7751,104 @@ quote    = { type = "text", description = "The clause as the NDA words it", requ
 
 A part describes the record, not the side of the contract it sits on, so it holds wherever the record appears: as a method's result, as the input of the next method, as a row in a step's panel. Within one structure, `title`, `summary` and `verdict` SHOULD each be held by one field at most, and a validating implementation SHOULD warn about a second. A consumer reading a structure where two fields hold one of them takes the first in declared order, so two consumers pick the same field. A field without a `part` keeps the consumer's defaults, which a consumer derives from the semantic layer, such as the first text field as the title.
 
+## The Pipe Vocabularies
+
+Four keys describe a step rather than a value. They sit in a pipe's own `hints` table:
+
+```toml
+[pipe.split_clauses]
+type        = "PipeLLM"
+description = "Split the NDA's text into its clauses"
+hints       = { stage = "intake", task = "extraction" }
+inputs      = { nda_text = "Text" }
+output      = "legal.Clause[]"
+prompt      = "Split this NDA into its clauses: $nda_text"
+
+[pipe.decide_on_nda]
+type        = "PipeLLM"
+description = "Weigh the clause reviews and decide whether to sign, negotiate or refuse"
+hints       = { task = "decision", focus = "key", stakes = "high" }
+inputs      = { reviews = "legal.ClauseReview[]" }
+output      = "legal.NdaDecision"
+prompt      = "Decide whether to sign the NDA, given these clause reviews: @reviews"
+
+[pipe.brief_reviewer]
+type        = "PipeCompose"
+description = "Put the playbook's positions and the NDA's clauses into one brief"
+hints       = { focus = "minor" }
+inputs      = { playbook = "legal.Playbook", clauses = "legal.Clause[]" }
+output      = "Text"
+template    = "@playbook\n\n@clauses"
+```
+
+Most of what they say a consumer can guess from the semantics: a PipeExtract takes material in, a step producing a verdict judges, a PipeCompose only supports other steps. A pipe hint corrects the guess where the method's author knows better, which is why each key is optional and none is needed for a method to be presented well.
+
+### `stage`
+
+The `stage` key says where the step sits in the method's arc: take the material in, understand it, reach an answer, produce the deliverable.
+
+| `stage` | The step |
+|---|---|
+| `intake` | takes the material in and puts it in a workable form: reading a PDF, transcribing a recording, splitting a contract into clauses |
+| `research` | brings in knowledge from outside the inputs, such as a search of the web |
+| `analysis` | works out what the material says or means: profiling, comparing, measuring |
+| `judgment` | reaches the answer the reader came for |
+| `drafting` | writes the content of the deliverable |
+| `delivery` | lays the deliverable out as a file, or hands it over |
+| `review` | checks the work of another step |
+| `support` | assembles what other steps need: a brief, a template, a binding |
+
+### `task`
+
+The `task` key says what kind of work the step does. The pipe type says how a step runs, and for most types also what it does, as a PipeExtract reads and a PipeSearch searches; a step that calls a language model may classify, score, summarize or write, and nothing in the semantics says which. `task` takes one word.
+
+| `task` | The step |
+|---|---|
+| `extraction` | pulls named facts out of a material |
+| `classification` | sorts something into one of given kinds |
+| `scoring` | rates something on a scale |
+| `comparison` | holds one thing against another: a clause against a playbook, a CV against requirements |
+| `decision` | chooses what to do |
+| `summarization` | says the material in fewer words |
+| `writing` | writes new text for a person to read |
+| `translation` | says the same in another language |
+| `transformation` | reshapes data without judging it |
+| `consolidation` | merges several partial results into one, resolving where they overlap or conflict |
+| `planning` | lays out steps or a schedule |
+| `verification` | checks that something is right |
+| `ranking` | orders a list, best first |
+| `calculation` | computes a number from others |
+| `inspection` | looks at an image or a document and says what it shows |
+
+### `focus`
+
+The `focus` key says how much the step matters to a person reading the method. The stage does not settle it: drafting is the heart of a copywriting method and incidental when it writes a cover note.
+
+| `focus` | The step |
+|---|---|
+| `key` | is one the method exists for, which a reader looks at first |
+| `standard` | is an ordinary step of the method, as a step with no `focus` is |
+| `minor` | is one a reader can pass over |
+
+On a controller, `focus` applies to the group as a whole: a `minor` batch is one a reader can pass over with every step it runs, and a `key` parallel is one a reader opens.
+
+### `stakes`
+
+The `stakes` key says what a mistake at the step costs.
+
+| `stakes` | The step |
+|---|---|
+| `high` | is one whose error matters most, such as the decision that pays out money or the patch that ships, so that a reader reviewing the method, or a run of it, knows where to look first |
+
+`high` is the only word. A step with no `stakes` states nothing about what its mistakes cost. Whether a person must approve a step before a run goes on is an execution fact, not a hint, and no `stakes` word says it.
+
+### Applicability of the Pipe Keys
+
+`stage`, `task`, `focus` and `stakes` apply to **pipe sites** only, on any concrete pipe, operator or controller. One of them written in a concept's, a structure field's or an input slot's `hints` applies to nothing, and `intent`, `role` and `part` written in a pipe's `hints` apply to nothing: a consumer ignores them, and a validating implementation SHOULD report them as a warning, never as an error. Whether `stage` on a controller names a phase that the steps of its group belong to is left to a later version of the standard, and a consumer MAY ignore `stage` on a controller.
+
 ## Attachment Sites
 
-Hints attach at three sites, forming two levels. A concept and its structure fields carry **concept-level** knowledge that travels with the concept wherever it is used; a pipe input slot carries a **slot-level** override local to one use. A structure field is both at once: its hints travel with the concept that owns it, and they refine the concept its `concept_ref` or `item_concept_ref` names, when it has one (see [Precedence and Inheritance](#precedence-and-inheritance)).
+Value hints attach at three sites, forming two levels. A concept and its structure fields carry **concept-level** knowledge that travels with the concept wherever it is used; a pipe input slot carries a **slot-level** override local to one use. A structure field is both at once: its hints travel with the concept that owns it, and they refine the concept its `concept_ref` or `item_concept_ref` names, when it has one (see [Precedence and Inheritance](#precedence-and-inheritance)). A pipe is a fourth site, which describes the step rather than a value, and stands alone: nothing inherits its hints and it inherits none.
 
 ### On a Concept
 
@@ -7600,6 +7892,22 @@ instructions = { concept = "Text?", hints = { intent = "prose" } }
 
 Slot-level hints exist on inputs only. Result presentation is served by concept-level hints on the output concept.
 
+### On a Pipe
+
+Every concrete pipe accepts an optional `hints` key beside its `description` (see [What a Step Does](./mthds-format.md#what-a-step-does)), which carries the [pipe vocabularies](#the-pipe-vocabularies):
+
+```toml
+[pipe.review_clause]
+type        = "PipeLLM"
+description = "Hold one clause against the playbook's position on it"
+hints       = { task = "comparison" }
+inputs      = { clause = "legal.Clause", playbook = "legal.Playbook" }
+output      = "legal.ClauseReview"
+prompt      = "Compare this clause with the playbook: @clause\n\n@playbook"
+```
+
+A pipe's hints are its own. They do not reach the pipes a controller runs, the pipe's input slots or its output concept, and a contract-only signature carries none, the pipe implementing it carrying them instead.
+
 ## Precedence and Inheritance
 
 The effective hints of a site are assembled **key by key** from at most two layers:
@@ -7607,7 +7915,7 @@ The effective hints of a site are assembled **key by key** from at most two laye
 1. the hints of the concept that types the site — an input slot's concept, a `concept`-typed field's `concept_ref`, or a list field's `item_concept_ref` — where a refining concept inherits its base's hints along the refinement chain, a nearer declaration winning key by key; a site typed by a field type rather than a concept (`text`, `integer`, `number`, …) has no concept layer;
 2. the site's own hints — a structure field's `hints`, or an input slot's `hints` in the expanded form.
 
-The site layer wins, key by key. A key absent at every layer is absent, and the consumer's defaults apply.
+The site layer wins, key by key. A key absent at every layer is absent, and the consumer's defaults apply. A pipe's hints have one layer, the pipe's own.
 
 A key declared at a farther layer can be **overridden** at a nearer one, but not **cleared**: there is no syntax to unset an inherited key. An empty `hints` table is equivalent to no hints and so inherits everything; an empty string is an unknown word, not a clearing mark. An unknown word at a nearer layer still replaces the inherited one — the nearer layer wins — and a consumer then ignores it and falls back to its own defaults; that is a warning-bearing accident, not a clearing mechanism. A refinement or site that wants a different presentation names the intent it wants. Should a later version of the standard define a clearing mark, it is a vocabulary addition under [Vocabulary Growth and Versioning](#vocabulary-growth-and-versioning).
 
@@ -7632,7 +7940,7 @@ summary = { concept = "Summary", hints = { intent = "label" } }
 
 Hints ride the concept and pipe objects of the [normalized library crate](./library-crate.md) — they are blueprint content like any other. Normalization gives them their canonical form, each rule attached to the step that applies it:
 
-- Each concept carries its **effective hints** — the key-by-key merge along its refinement chain — assembled when refinement is flattened (see [Flatten Refinement](./library-crate.md#3-flatten-refinement)), the same pass that gives a flattened concept its complete effective field set. A consumer reads a concept's hints without walking any chain. A merge that yields nothing leaves the concept without a `hints` member. A structure field's and an input slot's `hints` are carried **as authored**: the site-over-concept merge of [Precedence and Inheritance](#precedence-and-inheritance) is the consumer's to perform, both layers being present in the crate.
+- Each concept carries its **effective hints** — the key-by-key merge along its refinement chain — assembled when refinement is flattened (see [Flatten Refinement](./library-crate.md#3-flatten-refinement)), the same pass that gives a flattened concept its complete effective field set. A consumer reads a concept's hints without walking any chain. A merge that yields nothing leaves the concept without a `hints` member. A structure field's and an input slot's `hints` are carried **as authored**: the site-over-concept merge of [Precedence and Inheritance](#precedence-and-inheritance) is the consumer's to perform, both layers being present in the crate. A pipe's `hints` are carried as authored too, on the pipe object.
 - Empty `hints` tables are removed when defaults and multiplicity are materialized (see [Materialize Defaults and Multiplicity](./library-crate.md#5-materialize-defaults-and-multiplicity)). Absent hints are an absent member — never `null`, never an empty table. An input slot carrying no hints, `description`, [contract fact](./mthds-format.md#contract-facts) or `choices` normalizes exactly as the string form does, whichever form authored it: `x = { concept = "S" }` and `x = "S"` are the same slot in the crate and hash identically; a slot carrying any of them is carried in the expanded form, those members beside the slot's concept reference, whose multiplicity and presence markers are materialized exactly as a string-form slot's are. In canonical serialization a `hints` table's entries are emitted sorted by key, like every map whose keys the schema does not fix. A slot, field, or concept carrying no hints therefore normalizes exactly as it did before hints existed, so a library that authors no hints keeps its fingerprint.
 
 Hints live inside the crate's hashed members and are therefore part of its [fingerprint](./library-crate.md#fingerprint): a hint edit is a change to the method's authored presentation, and two crates differing only in hints are distinct artifacts — the same reasoning that fingerprints a domain's `description`.
@@ -7645,9 +7953,22 @@ A key or a word belongs in the hints table, rather than in the semantic layer, o
 2. **It changes no verdict.** A method computes the same output, validates the same payloads and starts the same runs whatever the hint says.
 3. **A consumer can ignore it.** Every site stays presentable without it, from the consumer's defaults.
 
-The keys and words of this version pass them. A `role` changes nothing a method computes, so a slot keeps its meaning without one; a `part` changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a `webpage` is a document like any other, and its address is one way of providing it. What fails the tests goes elsewhere: a bound, a unit or a format changes what a value is and belongs to the [contract facts](./mthds-format.md#contract-facts); the words of a choice option and its `tone` sit on the [option table](./mthds-format.md#choice-options), where a flat hints map has no place; and a pipe's [`activity`](./mthds-format.md#what-a-run-shows) is free text, as a description is, not a word from a vocabulary.
+The keys and words of this version pass them. A `role` changes nothing a method computes, so a slot keeps its meaning without one; a `part` changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a `webpage` is a document like any other, and its address is one way of providing it. The pipe keys pass them one by one:
+
+- **`stage`** names the chapter of the method a step belongs to, `intake` or `judgment`, never a band, a colour or a lane. It changes nothing the step does, and a consumer that ignores it can still read a stage from the pipe type and the step's output, or draw no stages at all.
+- **`task`** names the kind of work, `comparison` or `ranking`, never an icon. The step's prompt and output decide what it computes, whatever its task says, and a consumer without it falls back on what the pipe type says.
+- **`focus`** names how much a step matters to a reader, `key` or `minor`, never `expanded` or `collapsed`. It changes no run and no verdict, and a consumer without it decides from the method's shape what to show first.
+- **`stakes`** names what a mistake costs, `high`, never a red outline. It asks for no approval and changes nothing a run does; a step a person must approve before a run goes on would be an execution fact, and would belong to the semantic layer. A consumer that ignores it marks no step.
+
+What fails the tests goes elsewhere: a bound, a unit, a text format or a file's [formats](./mthds-format.md#file-formats) change what a value is and belong to the [contract facts](./mthds-format.md#contract-facts); the words of a choice option and its `tone` sit on the [option table](./mthds-format.md#choice-options), where a flat hints map has no place; and a pipe's [`activity`](./mthds-format.md#what-a-run-shows) and [`action`](./mthds-format.md#what-a-step-does) are free text, as a description is, not words from a vocabulary.
 
 ## Changes Between Pinned Vocabularies
+
+### From the Vocabulary Pinned at 11.1.0
+
+- The `stage`, `task`, `focus` and `stakes` keys are defined, with the [pipe vocabularies](#the-pipe-vocabularies), and a pipe becomes a site of hints.
+
+A pipe carried no `hints` table before `11.2.0`, so no earlier bundle carries these keys on a pipe. A bundle that carried one of them on a concept, a field or an input slot carried it as an unknown key, which an implementation warned about and preserved; under `11.2.0` it is a key that applies to nothing there, still warned about and preserved, and the bundle validates as before.
 
 ### From the Vocabulary Pinned at 9.2.0
 
@@ -7797,7 +8118,7 @@ MAJOR.MINOR.PATCH[-pre-release][+build-metadata]
 
 The `mthds_version` field, if present, declares which versions of the MTHDS standard this package is compatible with. It uses version constraint syntax (see [Version Constraint Syntax](#version-constraint-syntax)).
 
-The current MTHDS standard version is `11.1.0`. See [Versioning](./versioning.md) for what moves it.
+The current MTHDS standard version is `11.2.0`. See [Versioning](./versioning.md) for what moves it.
 
 ### Main Pipe
 
@@ -8167,7 +8488,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=11.1.0"
+mthds_version = ">=11.2.0"
 main_pipe     = "analyze_nda"
 exclude       = ["drafts/"]
 categories    = ["legal", "compliance"]
@@ -8348,7 +8669,7 @@ A normalized library crate is an object with the following members. The same log
 | `fingerprint` | string | Yes | Lowercase SHA-256 hex digest of the normalized content (see [Fingerprint](#fingerprint)). |
 
 - Domain — and, for dependency-contributed entries, package identity — is encoded in the **keys**, not in a structural container: `scoring.WeightedScore`, `scoring.compute_score`, `github.com/acme/legal-tools::legal.ContractClause`. There is no per-domain or per-package nesting of concepts or pipes.
-- Concept and pipe objects are the standard blueprint shapes defined by the published MTHDS schema (`mthds_schema.json`) — a normalized crate's concept and pipe objects contain no members outside that blueprint model. The schema describes an authored `.mthds` *file*, not a crate: the crate envelope above (`mthds_version`, `concepts`, `pipes`, `domains`, `source_map`, `fingerprint`) is defined by this section, and a crate document is not itself an instance of that schema.
+- Concept and pipe objects are the standard blueprint shapes, which the [`.mthds` file format](./mthds-format.md) of the crate's `mthds_version` defines and the published MTHDS schema (`mthds_schema.json`) describes — a normalized crate's concept and pipe objects contain no members outside that blueprint model. The published schema is generated from a release of an implementation and [can lag the standard](../tooling/json-schema.md): where it does not yet describe a member the specification defines, such as a member added by the release it predates, the specification governs, so a producer carries that member as the [normalization pass](#normalization-pass) requires and a consumer accepts it, and the schema's lag never licenses dropping one. The schema describes an authored `.mthds` *file*, not a crate: the crate envelope above (`mthds_version`, `concepts`, `pipes`, `domains`, `source_map`, `fingerprint`) is defined by this section, and a crate document is not itself an instance of that schema.
 - **Provenance is dual and both parts are non-semantic.** The top-level `source_map` is the primary trace. Additionally, a concept, pipe, or domain object MAY carry an inline `source` field (from the blueprint model). Both are provenance — an inline `source` and its `source_map` entry name the same origin file — and **both are excluded from the fingerprint** (see [Fingerprint](#fingerprint)).
 
 ## Normalization Pass
@@ -8393,7 +8714,7 @@ Concept refinement (`refines`) over an **in-crate structured base** is flattened
 
 A concept whose refinement chain bottoms out at a **native** is the exception: it retains its `refines: native.<Code>` link rather than inlining the native's fields. The native is materialized into the crate as its own `native.<Code>` concept by [step 4](#4-expand-native-concepts), so the base is already resolvable in-crate without chain-walking — and keeping the link (rather than flattening) is what preserves the native's identity, so a consumer projecting the concept renders it as extending the native (e.g. a `Text`-refining concept remains a text type) instead of a bare structure that has lost its native base. Sufficiency is satisfied either way: the base is present in the crate.
 
-Flattening is also where a concept's **effective hints** are assembled. While the chain is walked, the concept's own `hints` are merged key by key with those inherited from each base, a nearer declaration winning (see [Intent Hints: Precedence and Inheritance](./intent-hints.md#precedence-and-inheritance)), and the merged table is what the normalized concept carries. This applies to every refining concept whose bases are resolvable in-crate — one flattened to a bare structure and one retaining a `refines` link alike — because the chain is walked here and nowhere later: after this step a consumer reads a concept's hints exactly as it reads its complete effective field set, without walking anything. A merge that yields nothing leaves the concept without a `hints` member. A concept's effective [`unit`](./mthds-format.md#units) is assembled in the same walk, the nearest declaration along the chain winning, and a concept that inherits no unit carries no `unit` member.
+Flattening is also where a concept's **effective hints** are assembled. While the chain is walked, the concept's own `hints` are merged key by key with those inherited from each base, a nearer declaration winning (see [Intent Hints: Precedence and Inheritance](./intent-hints.md#precedence-and-inheritance)), and the merged table is what the normalized concept carries. This applies to every refining concept whose bases are resolvable in-crate — one flattened to a bare structure and one retaining a `refines` link alike — because the chain is walked here and nowhere later: after this step a consumer reads a concept's hints exactly as it reads its complete effective field set, without walking anything. A merge that yields nothing leaves the concept without a `hints` member. A concept's effective [`unit`](./mthds-format.md#units) is assembled in the same walk, the nearest declaration along the chain winning, and a concept that inherits no unit carries no `unit` member. Its effective [`file_formats`](./mthds-format.md#file-formats) are assembled the same way, the nearest declared list winning whole, and a concept that inherits none carries no `file_formats` member.
 
 ### 4. Expand Native Concepts
 
@@ -8415,7 +8736,7 @@ Elided authoring conveniences are made explicit:
 - an input slot carrying a `description`, a [contract fact](./mthds-format.md#contract-facts) or `choices` is carried in the expanded form, those members beside its concept reference as authored, while a slot carrying none of them nor any hint normalizes to the string form, as before;
 - a [choice option](./mthds-format.md#choice-options) written as a table carrying `value` alone normalizes to the bare string of its value, and a condition's [outcome table](./mthds-format.md#outcome-labels) carrying `pipe` alone normalizes to the bare string of its pipe reference, so a library that writes no words for its options and outcomes keeps its [fingerprint](#fingerprint) whichever form it uses. Option and outcome tables carrying words are carried as authored, with an outcome's `pipe` rewritten to its crate key by [step 2](#2-fully-qualify-every-reference) like any other pipe reference;
 - a TOML date, time or date-time value, such as an item of `examples` or a `default_value`, is carried in JSON as its [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) string: a date as `YYYY-MM-DD`, a time as `HH:MM:SS` with its fractional seconds as authored, and a date-time as the date and the time joined by an uppercase `T`, its offset as authored, a `Z` written uppercase, and its fractional seconds as authored, so `2026-07-07` reads `"2026-07-07"` and `2026-07-07 09:30:00z` reads `"2026-07-07T09:30:00Z"`. Both encodings carry the same value, so one crate keeps one fingerprint;
-- a pipe's `activity` and `output_filename`, and a field's contract facts, are carried as authored. Every member a library does not author is absent, never `null`, so a library that authors none of them keeps its fingerprint.
+- a pipe's `activity`, `action`, `hints` and `output_filename`, and a field's contract facts, `file_formats` included, are carried as authored, a pipe's `hints` emitted sorted by key like any other `hints` table and an empty one removed. Every member a library does not author is absent, never `null`, so a library that authors none of them keeps its fingerprint.
 
 ### 6. Promote String-Described Concepts
 
@@ -8452,7 +8773,7 @@ The normalized library crate has two canonical encodings of the same blueprint m
 
 ### JSON
 
-The machine-native encoding. A crate serialized as JSON is a single object with the members defined in [Crate Structure](#crate-structure); its concept and pipe objects follow the blueprint shapes of the published MTHDS schema (`mthds_schema.json`), while the crate envelope itself is defined by this document rather than by that schema. JSON is the encoding third-party generators consume as emitter input.
+The machine-native encoding. A crate serialized as JSON is a single object with the members defined in [Crate Structure](#crate-structure); its concept and pipe objects follow the blueprint shapes the specification defines and the published MTHDS schema (`mthds_schema.json`) describes, the specification governing where the schema lags (see [Crate Structure](#crate-structure)), while the crate envelope itself is defined by this document rather than by that schema. JSON is the encoding third-party generators consume as emitter input.
 
 ### TOML
 
@@ -8465,11 +8786,23 @@ Because crate keys are dotted qualified refs (`scoring.WeightedScore`) — and, 
 For a given encoding, a compliant producer MUST emit crates deterministically so that version control diffs are minimal and independent implementations agree byte-for-byte:
 
 - map entries (`concepts`, `pipes`, `domains`, `source_map`) sorted by key;
-- object members emitted in a fixed, schema-defined order;
+- object members emitted in the fixed order the specification of the crate's `mthds_version` gives them (see [Member Order](#member-order)), whichever copy of the published schema the producer holds;
 - dotted qualified refs quoted as single keys (see [TOML](#toml) above);
 - no encoding-specific ambiguity (e.g. consistent string quoting, no trailing insignificant whitespace).
 
 The `fingerprint` is a property of the *logical* crate (computed via the JSON canonicalization above), not of a particular encoding's bytes, so both encodings of one crate carry the same fingerprint.
+
+#### Member Order { #member-order }
+
+The order of a concept's, a structure field's, an input slot's and a pipe's members is fixed by the specification of the crate's `mthds_version`, never by the copy of the published schema a producer holds: the schema [can lag the standard](../tooling/json-schema.md) and a refreshed copy may list members elsewhere, and an encoding's bytes, unlike the fingerprint, which sorts every key, depend on the order. Two producers of a crate of one `mthds_version` therefore emit the same bytes whether or not the schema they hold has been refreshed.
+
+For a crate whose `mthds_version` is `11.2.0`, the order is:
+
+- every member the published MTHDS schema served with standard `11.1.0` describes, in the order that schema lists the properties of the object's blueprint, so that a pipe opens with `type`, `description`, `inputs`, `output` and `activity`, in that order, before the members of its pipe type;
+- a concrete pipe's `action` immediately after its `activity`, and its `hints` immediately after `action`, both before every member of the pipe type, such as a PipeLLM's `output_filename` or `model`;
+- `file_formats` after `unit` on a concept, its last member, and immediately after `examples` on a structure field and on an expanded input slot, with the other [contract facts](./mthds-format.md#contract-facts).
+
+A later version of the standard states the place of every member it adds, and any other change to the order, in the same way. A schema generated by a later implementation release changes no crate's member order for an `mthds_version` whose order is already stated.
 
 ## Sufficiency Guarantee
 
@@ -8624,7 +8957,7 @@ Because [markers may not be combined with multiplicity](./mthds-format.md#concep
 
 Stating the count as schema keywords rather than only as `item_count` is what lets an unmodified JSON Schema validator enforce it: a consumer checking a payload runs the schema and gets the count checked for free, without restating a number the contract already carries. A `"variable"` slot carries neither keyword — the language cannot declare a minimum on a variable list, so an empty array is a conforming value.
 
-**Contract facts project into the schema.** Every [constraint](./mthds-format.md#contract-facts) a site declares, on a structure field the schema describes or on the input slot itself, appears in the schema as the keyword JSON Schema names for it, so that an unmodified validator enforces it:
+**Contract facts project into the schema.** Every [constraint](./mthds-format.md#contract-facts) a site declares, on a structure field the schema describes or on the input slot itself, appears in the schema as the keyword JSON Schema names for it, so that an unmodified validator enforces it, except `file_formats`, which has no such keyword and stays out of the schema, as stated below the table:
 
 | Contract fact | JSON Schema keyword |
 |---|---|
@@ -8636,7 +8969,7 @@ Stating the count as schema keywords rather than only as `item_count` is what le
 | the option values of `choices` | `enum`, holding the values only |
 | `examples` | `examples` |
 
-A slot's facts constrain the value its concept carries, so they project onto that value's property — the `text` of a `Text`, the `number` of a `Number` — and, on a plural slot, onto each item. `examples` are the exception: on a slot whose concept is date-valued, such as `native.Date`, each example, a TOML date or date-time, projects onto the concept's object as its content, `{ "date": "2026-07-07" }` for a date and `{ "date": "2026-07-07", "time": "09:30:00+02:00" }` for a date-time, the `time` member present only for a date-time, its offset as authored. `format` is an annotation to a validator that is not told to assert formats, so a consumer validating a payload with this schema turns format assertion on, as a compliant runtime always does. `unit`, `aggregate`, and an option's `label`, `description` and `tone` constrain nothing: a producer MAY carry them as annotations, such as an option's label as the `title` of a `const`, provided the values the schema accepts are exactly the option values, and a consumer MUST NOT depend on an annotation for them, reading them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor) instead.
+A slot's facts constrain the value its concept carries, so they project onto that value's property — the `text` of a `Text`, the `number` of a `Number` — and, on a plural slot, onto each item. `examples` are the exception: on a slot whose concept is date-valued, such as `native.Date`, each example, a TOML date or date-time, projects onto the concept's object as its content, `{ "date": "2026-07-07" }` for a date and `{ "date": "2026-07-07", "time": "09:30:00+02:00" }` for a date-time, the `time` member present only for a date-time, its offset as authored. `format` is an annotation to a validator that is not told to assert formats, so a consumer validating a payload with this schema turns format assertion on, as a compliant runtime always does. `file_formats` is a constraint without a JSON Schema keyword: a file value may carry no `mime_type`, and a media type is compared ignoring case and parameters, so a schema could neither state nor check it faithfully. It does not project into the schema; a runtime checks it as [File Formats](./mthds-format.md#file-formats) states, and a consumer reads it from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor). `unit`, `aggregate`, and an option's `label`, `description` and `tone` constrain nothing: a producer MAY carry them as annotations, such as an option's label as the `title` of a `const`, provided the values the schema accepts are exactly the option values, and a consumer MUST NOT depend on an annotation for them, reading them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor) instead.
 
 **Concept identity is read from `concept_ref`, never from the schema.** A producer MAY carry the concept's identity or description inside the schema document (as `title`, `description`, or a dialect-specific annotation), and consumers MUST NOT depend on it: `concept_ref` is the authoritative statement, and a consumer sniffing identity out of schema shape or annotations is doing exactly what this artifact exists to make unnecessary.
 
@@ -8673,7 +9006,7 @@ Growth happens through the standard: a new member is a minor version, and an imp
 
 ## Non-Goals
 
-- **Not a payload validator's replacement.** The contract *carries* the schema; it does not restate what the schema says. A machine consumer validates a payload with `json_schema` and an ordinary JSON Schema validator.
+- **Not a payload validator's replacement.** The contract *carries* the schema; it does not restate what the schema says. A machine consumer validates a payload with `json_schema` and an ordinary JSON Schema validator, which checks every constraint but a file's [`file_formats`](./mthds-format.md#file-formats): those are not in the schema, so a consumer that checks them before sending a file reads them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor), and the runtime checks them when it reads the file.
 - **No presentation.** Field order, labels, controls, and grouping are not here. That is the job of the [input-form descriptor](./input-form-descriptor.md) on the input side and of the [output-form descriptor](./output-form-descriptor.md) on the output side, and they exist so that this artifact stays byte-stable whatever a renderer needs.
 - **No execution semantics.** What a pipe *does* with an absent optional input, how a controller behaves under absence, and what a run costs are outside this artifact.
 - **No run state.** A contract describes a pipe, not an invocation.
@@ -8800,18 +9133,18 @@ The rule is `presence != "optional"` and not (`kind == "list"` without `item_cou
 | `number` | an integer or a floating-point number | `integer` (boolean) — **required**; `minimum`, `maximum`, `exclusive_minimum`, `exclusive_maximum`, `unit`, `aggregate` — all optional |
 | `boolean` | true or false | — |
 | `enum` | one of a fixed set of values | `choices` (list of strings) — **required**, the option values, and always a list **even for a single choice**, so that no consumer has to read a single-value form; `options` (list of objects) — optional, the [words and tones](#choice-options-on-a-descriptor) of the options |
-| `document` | a document supplied as a file or a URL | — |
-| `image` | an image, which a renderer may preview | — |
-| `audio` | an audio recording supplied as a file or a URL, which a renderer may play | — |
+| `document` | a document supplied as a file or a URL | `file_formats` (list of strings) — optional |
+| `image` | an image, which a renderer may preview | `file_formats` (list of strings) — optional |
+| `audio` | an audio recording supplied as a file or a URL, which a renderer may play | `file_formats` (list of strings) — optional |
 | `object` | a structured concept | `fields` (list of field descriptors) — **required**; the concept's resolved payload fields, in declared order |
 | `list` | an array of one element type | `item` (field descriptor) — **required**; `item_count` (integer) — optional, present exactly on a fixed `[N]` slot, where `N` is always at least 2 |
 | `unknown` | not honestly describable as any of the above | — |
 
-`document`, `image` and `audio` carry no accept-list and no upload affordance: *what the value is* rides `concept_ref` and `refines`, and how a renderer offers a file is the renderer's decision.
+`document`, `image` and `audio` carry the site's [file formats](./mthds-format.md#file-formats) as their accept-list: `file_formats` lists the format tokens of the site's effective file formats, in declared order, and is absent when the site has none, in which case a file in any format is a valid value. A renderer maps each token to the media types the standard gives it, such as `pdf` to `application/pdf`, and may narrow what it offers to those, intersected with what it can take. The node carries no upload affordance: *what the value is* rides `concept_ref`, `refines` and `file_formats`, and how a renderer offers a file is the renderer's decision.
 
 `unknown` is the **escape hatch, and it is mandatory rather than optional**: a producer that cannot map a node honestly MUST report `unknown` rather than guess a kind. A renderer then falls back to raw entry against the slot's [`json_schema`](./pipe-io-contracts.md#the-input-schema). A derivation is total — every node gets a descriptor — and `unknown` is what makes totality truthful.
 
-The constraint slots (`min_length`, `max_length`, `pattern`, `format` on the text kinds; the four numeric bounds on `number`) and the description slots (`unit` and `aggregate` on `number`) carry the node's [contract facts](#contract-facts-on-a-descriptor). `format` carries one of the language's [formats](./mthds-format.md#formats), or `time`, which the `time` field type and `native.Time` produce.
+The constraint slots (`min_length`, `max_length`, `pattern`, `format` on the text kinds; the four numeric bounds on `number`; `file_formats` on the file kinds) and the description slots (`unit` and `aggregate` on `number`) carry the node's [contract facts](#contract-facts-on-a-descriptor). `format` carries one of the language's [formats](./mthds-format.md#formats), or `time`, which the `time` field type and `native.Time` produce.
 
 ### Kind Assignment
 
@@ -8901,7 +9234,7 @@ The language's two governing rules bind the slot, and neither is weakened by the
 
 ## Contract Facts on a Descriptor
 
-A node states the [contract facts](./mthds-format.md#contract-facts) of the site it describes, so a renderer reads every bound, unit and example from the node and walks nothing. This input slot and this structure field:
+A node states the [contract facts](./mthds-format.md#contract-facts) of the site it describes, so a renderer reads every bound, unit, example and file format from the node and walks nothing. This input slot and this structure field:
 
 ```toml
 [concept.Invoice.structure]
@@ -8933,6 +9266,7 @@ reach the descriptor as:
 
 - **Where each fact sits.** A field's facts sit on the field's node. A slot's facts sit on the top-level node, and on a plural slot on its `item`, since they constrain each item; the `list` node of a plural slot carries none. A slot's facts apply to the value its concept carries, so the node is the one [kind assignment](#kind-assignment) gives that concept: `tolerance`, a `Number`, is a `number` node carrying `minimum`, not an `object` with a `number` field. A text-valued slot that declares `choices` is an `enum` node whose `choices` are the option values, and the run's value is the chosen value as the concept's text.
 - **The effective unit.** `unit` states the site's [effective unit](./mthds-format.md#units), the site's own `unit` or else its concept's, so a field typed by a concept that refines `native.Number` and declares `unit = "EUR"` reports `unit: "EUR"` without declaring it.
+- **The effective file formats.** `file_formats` states the site's [effective file formats](./mthds-format.md#file-formats) the same way: the site's own list when it declares one, whole, and otherwise its concept's, inherited along the refinement chain. A slot `nda = { concept = "legal.Nda", file_formats = ["docx"] }`, where `legal.Nda` refines `native.Document` and declares `["pdf", "docx"]`, is a `document` node carrying `"file_formats": ["docx"]`; the same slot without its own list carries `"file_formats": ["pdf", "docx"]`. On a plural slot the list sits on the `item`, as the other slot facts do.
 - **The description.** A top-level node's `description` is the slot's own when the slot declares one, and otherwise its concept's.
 - **Absence.** A fact the site does not declare is absent from its node, never `null`, so a method that authors no contract facts has the descriptor it had before they existed.
 
@@ -8961,7 +9295,7 @@ A renderer that reads `choices` alone stays correct. One that reads `options` sh
 
 The descriptor describes values. What a method states about its pipes and its runs is not about a value, and reaches a consumer elsewhere:
 
-- A pipe's [`activity`](./mthds-format.md#what-a-run-shows), the [labels of a condition's outcomes](./mthds-format.md#outcome-labels) and a pipe's [`output_filename`](./mthds-format.md#naming-produced-files) are pipe facts. They ride the pipe objects of the [library crate](./library-crate.md) as authored, and what a run did with them belongs to the run's own record.
+- A pipe's [`activity`](./mthds-format.md#what-a-run-shows), its [`action`](./mthds-format.md#what-a-step-does) and its own [`hints`](./intent-hints.md#the-pipe-vocabularies), the [labels of a condition's outcomes](./mthds-format.md#outcome-labels) and a pipe's [`output_filename`](./mthds-format.md#naming-produced-files) are pipe facts. They ride the pipe objects of the [library crate](./library-crate.md) as authored, and what a run did with them belongs to the run's own record.
 - The method's [result line](./manifest-format.md#result-line) and its [example inputs](./manifest-format.md#example-inputs) are facts of the method as a whole, stated in its manifest. A run's result line is kept with the run.
 
 ## Strictness
@@ -8983,7 +9317,7 @@ This strictness is the opposite of the [protocol's extension policy](./protocol.
 ## Non-Goals
 
 - **No widget vocabulary.** Kinds and hints name intent; `textarea`, `slider`, and `dropdown` never appear on this wire.
-- **No validation semantics.** The descriptor never becomes something a machine consumer must read to validate a payload — [`json_schema`](./pipe-io-contracts.md#the-input-schema) keeps that job. A caller ignoring the descriptor entirely loses no fact it needs.
+- **No validation semantics.** The descriptor never becomes something a machine consumer must read to validate a payload's shape — [`json_schema`](./pipe-io-contracts.md#the-input-schema) keeps that job. The one exception is a file's formats: [`file_formats`](./mthds-format.md#file-formats) has no JSON Schema keyword and does not project into `json_schema`, so the descriptor is where a consumer reads it, and a caller ignoring the descriptor loses only the formats a file may be, which the runtime still checks when it reads the file. A caller ignoring the descriptor entirely loses no other fact it needs.
 - **No layout or styling.** Field order is the authored order, not a layout. Grouping, sizing, and theming belong to consumers.
 - **No committed artifacts.** The descriptor is derived on demand. Nothing is generated into a consumer's repository, stamped, or locked.
 - **No output description.** The descriptor describes a method's *inputs*. What a pipe resolves to is the [output-form descriptor](./output-form-descriptor.md)'s subject — the twin artifact over the other half of the contract — and presenting what one particular run produced is a separate concern neither addresses.
@@ -9135,9 +9469,9 @@ That is where a result view finds the anatomy of a record. The [`part`](./intent
 
 ## Contract Facts on an Output Node
 
-Every node inside an output carries the [contract facts](./input-form-descriptor.md#contract-facts-on-a-descriptor) of its field, under the input page's rules: the bounds and lengths, `pattern` and `format`, the effective `unit`, `aggregate`, `examples`, and an `enum` node's `options`. A result view reads them to present what the run produced: a number with a `unit` as money or a percentage, a bounded score as a meter, a column whose field declares an `aggregate` with its total or average, a status by its option's label and tone, and a generated text against its `max_length`.
+Every node inside an output carries the [contract facts](./input-form-descriptor.md#contract-facts-on-a-descriptor) of its field, under the input page's rules: the bounds and lengths, `pattern` and `format`, the effective `unit`, `aggregate`, `examples`, the effective `file_formats` of a file node, and an `enum` node's `options`. A result view reads them to present what the run produced: a number with a `unit` as money or a percentage, a bounded score as a meter, a column whose field declares an `aggregate` with its total or average, a status by its option's label and tone, and a generated text against its `max_length`.
 
-The output node itself is no slot, so it carries only what its concept states: the effective unit of a concept that refines `native.Number` and declares one. Contract facts written on input slots never reach an output.
+The output node itself is no slot, so it carries only what its concept states: the effective unit of a concept that refines `native.Number` and declares one, and the effective file formats of a file-valued concept that declares them, so a consumer can tell that a step's output is a Word document before any run. Contract facts written on input slots never reach an output.
 
 ## Reading It With the Contract
 
@@ -13088,7 +13422,7 @@ The core registry is part of the standard, and its `version` is the standard ver
 
 Every code of the MTHDS core error registry has a page here, at the URL a problem's `type` names: `https://mthds.ai/errors/<code>`. Each page says what its code means, who must act and what to do, and gives the code's steps, parameters and templates. The [Error Registry](../spec/error-registry.md) page describes the registry itself, and the [HTTP Runner Protocol](../spec/protocol.md#errors) how a problem document carries a code.
 
-These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `11.1.0` of the registry.
+These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `11.2.0` of the registry.
 
 ## Extension prefixes
 
@@ -13982,7 +14316,7 @@ version       = "0.1.0"
 description   = "Text summarization and document classification methods"
 authors       = ["Your Name <you@example.com>"]
 license       = "MIT"
-mthds_version = ">=11.1.0"
+mthds_version = ">=11.2.0"
 ```
 
 ## Step 5: Validate
@@ -14327,8 +14661,8 @@ A compliant runtime validates the output of every pipe against the declared outp
 **Recommended approach:**
 
 1. After a pipe produces output, resolve the output concept's definition (including its `structure` fields if any).
-2. Validate the produced data against the concept's type and field constraints — required fields, field types (`text`, `integer`, `boolean`, `list`, `dict`, `number`, `date`, `datetime`, `time`, `concept`), any `choices` enums, checked against the option values only, and every [constraint](../spec/mthds-format.md#contract-facts) a field declares: its numeric bounds, its lengths counted in Unicode code points, its `pattern` and its `format`, which a runtime asserts even where its schema library treats formats as annotations.
-3. If validation fails, report the error as a `pipe.output_invalid` [problem](../spec/protocol.md#errors) whose `location.pipe` is the failing pipe's code and whose `location.path` lists the pipe codes from the run's main pipe down to it, as [Parameters and location](../spec/protocol.md#parameters-and-location) defines them, and halt execution of the current pipeline.
+2. Validate the produced data against the concept's type and field constraints — required fields, field types (`text`, `integer`, `boolean`, `list`, `dict`, `number`, `date`, `datetime`, `time`, `concept`), any `choices` enums, checked against the option values only, and every [constraint](../spec/mthds-format.md#contract-facts) a field declares: its numeric bounds, its lengths counted in Unicode code points, its `pattern` and its `format`, which a runtime asserts even where its schema library treats formats as annotations, and, for a file the pipe produces, the effective [`file_formats`](../spec/mthds-format.md#file-formats) of the site that holds it, checked on the media type the specification's precedence decides, the type learned when the file's bytes are read before its declared `mime_type`, a file whose type stays unknown being in none of them.
+3. If validation fails, report the error as a `pipe.output_invalid` [problem](../spec/protocol.md#errors), whose `fields` name a produced file in none of its formats by [the file's path](../spec/mthds-format.md#file-formats), `mime_type` when the output is the file and the holding field's path followed by `mime_type`, such as `report.mime_type`, when a field of the output holds it, whose `location.pipe` is the failing pipe's code and whose `location.path` lists the pipe codes from the run's main pipe down to it, as [Parameters and location](../spec/protocol.md#parameters-and-location) defines them, and halt execution of the current pipeline.
 
 Validation libraries such as Pydantic (Python) or Zod (TypeScript) are natural fits for implementing these checks. Beyond mapping MTHDS concept structures to schema definitions, these libraries also support custom validation logic — expressed in Python or TypeScript — that goes beyond what the MTHDS standard defines.
 
@@ -14429,6 +14763,7 @@ After parsing TOML into a dictionary, validate the bundle structure:
 7. Input names MUST be plain `snake_case` identifiers (`[a-z][a-z0-9_]*`), never dotted. Any other input name MUST be rejected, and the refusal SHOULD be reported as `method.identifier_invalid`.
 8. `refines` and `structure` MUST NOT both be set on the same concept.
 9. A concept's `unit`, if present, MUST be a [unit identifier](../spec/mthds-format.md#units), and the concept MUST refine `Number`, directly or through its chain. A fault is reported as `method.contract_fact_invalid`.
+10. A concept's `file_formats`, if present, MUST be a non-empty array of distinct [format tokens](../spec/mthds-format.md#file-formats), and the concept MUST refine `Document`, `Image` or `Audio`, directly or through its chain. Each token MUST be one its file class takes: image formats on an image concept, audio formats on an audio concept, and document or image formats on a document concept. Once the refinement chain resolves, each token MUST also be in the effective `file_formats` of the concept it refines, when that concept has any, since a list only narrows the one it replaces. A fault is reported as `method.contract_fact_invalid`, with the reason `malformed` for the list, `inapplicable` for the concept or a token, and `contradictory` for a token its base excludes.
 
 ## Stage 3: Concept Field Validation
 
@@ -14445,8 +14780,8 @@ For each field in a concept's `structure`:
 9. If `choices` is set and `default_value` is present, `default_value` MUST be one of the option values `choices` declares.
 10. Field names MUST NOT start with `_`.
 11. Each option of `choices` MUST be a string or an option table carrying a non-empty `value` and only `label`, `description` (each a non-empty string) and `tone` (`positive`, `caution`, `negative` or `neutral`). An option table MUST NOT share its value with another option, and no two options share a label. An empty string option, or two string options sharing a value, are accepted with a `method.choice_option_dubious` warning (see [Choice Options](../spec/mthds-format.md#choice-options)).
-12. Each [contract fact](../spec/mthds-format.md#contract-facts) MUST apply to the field's value class — bounds, `unit` and `aggregate` to a number-valued field, lengths, `pattern` and `format` to a text-valued field, `examples` to a text-, number-, date- or time-valued field — and a field of no value class, such as a `list`, `dict`, `boolean` or enumeration field, carries none.
-13. Numeric bounds MUST be finite numbers, integers on an `integer` field; `minimum` and `exclusive_minimum` MUST NOT both be set, nor `maximum` and `exclusive_maximum`; the range MUST hold at least one value. `min_length` and `max_length` MUST be integers of at least 0, `min_length` not above `max_length`, and lengths count Unicode code points. `pattern` MUST compile as an ECMA-262 regular expression, be written with at most 4,096 code points, and hold at most 10,000 positions once each counted repetition is written out at its lower count, every character of its source counting one position, anchors and operators included, a backslash with the character after it one, and a character class as many as the characters it is written with, as [Contract Facts](../spec/mthds-format.md#contract-facts) counts them. `format` MUST be one of the [formats](../spec/mthds-format.md#formats), `unit` a [unit identifier](../spec/mthds-format.md#units), and `aggregate` `sum` or `average`.
+12. Each [contract fact](../spec/mthds-format.md#contract-facts) MUST apply to the field's value class — bounds, `unit` and `aggregate` to a number-valued field, lengths, `pattern` and `format` to a text-valued field, `examples` to a text-, number-, date- or time-valued field, `file_formats` to a file-valued field, one whose concept is or refines `Document`, `Image` or `Audio` — and a field of no value class, such as a `list`, `dict`, `boolean` or enumeration field, carries none.
+13. Numeric bounds MUST be finite numbers, integers on an `integer` field; `minimum` and `exclusive_minimum` MUST NOT both be set, nor `maximum` and `exclusive_maximum`; the range MUST hold at least one value. `min_length` and `max_length` MUST be integers of at least 0, `min_length` not above `max_length`, and lengths count Unicode code points. `pattern` MUST compile as an ECMA-262 regular expression, be written with at most 4,096 code points, and hold at most 10,000 positions once each counted repetition is written out at its lower count, every character of its source counting one position, anchors and operators included, a backslash with the character after it one, and a character class as many as the characters it is written with, as [Contract Facts](../spec/mthds-format.md#contract-facts) counts them. `format` MUST be one of the [formats](../spec/mthds-format.md#formats), `unit` a [unit identifier](../spec/mthds-format.md#units), and `aggregate` `sum` or `average`. `file_formats` MUST be a non-empty array of distinct [format tokens](../spec/mthds-format.md#file-formats), each one the field's file class takes and, when the field's concept has effective `file_formats`, one they hold.
 14. Every example, and a `default_value`, MUST satisfy the field's type and constraints. `examples` MUST NOT be set beside `choices`.
 
 Rules 11 to 14 are reported as `method.contract_fact_invalid`.
@@ -14581,8 +14916,11 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 **Every pipe:**
 
 - `activity`, if present, MUST be a non-empty string with no line break, and a contract-only signature MUST NOT carry it (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)).
+- `action`, if present, MUST be a non-empty string with no line break, and a contract-only signature MUST NOT carry it (see [What a Step Does](../spec/mthds-format.md#what-a-step-does)).
+- A pipe's `hints`, if present, MUST be a table of strings, and a contract-only signature MUST NOT carry it. An unknown key, an unknown `stage`, `task`, `focus` or `stakes` word, or a value key such as `intent` on a pipe is accepted, preserved and SHOULD be reported as the warning `method.hint_invalid` (see [The Pipe Vocabularies](../spec/intent-hints.md#the-pipe-vocabularies)).
 - `output_filename`, if present, MUST sit on an operator whose output is `Image`, `Document` or `Audio`, or refines one of them, MUST parse as a Jinja2 template, MUST read only declared inputs, and MUST guard each reference to an optional input with a `{% if %}` block or an inline conditional, or be rejected as `method.optional_unhandled` with the site `template`. It counts among the fields that read a pipe's inputs (see [Naming Produced Files](../spec/mthds-format.md#naming-produced-files)).
-- An expanded input slot MAY carry `description`, a non-empty string, on any slot. Contract facts MAY sit only on a slot whose concept is text-, number-, date- or time-valued, under the rules of Stage 3, and never `aggregate`; on a slot of no value class they are rejected as `method.contract_fact_invalid` with the reason `not_value_slot`. `choices` MAY sit only on a text-valued slot: on a number-, date- or time-valued slot it is rejected with the reason `inapplicable`, and on a slot of no value class with the reason `not_value_slot`. Beside `choices`, a slot sets none of `min_length`, `max_length`, `pattern`, `format` and `examples`, reported with the reason `inapplicable` (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations)).
+- An expanded input slot MAY carry `description`, a non-empty string, on any slot. Contract facts other than `file_formats` MAY sit only on a slot whose concept is text-, number-, date- or time-valued, under the rules of Stage 3, and never `aggregate`; on any other slot, a file-valued one or one of no value class, they are rejected as `method.contract_fact_invalid` with the reason `not_value_slot`. `choices` MAY sit only on a text-valued slot: on a number-, date- or time-valued slot it is rejected with the reason `inapplicable`, and on a slot of no value class with the reason `not_value_slot`. Beside `choices`, a slot sets none of `min_length`, `max_length`, `pattern`, `format` and `examples`, reported with the reason `inapplicable` (see [Input slot declarations](../spec/mthds-format.md#input-slot-declarations)). `file_formats` MAY sit only on a slot whose concept is `Document`, `Image` or `Audio` or refines one of them, under the rules of Stage 3, and is rejected with the reason `inapplicable` on any other slot, one of no value class included; `choices` on such a file-valued slot is rejected with the reason `not_value_slot`. A slot's own `file_formats` MUST hold only formats its concept's effective `file_formats` hold, when the concept has any, or be rejected with the reason `contradictory`.
+- A step that names the format of the file it writes, PipeImgGen's or PipeSpeechGen's `output_format` and, on an implementation that provides it, PipeDocGen's `format`, MUST name a format its output concept's effective `file_formats` hold, when it has any, `ogg_opus` naming `ogg`. A PipeDocGen's `template_input` slot's effective `file_formats`, when it has any, MUST hold the step's `format`. A fault is reported as `method.contract_fact_invalid` with the fact `file_formats` and the reason `contradictory` (see [File Formats](../spec/mthds-format.md#file-formats)).
 
 **PipeBatch:**
 
@@ -14912,7 +15250,7 @@ The following integration points describe the full scope of MTHDS-aware language
 
 # Roadmap
 
-The MTHDS standard is at version `11.1.0`. This page outlines planned and potential directions for future development.
+The MTHDS standard is at version `11.2.0`. This page outlines planned and potential directions for future development.
 
 ## Near-Term
 

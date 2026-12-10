@@ -3080,7 +3080,7 @@
 </tbody>
 </table>
 <h2 id="what-it-means">What it means</h2>
-<p>An input's value fails its concept's structure, such as a required field that is missing or a value of the wrong type, or breaks the rules of its content type. The problem names the field and never what the check found in the value, which a validator's message can quote and which is the content of the run's input.</p>
+<p>An input's value fails its concept's structure, such as a required field that is missing or a value of the wrong type, breaks the rules of its content type, or is a file in none of the formats its site's <code>file_formats</code> list, judged on the media type learned when its bytes are read, its declared <code>mime_type</code> deciding only when the read gives none, and a file whose media type is still unknown then included. Such a file is named by the dotted path to its <code>mime_type</code>: <code>mime_type</code> when the input is the file, an item of a plural input included, and the path of the field holding it followed by <code>mime_type</code> otherwise, such as <code>contract.mime_type</code>. The problem names the field and never what the check found in the value, which a validator's message can quote and which is the content of the run's input.</p>
 <h2 id="what-to-do">What to do</h2>
 <p>Compare the input with its concept's structure at the field <code>params.field</code> names, and correct the value.</p>
 <h2 id="next-steps">Next steps</h2>

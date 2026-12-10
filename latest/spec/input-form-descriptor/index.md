@@ -108,18 +108,18 @@ The rule is `presence != "optional"` and not (`kind == "list"` without `item_cou
 | `number` | an integer or a floating-point number | `integer` (boolean) — **required**; `minimum`, `maximum`, `exclusive_minimum`, `exclusive_maximum`, `unit`, `aggregate` — all optional |
 | `boolean` | true or false | — |
 | `enum` | one of a fixed set of values | `choices` (list of strings) — **required**, the option values, and always a list **even for a single choice**, so that no consumer has to read a single-value form; `options` (list of objects) — optional, the [words and tones](#choice-options-on-a-descriptor) of the options |
-| `document` | a document supplied as a file or a URL | — |
-| `image` | an image, which a renderer may preview | — |
-| `audio` | an audio recording supplied as a file or a URL, which a renderer may play | — |
+| `document` | a document supplied as a file or a URL | `file_formats` (list of strings) — optional |
+| `image` | an image, which a renderer may preview | `file_formats` (list of strings) — optional |
+| `audio` | an audio recording supplied as a file or a URL, which a renderer may play | `file_formats` (list of strings) — optional |
 | `object` | a structured concept | `fields` (list of field descriptors) — **required**; the concept's resolved payload fields, in declared order |
 | `list` | an array of one element type | `item` (field descriptor) — **required**; `item_count` (integer) — optional, present exactly on a fixed `[N]` slot, where `N` is always at least 2 |
 | `unknown` | not honestly describable as any of the above | — |
 
-`document`, `image` and `audio` carry no accept-list and no upload affordance: *what the value is* rides `concept_ref` and `refines`, and how a renderer offers a file is the renderer's decision.
+`document`, `image` and `audio` carry the site's [file formats](./mthds-format.md#file-formats) as their accept-list: `file_formats` lists the format tokens of the site's effective file formats, in declared order, and is absent when the site has none, in which case a file in any format is a valid value. A renderer maps each token to the media types the standard gives it, such as `pdf` to `application/pdf`, and may narrow what it offers to those, intersected with what it can take. The node carries no upload affordance: *what the value is* rides `concept_ref`, `refines` and `file_formats`, and how a renderer offers a file is the renderer's decision.
 
 `unknown` is the **escape hatch, and it is mandatory rather than optional**: a producer that cannot map a node honestly MUST report `unknown` rather than guess a kind. A renderer then falls back to raw entry against the slot's [`json_schema`](./pipe-io-contracts.md#the-input-schema). A derivation is total — every node gets a descriptor — and `unknown` is what makes totality truthful.
 
-The constraint slots (`min_length`, `max_length`, `pattern`, `format` on the text kinds; the four numeric bounds on `number`) and the description slots (`unit` and `aggregate` on `number`) carry the node's [contract facts](#contract-facts-on-a-descriptor). `format` carries one of the language's [formats](./mthds-format.md#formats), or `time`, which the `time` field type and `native.Time` produce.
+The constraint slots (`min_length`, `max_length`, `pattern`, `format` on the text kinds; the four numeric bounds on `number`; `file_formats` on the file kinds) and the description slots (`unit` and `aggregate` on `number`) carry the node's [contract facts](#contract-facts-on-a-descriptor). `format` carries one of the language's [formats](./mthds-format.md#formats), or `time`, which the `time` field type and `native.Time` produce.
 
 ### Kind Assignment
 
@@ -209,7 +209,7 @@ The language's two governing rules bind the slot, and neither is weakened by the
 
 ## Contract Facts on a Descriptor
 
-A node states the [contract facts](./mthds-format.md#contract-facts) of the site it describes, so a renderer reads every bound, unit and example from the node and walks nothing. This input slot and this structure field:
+A node states the [contract facts](./mthds-format.md#contract-facts) of the site it describes, so a renderer reads every bound, unit, example and file format from the node and walks nothing. This input slot and this structure field:
 
 ```toml
 [concept.Invoice.structure]
@@ -241,6 +241,7 @@ reach the descriptor as:
 
 - **Where each fact sits.** A field's facts sit on the field's node. A slot's facts sit on the top-level node, and on a plural slot on its `item`, since they constrain each item; the `list` node of a plural slot carries none. A slot's facts apply to the value its concept carries, so the node is the one [kind assignment](#kind-assignment) gives that concept: `tolerance`, a `Number`, is a `number` node carrying `minimum`, not an `object` with a `number` field. A text-valued slot that declares `choices` is an `enum` node whose `choices` are the option values, and the run's value is the chosen value as the concept's text.
 - **The effective unit.** `unit` states the site's [effective unit](./mthds-format.md#units), the site's own `unit` or else its concept's, so a field typed by a concept that refines `native.Number` and declares `unit = "EUR"` reports `unit: "EUR"` without declaring it.
+- **The effective file formats.** `file_formats` states the site's [effective file formats](./mthds-format.md#file-formats) the same way: the site's own list when it declares one, whole, and otherwise its concept's, inherited along the refinement chain. A slot `nda = { concept = "legal.Nda", file_formats = ["docx"] }`, where `legal.Nda` refines `native.Document` and declares `["pdf", "docx"]`, is a `document` node carrying `"file_formats": ["docx"]`; the same slot without its own list carries `"file_formats": ["pdf", "docx"]`. On a plural slot the list sits on the `item`, as the other slot facts do.
 - **The description.** A top-level node's `description` is the slot's own when the slot declares one, and otherwise its concept's.
 - **Absence.** A fact the site does not declare is absent from its node, never `null`, so a method that authors no contract facts has the descriptor it had before they existed.
 
@@ -269,7 +270,7 @@ A renderer that reads `choices` alone stays correct. One that reads `options` sh
 
 The descriptor describes values. What a method states about its pipes and its runs is not about a value, and reaches a consumer elsewhere:
 
-- A pipe's [`activity`](./mthds-format.md#what-a-run-shows), the [labels of a condition's outcomes](./mthds-format.md#outcome-labels) and a pipe's [`output_filename`](./mthds-format.md#naming-produced-files) are pipe facts. They ride the pipe objects of the [library crate](./library-crate.md) as authored, and what a run did with them belongs to the run's own record.
+- A pipe's [`activity`](./mthds-format.md#what-a-run-shows), its [`action`](./mthds-format.md#what-a-step-does) and its own [`hints`](./intent-hints.md#the-pipe-vocabularies), the [labels of a condition's outcomes](./mthds-format.md#outcome-labels) and a pipe's [`output_filename`](./mthds-format.md#naming-produced-files) are pipe facts. They ride the pipe objects of the [library crate](./library-crate.md) as authored, and what a run did with them belongs to the run's own record.
 - The method's [result line](./manifest-format.md#result-line) and its [example inputs](./manifest-format.md#example-inputs) are facts of the method as a whole, stated in its manifest. A run's result line is kept with the run.
 
 ## Strictness
@@ -291,7 +292,7 @@ This strictness is the opposite of the [protocol's extension policy](./protocol.
 ## Non-Goals
 
 - **No widget vocabulary.** Kinds and hints name intent; `textarea`, `slider`, and `dropdown` never appear on this wire.
-- **No validation semantics.** The descriptor never becomes something a machine consumer must read to validate a payload — [`json_schema`](./pipe-io-contracts.md#the-input-schema) keeps that job. A caller ignoring the descriptor entirely loses no fact it needs.
+- **No validation semantics.** The descriptor never becomes something a machine consumer must read to validate a payload's shape — [`json_schema`](./pipe-io-contracts.md#the-input-schema) keeps that job. The one exception is a file's formats: [`file_formats`](./mthds-format.md#file-formats) has no JSON Schema keyword and does not project into `json_schema`, so the descriptor is where a consumer reads it, and a caller ignoring the descriptor loses only the formats a file may be, which the runtime still checks when it reads the file. A caller ignoring the descriptor entirely loses no other fact it needs.
 - **No layout or styling.** Field order is the authored order, not a layout. Grouping, sizing, and theming belong to consumers.
 - **No committed artifacts.** The descriptor is derived on demand. Nothing is generated into a consumer's repository, stamped, or locked.
 - **No output description.** The descriptor describes a method's *inputs*. What a pipe resolves to is the [output-form descriptor](./output-form-descriptor.md)'s subject — the twin artifact over the other half of the contract — and presenting what one particular run produced is a separate concern neither addresses.

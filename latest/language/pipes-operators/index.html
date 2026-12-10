@@ -3791,6 +3791,16 @@
 <td>No</td>
 <td>What the pipe is doing, in the present tense, for a person watching a run, such as <code>"Reading the NDA"</code>.</td>
 </tr>
+<tr>
+<td><code>action</code></td>
+<td>No</td>
+<td>The pipe's task, in the imperative, for a person reading the method, such as <code>"Read the NDA"</code>.</td>
+</tr>
+<tr>
+<td><code>hints</code></td>
+<td>No</td>
+<td>What part the step plays: its <code>stage</code>, its <code>task</code>, its <code>focus</code> and its <code>stakes</code> (see <a href="../../spec/intent-hints/#the-pipe-vocabularies">The Pipe Vocabularies</a>).</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Pipe codes</strong> are the keys in <code>[pipe.&lt;pipe_code&gt;]</code> tables. They must be <code>snake_case</code>, matching <code>[a-z][a-z0-9_]*</code>.</p>
@@ -3839,17 +3849,20 @@
 </code></pre></div>
 <p>The description is shown in place of the concept's own, which describes a contract in general rather than this one. The bounds and the unit work as they do on a <a href="../concepts/#contract-facts">concept's fields</a>, and are allowed only on a slot holding a text, a number, a date or a time: a structured concept such as <code>legal.Contract</code> carries such facts on its own fields. The <code>role</code> hint says what part the input plays in the job — the <a href="../../spec/intent-hints/#the-role-vocabulary">Intent Hints</a> page lists the five roles.</p>
 <h3 id="wording-a-step-and-naming-a-file">Wording a Step and Naming a File</h3>
-<p>A person following a run sees its steps worded by each pipe's <code>activity</code>, or by its <code>description</code> when it has none. Steps that only reshape data, such as a PipeCompose, are not shown (see <a href="../../spec/mthds-format/#what-a-run-shows">What a Run Shows</a>).</p>
+<p>A person following a run sees its steps worded by each pipe's <code>activity</code>, by its <code>action</code> when it has none, and by its <code>description</code> when it has neither. Steps that only reshape data, such as a PipeCompose, are not shown (see <a href="../../spec/mthds-format/#what-a-run-shows">What a Run Shows</a>). A person reading the method, such as on a drawing of it, sees each step titled by its <code>action</code>, the same task in the imperative. Write both: neither is derived from the other.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.write_review_pdf]</span>
 <span class="n">type</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeFunc"</span>
 <span class="n">description</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"Render the NDA review as a PDF"</span>
 <span class="n">activity</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"Writing the review"</span>
+<span class="n">action</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="s2">"Write the review"</span>
+<span class="n">hints</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">stage</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"delivery"</span><span class="p">,</span><span class="w"> </span><span class="n">focus</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"minor"</span><span class="w"> </span><span class="p">}</span>
 <span class="n">inputs</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">review</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.NdaReview"</span><span class="p">,</span><span class="w"> </span><span class="n">counterparty</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="w"> </span><span class="p">}</span>
 <span class="n">output</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="s2">"Document"</span>
 <span class="n">function_name</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"funcs.report.render_pdf"</span>
 <span class="n">output_filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ counterparty }} - NDA review"</span>
 </code></pre></div>
 <p>A pipe whose output is a <code>Document</code>, an <code>Image</code> or an <code>Audio</code> can name the file it writes with <code>output_filename</code>, a template over its inputs: this one produces <code>Acme Corp - NDA review.pdf</code>. See <a href="../../spec/mthds-format/#naming-produced-files">Naming Produced Files</a>.</p>
+<p>Its <code>hints</code> say that the step hands the deliverable over and that a reader of the method can pass over it. They change nothing the step does, and a consumer that ignores them guesses as much from the pipe type and the output.</p>
 <h2 id="pipellm">PipeLLM</h2>
 <p>Generates output by invoking a large language model with a prompt.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.analyze_cv]</span>

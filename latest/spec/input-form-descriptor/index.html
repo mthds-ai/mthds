@@ -3650,17 +3650,17 @@
 <tr>
 <td><code>document</code></td>
 <td>a document supplied as a file or a URL</td>
-<td>—</td>
+<td><code>file_formats</code> (list of strings) — optional</td>
 </tr>
 <tr>
 <td><code>image</code></td>
 <td>an image, which a renderer may preview</td>
-<td>—</td>
+<td><code>file_formats</code> (list of strings) — optional</td>
 </tr>
 <tr>
 <td><code>audio</code></td>
 <td>an audio recording supplied as a file or a URL, which a renderer may play</td>
-<td>—</td>
+<td><code>file_formats</code> (list of strings) — optional</td>
 </tr>
 <tr>
 <td><code>object</code></td>
@@ -3679,9 +3679,9 @@
 </tr>
 </tbody>
 </table>
-<p><code>document</code>, <code>image</code> and <code>audio</code> carry no accept-list and no upload affordance: <em>what the value is</em> rides <code>concept_ref</code> and <code>refines</code>, and how a renderer offers a file is the renderer's decision.</p>
+<p><code>document</code>, <code>image</code> and <code>audio</code> carry the site's <a href="../mthds-format/#file-formats">file formats</a> as their accept-list: <code>file_formats</code> lists the format tokens of the site's effective file formats, in declared order, and is absent when the site has none, in which case a file in any format is a valid value. A renderer maps each token to the media types the standard gives it, such as <code>pdf</code> to <code>application/pdf</code>, and may narrow what it offers to those, intersected with what it can take. The node carries no upload affordance: <em>what the value is</em> rides <code>concept_ref</code>, <code>refines</code> and <code>file_formats</code>, and how a renderer offers a file is the renderer's decision.</p>
 <p><code>unknown</code> is the <strong>escape hatch, and it is mandatory rather than optional</strong>: a producer that cannot map a node honestly MUST report <code>unknown</code> rather than guess a kind. A renderer then falls back to raw entry against the slot's <a href="../pipe-io-contracts/#the-input-schema"><code>json_schema</code></a>. A derivation is total — every node gets a descriptor — and <code>unknown</code> is what makes totality truthful.</p>
-<p>The constraint slots (<code>min_length</code>, <code>max_length</code>, <code>pattern</code>, <code>format</code> on the text kinds; the four numeric bounds on <code>number</code>) and the description slots (<code>unit</code> and <code>aggregate</code> on <code>number</code>) carry the node's <a href="#contract-facts-on-a-descriptor">contract facts</a>. <code>format</code> carries one of the language's <a href="../mthds-format/#formats">formats</a>, or <code>time</code>, which the <code>time</code> field type and <code>native.Time</code> produce.</p>
+<p>The constraint slots (<code>min_length</code>, <code>max_length</code>, <code>pattern</code>, <code>format</code> on the text kinds; the four numeric bounds on <code>number</code>; <code>file_formats</code> on the file kinds) and the description slots (<code>unit</code> and <code>aggregate</code> on <code>number</code>) carry the node's <a href="#contract-facts-on-a-descriptor">contract facts</a>. <code>format</code> carries one of the language's <a href="../mthds-format/#formats">formats</a>, or <code>time</code>, which the <code>time</code> field type and <code>native.Time</code> produce.</p>
 <h3 id="kind-assignment">Kind Assignment</h3>
 <p>Kind is decided from <strong>stated facts</strong> — a concept's identity, its refinement chain, its resolved structure — and never by sniffing a schema's shape or matching a description. A concept refining <code>native.Document</code> is <code>kind: "document"</code> because it says so, not because its payload happens to hold a <code>url</code> property.</p>
 <p><strong>A concept-typed node</strong> takes its kind from what the concept resolves to. The rows below are tried <strong>in order, and the first one that matches decides</strong>:</p>
@@ -3869,7 +3869,7 @@
 <p>Applicability is judged exactly as <a href="../intent-hints/#the-intent-vocabulary">Intent Hints</a> defines it, which is narrower than a kind: a <code>text</code> node carrying <code>format: "time"</code> is neither text-valued nor number-valued, so no word of this version applies to it.</p>
 <p>The language's two governing rules bind the slot, and neither is weakened by the descriptor carrying it: hints are <strong>non-normative</strong> — no hint changes a verdict, the gating rule, or the payload contract — and a <strong>renderer that ignores hints stays correct</strong>, because the kind assignment above is complete without them.</p>
 <h2 id="contract-facts-on-a-descriptor">Contract Facts on a Descriptor</h2>
-<p>A node states the <a href="../mthds-format/#contract-facts">contract facts</a> of the site it describes, so a renderer reads every bound, unit and example from the node and walks nothing. This input slot and this structure field:</p>
+<p>A node states the <a href="../mthds-format/#contract-facts">contract facts</a> of the site it describes, so a renderer reads every bound, unit, example and file format from the node and walks nothing. This input slot and this structure field:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[concept.Invoice.structure]</span>
 <span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"number"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The total due"</span><span class="p">,</span><span class="w"> </span><span class="n">minimum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">unit</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"EUR"</span><span class="p">,</span><span class="w"> </span><span class="n">aggregate</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"sum"</span><span class="w"> </span><span class="p">}</span>
 
@@ -3896,6 +3896,7 @@
 <ul>
 <li><strong>Where each fact sits.</strong> A field's facts sit on the field's node. A slot's facts sit on the top-level node, and on a plural slot on its <code>item</code>, since they constrain each item; the <code>list</code> node of a plural slot carries none. A slot's facts apply to the value its concept carries, so the node is the one <a href="#kind-assignment">kind assignment</a> gives that concept: <code>tolerance</code>, a <code>Number</code>, is a <code>number</code> node carrying <code>minimum</code>, not an <code>object</code> with a <code>number</code> field. A text-valued slot that declares <code>choices</code> is an <code>enum</code> node whose <code>choices</code> are the option values, and the run's value is the chosen value as the concept's text.</li>
 <li><strong>The effective unit.</strong> <code>unit</code> states the site's <a href="../mthds-format/#units">effective unit</a>, the site's own <code>unit</code> or else its concept's, so a field typed by a concept that refines <code>native.Number</code> and declares <code>unit = "EUR"</code> reports <code>unit: "EUR"</code> without declaring it.</li>
+<li><strong>The effective file formats.</strong> <code>file_formats</code> states the site's <a href="../mthds-format/#file-formats">effective file formats</a> the same way: the site's own list when it declares one, whole, and otherwise its concept's, inherited along the refinement chain. A slot <code>nda = { concept = "legal.Nda", file_formats = ["docx"] }</code>, where <code>legal.Nda</code> refines <code>native.Document</code> and declares <code>["pdf", "docx"]</code>, is a <code>document</code> node carrying <code>"file_formats": ["docx"]</code>; the same slot without its own list carries <code>"file_formats": ["pdf", "docx"]</code>. On a plural slot the list sits on the <code>item</code>, as the other slot facts do.</li>
 <li><strong>The description.</strong> A top-level node's <code>description</code> is the slot's own when the slot declares one, and otherwise its concept's.</li>
 <li><strong>Absence.</strong> A fact the site does not declare is absent from its node, never <code>null</code>, so a method that authors no contract facts has the descriptor it had before they existed.</li>
 </ul>
@@ -3917,7 +3918,7 @@
 <h2 id="what-a-descriptor-does-not-carry">What a Descriptor Does Not Carry</h2>
 <p>The descriptor describes values. What a method states about its pipes and its runs is not about a value, and reaches a consumer elsewhere:</p>
 <ul>
-<li>A pipe's <a href="../mthds-format/#what-a-run-shows"><code>activity</code></a>, the <a href="../mthds-format/#outcome-labels">labels of a condition's outcomes</a> and a pipe's <a href="../mthds-format/#naming-produced-files"><code>output_filename</code></a> are pipe facts. They ride the pipe objects of the <a href="../library-crate/">library crate</a> as authored, and what a run did with them belongs to the run's own record.</li>
+<li>A pipe's <a href="../mthds-format/#what-a-run-shows"><code>activity</code></a>, its <a href="../mthds-format/#what-a-step-does"><code>action</code></a> and its own <a href="../intent-hints/#the-pipe-vocabularies"><code>hints</code></a>, the <a href="../mthds-format/#outcome-labels">labels of a condition's outcomes</a> and a pipe's <a href="../mthds-format/#naming-produced-files"><code>output_filename</code></a> are pipe facts. They ride the pipe objects of the <a href="../library-crate/">library crate</a> as authored, and what a run did with them belongs to the run's own record.</li>
 <li>The method's <a href="../manifest-format/#result-line">result line</a> and its <a href="../manifest-format/#example-inputs">example inputs</a> are facts of the method as a whole, stated in its manifest. A run's result line is kept with the run.</li>
 </ul>
 <h2 id="strictness">Strictness</h2>
@@ -3935,7 +3936,7 @@
 <h2 id="non-goals">Non-Goals</h2>
 <ul>
 <li><strong>No widget vocabulary.</strong> Kinds and hints name intent; <code>textarea</code>, <code>slider</code>, and <code>dropdown</code> never appear on this wire.</li>
-<li><strong>No validation semantics.</strong> The descriptor never becomes something a machine consumer must read to validate a payload — <a href="../pipe-io-contracts/#the-input-schema"><code>json_schema</code></a> keeps that job. A caller ignoring the descriptor entirely loses no fact it needs.</li>
+<li><strong>No validation semantics.</strong> The descriptor never becomes something a machine consumer must read to validate a payload's shape — <a href="../pipe-io-contracts/#the-input-schema"><code>json_schema</code></a> keeps that job. The one exception is a file's formats: <a href="../mthds-format/#file-formats"><code>file_formats</code></a> has no JSON Schema keyword and does not project into <code>json_schema</code>, so the descriptor is where a consumer reads it, and a caller ignoring the descriptor loses only the formats a file may be, which the runtime still checks when it reads the file. A caller ignoring the descriptor entirely loses no other fact it needs.</li>
 <li><strong>No layout or styling.</strong> Field order is the authored order, not a layout. Grouping, sizing, and theming belong to consumers.</li>
 <li><strong>No committed artifacts.</strong> The descriptor is derived on demand. Nothing is generated into a consumer's repository, stamped, or locked.</li>
 <li><strong>No output description.</strong> The descriptor describes a method's <em>inputs</em>. What a pipe resolves to is the <a href="../output-form-descriptor/">output-form descriptor</a>'s subject — the twin artifact over the other half of the contract — and presenting what one particular run produced is a separate concern neither addresses.</li>

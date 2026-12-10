@@ -1,0 +1,4427 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+    <meta name="description" content="Formal specification of MTHDS intent hints — optional, non-normative presentation intent attached to concepts, structure fields, pipe input slots, and pipes.">
+  
+  
+  
+  <link rel="canonical" href="https://mthds.ai/latest/spec/intent-hints/">
+  
+    <link rel="prev" href="../anchor-concepts/">
+  
+  
+    <link rel="next" href="../manifest-format/">
+  
+  
+    
+  
+
+    
+      
+        <title>Intent Hints - MTHDS</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../../assets/external/fonts.googleapis.com/css.49ea35f2.css">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/mermaid.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/general.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/neoteroi-oad.css">
+    
+    <script>__md_scope=new URL("/",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+<script>
+  function __md_analytics() {
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing identify alias people.set people.set_once set_config reset get_distinct_id getFeatureFlag getFeatureFlagPayload isFeatureEnabled onFeatureFlags reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_LRwe2lybfPTNCzAT1ScpnsWznrxAvmc1pmCaXEr1hwJ", {
+      api_host: "https://eu.i.posthog.com",
+      person_profiles: "identified_only",
+      // The privacy policy describes page-view analytics on this site, never recordings,
+      // so replay stays off even if the PostHog project turns it on remotely.
+      disable_session_recording: true
+    });
+  }
+
+  (function () {
+    var consent = __md_get("__consent");
+
+    if (!(consent && consent.analytics)) {
+      var cookie = "ph_phc_LRwe2lybfPTNCzAT1ScpnsWznrxAvmc1pmCaXEr1hwJ_posthog";
+      var expired = "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0; path=/";
+      document.cookie = cookie + expired;
+      // PostHog sets its cookie on the widest domain it may, so try the host and each
+      // parent domain. A host name that is an IP address has no parent domain.
+      var labels = location.hostname.split(".");
+      if (!/^[\d.]+$/.test(location.hostname)) {
+        for (var i = 0; i < labels.length - 1; i++) {
+          document.cookie = cookie + expired + "; domain=" + labels.slice(i).join(".");
+        }
+      }
+      // PostHog keeps its persistence in localStorage beside the cookie, and its window
+      // and tab identifiers in sessionStorage, all under the `ph_<key>_` prefix.
+      var prefixes = ["ph_phc_LRwe2lybfPTNCzAT1ScpnsWznrxAvmc1pmCaXEr1hwJ_", "ph_debug"];
+      try {
+        [localStorage, sessionStorage].forEach(function (storage) {
+          Object.keys(storage).forEach(function (key) {
+            if (prefixes.some(function (prefix) { return key.indexOf(prefix) === 0; })) {
+              storage.removeItem(key);
+            }
+          });
+        });
+      } catch (error) {
+        // Storage can be disabled or blocked; nothing was stored there either.
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      var form = document.forms.consent;
+      if (form && !__md_get("__consent")) {
+        setPurposes(form, false);
+      }
+    });
+    // Capturing on the document runs before the listener Material puts on the form.
+    document.addEventListener("submit", function (event) {
+      var form = document.forms.consent;
+      if (event.target === form && !form.elements.__settings.checked) {
+        setPurposes(form, true);
+      }
+    }, true);
+
+    function setPurposes(form, checked) {
+      for (var input of form.elements) {
+        if (input.name) {
+          input.checked = checked;
+        }
+      }
+    }
+  })();
+</script>
+  
+    <script>if("undefined"!=typeof __md_analytics){var consent=__md_get("__consent");consent&&consent.analytics&&__md_analytics()}</script>
+  
+
+    
+    
+
+<link rel="icon" type="image/png" sizes="32x32" href="../../images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="128x128" href="../../images/favicon-128.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../images/favicon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../images/favicon-192.png">
+
+
+
+
+
+
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MTHDS">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Intent Hints">
+<meta property="og:description" content="Formal specification of MTHDS intent hints — optional, non-normative presentation intent attached to concepts, structure fields, pipe input slots, and pipes.">
+<meta property="og:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://mthds.ai/latest/spec/intent-hints/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Intent Hints">
+<meta name="twitter:description" content="Formal specification of MTHDS intent hints — optional, non-normative presentation intent attached to concepts, structure fields, pipe input slots, and pipes.">
+<meta name="twitter:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "MTHDS",
+  "url": "https://mthds.ai",
+  "logo": "https://mthds.ai/images/mthds-black_on_transparent.png",
+  "description": "Official documentation for the MTHDS open standard: to give AI methods to AI agents."
+}
+</script>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Intent Hints",
+  "description": "Formal specification of MTHDS intent hints \u2014 optional, non-normative presentation intent attached to concepts, structure fields, pipe input slots, and pipes.",
+  "url": "https://mthds.ai/latest/spec/intent-hints/",
+  "publisher": {
+    "@type": "Organization",
+    "name": "MTHDS",
+    "url": "https://mthds.ai"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "MTHDS",
+    "url": "https://mthds.ai"
+  }
+}
+</script>
+
+
+<!-- Vercel Web Analytics — script served by Vercel's edge when Web Analytics
+     is enabled for the project; 404s harmlessly under `mkdocs serve`. It stores
+     nothing in the browser, so it needs no consent. PostHog does, and lives in
+     partials/integrations/analytics/posthog.html behind Material's consent banner. -->
+<script defer src="/_vercel/insights/script.js"></script>
+
+
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#intent-hints" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="MTHDS" class="md-header__button md-logo" aria-label="MTHDS" data-md-component="logo">
+      
+  <img src="../../images/mthds-black_on_transparent.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MTHDS
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Intent Hints
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mthds-ai/mthds" title="Go to repository" class="md-source" data-md-component="source" target="_blank" rel="noopener">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    MTHDS on GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../.." class="md-tabs__link">
+          
+  
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../language/bundles/" class="md-tabs__link">
+          
+  
+  
+  The Language
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../packages/structure/" class="md-tabs__link">
+          
+  
+  
+  The Package System
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../versioning/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/first-method/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../implementers/runtime/" class="md-tabs__link">
+          
+  
+  
+  For Implementers
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../about/roadmap/" class="md-tabs__link">
+          
+  
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://mthds.sh" class="md-tabs__link" target="_blank" rel="noopener">
+        
+  
+  
+    
+  
+  Hub ↗
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="MTHDS" class="md-nav__button md-logo" aria-label="MTHDS" data-md-component="logo">
+      
+  <img src="../../images/mthds-black_on_transparent.png" alt="logo">
+
+    </a>
+    MTHDS
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mthds-ai/mthds" title="Go to repository" class="md-source" data-md-component="source" target="_blank" rel="noopener">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    MTHDS on GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1">
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../what-is-mthds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What is MTHDS?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/comparison-agent-skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comparison with Agent Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../know-how-graph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Know-How Graph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Language
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The Language
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/bundles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bundles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/pipes-operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipes — Operators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/pipes-controllers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipes — Controllers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/optionality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optionality
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/working-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/multiplicity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multiplicity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/model-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/putting-it-all-together/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Putting It All Together
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/domains/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/namespace-resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Namespace Resolution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Package System
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The Package System
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package Structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Manifest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/exports-visibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exports &amp; Visibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/cross-package-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-Package References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/lock-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Lock File
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/distribution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/version-resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version Resolution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_9">
+        
+          
+          <label class="md-nav__link" for="__nav_3_9" id="__nav_3_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Registry
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The Registry
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registry Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/registry-indexing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registry Indexing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/future-directions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Future Directions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specification
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mthds-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    .mthds File Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../method-tree/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Method Tree
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../native-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native Concept Definitions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intent Hints
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intent Hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#specification-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Specification Status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-two-governing-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Two Governing Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-hints-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The hints Table
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-intent-vocabulary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Intent Vocabulary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-role-vocabulary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Role Vocabulary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-part-vocabulary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Part Vocabulary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-pipe-vocabularies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Pipe Vocabularies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The Pipe Vocabularies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        task
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        focus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stakes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#applicability-of-the-pipe-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Applicability of the Pipe Keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attachment-sites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attachment Sites
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Attachment Sites">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#on-a-concept" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a Concept
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#on-a-structure-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a Structure Field
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#on-a-pipe-input-slot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a Pipe Input Slot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#on-a-pipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a Pipe
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#precedence-and-inheritance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Precedence and Inheritance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hints-in-the-library-crate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hints in the Library Crate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-hints-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Hints Test
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changes-between-pinned-vocabularies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changes Between Pinned Vocabularies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Changes Between Pinned Vocabularies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#from-the-vocabulary-pinned-at-1110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Vocabulary Pinned at 11.1.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#from-the-vocabulary-pinned-at-920" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Vocabulary Pinned at 9.2.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#from-the-vocabulary-pinned-at-200" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Vocabulary Pinned at 2.0.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vocabulary-growth-and-versioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vocabulary Growth and Versioning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#non-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manifest-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    METHODS.toml Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lock-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    methods.lock Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../library-crate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Library Crate Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pipe-io-contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipe I/O Contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../input-form-descriptor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input-Form Descriptor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../output-form-descriptor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Output-Form Descriptor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../namespace-resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Namespace Resolution Rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli-io-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI I/O Contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP Runner Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../error-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Error Registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Error Codes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tooling
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tooling
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tooling/editor-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editor Support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tooling/formatting-linting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Formatting &amp; Linting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tooling/json-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MTHDS JSON Schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/first-method/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write Your First Method
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/create-package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create a Package
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/use-dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use Dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/discover-methods/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Discover Methods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For Implementers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    For Implementers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../implementers/runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building a Runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../implementers/validation-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation Rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../implementers/package-loading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package Loading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../implementers/editor-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building Editor Support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing to MTHDS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CODE_OF_CONDUCT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code of Conduct
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../license/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://mthds.sh" class="md-nav__link" target="_blank" rel="noopener">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hub ↗
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#specification-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Specification Status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-two-governing-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Two Governing Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-hints-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The hints Table
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-intent-vocabulary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Intent Vocabulary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-role-vocabulary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Role Vocabulary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-part-vocabulary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Part Vocabulary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-pipe-vocabularies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Pipe Vocabularies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The Pipe Vocabularies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        task
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        focus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stakes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#applicability-of-the-pipe-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Applicability of the Pipe Keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attachment-sites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attachment Sites
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Attachment Sites">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#on-a-concept" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a Concept
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#on-a-structure-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a Structure Field
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#on-a-pipe-input-slot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a Pipe Input Slot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#on-a-pipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On a Pipe
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#precedence-and-inheritance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Precedence and Inheritance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hints-in-the-library-crate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hints in the Library Crate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-hints-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Hints Test
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changes-between-pinned-vocabularies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changes Between Pinned Vocabularies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Changes Between Pinned Vocabularies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#from-the-vocabulary-pinned-at-1110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Vocabulary Pinned at 11.1.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#from-the-vocabulary-pinned-at-920" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Vocabulary Pinned at 9.2.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#from-the-vocabulary-pinned-at-200" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the Vocabulary Pinned at 2.0.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vocabulary-growth-and-versioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vocabulary Growth and Versioning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#non-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Non-Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="intent-hints">Intent Hints</h1>
+<p>Intent hints let a bundle author state what a value <em>is</em> to the person providing or reading it, and what part a step plays in the method — so any consumer rendering the method (a fill-in form, a result view, a drawing of the method, a documentation page) can present it well without guessing.</p>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.Instructions]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Steering instructions for how the work should be done"</span>
+<span class="n">refines</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"native.Text"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"prose"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>A hint names <strong>intent, never a widget</strong>. <code>prose</code> says the value is flowing natural language; it does not say <code>textarea</code>. Intent survives design systems and decades; widget names do not — the same lesson HTML's input types encode, where <code>type="tel"</code> names what the value is and each platform decides what that means for presentation.</p>
+<p>Hints are strictly optional and strictly presentational. Everything a value <em>is</em> structurally — its type, its structure, its allowed choices, its presence, its multiplicity — belongs to the semantic layer of the language, and hints never carry any of it.</p>
+<h2 id="specification-status">Specification Status</h2>
+<p>This document specifies a forward contract, and the reference implementation now realizes the <strong>authoring surface</strong> of the hints on concepts, structure fields and input slots: as of <code>pipelex</code> v0.55.0 the blueprint models carry those <code>hints</code> members and the expanded input slot form, and the published MTHDS schema (<code>mthds_schema.json</code>), regenerated from those models, describes both. The hints on a pipe, which this version of the standard adds, are forward contract: the published schema does not describe them yet. This document follows the same convention as the not-yet-implemented sections of the <a href="../library-crate/#specification-status">Library Crate Format</a> — implementations are brought into conformance with this document, and conformance is asserted as each piece lands — so an authoring surface that exists is not the whole contract realized: a consumer must still accept the expanded slot form before it can honour a hint, and not every one does. The published schema is generated from a release of an implementation and <a href="../../tooling/json-schema/">can lag the standard</a>, so it never decides which hints a bundle or a crate may carry: the <a href="../library-crate/#crate-structure">Library Crate Format</a> holds a crate's concept and pipe objects to the members the specification of the crate's <code>mthds_version</code> defines, the specification governing where the schema lags, so a producer carries a pipe's <code>hints</code> in a crate although the schema does not describe them yet, and a tool validating bundles against that schema rejects them until mthds.ai serves a schema that describes them.</p>
+<h2 id="the-two-governing-rules">The Two Governing Rules</h2>
+<p>Every hint, present and future, is bound by two rules:</p>
+<ol>
+<li><strong>Hints are non-normative.</strong> An implementation MUST NOT consult hints when executing a pipe, validating a payload, deciding whether an input blocks a run, or producing any verdict about a bundle, library, or method. The presence, absence, or content of any well-formed hint MUST NOT change any of those outcomes. A <em>verdict</em> here is the validity outcome — whether a bundle, library, or method is valid, whether a payload conforms, whether a run proceeds. Advisory diagnostics are outside it: hint content may produce a warning (see the content rules below) and nothing stronger.</li>
+<li><strong>Consumers that ignore hints stay correct.</strong> Every site is presentable with no hint: absence means the consumer's own defaults apply, derived from the semantic layer. A hint refines a presentation the semantics already determine; it MUST NOT be the only source of any fact a consumer needs.</li>
+</ol>
+<p>A corollary the vocabulary below obeys, and every future addition MUST obey: <strong>a hint never carries a semantic fact.</strong> A bound, a unit, an example, a description, a set of allowed values — anything that changes what a value <em>is</em> — belongs to the language's semantic surface, where it serves validation, documentation, and tool-calling at once, not only rendering.</p>
+<p>A runtime that reads a hint for presentation stays within the first rule. Deriving a run's <a href="../manifest-format/#result-line">result line</a> from the field whose <code>part</code> is <code>verdict</code> words a finished run for people; it changes no execution, no payload's validity and no verdict, and a method whose hints are all removed runs, validates and succeeds exactly as before.</p>
+<h2 id="the-hints-table">The <code>hints</code> Table</h2>
+<p>A hint attachment is a TOML table named <code>hints</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">hints</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"prose"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p><strong>Shape rules (strict):</strong></p>
+<ul>
+<li><code>hints</code> MUST be a table.</li>
+<li>Every value in the table MUST be a string.</li>
+<li>A <code>hints</code> member violating this shape is a structural error in the bundle, exactly like any other field-type violation.</li>
+</ul>
+<p><strong>Content rules (lenient):</strong></p>
+<ul>
+<li>This version of the standard defines seven keys. Three describe a value: <code>intent</code>, whose value is a word from the <a href="#the-intent-vocabulary">intent vocabulary</a>; <code>role</code>, whose value is a word from the <a href="#the-role-vocabulary">role vocabulary</a>; and <code>part</code>, whose value is a word from the <a href="#the-part-vocabulary">part vocabulary</a>. Four describe a step, and their words are the <a href="#the-pipe-vocabularies">pipe vocabularies</a>: <code>stage</code>, <code>task</code>, <code>focus</code> and <code>stakes</code>.</li>
+<li>An unknown key, or an unknown word of a defined key, MUST NOT be rejected. A validating implementation SHOULD report it as a warning, on whatever advisory diagnostics channel it provides. Well-formed unknown entries MUST be preserved when producing a <a href="../library-crate/">library crate</a>.</li>
+<li>An empty <code>hints</code> table is equivalent to no <code>hints</code> at all.</li>
+</ul>
+<p>The split is deliberate, and the two governing rules explain it: they bind the <em>meaning</em> of hints, not the well-formedness of the bundle. A malformed <code>hints</code> member is not a hint — it is broken structure, and it fails loudly at author time. A well-formed hint an implementation does not recognize is content from a newer vocabulary, and it passes through untouched.</p>
+<p><strong>The flatness invariant:</strong> the <code>hints</code> table is, and will remain, a flat map of string keys to string values. Future versions of the standard MAY define new keys and new intent words; they will not change the shape. This is what lets an implementation validate the shape strictly while staying lenient about content it does not know — a bundle authored against a newer standard version never fails an older implementation's shape check because of its hints.</p>
+<h2 id="the-intent-vocabulary">The Intent Vocabulary</h2>
+<p>The <code>intent</code> key takes one word from a closed vocabulary, pinned per standard version like the <a href="../native-concepts/">native concept definitions</a>. The vocabularies on this page — the intent words, the <a href="#the-role-vocabulary">role words</a>, the <a href="#the-part-vocabulary">part words</a>, the <a href="#the-pipe-vocabularies">pipe words</a> and the set of defined keys — were pinned together at MTHDS <code>11.2.0</code>, and are normative for every standard version from <code>11.2.0</code> until a later version pins new ones: an implementation of standard version <code>V</code> reads the vocabularies pinned at the greatest version less than or equal to <code>V</code> (see <a href="../versioning/#the-pinned-native-set-under-one-number">Versioning</a>). How they differ from the vocabulary pinned before is recorded under <a href="#changes-between-pinned-vocabularies">Changes Between Pinned Vocabularies</a>. The intent vocabulary defines:</p>
+<table>
+<thead>
+<tr>
+<th><code>intent</code></th>
+<th>Applies to</th>
+<th>Declares</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prose</code></td>
+<td>text-valued sites</td>
+<td>The value is flowing natural language — sentences meant to be written and read as running text.</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>text-valued sites</td>
+<td>The value is a short designation — a name, a title, a heading; a few words on a single line.</td>
+</tr>
+<tr>
+<td><code>rating</code></td>
+<td>number-valued sites</td>
+<td>The value is a subjective score on a scale — a judgment, not a measurement.</td>
+</tr>
+<tr>
+<td><code>quantity</code></td>
+<td>number-valued sites</td>
+<td>The value is an amount of something — a count or a measured magnitude.</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>text-valued sites</td>
+<td>The value is source code or another formal text a machine reads, such as a query or a configuration, where every character counts and nothing is spelled out in words.</td>
+</tr>
+<tr>
+<td><code>identifier</code></td>
+<td>text-valued sites</td>
+<td>The value is a short reference that names one thing exactly — an order number, a SKU, an account number — copied rather than written.</td>
+</tr>
+<tr>
+<td><code>question</code></td>
+<td>text-valued sites</td>
+<td>The value is a request addressed to the method, in the person's own words — the question it answers or the task it carries out.</td>
+</tr>
+<tr>
+<td><code>photo</code></td>
+<td>image-valued sites</td>
+<td>The value is a picture taken of the world with a camera.</td>
+</tr>
+<tr>
+<td><code>screenshot</code></td>
+<td>image-valued sites</td>
+<td>The value is a capture of a screen.</td>
+</tr>
+<tr>
+<td><code>scan</code></td>
+<td>image-valued and document-valued sites</td>
+<td>The value is a paper document captured by a scanner or a camera.</td>
+</tr>
+<tr>
+<td><code>webpage</code></td>
+<td>document-valued sites</td>
+<td>The value is a page on the web, given by its address.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Applicability:</strong></p>
+<ul>
+<li>A <strong>text-valued site</strong> is a structure field with <code>type = "text"</code>; a concept that is <code>native.Text</code>, whose refinement chain reaches <code>native.Text</code>, that declares neither <code>structure</code> nor <code>refines</code> (a description-only concept is text-valued), or whose refinement chain reaches such a description-only concept (refining one specializes its meaning, not its shape, so the specialization is text-valued too); a structure field with <code>type = "concept"</code> whose <code>concept_ref</code> names such a concept; or an input slot whose concept is such a concept.</li>
+<li>A <strong>number-valued site</strong> is a structure field with <code>type = "integer"</code> or <code>type = "number"</code>; a concept that is <code>native.Number</code> or whose refinement chain reaches <code>native.Number</code>; a structure field with <code>type = "concept"</code> whose <code>concept_ref</code> names such a concept; or an input slot whose concept is such a concept.</li>
+<li>An <strong>image-valued site</strong> is a concept that is <code>native.Image</code> or whose refinement chain reaches <code>native.Image</code>; a structure field with <code>type = "concept"</code> whose <code>concept_ref</code> names such a concept; or an input slot whose concept is such a concept. A <strong>document-valued site</strong> is the same with <code>native.Document</code> in place of <code>native.Image</code>.</li>
+<li>On a <strong>plural site</strong> — an input slot or an <code>output</code> with <code>[]</code> or <code>[N]</code> multiplicity, or a structure field with <code>type = "list"</code> — applicability is judged against the item as if it stood alone: a slot's or an output's item is its concept; a list field's item is a field of its <code>item_type</code>, which for <code>item_type = "concept"</code> is the concept its <code>item_concept_ref</code> names. An applicable word refines the presentation of each item. The collection's own presentation follows from its semantics. An item that is itself plural is judged by the same rule again. A site with no type, a <code>dict</code> field, and any site of a type not named above is of none of these classes, and no intent word of this version applies to it.</li>
+<li>An intent word attached to a site it does not apply to has no defined meaning: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.</li>
+</ul>
+<p>How a consumer honors a word is the consumer's decision, and this specification deliberately names no controls. A consumer might give <code>prose</code> room to write, keep <code>label</code> to a single line, present a <code>rating</code> against its bounds where the semantic layer provides them, set <code>code</code> and <code>identifier</code> in a monospace face without spell-checking, make a <code>question</code> the main box of the page, offer the camera first for a <code>photo</code>, a paste from the clipboard for a <code>screenshot</code> and a document capture for a <code>scan</code>, ask for the page's address first for a <code>webpage</code> — or do none of that and remain conformant.</p>
+<h2 id="the-role-vocabulary">The Role Vocabulary</h2>
+<p>The <code>role</code> key says what part an input plays in the job the method does:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.review_nda.inputs]</span>
+<span class="n">nda</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Nda"</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">role</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"subject"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">counterparty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Who the NDA is with"</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">role</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"context"</span><span class="p">,</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"label"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">focus</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text?"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"What to look at most closely"</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">role</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"guidance"</span><span class="p">,</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"prose"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">playbook</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.NegotiationPlaybook"</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">role</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"reference"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">language</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"OutputLanguage?"</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">role</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"setting"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><code>role</code></th>
+<th>The input is</th>
+<th>How often it changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>subject</code></td>
+<td>the material the method works on: the NDA to review, the photos of the flat, the invoices</td>
+<td>every run</td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>a fact about this case the method needs: the counterparty's name, the deal size, the recipient</td>
+<td>most runs</td>
+</tr>
+<tr>
+<td><code>guidance</code></td>
+<td>how the person wants the work done: "focus on liability", steering instructions</td>
+<td>sometimes</td>
+</tr>
+<tr>
+<td><code>reference</code></td>
+<td>the yardstick the method applies: the company playbook, a checklist, a template, a style guide</td>
+<td>rarely: set once, reused</td>
+</tr>
+<tr>
+<td><code>setting</code></td>
+<td>a choice with a sensible default: the output language, the depth, the number of options</td>
+<td>rarely</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Applicability:</strong> <code>role</code> applies to <strong>input slot sites</strong> only. A concept MAY declare a <code>role</code> as the default for every slot it types, since some concepts nearly always play the same part — a <code>NegotiationPlaybook</code> is usually a reference — and a slot overrides it under the ordinary <a href="#precedence-and-inheritance">precedence</a>: the same <code>Checklist</code> concept is the subject of a method that improves checklists and the reference of a method that audits a document against one. A <code>role</code> a concept declares means nothing where that concept types a structure field or an output, and a consumer ignores it there. A <code>role</code> written in a structure field's own <code>hints</code> applies to nothing: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.</p>
+<p>A role describes the job, and so it holds whatever the slot's value class: a document, a text or a structure may each be the subject. Absent a role, a consumer applies its own defaults derived from the semantic layer; a sensible one reads a file input as the subject, an optional prose text as guidance, an optional slot holding a choice or a number as a setting and anything else as context. A slot that is honestly two things, such as an earlier version of a contract that is both context and reference, takes the role that should decide how it is presented.</p>
+<h2 id="the-part-vocabulary">The Part Vocabulary</h2>
+<p>The <code>part</code> key says what part of its record a structure field is:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.ClauseReview.structure]</span>
+<span class="n">heading</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The clause heading"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">part</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"title"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">verdict</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"What to do with the clause"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">part</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"verdict"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">choices</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"accept"</span><span class="p">,</span><span class="w">    </span><span class="n">label</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Accept"</span><span class="p">,</span><span class="w">    </span><span class="n">tone</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"positive"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"negotiate"</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Negotiate"</span><span class="p">,</span><span class="w"> </span><span class="n">tone</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"caution"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"refuse"</span><span class="p">,</span><span class="w">    </span><span class="n">label</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Refuse"</span><span class="p">,</span><span class="w">    </span><span class="n">tone</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"negative"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="n">why</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Why, in one sentence"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">part</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"summary"</span><span class="p">,</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"prose"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">proposal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The wording to propose instead"</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">part</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"body"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">quote</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The clause as the NDA words it"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">part</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"evidence"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><code>part</code></th>
+<th>The field is</th>
+<th>Applies to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title</code></td>
+<td>the words that name the record</td>
+<td>a text-valued field</td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td>the record in one or two sentences</td>
+<td>a text-valued field</td>
+</tr>
+<tr>
+<td><code>verdict</code></td>
+<td>the answer the reader came for: a decision, a status, a score</td>
+<td>an enumeration field, a <code>boolean</code> field, a number-valued field, or a <code>concept</code> field whose concept is <code>native.YesNo</code>, <code>native.Choice</code> or <code>native.Rating</code> or refines one of them</td>
+</tr>
+<tr>
+<td><code>metric</code></td>
+<td>a headline number that is not a verdict: the total of an invoice check, a count of findings</td>
+<td>a number-valued field</td>
+</tr>
+<tr>
+<td><code>body</code></td>
+<td>the main content to read or take away: the sections of a report, a letter, a clause's wording</td>
+<td>any field</td>
+</tr>
+<tr>
+<td><code>evidence</code></td>
+<td>what supports the verdict: quotes, citations, page references</td>
+<td>any field</td>
+</tr>
+<tr>
+<td><code>detail</code></td>
+<td>anything else worth showing</td>
+<td>any field</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Applicability:</strong> <code>part</code> applies to <strong>structure field sites</strong> only, and is judged against the field itself, never against a list field's item: <code>title</code>, <code>summary</code>, <code>verdict</code> and <code>metric</code> do not apply to a <code>list</code> field, while <code>body</code>, <code>evidence</code> and <code>detail</code> apply to any field. A concept MAY declare a <code>part</code> as the default for every field it types — a <code>ClauseHeading</code> concept is a title wherever it is a field — and a field overrides it under the ordinary <a href="#precedence-and-inheritance">precedence</a>. A <code>part</code> a concept declares means nothing where that concept types an input slot or an output, and a consumer ignores it there. A <code>part</code> written in an input slot's own <code>hints</code>, or a word attached to a field it does not apply to, has no defined meaning: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.</p>
+<p>A part describes the record, not the side of the contract it sits on, so it holds wherever the record appears: as a method's result, as the input of the next method, as a row in a step's panel. Within one structure, <code>title</code>, <code>summary</code> and <code>verdict</code> SHOULD each be held by one field at most, and a validating implementation SHOULD warn about a second. A consumer reading a structure where two fields hold one of them takes the first in declared order, so two consumers pick the same field. A field without a <code>part</code> keeps the consumer's defaults, which a consumer derives from the semantic layer, such as the first text field as the title.</p>
+<h2 id="the-pipe-vocabularies">The Pipe Vocabularies</h2>
+<p>Four keys describe a step rather than a value. They sit in a pipe's own <code>hints</code> table:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.split_clauses]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Split the NDA's text into its clauses"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">stage</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"intake"</span><span class="p">,</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"extraction"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">nda_text</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"legal.Clause[]"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Split this NDA into its clauses: $nda_text"</span>
+
+<span class="k">[pipe.decide_on_nda]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Weigh the clause reviews and decide whether to sign, negotiate or refuse"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"decision"</span><span class="p">,</span><span class="w"> </span><span class="n">focus</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"key"</span><span class="p">,</span><span class="w"> </span><span class="n">stakes</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"high"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">reviews</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.ClauseReview[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"legal.NdaDecision"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Decide whether to sign the NDA, given these clause reviews: @reviews"</span>
+
+<span class="k">[pipe.brief_reviewer]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeCompose"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Put the playbook's positions and the NDA's clauses into one brief"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">focus</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"minor"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">playbook</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Playbook"</span><span class="p">,</span><span class="w"> </span><span class="n">clauses</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Clause[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text"</span>
+<span class="n">template</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"@playbook</span><span class="se">\n\n</span><span class="s2">@clauses"</span>
+</code></pre></div>
+<p>Most of what they say a consumer can guess from the semantics: a PipeExtract takes material in, a step producing a verdict judges, a PipeCompose only supports other steps. A pipe hint corrects the guess where the method's author knows better, which is why each key is optional and none is needed for a method to be presented well.</p>
+<h3 id="stage"><code>stage</code></h3>
+<p>The <code>stage</code> key says where the step sits in the method's arc: take the material in, understand it, reach an answer, produce the deliverable.</p>
+<table>
+<thead>
+<tr>
+<th><code>stage</code></th>
+<th>The step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>intake</code></td>
+<td>takes the material in and puts it in a workable form: reading a PDF, transcribing a recording, splitting a contract into clauses</td>
+</tr>
+<tr>
+<td><code>research</code></td>
+<td>brings in knowledge from outside the inputs, such as a search of the web</td>
+</tr>
+<tr>
+<td><code>analysis</code></td>
+<td>works out what the material says or means: profiling, comparing, measuring</td>
+</tr>
+<tr>
+<td><code>judgment</code></td>
+<td>reaches the answer the reader came for</td>
+</tr>
+<tr>
+<td><code>drafting</code></td>
+<td>writes the content of the deliverable</td>
+</tr>
+<tr>
+<td><code>delivery</code></td>
+<td>lays the deliverable out as a file, or hands it over</td>
+</tr>
+<tr>
+<td><code>review</code></td>
+<td>checks the work of another step</td>
+</tr>
+<tr>
+<td><code>support</code></td>
+<td>assembles what other steps need: a brief, a template, a binding</td>
+</tr>
+</tbody>
+</table>
+<h3 id="task"><code>task</code></h3>
+<p>The <code>task</code> key says what kind of work the step does. The pipe type says how a step runs, and for most types also what it does, as a PipeExtract reads and a PipeSearch searches; a step that calls a language model may classify, score, summarize or write, and nothing in the semantics says which. <code>task</code> takes one word.</p>
+<table>
+<thead>
+<tr>
+<th><code>task</code></th>
+<th>The step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extraction</code></td>
+<td>pulls named facts out of a material</td>
+</tr>
+<tr>
+<td><code>classification</code></td>
+<td>sorts something into one of given kinds</td>
+</tr>
+<tr>
+<td><code>scoring</code></td>
+<td>rates something on a scale</td>
+</tr>
+<tr>
+<td><code>comparison</code></td>
+<td>holds one thing against another: a clause against a playbook, a CV against requirements</td>
+</tr>
+<tr>
+<td><code>decision</code></td>
+<td>chooses what to do</td>
+</tr>
+<tr>
+<td><code>summarization</code></td>
+<td>says the material in fewer words</td>
+</tr>
+<tr>
+<td><code>writing</code></td>
+<td>writes new text for a person to read</td>
+</tr>
+<tr>
+<td><code>translation</code></td>
+<td>says the same in another language</td>
+</tr>
+<tr>
+<td><code>transformation</code></td>
+<td>reshapes data without judging it</td>
+</tr>
+<tr>
+<td><code>consolidation</code></td>
+<td>merges several partial results into one, resolving where they overlap or conflict</td>
+</tr>
+<tr>
+<td><code>planning</code></td>
+<td>lays out steps or a schedule</td>
+</tr>
+<tr>
+<td><code>verification</code></td>
+<td>checks that something is right</td>
+</tr>
+<tr>
+<td><code>ranking</code></td>
+<td>orders a list, best first</td>
+</tr>
+<tr>
+<td><code>calculation</code></td>
+<td>computes a number from others</td>
+</tr>
+<tr>
+<td><code>inspection</code></td>
+<td>looks at an image or a document and says what it shows</td>
+</tr>
+</tbody>
+</table>
+<h3 id="focus"><code>focus</code></h3>
+<p>The <code>focus</code> key says how much the step matters to a person reading the method. The stage does not settle it: drafting is the heart of a copywriting method and incidental when it writes a cover note.</p>
+<table>
+<thead>
+<tr>
+<th><code>focus</code></th>
+<th>The step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td>is one the method exists for, which a reader looks at first</td>
+</tr>
+<tr>
+<td><code>standard</code></td>
+<td>is an ordinary step of the method, as a step with no <code>focus</code> is</td>
+</tr>
+<tr>
+<td><code>minor</code></td>
+<td>is one a reader can pass over</td>
+</tr>
+</tbody>
+</table>
+<p>On a controller, <code>focus</code> applies to the group as a whole: a <code>minor</code> batch is one a reader can pass over with every step it runs, and a <code>key</code> parallel is one a reader opens.</p>
+<h3 id="stakes"><code>stakes</code></h3>
+<p>The <code>stakes</code> key says what a mistake at the step costs.</p>
+<table>
+<thead>
+<tr>
+<th><code>stakes</code></th>
+<th>The step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>high</code></td>
+<td>is one whose error matters most, such as the decision that pays out money or the patch that ships, so that a reader reviewing the method, or a run of it, knows where to look first</td>
+</tr>
+</tbody>
+</table>
+<p><code>high</code> is the only word. A step with no <code>stakes</code> states nothing about what its mistakes cost. Whether a person must approve a step before a run goes on is an execution fact, not a hint, and no <code>stakes</code> word says it.</p>
+<h3 id="applicability-of-the-pipe-keys">Applicability of the Pipe Keys</h3>
+<p><code>stage</code>, <code>task</code>, <code>focus</code> and <code>stakes</code> apply to <strong>pipe sites</strong> only, on any concrete pipe, operator or controller. One of them written in a concept's, a structure field's or an input slot's <code>hints</code> applies to nothing, and <code>intent</code>, <code>role</code> and <code>part</code> written in a pipe's <code>hints</code> apply to nothing: a consumer ignores them, and a validating implementation SHOULD report them as a warning, never as an error. Whether <code>stage</code> on a controller names a phase that the steps of its group belong to is left to a later version of the standard, and a consumer MAY ignore <code>stage</code> on a controller.</p>
+<h2 id="attachment-sites">Attachment Sites</h2>
+<p>Value hints attach at three sites, forming two levels. A concept and its structure fields carry <strong>concept-level</strong> knowledge that travels with the concept wherever it is used; a pipe input slot carries a <strong>slot-level</strong> override local to one use. A structure field is both at once: its hints travel with the concept that owns it, and they refine the concept its <code>concept_ref</code> or <code>item_concept_ref</code> names, when it has one (see <a href="#precedence-and-inheritance">Precedence and Inheritance</a>). A pipe is a fourth site, which describes the step rather than a value, and stands alone: nothing inherits its hints and it inherits none.</p>
+<h3 id="on-a-concept">On a Concept</h3>
+<p>The concept blueprint accepts an optional <code>hints</code> field beside <code>description</code>, <code>structure</code>, and <code>refines</code> (see <a href="../mthds-format/#concept-blueprint-fields">Concept Blueprint Fields</a>):</p>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.Instructions]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Steering instructions for how the work should be done"</span>
+<span class="n">refines</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"native.Text"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"prose"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>A concept's hints apply wherever the concept is presented — as an input slot's value, as a structure field's referenced concept, as a list item, or in a rendered result. They describe the concept's own presentation as a value; they never distribute to the concept's structure fields, each of which is its own site.</p>
+<p>A refining concept inherits its base's hints along the refinement chain, a nearer declaration winning key by key. The pinned native concept definitions carry no hints in this version of the standard; a refinement of a native is the natural way to author a reusable hinted concept.</p>
+<h3 id="on-a-structure-field">On a Structure Field</h3>
+<p>Each field blueprint accepts an optional <code>hints</code> key (see <a href="../mthds-format/#field-blueprint">Field Blueprint</a>):</p>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.CandidateProfile.structure]</span>
+<span class="n">full_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Full name"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"label"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">bio</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Short biography"</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"prose"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<h3 id="on-a-pipe-input-slot">On a Pipe Input Slot</h3>
+<p>An input slot declared in the expanded form accepts an optional <code>hints</code> key (see <a href="../mthds-format/#input-slot-declarations">Input slot declarations</a>):</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.summarize]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Summarize a contract, following optional steering instructions"</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Summary"</span>
+
+<span class="k">[pipe.summarize.inputs]</span>
+<span class="n">contract</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"legal.Contract"</span>
+<span class="n">instructions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text?"</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"prose"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>Slot-level hints exist on inputs only. Result presentation is served by concept-level hints on the output concept.</p>
+<h3 id="on-a-pipe">On a Pipe</h3>
+<p>Every concrete pipe accepts an optional <code>hints</code> key beside its <code>description</code> (see <a href="../mthds-format/#what-a-step-does">What a Step Does</a>), which carries the <a href="#the-pipe-vocabularies">pipe vocabularies</a>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.review_clause]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hold one clause against the playbook's position on it"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"comparison"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">clause</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Clause"</span><span class="p">,</span><span class="w"> </span><span class="n">playbook</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Playbook"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"legal.ClauseReview"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Compare this clause with the playbook: @clause</span><span class="se">\n\n</span><span class="s2">@playbook"</span>
+</code></pre></div>
+<p>A pipe's hints are its own. They do not reach the pipes a controller runs, the pipe's input slots or its output concept, and a contract-only signature carries none, the pipe implementing it carrying them instead.</p>
+<h2 id="precedence-and-inheritance">Precedence and Inheritance</h2>
+<p>The effective hints of a site are assembled <strong>key by key</strong> from at most two layers:</p>
+<ol>
+<li>the hints of the concept that types the site — an input slot's concept, a <code>concept</code>-typed field's <code>concept_ref</code>, or a list field's <code>item_concept_ref</code> — where a refining concept inherits its base's hints along the refinement chain, a nearer declaration winning key by key; a site typed by a field type rather than a concept (<code>text</code>, <code>integer</code>, <code>number</code>, …) has no concept layer;</li>
+<li>the site's own hints — a structure field's <code>hints</code>, or an input slot's <code>hints</code> in the expanded form.</li>
+</ol>
+<p>The site layer wins, key by key. A key absent at every layer is absent, and the consumer's defaults apply. A pipe's hints have one layer, the pipe's own.</p>
+<p>A key declared at a farther layer can be <strong>overridden</strong> at a nearer one, but not <strong>cleared</strong>: there is no syntax to unset an inherited key. An empty <code>hints</code> table is equivalent to no hints and so inherits everything; an empty string is an unknown word, not a clearing mark. An unknown word at a nearer layer still replaces the inherited one — the nearer layer wins — and a consumer then ignores it and falls back to its own defaults; that is a warning-bearing accident, not a clearing mechanism. A refinement or site that wants a different presentation names the intent it wants. Should a later version of the standard define a clearing mark, it is a vocabulary addition under <a href="#vocabulary-growth-and-versioning">Vocabulary Growth and Versioning</a>.</p>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.Summary]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"A summary of the source material"</span>
+<span class="n">refines</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"native.Text"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"prose"</span><span class="w"> </span><span class="p">}</span>
+
+<span class="k">[pipe.make_tagline]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Condense a summary into a one-line tagline"</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text"</span>
+
+<span class="k">[pipe.make_tagline.inputs]</span>
+<span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Summary"</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"label"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p><code>Summary</code> is prose everywhere it appears — except in <code>make_tagline</code>, whose slot declares that <em>this use</em> of a summary is a one-liner. The slot's <code>label</code> overrides the concept's <code>prose</code> for that site only.</p>
+<h2 id="hints-in-the-library-crate">Hints in the Library Crate</h2>
+<p>Hints ride the concept and pipe objects of the <a href="../library-crate/">normalized library crate</a> — they are blueprint content like any other. Normalization gives them their canonical form, each rule attached to the step that applies it:</p>
+<ul>
+<li>Each concept carries its <strong>effective hints</strong> — the key-by-key merge along its refinement chain — assembled when refinement is flattened (see <a href="../library-crate/#3-flatten-refinement">Flatten Refinement</a>), the same pass that gives a flattened concept its complete effective field set. A consumer reads a concept's hints without walking any chain. A merge that yields nothing leaves the concept without a <code>hints</code> member. A structure field's and an input slot's <code>hints</code> are carried <strong>as authored</strong>: the site-over-concept merge of <a href="#precedence-and-inheritance">Precedence and Inheritance</a> is the consumer's to perform, both layers being present in the crate. A pipe's <code>hints</code> are carried as authored too, on the pipe object.</li>
+<li>Empty <code>hints</code> tables are removed when defaults and multiplicity are materialized (see <a href="../library-crate/#5-materialize-defaults-and-multiplicity">Materialize Defaults and Multiplicity</a>). Absent hints are an absent member — never <code>null</code>, never an empty table. An input slot carrying no hints, <code>description</code>, <a href="../mthds-format/#contract-facts">contract fact</a> or <code>choices</code> normalizes exactly as the string form does, whichever form authored it: <code>x = { concept = "S" }</code> and <code>x = "S"</code> are the same slot in the crate and hash identically; a slot carrying any of them is carried in the expanded form, those members beside the slot's concept reference, whose multiplicity and presence markers are materialized exactly as a string-form slot's are. In canonical serialization a <code>hints</code> table's entries are emitted sorted by key, like every map whose keys the schema does not fix. A slot, field, or concept carrying no hints therefore normalizes exactly as it did before hints existed, so a library that authors no hints keeps its fingerprint.</li>
+</ul>
+<p>Hints live inside the crate's hashed members and are therefore part of its <a href="../library-crate/#fingerprint">fingerprint</a>: a hint edit is a change to the method's authored presentation, and two crates differing only in hints are distinct artifacts — the same reasoning that fingerprints a domain's <code>description</code>.</p>
+<h2 id="the-hints-test">The Hints Test</h2>
+<p>A key or a word belongs in the hints table, rather than in the semantic layer, only when it passes three tests, and every addition to the vocabularies MUST pass all three:</p>
+<ol>
+<li><strong>It names what a value is or what part it plays, never a widget.</strong> <code>prose</code>, not <code>textarea</code>; <code>setting</code>, not <code>collapsible</code>; <code>title</code>, not <code>bold</code>.</li>
+<li><strong>It changes no verdict.</strong> A method computes the same output, validates the same payloads and starts the same runs whatever the hint says.</li>
+<li><strong>A consumer can ignore it.</strong> Every site stays presentable without it, from the consumer's defaults.</li>
+</ol>
+<p>The keys and words of this version pass them. A <code>role</code> changes nothing a method computes, so a slot keeps its meaning without one; a <code>part</code> changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a <code>webpage</code> is a document like any other, and its address is one way of providing it. The pipe keys pass them one by one:</p>
+<ul>
+<li><strong><code>stage</code></strong> names the chapter of the method a step belongs to, <code>intake</code> or <code>judgment</code>, never a band, a colour or a lane. It changes nothing the step does, and a consumer that ignores it can still read a stage from the pipe type and the step's output, or draw no stages at all.</li>
+<li><strong><code>task</code></strong> names the kind of work, <code>comparison</code> or <code>ranking</code>, never an icon. The step's prompt and output decide what it computes, whatever its task says, and a consumer without it falls back on what the pipe type says.</li>
+<li><strong><code>focus</code></strong> names how much a step matters to a reader, <code>key</code> or <code>minor</code>, never <code>expanded</code> or <code>collapsed</code>. It changes no run and no verdict, and a consumer without it decides from the method's shape what to show first.</li>
+<li><strong><code>stakes</code></strong> names what a mistake costs, <code>high</code>, never a red outline. It asks for no approval and changes nothing a run does; a step a person must approve before a run goes on would be an execution fact, and would belong to the semantic layer. A consumer that ignores it marks no step.</li>
+</ul>
+<p>What fails the tests goes elsewhere: a bound, a unit, a text format or a file's <a href="../mthds-format/#file-formats">formats</a> change what a value is and belong to the <a href="../mthds-format/#contract-facts">contract facts</a>; the words of a choice option and its <code>tone</code> sit on the <a href="../mthds-format/#choice-options">option table</a>, where a flat hints map has no place; and a pipe's <a href="../mthds-format/#what-a-run-shows"><code>activity</code></a> and <a href="../mthds-format/#what-a-step-does"><code>action</code></a> are free text, as a description is, not words from a vocabulary.</p>
+<h2 id="changes-between-pinned-vocabularies">Changes Between Pinned Vocabularies</h2>
+<h3 id="from-the-vocabulary-pinned-at-1110">From the Vocabulary Pinned at 11.1.0</h3>
+<ul>
+<li>The <code>stage</code>, <code>task</code>, <code>focus</code> and <code>stakes</code> keys are defined, with the <a href="#the-pipe-vocabularies">pipe vocabularies</a>, and a pipe becomes a site of hints.</li>
+</ul>
+<p>A pipe carried no <code>hints</code> table before <code>11.2.0</code>, so no earlier bundle carries these keys on a pipe. A bundle that carried one of them on a concept, a field or an input slot carried it as an unknown key, which an implementation warned about and preserved; under <code>11.2.0</code> it is a key that applies to nothing there, still warned about and preserved, and the bundle validates as before.</p>
+<h3 id="from-the-vocabulary-pinned-at-920">From the Vocabulary Pinned at 9.2.0</h3>
+<ul>
+<li>The intent word <code>webpage</code> is added, applying to document-valued sites.</li>
+</ul>
+<p>A bundle that used <code>webpage</code> under a standard version from <code>9.2.0</code> to <code>11.0.0</code> carried it as an unknown word, which an implementation warned about and preserved, so its meaning was the consumer's defaults. Under <code>11.1.0</code> the same bundle means what this page defines, and it validates as before.</p>
+<h3 id="from-the-vocabulary-pinned-at-200">From the Vocabulary Pinned at 2.0.0</h3>
+<ul>
+<li>The <code>role</code> key is defined, with the words <code>subject</code>, <code>context</code>, <code>guidance</code>, <code>reference</code> and <code>setting</code>.</li>
+<li>The <code>part</code> key is defined, with the words <code>title</code>, <code>summary</code>, <code>verdict</code>, <code>metric</code>, <code>body</code>, <code>evidence</code> and <code>detail</code>.</li>
+<li>The intent words <code>code</code>, <code>identifier</code>, <code>question</code>, <code>photo</code>, <code>screenshot</code> and <code>scan</code> are added, with the image-valued and document-valued sites they apply to.</li>
+</ul>
+<p>A bundle that used one of these keys or words under a standard version from <code>2.0.0</code> to <code>9.1.3</code> carried it as an unknown key or word, which an implementation warned about and preserved, so its meaning was the consumer's defaults. Under <code>9.2.0</code> the same bundle means what this page defines, and it validates as before.</p>
+<h2 id="vocabulary-growth-and-versioning">Vocabulary Growth and Versioning</h2>
+<ul>
+<li>The vocabulary and the set of defined keys are pinned per standard version. Any change to either <a href="../versioning/#what-bumps-the-standard-version">bumps the standard version</a> and re-pins the vocabulary at that version. Additions are minor versions of the standard.</li>
+<li>A word, once defined, is never reused with a different meaning. Removing a word is a major version.</li>
+<li>The content-leniency rule above is what makes growth non-breaking in practice: an implementation built against this version warns on, preserves, and otherwise ignores words and keys from a later one.</li>
+</ul>
+<h2 id="non-goals">Non-Goals</h2>
+<ul>
+<li><strong>No widget vocabulary.</strong> <code>textarea</code>, <code>slider</code>, <code>dropdown</code>, and their kin are not, and will never be, hint values.</li>
+<li><strong>No layout or styling.</strong> Field order is the authored order, not a hint's to set. Sizing, grouping, and theming belong to consumers.</li>
+<li><strong>No validation semantics.</strong> A hint never participates in any verdict; the semantic layer alone decides what a valid payload is.</li>
+<li><strong>No per-consumer targeting.</strong> A hint states intent once, for every consumer; there is no syntax to address a hint to one kind of surface.</li>
+</ul>
+        <div id="llms-copy-button" style="position: fixed; z-index: 1100; top: 80px; right: 20px;">
+            <button onclick="copyMarkdownToClipboard()" style="cursor: pointer; background: #007acc; color: white; border: none; padding: 8px 16px; border-radius: 4px; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">Copy Markdown</button>
+        </div>
+        <script>
+        async function copyMarkdownToClipboard() {
+            try {
+                const currentPath = window.location.pathname;
+                const mdPath = currentPath.endsWith('/') ? currentPath + 'index.md' : currentPath.replace(/\.html$/, '.md');
+
+                const response = await fetch(mdPath);
+                if (response.ok) {
+                    const markdown = await response.text();
+                    await navigator.clipboard.writeText(markdown);
+                    // Show feedback
+                    const button = document.querySelector('#llms-copy-button button');
+                    const originalText = button.textContent;
+                    button.textContent = 'Copied!';
+                    button.style.background = '#28a745';
+                    setTimeout(() => {
+                        button.textContent = originalText;
+                        button.style.background = '#007acc';
+                    }, 2000);
+                } else {
+                    throw new Error('Markdown file not found');
+                }
+            } catch (err) {
+                console.error('Failed to copy markdown:', err);
+                alert('Failed to copy markdown content');
+            }
+        }
+        </script>
+        
+
+
+
+
+
+
+
+  
+  
+
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer">
+        
+          
+          <a href="../anchor-concepts/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Anchor Concepts (Design Note)">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Anchor Concepts (Design Note)
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../manifest-format/" class="md-footer__link md-footer__link--next" aria-label="Next: METHODS.toml Format">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                METHODS.toml Format
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Reference runtime: <a href="https://github.com/Pipelex/pipelex" target="_blank" rel="noopener">Pipelex</a> (MIT)<br>© 2025-2026 Evotis S.A.S. · <a href="https://www.pipelex.com/privacy-policy" target="_blank" rel="noopener">Privacy policy</a> · <a href="#__consent">Cookie settings</a>
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/mthds-ai/mthds" target="_blank" rel="noopener" title="MTHDS on GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+      <div class="md-consent" data-md-component="consent" id="__consent" hidden>
+        <div class="md-consent__overlay"></div>
+        <aside class="md-consent__inner">
+          <form class="md-consent__form md-grid md-typeset" name="consent">
+            
+
+
+
+<h4>Cookie consent</h4>
+<p>With your consent, mthds.ai uses PostHog, hosted in the European Union, to count visits and see which pages are read, and loads the repository's star and fork counts from GitHub. Nothing is stored until you accept. See the <a href="https://www.pipelex.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a>.</p>
+<input class="md-toggle" type="checkbox" id="__settings">
+<div class="md-consent__settings">
+  <ul class="task-list">
+    
+    
+    
+      
+        
+  
+  
+    
+    
+  
+  <li class="task-list-item">
+    <label class="task-list-control">
+      <input type="checkbox" name="github" checked>
+      <span class="task-list-indicator"></span>
+      GitHub
+    </label>
+  </li>
+
+      
+    
+    
+      
+        
+  
+  
+    
+    
+  
+  <li class="task-list-item">
+    <label class="task-list-control">
+      <input type="checkbox" name="analytics" checked>
+      <span class="task-list-indicator"></span>
+      PostHog
+    </label>
+  </li>
+
+      
+    
+  </ul>
+</div>
+<div class="md-consent__controls">
+  
+    
+      <button class="md-button md-button--primary">Accept</button>
+    
+    
+    
+  
+    
+    
+      <button type="reset" class="md-button md-button--primary">Reject</button>
+    
+    
+  
+    
+    
+    
+      <label class="md-button" for="__settings">Manage settings</label>
+    
+  
+</div>
+          </form>
+        </aside>
+      </div>
+      <script>var consent=__md_get("__consent");if(consent)for(var input of document.forms.consent.elements)input.name&&(input.checked=consent[input.name]||!1);else"file:"!==location.protocol&&setTimeout((function(){document.querySelector("[data-md-component=consent]").hidden=!1}),250);var form=document.forms.consent;for(var action of["submit","reset"])form.addEventListener(action,(function(e){if(e.preventDefault(),"reset"===e.type)for(var n of document.forms.consent.elements)n.name&&(n.checked=!1);__md_set("__consent",Object.fromEntries(Array.from(new FormData(form).keys()).map((function(e){return[e,!0]})))),location.hash="",location.reload()}))</script>
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">document.querySelectorAll('.glightbox').forEach(function(element) {
+    try {
+        var img = element.querySelector('img');
+        if (img && img.src) {
+            element.setAttribute('href', img.src);
+        } else {
+            console.log('No img element with src attribute found');
+        }
+    } catch (error) {
+        console.log('Error:', error);
+    }
+});
+const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

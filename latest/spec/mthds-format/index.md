@@ -108,11 +108,13 @@ When using the structured form `[concept.<ConceptCode>]`, the following fields a
 | `refines` | string | No | A concept reference indicating that this concept is a specialization of another concept. |
 | `hints` | table | No | Optional [intent hints](./intent-hints.md) for the concept — non-normative presentation intent that applies wherever the concept is presented. |
 | `unit` | string | No | The [unit](#units) a number of this concept is counted in. Allowed only on a concept whose refinement chain reaches `native.Number`. |
+| `file_formats` | array of strings | No | The [file formats](#file-formats) a file of this concept may be. Allowed only on a concept whose refinement chain reaches `native.Document`, `native.Image` or `native.Audio`. |
 
 **Validation rules:**
 
 - `refines` and `structure` MUST NOT both be present on the same concept. A concept either refines another concept or defines its own structure, not both.
 - `unit`, if present, MUST be a [unit identifier](#units), and the concept MUST be number-valued through its refinement chain: it refines `native.Number`, or refines a concept whose chain reaches `native.Number`. A `unit` on any other concept — a structured concept, a text concept, a concept refining `native.Document` — MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid`.
+- `file_formats`, if present, MUST follow the [rules of file formats](#file-formats), and the concept MUST be file-valued through its refinement chain: it refines `native.Document`, `native.Image` or `native.Audio`, or refines a concept whose chain reaches one of them. A `file_formats` on any other concept — a structured concept, a text concept, a concept refining `native.Number` — MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `inapplicable`.
 - `refines`, if present, MUST be a valid concept reference: either a bare concept code (`PascalCase`) or a domain-qualified reference (`domain.ConceptCode`). Cross-package references (`alias->domain.ConceptCode`) are also valid.
 - Concept codes MUST be `PascalCase`, matching the pattern `[A-Z][a-zA-Z0-9]*`.
 - Concept codes MUST NOT collide with native concept codes (see [Native Concepts](#native-concepts)).
@@ -164,6 +166,7 @@ Each field in a concept structure is defined by a field blueprint:
 | `unit` | string | No | The [unit](#units) a number-valued field is counted in. A [contract fact](#contract-facts). |
 | `aggregate` | string | No | How the values of a number-valued field combine across records: `sum` or `average`. A [contract fact](#contract-facts). |
 | `examples` | array | No | Examples of a good value. A [contract fact](#contract-facts). |
+| `file_formats` | array of strings | No | The [file formats](#file-formats) a file-valued field's file may be. A [contract fact](#contract-facts). |
 
 The keys of a field blueprint are a **closed set**, exactly like an [input slot table](#input-slot-declarations)'s. A key this table does not define MUST be rejected — a hopeful key (`min_value`, `placeholder`, `currency`, …) that validated green would be silently dropped, and an author would have no way to learn the field never carried what they wrote. The same holds for a key this table does define, written on a field it does not apply to: a [contract fact](#contract-facts) on a field of the wrong type is rejected, never accepted and ignored.
 
@@ -221,7 +224,7 @@ references       = { type = "list", item_type = "concept", item_concept_ref = "C
 
 #### Contract Facts { #contract-facts }
 
-A field may state facts about its value beyond its type: the range a number lies in, the length or shape of a text, the unit a number is counted in, how a column of such numbers combines, and examples of a good value.
+A field may state facts about its value beyond its type: the range a number lies in, the length or shape of a text, the unit a number is counted in, how a column of such numbers combines, examples of a good value, and the formats a file may be.
 
 ```toml
 [concept.SupplierReview]
@@ -234,14 +237,15 @@ on_time  = { type = "number", description = "Share of deliveries made on time", 
 contact  = { type = "text", description = "Who to write to", format = "email" }
 headline = { type = "text", description = "The review in one line", max_length = 120, examples = ["Reliable but slow to invoice"] }
 po_ref   = { type = "text", description = "The purchase order reference", pattern = "^PO-[0-9]{6}$", examples = ["PO-004211"] }
+contract = { type = "concept", concept_ref = "Document", description = "The signed framework agreement", file_formats = ["pdf"] }
 ```
 
 These keys are **contract facts**. Each one states what a value *is*, so it belongs to the semantic layer of the language, where it serves validation, tool-calling, documentation and presentation at once, as the [intent hints](./intent-hints.md#the-two-governing-rules) page requires of every such fact. They fall into two groups:
 
-- **Constraints**: the four numeric bounds, `min_length`, `max_length`, `pattern` and `format`. A value that breaks one is invalid. A compliant runtime validates a value against them wherever it validates the value's type, and they project into the [JSON Schema](./pipe-io-contracts.md#the-input-schema) of every slot that holds the field.
+- **Constraints**: the four numeric bounds, `min_length`, `max_length`, `pattern`, `format` and `file_formats`. A value that breaks one is invalid. A compliant runtime validates a value against them wherever it validates the value's type, and all but `file_formats` project into the [JSON Schema](./pipe-io-contracts.md#the-input-schema) of every slot that holds the field (see [File Formats](#file-formats) for why that one does not).
 - **Descriptions**: `unit`, `aggregate` and `examples`. They state what a number counts, how a column of numbers combines and what a good value looks like. No value is ever invalid because of them, and a runtime never refuses a value for them.
 
-Contract facts are carried by the same sites as [intent hints](./intent-hints.md#attachment-sites) are, but they are not hints: a hint may be ignored by every consumer, while a constraint is enforced and a description is a fact a consumer may rely on.
+Contract facts sit on the value sites that carry [value hints](./intent-hints.md#attachment-sites), a concept, a structure field and an input slot, and never on a pipe, which carries hints about the step rather than a value. They are not hints: a hint may be ignored by every consumer, while a constraint is enforced and a description is a fact a consumer may rely on.
 
 ##### Value Classes { #value-classes }
 
@@ -253,10 +257,11 @@ Which contract facts a field takes depends on the class of value it holds:
 | **number-valued** | a `type = "integer"` or `type = "number"` field, or a `type = "concept"` field whose `concept_ref` names `native.Number` or a concept whose refinement chain reaches it |
 | **date-valued** | a `type = "date"` or `type = "datetime"` field, or a `type = "concept"` field whose `concept_ref` names `native.Date` or a concept whose refinement chain reaches it |
 | **time-valued** | a `type = "time"` field, or a `type = "concept"` field whose `concept_ref` names `native.Time` or a concept whose refinement chain reaches it |
+| **file-valued** | a `type = "concept"` field whose `concept_ref` names `native.Document`, `native.Image` or `native.Audio`, or a concept whose refinement chain reaches one of them |
 
-Every other field belongs to no value class: a `boolean`, `list` or `dict` field, an enumeration field, and a `concept` field naming any other concept, such as a structured concept or `native.Document`. An [input slot](#input-slot-declarations) is classed the same way by its concept, so `x = { concept = "Number", minimum = 0 }` is a number-valued slot.
+The first four are the **plain** value classes: a site of one of them holds a plain value, a text, a number, a date or a time. A file-valued site holds a file, which takes `file_formats` and none of the other facts. Every other field belongs to no value class: a `boolean`, `list` or `dict` field, an enumeration field, and a `concept` field naming any other concept, such as a structured concept or `native.Page`. An [input slot](#input-slot-declarations) is classed the same way by its concept, so `x = { concept = "Number", minimum = 0 }` is a number-valued slot and `x = { concept = "Document", file_formats = ["pdf"] }` a file-valued one.
 
-A contract fact on a field of a concept-typed value class constrains the value the concept carries, not its content object: `minimum` on a field whose concept refines `native.Number` bounds that `Number`'s `number`, and `max_length` on a field whose concept refines `native.Text` bounds that `Text`'s text, whether the value travels inline or [stored](./native-concepts.md#stored-values).
+A contract fact on a field of a concept-typed value class constrains the value the concept carries, not its content object: `minimum` on a field whose concept refines `native.Number` bounds that `Number`'s `number`, `max_length` on a field whose concept refines `native.Text` bounds that `Text`'s text, whether the value travels inline or [stored](./native-concepts.md#stored-values), and `file_formats` on a field whose concept refines `native.Document` constrains the file that `Document` carries.
 
 ##### The Keys { #contract-fact-keys }
 
@@ -273,6 +278,7 @@ A contract fact on a field of a concept-typed value class constrains the value t
 | `unit` | string | number-valued | is counted in this [unit](#units) |
 | `aggregate` | `"sum"` or `"average"` | number-valued fields | combines across records by this rule (see [Aggregates](#aggregates)) |
 | `examples` | non-empty array | text-valued, number-valued, date-valued, time-valued | is like these examples |
+| `file_formats` | non-empty array of [format tokens](#file-formats) | file-valued | is a file in one of these formats |
 
 **Validation rules for contract facts:**
 
@@ -285,6 +291,7 @@ A contract fact on a field of a concept-typed value class constrains the value t
 - `aggregate` MUST be `"sum"` or `"average"`, and applies to fields only: an input slot holds one value of a pipe, never a column of records, so `aggregate` on a slot is refused with the reason `inapplicable`.
 - `examples` MUST be a non-empty array. Each example is written as the value itself, never as a concept's content object: a string for a text-valued site, a number for a number-valued site (an integer on an `integer` field), a TOML local date for a `date` field, a TOML date-time for a `datetime` field, either of the two for a date-valued concept, and a TOML local time for a time-valued site. Each example MUST be a valid value of its site and satisfy every constraint the site declares, so `examples = ["PO-12"]` beside `pattern = "^PO-[0-9]{6}$"` is refused with the reason `value_breaks_contract`. `examples` and `choices` MUST NOT both be set on one site, since the options already list every value.
 - A `default_value` MUST satisfy every constraint its field declares, and is refused with the reason `value_breaks_contract` when it does not.
+- `file_formats` MUST follow the rules of [File Formats](#file-formats): a list that is not a non-empty array of distinct format tokens is refused with the reason `malformed`, and a token that the site's file class does not take with the reason `inapplicable`, and a token outside the effective file formats of the site's concept with the reason `contradictory`.
 
 | Declaration | Verdict |
 |---|---|
@@ -305,6 +312,9 @@ A contract fact on a field of a concept-typed value class constrains the value t
 | `code = { type = "text", description = "Code", max_length = 6, examples = ["ABCDEFGH"] }` | refused: the example breaks `max_length` |
 | `size = { type = "integer", description = "Size", maximum = 10, default_value = 12 }` | refused: the default breaks `maximum` |
 | `when = { type = "date", description = "Date", examples = [2026-07-07] }` | accepted |
+| `contract = { type = "concept", concept_ref = "Document", description = "Contract", file_formats = ["pdf"] }` | accepted |
+| `name = { type = "text", description = "Name", file_formats = ["pdf"] }` | refused: `file_formats` does not apply to a text-valued field |
+| `contract = { type = "concept", concept_ref = "Document", description = "Contract", max_length = 80 }` | refused: `max_length` does not apply to a file-valued field |
 
 ##### Formats { #formats }
 
@@ -388,6 +398,121 @@ A consumer presenting several records of a structure together, such as the items
 | `amount = { type = "number", description = "Amount", unit = "EUR", aggregate = "sum" }` | accepted |
 | `rate = { type = "number", description = "Rate", aggregate = "median" }` | refused: `median` is not an aggregate |
 | `label = { type = "text", description = "Label", aggregate = "sum" }` | refused: `aggregate` does not apply to a text-valued field |
+
+##### File Formats { #file-formats }
+
+```toml
+[concept.SalesWorkbook]
+description  = "The quarter's sales figures, as a spreadsheet"
+refines      = "Document"
+file_formats = ["xlsx", "csv"]
+
+[concept.ClaimForm]
+description  = "A claim form filled in by hand, then scanned"
+refines      = "Document"
+file_formats = ["pdf", "jpeg"]
+hints        = { intent = "scan" }
+```
+
+`file_formats` lists the formats a file may be. A `SalesWorkbook` is an Excel workbook or a CSV file, and a file in any other format is not a valid `SalesWorkbook`. It is a [constraint](#contract-facts): it states what the value is, so a runtime refuses a file outside the list, a form can offer only those files, and a drawing of the method can show which kind of file goes in or comes out.
+
+**The tokens.** Each format is named by a token, and the standard maps each token to the media types a file in that format carries. The first media type of a row is the one a producer writes in a value's `mime_type`; the others are names in common use for the same format, which a runtime reading a value accepts as that format:
+
+| Token | The file is | Media types |
+|---|---|---|
+| `pdf` | a PDF document | `application/pdf` |
+| `docx` | a Word document | `application/vnd.openxmlformats-officedocument.wordprocessingml.document` |
+| `xlsx` | an Excel workbook | `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` |
+| `pptx` | a PowerPoint presentation | `application/vnd.openxmlformats-officedocument.presentationml.presentation` |
+| `csv` | comma-separated values | `text/csv` |
+| `txt` | plain text | `text/plain` |
+| `md` | Markdown text | `text/markdown` |
+| `html` | an HTML page | `text/html` |
+| `png` | a PNG image | `image/png` |
+| `jpeg` | a JPEG image | `image/jpeg`, `image/jpg` |
+| `webp` | a WebP image | `image/webp` |
+| `gif` | a GIF image | `image/gif` |
+| `svg` | an SVG drawing | `image/svg+xml` |
+| `mp3` | an MP3 recording | `audio/mpeg`, `audio/mp3` |
+| `wav` | a WAV recording | `audio/wav`, `audio/x-wav`, `audio/wave`, `audio/vnd.wave` |
+| `m4a` | an MPEG-4 audio recording | `audio/mp4`, `audio/x-m4a`, `audio/m4a` |
+| `ogg` | an Ogg audio recording, whatever its codec, such as Opus or Vorbis | `audio/ogg`, `application/ogg` |
+
+A media type is compared by its type and subtype, ignoring letter case and any parameter, so `Application/PDF` and `text/csv; charset=utf-8` are a `pdf` and a `csv`. The tokens are compared exactly, and nothing else is a format token. A token names a file format, a container, never a codec: an Ogg file is an `ogg` whether it holds Opus or Vorbis, and `audio/opus` and `audio/vorbis`, which name codecs as they travel in a stream rather than a file, name no format. `application/ogg` names an Ogg file of any content, but `ogg` is an audio format, which only an audio-valued site takes, so it is read there as an Ogg recording.
+
+**Which tokens a site takes.** The first eight tokens are document formats, the next five image formats and the last four audio formats. An image-valued site takes image formats only, and an audio-valued site audio formats only. A document-valued site takes document formats and image formats, since a document often arrives as a picture of its pages, a scan or a photo of a form, as `ClaimForm` does. A site is image-valued, document-valued or audio-valued by the native its concept's refinement chain reaches.
+
+**Validation rules for `file_formats`:**
+
+- `file_formats` MAY be declared on a concept whose refinement chain reaches `native.Document`, `native.Image` or `native.Audio`, on a file-valued structure field, and on a file-valued [input slot](#input-slot-declarations). On any other site it MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `inapplicable`. A `list` field belongs to no value class, so a list of files states its formats on its item's concept.
+- `file_formats` MUST be a non-empty array of strings, each a token of the table above, no token appearing twice. Any other value is refused with the reason `malformed`.
+- Each token MUST be one the site takes, as above, or it is refused with the reason `inapplicable`: `pdf` on an image-valued site, `png` on an audio-valued site.
+- On a plural slot (`[]` or `[N]`), `file_formats` applies to each item.
+- A list MAY only narrow the list it replaces: every token of a refining concept's own `file_formats` MUST be in the effective file formats of the concept it refines, and every token of a field's or an input slot's own `file_formats` in the effective file formats of the concept that types the site, when that concept has any. A list holding another token is refused, and SHOULD be reported as `method.contract_fact_invalid` with the reason `contradictory`.
+
+**Where the formats come from.** They are stated in two places, and they resolve as a [unit](#units) does:
+
+1. **The concept.** A file-valued concept may declare `file_formats`, and a refining concept inherits its base's list along the chain, the nearer declaration winning.
+2. **The site.** A file-valued field or input slot may declare `file_formats`, which replaces the list of its concept for that site. The two lists are not merged: the site's own list is the whole answer.
+
+The **effective file formats** of a site are the site's own `file_formats` when it declares them, and otherwise those of the concept that types it. A site with no effective file formats takes a file in any format, as before the key existed.
+
+**A list only narrows.** Unlike a [unit](#units), which describes a number and which a site may restate, `file_formats` is a constraint on what a value of the concept is: a file outside a `SalesWorkbook`'s formats is not a `SalesWorkbook`. So a list may narrow the one it replaces, never widen it. A concept that refines a PDF-only concept and declares `["docx"]` would make a Word document a valid value of the refinement but not of its base, and a refinement is [usable wherever its base is expected](#concept-refinement). A slot that widens its concept's list would let through the input gate a value that is no valid instance of its concept, which would then fail at the next site holding that concept, in the middle of the run. A narrower list is always safe: every value it takes is a valid value of the concept. To take formats a concept excludes, type the site with a concept that allows them.
+
+**How a file is checked.** A file is in a format when its media type is one of that format's media types. `application/octet-stream`, which says only that a file is bytes, names no format, and is no usable media type. Which media type decides follows one precedence, whenever the runtime reads the file:
+
+1. **The media type learned when the file's bytes are read is authoritative**: the `Content-Type` an HTTP(S) address answers with, or the media type the read otherwise reports, such as a data URL's, when it is usable; failing that, for a runtime that identifies a file's type from its bytes, what it finds in them.
+2. **The value's declared `mime_type` is provisional**: it decides only when the read gives no usable media type.
+3. **A file for which neither gives a usable media type is of unknown type**, and is in none of the formats.
+
+A runtime checks the deciding media type against the site's effective file formats when it first reads the file's bytes. A runtime that reads them at the input gate checks there, and refuses a file in none of the formats before the run starts; one that reads them only when a step does, such as a value given by an address it fetches then, checks them then, and a file in none of the formats fails that step. Both SHOULD be reported as `input.invalid`, whose `field` is the file's path, as stated below. A runtime that has not read a value's bytes MUST NOT refuse it on its declared `mime_type` alone, a value declaring no media type or `application/octet-stream` included. So the verdict on a value never depends on when the runtime reads it: a value declaring `application/pdf` whose address answers with `text/html` is an `html` file to every runtime, and only the moment a refusal comes differs, before the run or at the step that reads the file. A site with no effective file formats checks nothing, and a file of unknown type is valid there.
+
+A file a step produces is checked against its output's effective file formats when the step's output is validated, under the same precedence, and one in none of them, or of a type still unknown, fails the step as `pipe.output_invalid`, whose `fields` name the file's path.
+
+**The file's path.** A problem names a failing file by the dotted path from the value it checked to the file's `mime_type`: `mime_type` when the input or the output is the file itself, a plural one's items included, and otherwise the path of the field that holds the file followed by `mime_type`, such as `contract.mime_type` for the file in a `SupplierReview`'s `contract` field. A list adds no segment for an item's position.
+
+`file_formats` has no JSON Schema keyword, since a value may carry no `mime_type` and a media type is compared ignoring case and parameters, so it does not project into a slot's [JSON Schema](./pipe-io-contracts.md#the-input-schema); a consumer reads it from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor).
+
+**Formats and the `webpage` intent.** A document-valued site may carry the [intent](./intent-hints.md#the-intent-vocabulary) `webpage`, which says the value is a page on the web given by its address. The two are separate facts: `file_formats` says which files the value may be, and the intent, a hint, says how a person is likely to provide it. A value given by address is checked against the effective file formats on the media type its fetch returns, under the [precedence above](#file-formats), whatever `mime_type` it declares and whether or not its site carries the intent, since no verdict depends on a hint. So `file_formats = ["html", "pdf"]` beside `hints = { intent = "webpage" }` accepts the address of a web page or of a PDF and refuses one that answers with a Word document, and a `webpage` site that accepts every page lists `html` or declares no `file_formats`.
+
+**Steps that name their file's format.** Some operators state the format of the file they write: PipeImgGen's [`output_format`](#operator-pipeimggen) (`png`, `jpeg` or `webp`), PipeSpeechGen's [`output_format`](#operator-pipespeechgen) (`mp3`, `wav` or `ogg_opus`), and, on an implementation that provides it, `PipeDocGen`, an operator this version of the standard does not define, whose blueprint the published MTHDS JSON Schema describes: it lays its inputs out as a document in the format its `format` names (`pdf`, `docx`, `xlsx` or `pptx`), and may name in `template_input` the input whose file is the template it fills. Each of these values names the format token of the same name, `ogg_opus` naming `ogg`. Such a step and the sites it writes to or reads its template from MUST agree:
+
+- When the step's output concept has effective file formats, they MUST hold the token the step names.
+- When a `PipeDocGen` step names a `template_input`, that input slot's effective file formats, when it has any, MUST hold the token its `format` names.
+
+A step that breaks either rule is rejected, and SHOULD be reported as `method.contract_fact_invalid` with the fact `file_formats`, the reason `contradictory`, and the key path of the step's format key as its `field_path`. A step that names no format, such as a PipeImgGen without `output_format`, and a site that has no effective file formats, are not checked.
+
+| Declaration | Verdict |
+|---|---|
+| `[concept.SalesWorkbook]` with `refines = "Document"` and `file_formats = ["xlsx", "csv"]` | accepted |
+| `[concept.ClaimForm]` with `refines = "Document"` and `file_formats = ["pdf", "jpeg"]` | accepted: a document may be a picture of its pages |
+| `[concept.DamagePhoto]` with `refines = "Image"` and `file_formats = ["jpeg", "png", "webp"]` | accepted |
+| `[concept.DamagePhoto]` with `refines = "Image"` and `file_formats = ["pdf"]` | refused: `pdf` is not an image format, reason `inapplicable` |
+| `[concept.Interview]` with `refines = "Audio"` and `file_formats = ["mp3", "m4a"]` | accepted |
+| `[concept.Interview]` with `refines = "Audio"` and `file_formats = ["png"]` | refused: `png` is not an audio format, reason `inapplicable` |
+| `[concept.Report]` with `refines = "Document"` and `file_formats = ["doc"]` | refused: `doc` is not a format token, reason `malformed` |
+| `[concept.Report]` with `refines = "Document"` and `file_formats = []` | refused: an empty list, reason `malformed` |
+| `[concept.Report]` with `refines = "Document"` and `file_formats = ["pdf", "pdf"]` | refused: a token appears twice, reason `malformed` |
+| `[concept.Report]` with `refines = "Document"` and `file_formats = "pdf"` | refused: not an array, reason `malformed` |
+| `[concept.Amount]` with `refines = "Number"` and `file_formats = ["csv"]` | refused: the concept is not file-valued, reason `inapplicable` |
+| `[concept.Address]` with a `structure` and `file_formats = ["pdf"]` | refused: the concept is not file-valued, reason `inapplicable` |
+| `attachments = { type = "list", item_type = "concept", item_concept_ref = "Document", description = "Attachments", file_formats = ["pdf"] }` | refused: a `list` field belongs to no value class |
+| `cvs = { concept = "Document[]", file_formats = ["pdf", "docx"] }` | accepted, and each CV is a PDF or a Word document |
+| `nda = { concept = "legal.Nda", file_formats = ["docx"] }`, where `legal.Nda` refines `Document` and declares `["pdf", "docx"]` | accepted, and this slot takes a Word document only |
+| `nda = { concept = "legal.Nda", file_formats = ["pdf", "docx"] }`, where `legal.Nda` declares `["pdf"]` | refused: the slot's list widens its concept's, reason `contradictory` |
+| `[concept.SignedNda]` with `refines = "legal.Nda"` and `file_formats = ["pdf"]`, where `legal.Nda` declares `["pdf", "docx"]` | accepted, and a `SignedNda` is a PDF only |
+| `[concept.SignedNda]` with `refines = "legal.Nda"` and `file_formats = ["docx"]`, where `legal.Nda` declares `["pdf"]` | refused: the refinement's list holds a format its base excludes, reason `contradictory` |
+| `[concept.Scan]` with `refines = "Document"` and `file_formats = ["png", "jpeg"]`, `Document` declaring none | accepted: a native declares no file formats, so there is nothing to narrow |
+| `notes = { concept = "Text", file_formats = ["txt"] }` | refused: `file_formats` on a text-valued slot, reason `inapplicable` |
+| `review = { concept = "SupplierReview", file_formats = ["pdf"] }`, `SupplierReview` being structured | refused: `file_formats` on a slot holding no file, reason `inapplicable` |
+| A `PipeDocGen` with `format = "xlsx"` whose output concept declares `["xlsx"]` | accepted |
+| A `PipeDocGen` with `format = "pdf"` whose output concept declares `["docx"]` | refused: the output's formats do not hold `pdf`, reason `contradictory` |
+| A `PipeDocGen` with `format = "pptx"` and `template_input = "previous_deck"`, the slot's concept declaring `["pptx"]` | accepted |
+| A `PipeDocGen` with `format = "pptx"` and `template_input = "previous_deck"`, the slot's concept declaring `["pdf"]` | refused: the template's formats do not hold `pptx`, reason `contradictory` |
+| A `PipeDocGen` with `format = "docx"` whose output concept declares no `file_formats` | accepted: nothing to check |
+| A PipeSpeechGen with `output_format = "ogg_opus"` whose output concept declares `["ogg"]` | accepted |
+| A PipeImgGen with `output_format = "png"` whose output concept declares `["jpeg"]` | refused: the output's formats do not hold `png`, reason `contradictory` |
+| A PipeImgGen with no `output_format` whose output concept declares `["jpeg"]` | accepted: the step names no format |
 
 #### Choice Options { #choice-options }
 
@@ -483,6 +608,8 @@ Concrete pipe types share these base fields:
 | `inputs` | table | No | Input declarations. Keys are [input names](#input-names) (plain `snake_case`), values are input slot declarations (see [Input slot declarations](#input-slot-declarations)). |
 | `output` | string | Yes | The output concept reference with optional multiplicity. |
 | `activity` | string | No | What the pipe is doing, in the present tense, for a person watching a run: `"Reading the NDA"`. See [What a Run Shows](#what-a-run-shows). |
+| `action` | string | No | The pipe's task, in the imperative, for a person reading the method: `"Read the NDA"`. See [What a Step Does](#what-a-step-does). |
+| `hints` | table | No | Optional [intent hints](./intent-hints.md#the-pipe-vocabularies) for the pipe: its `stage`, `task`, `focus` and `stakes`. See [What a Step Does](#what-a-step-does). |
 
 **Pipe codes:**
 
@@ -537,14 +664,14 @@ contract     = "legal.Contract"
 instructions = { concept = "Text?", hints = { intent = "prose" } }
 ```
 
-The expanded form also carries what a slot means in this pipe: a description of the slot's use, and, on a slot holding a plain value, the same [contract facts](#contract-facts) and [choice options](#choice-options) a structure field takes:
+The expanded form also carries what a slot means in this pipe: a description of the slot's use; on a slot holding a plain value, the same [contract facts](#contract-facts) and [choice options](#choice-options) a structure field takes; and on a slot holding a file, the [file formats](#file-formats) it takes:
 
 ```toml
 [pipe.review_supplier]
 type        = "PipeLLM"
 description = "Review a supplier against its framework agreement"
 output      = "SupplierReview"
-prompt      = "Review the supplier of @contract, tier $tier, budget $budget. @?notes"
+prompt      = "Review the supplier of @contract, tier $tier, budget $budget, against its invoices @invoices. @?notes"
 
 [pipe.review_supplier.inputs]
 contract = { concept = "legal.Contract", description = "The supplier's signed framework agreement" }
@@ -554,6 +681,7 @@ tier     = { concept = "Text", description = "The supplier's tier", choices = [
 ] }
 budget   = { concept = "Number", description = "Budget for the year", minimum = 0, unit = "EUR" }
 notes    = { concept = "Text?", description = "Anything the reviewer should know", max_length = 2000, hints = { role = "guidance", intent = "prose" } }
+invoices = { concept = "Document[]", description = "The supplier's invoices for the year", file_formats = ["pdf"] }
 ```
 
 Rules for the expanded form:
@@ -561,8 +689,9 @@ Rules for the expanded form:
 - `concept` (string) is required and carries exactly the same grammar as the string form — a concept reference with optional multiplicity and optional presence marker. `x = "S"` and `x = { concept = "S" }` are equivalent.
 - `hints` (table) is optional and attaches [intent hints](./intent-hints.md) to the slot.
 - `description` (string) is optional and says what the slot is for in this pipe, which the concept's own description cannot say: a concept describes a contract in general, the slot describes *this* contract, the supplier's signed framework agreement. It is allowed on every slot, whatever its concept, and MUST NOT be empty. A consumer presenting the slot shows it in place of the concept's description.
-- The [contract facts](#contract-fact-keys) and `choices` are optional, and allowed only on a slot holding a plain value: a slot whose concept is text-valued, number-valued, date-valued or time-valued, as [Value Classes](#value-classes) defines them. Each key applies to the classes the [key table](#contract-fact-keys) gives it, and follows the validation rules a field's does. `choices` is allowed on a text-valued slot only, and carries [choice options](#choice-options) whose values the slot's text must be one of; on a number-, date- or time-valued slot it MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `inapplicable`. Beside `choices`, a slot MUST NOT set `min_length`, `max_length`, `pattern`, `format` or `examples`, as an enumeration field takes none of them, and one that does is rejected as `method.contract_fact_invalid` with the reason `inapplicable`. `aggregate` is never allowed on a slot.
-- On a slot whose concept belongs to no value class — a structured concept, `native.Document`, `native.Image`, `native.YesNo`, or any other — a contract fact or `choices` MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `not_value_slot`. The fields of a structure carry such facts themselves, and a concept stays the place for a constraint reused across pipes.
+- The [contract facts](#contract-fact-keys) other than `file_formats`, and `choices`, are optional, and allowed only on a slot holding a plain value: a slot whose concept is text-valued, number-valued, date-valued or time-valued, as [Value Classes](#value-classes) defines them. Each key applies to the classes the [key table](#contract-fact-keys) gives it, and follows the validation rules a field's does. `choices` is allowed on a text-valued slot only, and carries [choice options](#choice-options) whose values the slot's text must be one of; on a number-, date- or time-valued slot it MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `inapplicable`. Beside `choices`, a slot MUST NOT set `min_length`, `max_length`, `pattern`, `format` or `examples`, as an enumeration field takes none of them, and one that does is rejected as `method.contract_fact_invalid` with the reason `inapplicable`. `aggregate` is never allowed on a slot.
+- On a slot that holds no plain value — a file-valued slot, a structured concept, `native.YesNo`, or any other — a contract fact other than `file_formats`, or `choices`, MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `not_value_slot`. The fields of a structure carry such facts themselves, and a concept stays the place for a constraint reused across pipes.
+- `file_formats` is optional, and allowed only on a file-valued slot: a slot whose concept is `native.Document`, `native.Image` or `native.Audio`, or a concept whose refinement chain reaches one of them. It follows the [rules of file formats](#file-formats) and replaces its concept's list for that slot, which it may only narrow. On any other slot it MUST be rejected, and SHOULD be reported as `method.contract_fact_invalid` with the reason `inapplicable`.
 - On a plural slot (`[]` or `[N]`) the contract facts and `choices` apply to each item, as [intent hints](./intent-hints.md#the-intent-vocabulary) do.
 - A slot's facts constrain the value its concept carries: the text of a `Text`, inline or [stored](./native-concepts.md#stored-values), the number of a `Number`, the date of a `Date`. A slot's `unit` replaces the unit of its concept for that slot (see [Units](#units)).
 - No other keys are defined in this version of the standard. An unknown key in an input slot table MUST be rejected.
@@ -575,6 +704,9 @@ Rules for the expanded form:
 | `names = { concept = "Text[]", max_length = 80 }` | accepted, and each name holds at most 80 characters |
 | `tier = { concept = "Text", choices = ["strategic", "tactical"] }` | accepted |
 | `contract = { concept = "legal.Contract", max_length = 80 }` | refused: a contract fact on a slot holding no plain value |
+| `contract = { concept = "Document", file_formats = ["pdf", "docx"] }` | accepted |
+| `photos = { concept = "Image[]", file_formats = ["jpeg", "png"] }` | accepted, and each photo is a JPEG or a PNG image |
+| `budget = { concept = "Number", file_formats = ["csv"] }` | refused: `file_formats` on a number-valued slot, reason `inapplicable` |
 | `review = { concept = "SupplierReview", examples = ["x"] }` | refused: a contract fact on a structured concept's slot |
 | `count = { concept = "Number", choices = ["1", "2"] }` | refused: `choices` on a number-valued slot, reason `inapplicable` |
 | `tier = { concept = "Text", choices = ["strategic", "tactical"], max_length = 20 }` | refused: a length beside `choices` |
@@ -683,7 +815,7 @@ inputs      = { nda = "legal.Nda" }
 output      = "Page[]"
 ```
 
-A person following a run sees its steps. A pipe's `description` is written for the people who build methods; its optional `activity` is written for the person waiting on a run, in the present tense, saying what the step is doing: `Reading the NDA`, `Checking each clause against your playbook`. A consumer presenting a running step shows its `activity`, and its `description` when it has none.
+A person following a run sees its steps. A pipe's `description` is written for the people who build methods; its optional `activity` is written for the person waiting on a run, in the present tense, saying what the step is doing: `Reading the NDA`, `Checking each clause against your playbook`. A consumer presenting a running step shows its `activity`, its [`action`](#what-a-step-does) when it has none, and its `description` when it has neither.
 
 **Validation rules for `activity`:**
 
@@ -713,6 +845,52 @@ A consumer presenting a run SHOULD NOT present a plumbing step. The table is the
 | `activity = "Reading\nthe NDA"` | refused: an activity holds no line break |
 | `activity = 3` | refused: an activity is a string |
 | `activity` on a typeless contract-only signature | refused: a signature carries no `activity` |
+
+### What a Step Does
+
+```toml
+[pipe.read_nda]
+type        = "PipeExtract"
+description = "Turn the NDA's PDF into clean text, page by page"
+activity    = "Reading the NDA"
+action      = "Read the NDA"
+inputs      = { nda = "legal.Nda" }
+output      = "Page[]"
+
+[pipe.decide_on_nda]
+type        = "PipeLLM"
+description = "Weigh the clause reviews and decide whether to sign, negotiate or refuse"
+activity    = "Deciding whether to sign"
+action      = "Decide whether to sign"
+hints       = { task = "decision", focus = "key", stakes = "high" }
+inputs      = { reviews = "legal.ClauseReview[]" }
+output      = "legal.NdaDecision"
+prompt      = "Decide whether to sign the NDA, given these clause reviews: @reviews"
+```
+
+A person reading a method, rather than watching a run of it, sees its steps as tasks: `Read the NDA`, `Decide whether to sign`. A pipe's optional `action` names its task that way, in the imperative, for a consumer presenting the method's steps, such as a drawing of the method; its `activity` says what the step is doing, in the present tense, for a person watching a run. The two are written by the method's author, never derived from one another: turning `Reading the NDA` into `Read the NDA` works on some English verbs at most, and a consumer MUST NOT derive either from the other's words. A consumer presenting a method's steps shows each step's `action`, its `activity` when it has none, and its `description` when it has neither; a consumer presenting a running step shows its `activity`, its `action` when it has none, and its `description` when it has neither.
+
+A pipe may also carry [intent hints](./intent-hints.md#the-pipe-vocabularies) of its own, which say what part the step plays in the method: its `stage`, the kind of work it does (`task`), how much it matters to a reader (`focus`), and what a mistake at it costs (`stakes`). Like every hint, they change nothing a run does and no verdict, and a consumer that ignores them still presents the method from its semantics.
+
+**Validation rules for `action` and a pipe's `hints`:**
+
+- `action` MAY be set on any concrete pipe. It MUST be a non-empty string holding no line break. It is plain text, not a template: `$`, `@` and `{{` mean nothing in it. It SHOULD be a short phrase in the imperative, with no final full stop.
+- A pipe's `hints` MAY be set on any concrete pipe, and follow the [shape rules](./intent-hints.md#the-hints-table) of every `hints` table: a malformed table is rejected, while an unknown key or word is warned about and preserved.
+- A [contract-only signature](#contract-only-pipe-signatures) carries neither `action` nor `hints`, as it carries no `activity`: the pipe that implements the signature does. A signature carrying one is rejected.
+
+| Declaration | Verdict |
+|---|---|
+| `action = "Read the NDA"` on a PipeExtract | accepted |
+| `action = "Lay out the review"` on a PipeCompose | accepted |
+| `action = ""` | refused: an empty action |
+| `action = "Read\nthe NDA"` | refused: an action holds no line break |
+| `action = 3` | refused: an action is a string |
+| `action` on a typeless contract-only signature | refused: a signature carries no `action` |
+| `hints = { task = "decision", focus = "key", stakes = "high" }` on a PipeLLM | accepted |
+| `hints = { focus = "key" }` on a PipeSequence | accepted, and the whole group is key |
+| `hints = { task = "guessing" }` on a PipeLLM | accepted, with a warning: `guessing` is not a task word |
+| `hints = { focus = 1 }` on a PipeLLM | refused: a hint's value is a string |
+| `hints = { focus = "key" }` on a typeless contract-only signature | refused: a signature carries no `hints` |
 
 ### Naming Produced Files
 

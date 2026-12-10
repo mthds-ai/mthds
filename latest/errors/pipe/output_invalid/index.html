@@ -3080,7 +3080,7 @@
 </tbody>
 </table>
 <h2 id="what-it-means">What it means</h2>
-<p>What a pipe produced fails its declared concept's structure, such as a required field that is missing or a value of the wrong type.</p>
+<p>What a pipe produced fails its declared concept's structure, such as a required field that is missing or a value of the wrong type, or is a file in none of the formats its site's <code>file_formats</code> list, judged on the media type learned when its bytes are read before its declared <code>mime_type</code>, or of a media type the runtime cannot determine, which names the file by the dotted path to its <code>mime_type</code>.</p>
 <h2 id="what-to-do">What to do</h2>
 <p>Compare the pipe's output with the concept's structure at <code>params.fields</code>, then change the pipe, its prompt or its function, or the concept, so that they agree.</p>
 <h2 id="next-steps">Next steps</h2>
@@ -3135,7 +3135,7 @@
 <tr>
 <td><code>fields</code></td>
 <td>list of <code>identifier</code></td>
-<td>The fields of the output that fail the concept's structure.</td>
+<td>The fields of the output that fail the concept's structure, a produced file in none of its formats named by the dotted path to its <code>mime_type</code>: <code>mime_type</code> when the output is the file, and the path of the field holding it followed by <code>mime_type</code> otherwise, such as <code>report.mime_type</code>.</td>
 </tr>
 </tbody>
 </table>

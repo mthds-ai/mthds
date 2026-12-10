@@ -1988,6 +1988,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#file-formats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        File Formats
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2086,6 +2097,17 @@
     <span class="md-ellipsis">
       
         What a Run Shows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-step-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a Step Does
       
     </span>
   </a>
@@ -4085,6 +4107,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#file-formats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        File Formats
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4183,6 +4216,17 @@
     <span class="md-ellipsis">
       
         What a Run Shows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-step-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a Step Does
       
     </span>
   </a>
@@ -4903,12 +4947,19 @@
 <td>No</td>
 <td>The <a href="#units">unit</a> a number of this concept is counted in. Allowed only on a concept whose refinement chain reaches <code>native.Number</code>.</td>
 </tr>
+<tr>
+<td><code>file_formats</code></td>
+<td>array of strings</td>
+<td>No</td>
+<td>The <a href="#file-formats">file formats</a> a file of this concept may be. Allowed only on a concept whose refinement chain reaches <code>native.Document</code>, <code>native.Image</code> or <code>native.Audio</code>.</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Validation rules:</strong></p>
 <ul>
 <li><code>refines</code> and <code>structure</code> MUST NOT both be present on the same concept. A concept either refines another concept or defines its own structure, not both.</li>
 <li><code>unit</code>, if present, MUST be a <a href="#units">unit identifier</a>, and the concept MUST be number-valued through its refinement chain: it refines <code>native.Number</code>, or refines a concept whose chain reaches <code>native.Number</code>. A <code>unit</code> on any other concept — a structured concept, a text concept, a concept refining <code>native.Document</code> — MUST be rejected, and SHOULD be reported as <code>method.contract_fact_invalid</code>.</li>
+<li><code>file_formats</code>, if present, MUST follow the <a href="#file-formats">rules of file formats</a>, and the concept MUST be file-valued through its refinement chain: it refines <code>native.Document</code>, <code>native.Image</code> or <code>native.Audio</code>, or refines a concept whose chain reaches one of them. A <code>file_formats</code> on any other concept — a structured concept, a text concept, a concept refining <code>native.Number</code> — MUST be rejected, and SHOULD be reported as <code>method.contract_fact_invalid</code> with the reason <code>inapplicable</code>.</li>
 <li><code>refines</code>, if present, MUST be a valid concept reference: either a bare concept code (<code>PascalCase</code>) or a domain-qualified reference (<code>domain.ConceptCode</code>). Cross-package references (<code>alias-&gt;domain.ConceptCode</code>) are also valid.</li>
 <li>Concept codes MUST be <code>PascalCase</code>, matching the pattern <code>[A-Z][a-zA-Z0-9]*</code>.</li>
 <li>Concept codes MUST NOT collide with native concept codes (see <a href="#native-concepts">Native Concepts</a>).</li>
@@ -5054,6 +5105,12 @@
 <td>No</td>
 <td>Examples of a good value. A <a href="#contract-facts">contract fact</a>.</td>
 </tr>
+<tr>
+<td><code>file_formats</code></td>
+<td>array of strings</td>
+<td>No</td>
+<td>The <a href="#file-formats">file formats</a> a file-valued field's file may be. A <a href="#contract-facts">contract fact</a>.</td>
+</tr>
 </tbody>
 </table>
 <p>The keys of a field blueprint are a <strong>closed set</strong>, exactly like an <a href="#input-slot-declarations">input slot table</a>'s. A key this table does not define MUST be rejected — a hopeful key (<code>min_value</code>, <code>placeholder</code>, <code>currency</code>, …) that validated green would be silently dropped, and an author would have no way to learn the field never carried what they wrote. The same holds for a key this table does define, written on a field it does not apply to: a <a href="#contract-facts">contract fact</a> on a field of the wrong type is rejected, never accepted and ignored.</p>
@@ -5152,7 +5209,7 @@
 <span class="n">references</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"list"</span><span class="p">,</span><span class="w"> </span><span class="n">item_type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"concept"</span><span class="p">,</span><span class="w"> </span><span class="n">item_concept_ref</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"ContactInfo"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Professional references"</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <h4 id="contract-facts">Contract Facts</h4>
-<p>A field may state facts about its value beyond its type: the range a number lies in, the length or shape of a text, the unit a number is counted in, how a column of such numbers combines, and examples of a good value.</p>
+<p>A field may state facts about its value beyond its type: the range a number lies in, the length or shape of a text, the unit a number is counted in, how a column of such numbers combines, examples of a good value, and the formats a file may be.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[concept.SupplierReview]</span>
 <span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"A review of one supplier"</span>
 
@@ -5163,13 +5220,14 @@
 <span class="n">contact</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Who to write to"</span><span class="p">,</span><span class="w"> </span><span class="n">format</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"email"</span><span class="w"> </span><span class="p">}</span>
 <span class="n">headline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The review in one line"</span><span class="p">,</span><span class="w"> </span><span class="n">max_length</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">120</span><span class="p">,</span><span class="w"> </span><span class="n">examples</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"Reliable but slow to invoice"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 <span class="n">po_ref</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The purchase order reference"</span><span class="p">,</span><span class="w"> </span><span class="n">pattern</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"^PO-[0-9]{6}$"</span><span class="p">,</span><span class="w"> </span><span class="n">examples</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"PO-004211"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="n">contract</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"concept"</span><span class="p">,</span><span class="w"> </span><span class="n">concept_ref</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Document"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The signed framework agreement"</span><span class="p">,</span><span class="w"> </span><span class="n">file_formats</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"pdf"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>These keys are <strong>contract facts</strong>. Each one states what a value <em>is</em>, so it belongs to the semantic layer of the language, where it serves validation, tool-calling, documentation and presentation at once, as the <a href="../intent-hints/#the-two-governing-rules">intent hints</a> page requires of every such fact. They fall into two groups:</p>
 <ul>
-<li><strong>Constraints</strong>: the four numeric bounds, <code>min_length</code>, <code>max_length</code>, <code>pattern</code> and <code>format</code>. A value that breaks one is invalid. A compliant runtime validates a value against them wherever it validates the value's type, and they project into the <a href="../pipe-io-contracts/#the-input-schema">JSON Schema</a> of every slot that holds the field.</li>
+<li><strong>Constraints</strong>: the four numeric bounds, <code>min_length</code>, <code>max_length</code>, <code>pattern</code>, <code>format</code> and <code>file_formats</code>. A value that breaks one is invalid. A compliant runtime validates a value against them wherever it validates the value's type, and all but <code>file_formats</code> project into the <a href="../pipe-io-contracts/#the-input-schema">JSON Schema</a> of every slot that holds the field (see <a href="#file-formats">File Formats</a> for why that one does not).</li>
 <li><strong>Descriptions</strong>: <code>unit</code>, <code>aggregate</code> and <code>examples</code>. They state what a number counts, how a column of numbers combines and what a good value looks like. No value is ever invalid because of them, and a runtime never refuses a value for them.</li>
 </ul>
-<p>Contract facts are carried by the same sites as <a href="../intent-hints/#attachment-sites">intent hints</a> are, but they are not hints: a hint may be ignored by every consumer, while a constraint is enforced and a description is a fact a consumer may rely on.</p>
+<p>Contract facts sit on the value sites that carry <a href="../intent-hints/#attachment-sites">value hints</a>, a concept, a structure field and an input slot, and never on a pipe, which carries hints about the step rather than a value. They are not hints: a hint may be ignored by every consumer, while a constraint is enforced and a description is a fact a consumer may rely on.</p>
 <h5 id="value-classes">Value Classes</h5>
 <p>Which contract facts a field takes depends on the class of value it holds:</p>
 <table>
@@ -5196,10 +5254,14 @@
 <td><strong>time-valued</strong></td>
 <td>a <code>type = "time"</code> field, or a <code>type = "concept"</code> field whose <code>concept_ref</code> names <code>native.Time</code> or a concept whose refinement chain reaches it</td>
 </tr>
+<tr>
+<td><strong>file-valued</strong></td>
+<td>a <code>type = "concept"</code> field whose <code>concept_ref</code> names <code>native.Document</code>, <code>native.Image</code> or <code>native.Audio</code>, or a concept whose refinement chain reaches one of them</td>
+</tr>
 </tbody>
 </table>
-<p>Every other field belongs to no value class: a <code>boolean</code>, <code>list</code> or <code>dict</code> field, an enumeration field, and a <code>concept</code> field naming any other concept, such as a structured concept or <code>native.Document</code>. An <a href="#input-slot-declarations">input slot</a> is classed the same way by its concept, so <code>x = { concept = "Number", minimum = 0 }</code> is a number-valued slot.</p>
-<p>A contract fact on a field of a concept-typed value class constrains the value the concept carries, not its content object: <code>minimum</code> on a field whose concept refines <code>native.Number</code> bounds that <code>Number</code>'s <code>number</code>, and <code>max_length</code> on a field whose concept refines <code>native.Text</code> bounds that <code>Text</code>'s text, whether the value travels inline or <a href="../native-concepts/#stored-values">stored</a>.</p>
+<p>The first four are the <strong>plain</strong> value classes: a site of one of them holds a plain value, a text, a number, a date or a time. A file-valued site holds a file, which takes <code>file_formats</code> and none of the other facts. Every other field belongs to no value class: a <code>boolean</code>, <code>list</code> or <code>dict</code> field, an enumeration field, and a <code>concept</code> field naming any other concept, such as a structured concept or <code>native.Page</code>. An <a href="#input-slot-declarations">input slot</a> is classed the same way by its concept, so <code>x = { concept = "Number", minimum = 0 }</code> is a number-valued slot and <code>x = { concept = "Document", file_formats = ["pdf"] }</code> a file-valued one.</p>
+<p>A contract fact on a field of a concept-typed value class constrains the value the concept carries, not its content object: <code>minimum</code> on a field whose concept refines <code>native.Number</code> bounds that <code>Number</code>'s <code>number</code>, <code>max_length</code> on a field whose concept refines <code>native.Text</code> bounds that <code>Text</code>'s text, whether the value travels inline or <a href="../native-concepts/#stored-values">stored</a>, and <code>file_formats</code> on a field whose concept refines <code>native.Document</code> constrains the file that <code>Document</code> carries.</p>
 <h5 id="contract-fact-keys">The Keys</h5>
 <table>
 <thead>
@@ -5277,6 +5339,12 @@
 <td>text-valued, number-valued, date-valued, time-valued</td>
 <td>is like these examples</td>
 </tr>
+<tr>
+<td><code>file_formats</code></td>
+<td>non-empty array of <a href="#file-formats">format tokens</a></td>
+<td>file-valued</td>
+<td>is a file in one of these formats</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Validation rules for contract facts:</strong></p>
@@ -5290,6 +5358,7 @@
 <li><code>aggregate</code> MUST be <code>"sum"</code> or <code>"average"</code>, and applies to fields only: an input slot holds one value of a pipe, never a column of records, so <code>aggregate</code> on a slot is refused with the reason <code>inapplicable</code>.</li>
 <li><code>examples</code> MUST be a non-empty array. Each example is written as the value itself, never as a concept's content object: a string for a text-valued site, a number for a number-valued site (an integer on an <code>integer</code> field), a TOML local date for a <code>date</code> field, a TOML date-time for a <code>datetime</code> field, either of the two for a date-valued concept, and a TOML local time for a time-valued site. Each example MUST be a valid value of its site and satisfy every constraint the site declares, so <code>examples = ["PO-12"]</code> beside <code>pattern = "^PO-[0-9]{6}$"</code> is refused with the reason <code>value_breaks_contract</code>. <code>examples</code> and <code>choices</code> MUST NOT both be set on one site, since the options already list every value.</li>
 <li>A <code>default_value</code> MUST satisfy every constraint its field declares, and is refused with the reason <code>value_breaks_contract</code> when it does not.</li>
+<li><code>file_formats</code> MUST follow the rules of <a href="#file-formats">File Formats</a>: a list that is not a non-empty array of distinct format tokens is refused with the reason <code>malformed</code>, and a token that the site's file class does not take with the reason <code>inapplicable</code>, and a token outside the effective file formats of the site's concept with the reason <code>contradictory</code>.</li>
 </ul>
 <table>
 <thead>
@@ -5366,6 +5435,18 @@
 <tr>
 <td><code>when = { type = "date", description = "Date", examples = [2026-07-07] }</code></td>
 <td>accepted</td>
+</tr>
+<tr>
+<td><code>contract = { type = "concept", concept_ref = "Document", description = "Contract", file_formats = ["pdf"] }</code></td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><code>name = { type = "text", description = "Name", file_formats = ["pdf"] }</code></td>
+<td>refused: <code>file_formats</code> does not apply to a text-valued field</td>
+</tr>
+<tr>
+<td><code>contract = { type = "concept", concept_ref = "Document", description = "Contract", max_length = 80 }</code></td>
+<td>refused: <code>max_length</code> does not apply to a file-valued field</td>
 </tr>
 </tbody>
 </table>
@@ -5558,6 +5639,276 @@
 <tr>
 <td><code>label = { type = "text", description = "Label", aggregate = "sum" }</code></td>
 <td>refused: <code>aggregate</code> does not apply to a text-valued field</td>
+</tr>
+</tbody>
+</table>
+<h5 id="file-formats">File Formats</h5>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.SalesWorkbook]</span>
+<span class="n">description</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"The quarter's sales figures, as a spreadsheet"</span>
+<span class="n">refines</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Document"</span>
+<span class="n">file_formats</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"xlsx"</span><span class="p">,</span><span class="w"> </span><span class="s2">"csv"</span><span class="p">]</span>
+
+<span class="k">[concept.ClaimForm]</span>
+<span class="n">description</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"A claim form filled in by hand, then scanned"</span>
+<span class="n">refines</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Document"</span>
+<span class="n">file_formats</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"pdf"</span><span class="p">,</span><span class="w"> </span><span class="s2">"jpeg"</span><span class="p">]</span>
+<span class="n">hints</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"scan"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p><code>file_formats</code> lists the formats a file may be. A <code>SalesWorkbook</code> is an Excel workbook or a CSV file, and a file in any other format is not a valid <code>SalesWorkbook</code>. It is a <a href="#contract-facts">constraint</a>: it states what the value is, so a runtime refuses a file outside the list, a form can offer only those files, and a drawing of the method can show which kind of file goes in or comes out.</p>
+<p><strong>The tokens.</strong> Each format is named by a token, and the standard maps each token to the media types a file in that format carries. The first media type of a row is the one a producer writes in a value's <code>mime_type</code>; the others are names in common use for the same format, which a runtime reading a value accepts as that format:</p>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>The file is</th>
+<th>Media types</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pdf</code></td>
+<td>a PDF document</td>
+<td><code>application/pdf</code></td>
+</tr>
+<tr>
+<td><code>docx</code></td>
+<td>a Word document</td>
+<td><code>application/vnd.openxmlformats-officedocument.wordprocessingml.document</code></td>
+</tr>
+<tr>
+<td><code>xlsx</code></td>
+<td>an Excel workbook</td>
+<td><code>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code></td>
+</tr>
+<tr>
+<td><code>pptx</code></td>
+<td>a PowerPoint presentation</td>
+<td><code>application/vnd.openxmlformats-officedocument.presentationml.presentation</code></td>
+</tr>
+<tr>
+<td><code>csv</code></td>
+<td>comma-separated values</td>
+<td><code>text/csv</code></td>
+</tr>
+<tr>
+<td><code>txt</code></td>
+<td>plain text</td>
+<td><code>text/plain</code></td>
+</tr>
+<tr>
+<td><code>md</code></td>
+<td>Markdown text</td>
+<td><code>text/markdown</code></td>
+</tr>
+<tr>
+<td><code>html</code></td>
+<td>an HTML page</td>
+<td><code>text/html</code></td>
+</tr>
+<tr>
+<td><code>png</code></td>
+<td>a PNG image</td>
+<td><code>image/png</code></td>
+</tr>
+<tr>
+<td><code>jpeg</code></td>
+<td>a JPEG image</td>
+<td><code>image/jpeg</code>, <code>image/jpg</code></td>
+</tr>
+<tr>
+<td><code>webp</code></td>
+<td>a WebP image</td>
+<td><code>image/webp</code></td>
+</tr>
+<tr>
+<td><code>gif</code></td>
+<td>a GIF image</td>
+<td><code>image/gif</code></td>
+</tr>
+<tr>
+<td><code>svg</code></td>
+<td>an SVG drawing</td>
+<td><code>image/svg+xml</code></td>
+</tr>
+<tr>
+<td><code>mp3</code></td>
+<td>an MP3 recording</td>
+<td><code>audio/mpeg</code>, <code>audio/mp3</code></td>
+</tr>
+<tr>
+<td><code>wav</code></td>
+<td>a WAV recording</td>
+<td><code>audio/wav</code>, <code>audio/x-wav</code>, <code>audio/wave</code>, <code>audio/vnd.wave</code></td>
+</tr>
+<tr>
+<td><code>m4a</code></td>
+<td>an MPEG-4 audio recording</td>
+<td><code>audio/mp4</code>, <code>audio/x-m4a</code>, <code>audio/m4a</code></td>
+</tr>
+<tr>
+<td><code>ogg</code></td>
+<td>an Ogg audio recording, whatever its codec, such as Opus or Vorbis</td>
+<td><code>audio/ogg</code>, <code>application/ogg</code></td>
+</tr>
+</tbody>
+</table>
+<p>A media type is compared by its type and subtype, ignoring letter case and any parameter, so <code>Application/PDF</code> and <code>text/csv; charset=utf-8</code> are a <code>pdf</code> and a <code>csv</code>. The tokens are compared exactly, and nothing else is a format token. A token names a file format, a container, never a codec: an Ogg file is an <code>ogg</code> whether it holds Opus or Vorbis, and <code>audio/opus</code> and <code>audio/vorbis</code>, which name codecs as they travel in a stream rather than a file, name no format. <code>application/ogg</code> names an Ogg file of any content, but <code>ogg</code> is an audio format, which only an audio-valued site takes, so it is read there as an Ogg recording.</p>
+<p><strong>Which tokens a site takes.</strong> The first eight tokens are document formats, the next five image formats and the last four audio formats. An image-valued site takes image formats only, and an audio-valued site audio formats only. A document-valued site takes document formats and image formats, since a document often arrives as a picture of its pages, a scan or a photo of a form, as <code>ClaimForm</code> does. A site is image-valued, document-valued or audio-valued by the native its concept's refinement chain reaches.</p>
+<p><strong>Validation rules for <code>file_formats</code>:</strong></p>
+<ul>
+<li><code>file_formats</code> MAY be declared on a concept whose refinement chain reaches <code>native.Document</code>, <code>native.Image</code> or <code>native.Audio</code>, on a file-valued structure field, and on a file-valued <a href="#input-slot-declarations">input slot</a>. On any other site it MUST be rejected, and SHOULD be reported as <code>method.contract_fact_invalid</code> with the reason <code>inapplicable</code>. A <code>list</code> field belongs to no value class, so a list of files states its formats on its item's concept.</li>
+<li><code>file_formats</code> MUST be a non-empty array of strings, each a token of the table above, no token appearing twice. Any other value is refused with the reason <code>malformed</code>.</li>
+<li>Each token MUST be one the site takes, as above, or it is refused with the reason <code>inapplicable</code>: <code>pdf</code> on an image-valued site, <code>png</code> on an audio-valued site.</li>
+<li>On a plural slot (<code>[]</code> or <code>[N]</code>), <code>file_formats</code> applies to each item.</li>
+<li>A list MAY only narrow the list it replaces: every token of a refining concept's own <code>file_formats</code> MUST be in the effective file formats of the concept it refines, and every token of a field's or an input slot's own <code>file_formats</code> in the effective file formats of the concept that types the site, when that concept has any. A list holding another token is refused, and SHOULD be reported as <code>method.contract_fact_invalid</code> with the reason <code>contradictory</code>.</li>
+</ul>
+<p><strong>Where the formats come from.</strong> They are stated in two places, and they resolve as a <a href="#units">unit</a> does:</p>
+<ol>
+<li><strong>The concept.</strong> A file-valued concept may declare <code>file_formats</code>, and a refining concept inherits its base's list along the chain, the nearer declaration winning.</li>
+<li><strong>The site.</strong> A file-valued field or input slot may declare <code>file_formats</code>, which replaces the list of its concept for that site. The two lists are not merged: the site's own list is the whole answer.</li>
+</ol>
+<p>The <strong>effective file formats</strong> of a site are the site's own <code>file_formats</code> when it declares them, and otherwise those of the concept that types it. A site with no effective file formats takes a file in any format, as before the key existed.</p>
+<p><strong>A list only narrows.</strong> Unlike a <a href="#units">unit</a>, which describes a number and which a site may restate, <code>file_formats</code> is a constraint on what a value of the concept is: a file outside a <code>SalesWorkbook</code>'s formats is not a <code>SalesWorkbook</code>. So a list may narrow the one it replaces, never widen it. A concept that refines a PDF-only concept and declares <code>["docx"]</code> would make a Word document a valid value of the refinement but not of its base, and a refinement is <a href="#concept-refinement">usable wherever its base is expected</a>. A slot that widens its concept's list would let through the input gate a value that is no valid instance of its concept, which would then fail at the next site holding that concept, in the middle of the run. A narrower list is always safe: every value it takes is a valid value of the concept. To take formats a concept excludes, type the site with a concept that allows them.</p>
+<p><strong>How a file is checked.</strong> A file is in a format when its media type is one of that format's media types. <code>application/octet-stream</code>, which says only that a file is bytes, names no format, and is no usable media type. Which media type decides follows one precedence, whenever the runtime reads the file:</p>
+<ol>
+<li><strong>The media type learned when the file's bytes are read is authoritative</strong>: the <code>Content-Type</code> an HTTP(S) address answers with, or the media type the read otherwise reports, such as a data URL's, when it is usable; failing that, for a runtime that identifies a file's type from its bytes, what it finds in them.</li>
+<li><strong>The value's declared <code>mime_type</code> is provisional</strong>: it decides only when the read gives no usable media type.</li>
+<li><strong>A file for which neither gives a usable media type is of unknown type</strong>, and is in none of the formats.</li>
+</ol>
+<p>A runtime checks the deciding media type against the site's effective file formats when it first reads the file's bytes. A runtime that reads them at the input gate checks there, and refuses a file in none of the formats before the run starts; one that reads them only when a step does, such as a value given by an address it fetches then, checks them then, and a file in none of the formats fails that step. Both SHOULD be reported as <code>input.invalid</code>, whose <code>field</code> is the file's path, as stated below. A runtime that has not read a value's bytes MUST NOT refuse it on its declared <code>mime_type</code> alone, a value declaring no media type or <code>application/octet-stream</code> included. So the verdict on a value never depends on when the runtime reads it: a value declaring <code>application/pdf</code> whose address answers with <code>text/html</code> is an <code>html</code> file to every runtime, and only the moment a refusal comes differs, before the run or at the step that reads the file. A site with no effective file formats checks nothing, and a file of unknown type is valid there.</p>
+<p>A file a step produces is checked against its output's effective file formats when the step's output is validated, under the same precedence, and one in none of them, or of a type still unknown, fails the step as <code>pipe.output_invalid</code>, whose <code>fields</code> name the file's path.</p>
+<p><strong>The file's path.</strong> A problem names a failing file by the dotted path from the value it checked to the file's <code>mime_type</code>: <code>mime_type</code> when the input or the output is the file itself, a plural one's items included, and otherwise the path of the field that holds the file followed by <code>mime_type</code>, such as <code>contract.mime_type</code> for the file in a <code>SupplierReview</code>'s <code>contract</code> field. A list adds no segment for an item's position.</p>
+<p><code>file_formats</code> has no JSON Schema keyword, since a value may carry no <code>mime_type</code> and a media type is compared ignoring case and parameters, so it does not project into a slot's <a href="../pipe-io-contracts/#the-input-schema">JSON Schema</a>; a consumer reads it from the <a href="../input-form-descriptor/#contract-facts-on-a-descriptor">form descriptors</a>.</p>
+<p><strong>Formats and the <code>webpage</code> intent.</strong> A document-valued site may carry the <a href="../intent-hints/#the-intent-vocabulary">intent</a> <code>webpage</code>, which says the value is a page on the web given by its address. The two are separate facts: <code>file_formats</code> says which files the value may be, and the intent, a hint, says how a person is likely to provide it. A value given by address is checked against the effective file formats on the media type its fetch returns, under the <a href="#file-formats">precedence above</a>, whatever <code>mime_type</code> it declares and whether or not its site carries the intent, since no verdict depends on a hint. So <code>file_formats = ["html", "pdf"]</code> beside <code>hints = { intent = "webpage" }</code> accepts the address of a web page or of a PDF and refuses one that answers with a Word document, and a <code>webpage</code> site that accepts every page lists <code>html</code> or declares no <code>file_formats</code>.</p>
+<p><strong>Steps that name their file's format.</strong> Some operators state the format of the file they write: PipeImgGen's <a href="#operator-pipeimggen"><code>output_format</code></a> (<code>png</code>, <code>jpeg</code> or <code>webp</code>), PipeSpeechGen's <a href="#operator-pipespeechgen"><code>output_format</code></a> (<code>mp3</code>, <code>wav</code> or <code>ogg_opus</code>), and, on an implementation that provides it, <code>PipeDocGen</code>, an operator this version of the standard does not define, whose blueprint the published MTHDS JSON Schema describes: it lays its inputs out as a document in the format its <code>format</code> names (<code>pdf</code>, <code>docx</code>, <code>xlsx</code> or <code>pptx</code>), and may name in <code>template_input</code> the input whose file is the template it fills. Each of these values names the format token of the same name, <code>ogg_opus</code> naming <code>ogg</code>. Such a step and the sites it writes to or reads its template from MUST agree:</p>
+<ul>
+<li>When the step's output concept has effective file formats, they MUST hold the token the step names.</li>
+<li>When a <code>PipeDocGen</code> step names a <code>template_input</code>, that input slot's effective file formats, when it has any, MUST hold the token its <code>format</code> names.</li>
+</ul>
+<p>A step that breaks either rule is rejected, and SHOULD be reported as <code>method.contract_fact_invalid</code> with the fact <code>file_formats</code>, the reason <code>contradictory</code>, and the key path of the step's format key as its <code>field_path</code>. A step that names no format, such as a PipeImgGen without <code>output_format</code>, and a site that has no effective file formats, are not checked.</p>
+<table>
+<thead>
+<tr>
+<th>Declaration</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[concept.SalesWorkbook]</code> with <code>refines = "Document"</code> and <code>file_formats = ["xlsx", "csv"]</code></td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><code>[concept.ClaimForm]</code> with <code>refines = "Document"</code> and <code>file_formats = ["pdf", "jpeg"]</code></td>
+<td>accepted: a document may be a picture of its pages</td>
+</tr>
+<tr>
+<td><code>[concept.DamagePhoto]</code> with <code>refines = "Image"</code> and <code>file_formats = ["jpeg", "png", "webp"]</code></td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><code>[concept.DamagePhoto]</code> with <code>refines = "Image"</code> and <code>file_formats = ["pdf"]</code></td>
+<td>refused: <code>pdf</code> is not an image format, reason <code>inapplicable</code></td>
+</tr>
+<tr>
+<td><code>[concept.Interview]</code> with <code>refines = "Audio"</code> and <code>file_formats = ["mp3", "m4a"]</code></td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><code>[concept.Interview]</code> with <code>refines = "Audio"</code> and <code>file_formats = ["png"]</code></td>
+<td>refused: <code>png</code> is not an audio format, reason <code>inapplicable</code></td>
+</tr>
+<tr>
+<td><code>[concept.Report]</code> with <code>refines = "Document"</code> and <code>file_formats = ["doc"]</code></td>
+<td>refused: <code>doc</code> is not a format token, reason <code>malformed</code></td>
+</tr>
+<tr>
+<td><code>[concept.Report]</code> with <code>refines = "Document"</code> and <code>file_formats = []</code></td>
+<td>refused: an empty list, reason <code>malformed</code></td>
+</tr>
+<tr>
+<td><code>[concept.Report]</code> with <code>refines = "Document"</code> and <code>file_formats = ["pdf", "pdf"]</code></td>
+<td>refused: a token appears twice, reason <code>malformed</code></td>
+</tr>
+<tr>
+<td><code>[concept.Report]</code> with <code>refines = "Document"</code> and <code>file_formats = "pdf"</code></td>
+<td>refused: not an array, reason <code>malformed</code></td>
+</tr>
+<tr>
+<td><code>[concept.Amount]</code> with <code>refines = "Number"</code> and <code>file_formats = ["csv"]</code></td>
+<td>refused: the concept is not file-valued, reason <code>inapplicable</code></td>
+</tr>
+<tr>
+<td><code>[concept.Address]</code> with a <code>structure</code> and <code>file_formats = ["pdf"]</code></td>
+<td>refused: the concept is not file-valued, reason <code>inapplicable</code></td>
+</tr>
+<tr>
+<td><code>attachments = { type = "list", item_type = "concept", item_concept_ref = "Document", description = "Attachments", file_formats = ["pdf"] }</code></td>
+<td>refused: a <code>list</code> field belongs to no value class</td>
+</tr>
+<tr>
+<td><code>cvs = { concept = "Document[]", file_formats = ["pdf", "docx"] }</code></td>
+<td>accepted, and each CV is a PDF or a Word document</td>
+</tr>
+<tr>
+<td><code>nda = { concept = "legal.Nda", file_formats = ["docx"] }</code>, where <code>legal.Nda</code> refines <code>Document</code> and declares <code>["pdf", "docx"]</code></td>
+<td>accepted, and this slot takes a Word document only</td>
+</tr>
+<tr>
+<td><code>nda = { concept = "legal.Nda", file_formats = ["pdf", "docx"] }</code>, where <code>legal.Nda</code> declares <code>["pdf"]</code></td>
+<td>refused: the slot's list widens its concept's, reason <code>contradictory</code></td>
+</tr>
+<tr>
+<td><code>[concept.SignedNda]</code> with <code>refines = "legal.Nda"</code> and <code>file_formats = ["pdf"]</code>, where <code>legal.Nda</code> declares <code>["pdf", "docx"]</code></td>
+<td>accepted, and a <code>SignedNda</code> is a PDF only</td>
+</tr>
+<tr>
+<td><code>[concept.SignedNda]</code> with <code>refines = "legal.Nda"</code> and <code>file_formats = ["docx"]</code>, where <code>legal.Nda</code> declares <code>["pdf"]</code></td>
+<td>refused: the refinement's list holds a format its base excludes, reason <code>contradictory</code></td>
+</tr>
+<tr>
+<td><code>[concept.Scan]</code> with <code>refines = "Document"</code> and <code>file_formats = ["png", "jpeg"]</code>, <code>Document</code> declaring none</td>
+<td>accepted: a native declares no file formats, so there is nothing to narrow</td>
+</tr>
+<tr>
+<td><code>notes = { concept = "Text", file_formats = ["txt"] }</code></td>
+<td>refused: <code>file_formats</code> on a text-valued slot, reason <code>inapplicable</code></td>
+</tr>
+<tr>
+<td><code>review = { concept = "SupplierReview", file_formats = ["pdf"] }</code>, <code>SupplierReview</code> being structured</td>
+<td>refused: <code>file_formats</code> on a slot holding no file, reason <code>inapplicable</code></td>
+</tr>
+<tr>
+<td>A <code>PipeDocGen</code> with <code>format = "xlsx"</code> whose output concept declares <code>["xlsx"]</code></td>
+<td>accepted</td>
+</tr>
+<tr>
+<td>A <code>PipeDocGen</code> with <code>format = "pdf"</code> whose output concept declares <code>["docx"]</code></td>
+<td>refused: the output's formats do not hold <code>pdf</code>, reason <code>contradictory</code></td>
+</tr>
+<tr>
+<td>A <code>PipeDocGen</code> with <code>format = "pptx"</code> and <code>template_input = "previous_deck"</code>, the slot's concept declaring <code>["pptx"]</code></td>
+<td>accepted</td>
+</tr>
+<tr>
+<td>A <code>PipeDocGen</code> with <code>format = "pptx"</code> and <code>template_input = "previous_deck"</code>, the slot's concept declaring <code>["pdf"]</code></td>
+<td>refused: the template's formats do not hold <code>pptx</code>, reason <code>contradictory</code></td>
+</tr>
+<tr>
+<td>A <code>PipeDocGen</code> with <code>format = "docx"</code> whose output concept declares no <code>file_formats</code></td>
+<td>accepted: nothing to check</td>
+</tr>
+<tr>
+<td>A PipeSpeechGen with <code>output_format = "ogg_opus"</code> whose output concept declares <code>["ogg"]</code></td>
+<td>accepted</td>
+</tr>
+<tr>
+<td>A PipeImgGen with <code>output_format = "png"</code> whose output concept declares <code>["jpeg"]</code></td>
+<td>refused: the output's formats do not hold <code>png</code>, reason <code>contradictory</code></td>
+</tr>
+<tr>
+<td>A PipeImgGen with no <code>output_format</code> whose output concept declares <code>["jpeg"]</code></td>
+<td>accepted: the step names no format</td>
 </tr>
 </tbody>
 </table>
@@ -5830,6 +6181,18 @@
 <td>No</td>
 <td>What the pipe is doing, in the present tense, for a person watching a run: <code>"Reading the NDA"</code>. See <a href="#what-a-run-shows">What a Run Shows</a>.</td>
 </tr>
+<tr>
+<td><code>action</code></td>
+<td>string</td>
+<td>No</td>
+<td>The pipe's task, in the imperative, for a person reading the method: <code>"Read the NDA"</code>. See <a href="#what-a-step-does">What a Step Does</a>.</td>
+</tr>
+<tr>
+<td><code>hints</code></td>
+<td>table</td>
+<td>No</td>
+<td>Optional <a href="../intent-hints/#the-pipe-vocabularies">intent hints</a> for the pipe: its <code>stage</code>, <code>task</code>, <code>focus</code> and <code>stakes</code>. See <a href="#what-a-step-does">What a Step Does</a>.</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Pipe codes:</strong></p>
@@ -5899,12 +6262,12 @@
 <span class="n">contract</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"legal.Contract"</span>
 <span class="n">instructions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text?"</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"prose"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<p>The expanded form also carries what a slot means in this pipe: a description of the slot's use, and, on a slot holding a plain value, the same <a href="#contract-facts">contract facts</a> and <a href="#choice-options">choice options</a> a structure field takes:</p>
+<p>The expanded form also carries what a slot means in this pipe: a description of the slot's use; on a slot holding a plain value, the same <a href="#contract-facts">contract facts</a> and <a href="#choice-options">choice options</a> a structure field takes; and on a slot holding a file, the <a href="#file-formats">file formats</a> it takes:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.review_supplier]</span>
 <span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
 <span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Review a supplier against its framework agreement"</span>
 <span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"SupplierReview"</span>
-<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Review the supplier of @contract, tier $tier, budget $budget. @?notes"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Review the supplier of @contract, tier $tier, budget $budget, against its invoices @invoices. @?notes"</span>
 
 <span class="k">[pipe.review_supplier.inputs]</span>
 <span class="n">contract</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Contract"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The supplier's signed framework agreement"</span><span class="w"> </span><span class="p">}</span>
@@ -5914,14 +6277,16 @@
 <span class="p">]</span><span class="w"> </span><span class="p">}</span>
 <span class="n">budget</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Number"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Budget for the year"</span><span class="p">,</span><span class="w"> </span><span class="n">minimum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">unit</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"EUR"</span><span class="w"> </span><span class="p">}</span>
 <span class="n">notes</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text?"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Anything the reviewer should know"</span><span class="p">,</span><span class="w"> </span><span class="n">max_length</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">2000</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">role</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"guidance"</span><span class="p">,</span><span class="w"> </span><span class="n">intent</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"prose"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">invoices</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">concept</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Document[]"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The supplier's invoices for the year"</span><span class="p">,</span><span class="w"> </span><span class="n">file_formats</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"pdf"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>Rules for the expanded form:</p>
 <ul>
 <li><code>concept</code> (string) is required and carries exactly the same grammar as the string form — a concept reference with optional multiplicity and optional presence marker. <code>x = "S"</code> and <code>x = { concept = "S" }</code> are equivalent.</li>
 <li><code>hints</code> (table) is optional and attaches <a href="../intent-hints/">intent hints</a> to the slot.</li>
 <li><code>description</code> (string) is optional and says what the slot is for in this pipe, which the concept's own description cannot say: a concept describes a contract in general, the slot describes <em>this</em> contract, the supplier's signed framework agreement. It is allowed on every slot, whatever its concept, and MUST NOT be empty. A consumer presenting the slot shows it in place of the concept's description.</li>
-<li>The <a href="#contract-fact-keys">contract facts</a> and <code>choices</code> are optional, and allowed only on a slot holding a plain value: a slot whose concept is text-valued, number-valued, date-valued or time-valued, as <a href="#value-classes">Value Classes</a> defines them. Each key applies to the classes the <a href="#contract-fact-keys">key table</a> gives it, and follows the validation rules a field's does. <code>choices</code> is allowed on a text-valued slot only, and carries <a href="#choice-options">choice options</a> whose values the slot's text must be one of; on a number-, date- or time-valued slot it MUST be rejected, and SHOULD be reported as <code>method.contract_fact_invalid</code> with the reason <code>inapplicable</code>. Beside <code>choices</code>, a slot MUST NOT set <code>min_length</code>, <code>max_length</code>, <code>pattern</code>, <code>format</code> or <code>examples</code>, as an enumeration field takes none of them, and one that does is rejected as <code>method.contract_fact_invalid</code> with the reason <code>inapplicable</code>. <code>aggregate</code> is never allowed on a slot.</li>
-<li>On a slot whose concept belongs to no value class — a structured concept, <code>native.Document</code>, <code>native.Image</code>, <code>native.YesNo</code>, or any other — a contract fact or <code>choices</code> MUST be rejected, and SHOULD be reported as <code>method.contract_fact_invalid</code> with the reason <code>not_value_slot</code>. The fields of a structure carry such facts themselves, and a concept stays the place for a constraint reused across pipes.</li>
+<li>The <a href="#contract-fact-keys">contract facts</a> other than <code>file_formats</code>, and <code>choices</code>, are optional, and allowed only on a slot holding a plain value: a slot whose concept is text-valued, number-valued, date-valued or time-valued, as <a href="#value-classes">Value Classes</a> defines them. Each key applies to the classes the <a href="#contract-fact-keys">key table</a> gives it, and follows the validation rules a field's does. <code>choices</code> is allowed on a text-valued slot only, and carries <a href="#choice-options">choice options</a> whose values the slot's text must be one of; on a number-, date- or time-valued slot it MUST be rejected, and SHOULD be reported as <code>method.contract_fact_invalid</code> with the reason <code>inapplicable</code>. Beside <code>choices</code>, a slot MUST NOT set <code>min_length</code>, <code>max_length</code>, <code>pattern</code>, <code>format</code> or <code>examples</code>, as an enumeration field takes none of them, and one that does is rejected as <code>method.contract_fact_invalid</code> with the reason <code>inapplicable</code>. <code>aggregate</code> is never allowed on a slot.</li>
+<li>On a slot that holds no plain value — a file-valued slot, a structured concept, <code>native.YesNo</code>, or any other — a contract fact other than <code>file_formats</code>, or <code>choices</code>, MUST be rejected, and SHOULD be reported as <code>method.contract_fact_invalid</code> with the reason <code>not_value_slot</code>. The fields of a structure carry such facts themselves, and a concept stays the place for a constraint reused across pipes.</li>
+<li><code>file_formats</code> is optional, and allowed only on a file-valued slot: a slot whose concept is <code>native.Document</code>, <code>native.Image</code> or <code>native.Audio</code>, or a concept whose refinement chain reaches one of them. It follows the <a href="#file-formats">rules of file formats</a> and replaces its concept's list for that slot, which it may only narrow. On any other slot it MUST be rejected, and SHOULD be reported as <code>method.contract_fact_invalid</code> with the reason <code>inapplicable</code>.</li>
 <li>On a plural slot (<code>[]</code> or <code>[N]</code>) the contract facts and <code>choices</code> apply to each item, as <a href="../intent-hints/#the-intent-vocabulary">intent hints</a> do.</li>
 <li>A slot's facts constrain the value its concept carries: the text of a <code>Text</code>, inline or <a href="../native-concepts/#stored-values">stored</a>, the number of a <code>Number</code>, the date of a <code>Date</code>. A slot's <code>unit</code> replaces the unit of its concept for that slot (see <a href="#units">Units</a>).</li>
 <li>No other keys are defined in this version of the standard. An unknown key in an input slot table MUST be rejected.</li>
@@ -5954,6 +6319,18 @@
 <tr>
 <td><code>contract = { concept = "legal.Contract", max_length = 80 }</code></td>
 <td>refused: a contract fact on a slot holding no plain value</td>
+</tr>
+<tr>
+<td><code>contract = { concept = "Document", file_formats = ["pdf", "docx"] }</code></td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><code>photos = { concept = "Image[]", file_formats = ["jpeg", "png"] }</code></td>
+<td>accepted, and each photo is a JPEG or a PNG image</td>
+</tr>
+<tr>
+<td><code>budget = { concept = "Number", file_formats = ["csv"] }</code></td>
+<td>refused: <code>file_formats</code> on a number-valued slot, reason <code>inapplicable</code></td>
 </tr>
 <tr>
 <td><code>review = { concept = "SupplierReview", examples = ["x"] }</code></td>
@@ -6162,7 +6539,7 @@
 <span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">nda</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Nda"</span><span class="w"> </span><span class="p">}</span>
 <span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Page[]"</span>
 </code></pre></div>
-<p>A person following a run sees its steps. A pipe's <code>description</code> is written for the people who build methods; its optional <code>activity</code> is written for the person waiting on a run, in the present tense, saying what the step is doing: <code>Reading the NDA</code>, <code>Checking each clause against your playbook</code>. A consumer presenting a running step shows its <code>activity</code>, and its <code>description</code> when it has none.</p>
+<p>A person following a run sees its steps. A pipe's <code>description</code> is written for the people who build methods; its optional <code>activity</code> is written for the person waiting on a run, in the present tense, saying what the step is doing: <code>Reading the NDA</code>, <code>Checking each clause against your playbook</code>. A consumer presenting a running step shows its <code>activity</code>, its <a href="#what-a-step-does"><code>action</code></a> when it has none, and its <code>description</code> when it has neither.</p>
 <p><strong>Validation rules for <code>activity</code>:</strong></p>
 <ul>
 <li><code>activity</code> MAY be set on any concrete pipe. A <a href="#contract-only-pipe-signatures">contract-only signature</a> does not carry it: the pipe that implements the signature does.</li>
@@ -6243,6 +6620,87 @@
 <tr>
 <td><code>activity</code> on a typeless contract-only signature</td>
 <td>refused: a signature carries no <code>activity</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-a-step-does">What a Step Does</h3>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.read_nda]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeExtract"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Turn the NDA's PDF into clean text, page by page"</span>
+<span class="n">activity</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"Reading the NDA"</span>
+<span class="n">action</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Read the NDA"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">nda</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.Nda"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Page[]"</span>
+
+<span class="k">[pipe.decide_on_nda]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Weigh the clause reviews and decide whether to sign, negotiate or refuse"</span>
+<span class="n">activity</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"Deciding whether to sign"</span>
+<span class="n">action</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Decide whether to sign"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"decision"</span><span class="p">,</span><span class="w"> </span><span class="n">focus</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"key"</span><span class="p">,</span><span class="w"> </span><span class="n">stakes</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"high"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">reviews</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"legal.ClauseReview[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"legal.NdaDecision"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Decide whether to sign the NDA, given these clause reviews: @reviews"</span>
+</code></pre></div>
+<p>A person reading a method, rather than watching a run of it, sees its steps as tasks: <code>Read the NDA</code>, <code>Decide whether to sign</code>. A pipe's optional <code>action</code> names its task that way, in the imperative, for a consumer presenting the method's steps, such as a drawing of the method; its <code>activity</code> says what the step is doing, in the present tense, for a person watching a run. The two are written by the method's author, never derived from one another: turning <code>Reading the NDA</code> into <code>Read the NDA</code> works on some English verbs at most, and a consumer MUST NOT derive either from the other's words. A consumer presenting a method's steps shows each step's <code>action</code>, its <code>activity</code> when it has none, and its <code>description</code> when it has neither; a consumer presenting a running step shows its <code>activity</code>, its <code>action</code> when it has none, and its <code>description</code> when it has neither.</p>
+<p>A pipe may also carry <a href="../intent-hints/#the-pipe-vocabularies">intent hints</a> of its own, which say what part the step plays in the method: its <code>stage</code>, the kind of work it does (<code>task</code>), how much it matters to a reader (<code>focus</code>), and what a mistake at it costs (<code>stakes</code>). Like every hint, they change nothing a run does and no verdict, and a consumer that ignores them still presents the method from its semantics.</p>
+<p><strong>Validation rules for <code>action</code> and a pipe's <code>hints</code>:</strong></p>
+<ul>
+<li><code>action</code> MAY be set on any concrete pipe. It MUST be a non-empty string holding no line break. It is plain text, not a template: <code>$</code>, <code>@</code> and <code>{{</code> mean nothing in it. It SHOULD be a short phrase in the imperative, with no final full stop.</li>
+<li>A pipe's <code>hints</code> MAY be set on any concrete pipe, and follow the <a href="../intent-hints/#the-hints-table">shape rules</a> of every <code>hints</code> table: a malformed table is rejected, while an unknown key or word is warned about and preserved.</li>
+<li>A <a href="#contract-only-pipe-signatures">contract-only signature</a> carries neither <code>action</code> nor <code>hints</code>, as it carries no <code>activity</code>: the pipe that implements the signature does. A signature carrying one is rejected.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Declaration</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>action = "Read the NDA"</code> on a PipeExtract</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><code>action = "Lay out the review"</code> on a PipeCompose</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><code>action = ""</code></td>
+<td>refused: an empty action</td>
+</tr>
+<tr>
+<td><code>action = "Read\nthe NDA"</code></td>
+<td>refused: an action holds no line break</td>
+</tr>
+<tr>
+<td><code>action = 3</code></td>
+<td>refused: an action is a string</td>
+</tr>
+<tr>
+<td><code>action</code> on a typeless contract-only signature</td>
+<td>refused: a signature carries no <code>action</code></td>
+</tr>
+<tr>
+<td><code>hints = { task = "decision", focus = "key", stakes = "high" }</code> on a PipeLLM</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><code>hints = { focus = "key" }</code> on a PipeSequence</td>
+<td>accepted, and the whole group is key</td>
+</tr>
+<tr>
+<td><code>hints = { task = "guessing" }</code> on a PipeLLM</td>
+<td>accepted, with a warning: <code>guessing</code> is not a task word</td>
+</tr>
+<tr>
+<td><code>hints = { focus = 1 }</code> on a PipeLLM</td>
+<td>refused: a hint's value is a string</td>
+</tr>
+<tr>
+<td><code>hints = { focus = "key" }</code> on a typeless contract-only signature</td>
+<td>refused: a signature carries no <code>hints</code></td>
 </tr>
 </tbody>
 </table>

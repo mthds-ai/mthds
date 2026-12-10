@@ -3080,7 +3080,7 @@
 </tbody>
 </table>
 <h2 id="what-it-means">What it means</h2>
-<p>A field, an input slot or a concept declares a contract fact, such as a bound, a length, a pattern, a format, a unit, an aggregate, examples or choice options, that does not apply where it is written or whose value breaks the language's rules for it.</p>
+<p>A field, an input slot or a concept declares a contract fact, such as a bound, a length, a pattern, a format, a unit, an aggregate, examples, file formats or choice options, that does not apply where it is written or whose value breaks the language's rules for it, file formats that widen those of the concept it refines or of the concept typing its site, or a step names a file format that the file formats of its output, or of its template input, do not hold.</p>
 <h2 id="what-to-do">What to do</h2>
 <p>Check the key against the contract facts the <code>.mthds</code> file format defines for the site's value class, then correct its value, move it to a field it applies to, or remove it.</p>
 <h2 id="next-steps">Next steps</h2>
@@ -3130,12 +3130,12 @@
 <tr>
 <td><code>field_path</code></td>
 <td><code>identifier</code></td>
-<td>The key path of the field, input slot or concept that declares it.</td>
+<td>The key path of the field, input slot or concept that declares it, or, when a step names a file format that the file formats of its output or of its template input do not hold, the key path of the step's format key, its <code>output_format</code> or its <code>format</code>.</td>
 </tr>
 <tr>
 <td><code>reason</code></td>
 <td>one of <code>inapplicable</code>, <code>not_value_slot</code>, <code>malformed</code>, <code>contradictory</code>, <code>value_breaks_contract</code>, <code>duplicate_option</code></td>
-<td>Whether the key does not apply to its site's value class, sits on an input slot whose concept holds no plain value, has a value outside its rules, contradicts another fact of the site, is broken by an example or a default of the site, or gives an option table a value another option of its list holds, or a label another option carries.</td>
+<td>Whether the key does not apply to its site's value class, or names a file format the site's file class does not take; sits on an input slot whose concept holds no plain value; has a value outside its rules; contradicts another fact of the site, lists a file format that the concept it refines or the concept typing its site excludes, or does not hold the format a step names for the file it writes or the template it fills; is broken by an example or a default of the site; or gives an option table a value another option of its list holds, or a label another option carries.</td>
 </tr>
 </tbody>
 </table>

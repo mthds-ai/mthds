@@ -2192,6 +2192,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Canonical Serialization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#member-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Member Order
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -3475,6 +3492,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Canonical Serialization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#member-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Member Order
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -3632,7 +3666,7 @@
 </table>
 <ul>
 <li>Domain — and, for dependency-contributed entries, package identity — is encoded in the <strong>keys</strong>, not in a structural container: <code>scoring.WeightedScore</code>, <code>scoring.compute_score</code>, <code>github.com/acme/legal-tools::legal.ContractClause</code>. There is no per-domain or per-package nesting of concepts or pipes.</li>
-<li>Concept and pipe objects are the standard blueprint shapes defined by the published MTHDS schema (<code>mthds_schema.json</code>) — a normalized crate's concept and pipe objects contain no members outside that blueprint model. The schema describes an authored <code>.mthds</code> <em>file</em>, not a crate: the crate envelope above (<code>mthds_version</code>, <code>concepts</code>, <code>pipes</code>, <code>domains</code>, <code>source_map</code>, <code>fingerprint</code>) is defined by this section, and a crate document is not itself an instance of that schema.</li>
+<li>Concept and pipe objects are the standard blueprint shapes, which the <a href="../mthds-format/"><code>.mthds</code> file format</a> of the crate's <code>mthds_version</code> defines and the published MTHDS schema (<code>mthds_schema.json</code>) describes — a normalized crate's concept and pipe objects contain no members outside that blueprint model. The published schema is generated from a release of an implementation and <a href="../../tooling/json-schema/">can lag the standard</a>: where it does not yet describe a member the specification defines, such as a member added by the release it predates, the specification governs, so a producer carries that member as the <a href="#normalization-pass">normalization pass</a> requires and a consumer accepts it, and the schema's lag never licenses dropping one. The schema describes an authored <code>.mthds</code> <em>file</em>, not a crate: the crate envelope above (<code>mthds_version</code>, <code>concepts</code>, <code>pipes</code>, <code>domains</code>, <code>source_map</code>, <code>fingerprint</code>) is defined by this section, and a crate document is not itself an instance of that schema.</li>
 <li><strong>Provenance is dual and both parts are non-semantic.</strong> The top-level <code>source_map</code> is the primary trace. Additionally, a concept, pipe, or domain object MAY carry an inline <code>source</code> field (from the blueprint model). Both are provenance — an inline <code>source</code> and its <code>source_map</code> entry name the same origin file — and <strong>both are excluded from the fingerprint</strong> (see <a href="#fingerprint">Fingerprint</a>).</li>
 </ul>
 <h2 id="normalization-pass">Normalization Pass</h2>
@@ -3663,7 +3697,7 @@
 <h3 id="3-flatten-refinement">3. Flatten Refinement</h3>
 <p>Concept refinement (<code>refines</code>) over an <strong>in-crate structured base</strong> is flattened into effective structures. A refining concept's normalized structure is its <strong>complete effective field set</strong> — the fields inherited from its refinement base(s) together with its own — so a consumer never has to walk a refinement chain to know a concept's full shape. Once flattened, such a concept carries a materialized <code>structure</code> and no <code>refines</code> (the two are mutually exclusive in the concept object model); the base's provenance survives in the source map, not on the flattened concept.</p>
 <p>A concept whose refinement chain bottoms out at a <strong>native</strong> is the exception: it retains its <code>refines: native.&lt;Code&gt;</code> link rather than inlining the native's fields. The native is materialized into the crate as its own <code>native.&lt;Code&gt;</code> concept by <a href="#4-expand-native-concepts">step 4</a>, so the base is already resolvable in-crate without chain-walking — and keeping the link (rather than flattening) is what preserves the native's identity, so a consumer projecting the concept renders it as extending the native (e.g. a <code>Text</code>-refining concept remains a text type) instead of a bare structure that has lost its native base. Sufficiency is satisfied either way: the base is present in the crate.</p>
-<p>Flattening is also where a concept's <strong>effective hints</strong> are assembled. While the chain is walked, the concept's own <code>hints</code> are merged key by key with those inherited from each base, a nearer declaration winning (see <a href="../intent-hints/#precedence-and-inheritance">Intent Hints: Precedence and Inheritance</a>), and the merged table is what the normalized concept carries. This applies to every refining concept whose bases are resolvable in-crate — one flattened to a bare structure and one retaining a <code>refines</code> link alike — because the chain is walked here and nowhere later: after this step a consumer reads a concept's hints exactly as it reads its complete effective field set, without walking anything. A merge that yields nothing leaves the concept without a <code>hints</code> member. A concept's effective <a href="../mthds-format/#units"><code>unit</code></a> is assembled in the same walk, the nearest declaration along the chain winning, and a concept that inherits no unit carries no <code>unit</code> member.</p>
+<p>Flattening is also where a concept's <strong>effective hints</strong> are assembled. While the chain is walked, the concept's own <code>hints</code> are merged key by key with those inherited from each base, a nearer declaration winning (see <a href="../intent-hints/#precedence-and-inheritance">Intent Hints: Precedence and Inheritance</a>), and the merged table is what the normalized concept carries. This applies to every refining concept whose bases are resolvable in-crate — one flattened to a bare structure and one retaining a <code>refines</code> link alike — because the chain is walked here and nowhere later: after this step a consumer reads a concept's hints exactly as it reads its complete effective field set, without walking anything. A merge that yields nothing leaves the concept without a <code>hints</code> member. A concept's effective <a href="../mthds-format/#units"><code>unit</code></a> is assembled in the same walk, the nearest declaration along the chain winning, and a concept that inherits no unit carries no <code>unit</code> member. Its effective <a href="../mthds-format/#file-formats"><code>file_formats</code></a> are assembled the same way, the nearest declared list winning whole, and a concept that inherits none carries no <code>file_formats</code> member.</p>
 <h3 id="4-expand-native-concepts">4. Expand Native Concepts</h3>
 <p>References to native concepts (<code>Dynamic</code>, <code>Text</code>, <code>Image</code>, <code>Document</code>, <code>Audio</code>, <code>Html</code>, <code>TextAndImages</code>, <code>Number</code>, <code>YesNo</code>, <code>Choice</code>, <code>Rating</code>, <code>Date</code>, <code>Time</code>, <code>Page</code>, <code>JSON</code>, <code>SearchResult</code>, <code>Transcript</code>, <code>TranscriptSegment</code>, <code>Anything</code>, <code>Composite</code>) are rewritten to their canonical <code>native.&lt;Code&gt;</code> qualified form, and for every native concept a crate references, its definition is <strong>materialized into <code>concepts</code></strong> as a <code>native.&lt;Code&gt;</code> entry — the same concept-object shape as any other concept. A consumer therefore needs no hardcoded native-concept table: every native a crate uses is present in the crate itself.</p>
 <p>Materialization is a <strong>lookup, not a computation</strong>: each materialized entry is the <a href="../native-concepts/">pinned normative definition</a> of that native for the crate's <code>mthds_version</code>, copied verbatim — the set pinned at the greatest standard version less than or equal to that stamp, since a standard version that changes nothing normative does not re-pin the set (<a href="../versioning/#the-pinned-native-set-under-one-number">Versioning</a>). An implementation MUST NOT derive the materialized form from its own runtime types — pinning is what makes two independent implementations byte-agree on materialized natives, and therefore on the <a href="#fingerprint">fingerprint</a>. The <code>mthds_version</code> member records which pinned set was used, so a consumer can confirm it understands the definitions; it is a version stamp, not a lookup key the consumer must resolve externally.</p>
@@ -3678,7 +3712,7 @@
 <li>an input slot carrying a <code>description</code>, a <a href="../mthds-format/#contract-facts">contract fact</a> or <code>choices</code> is carried in the expanded form, those members beside its concept reference as authored, while a slot carrying none of them nor any hint normalizes to the string form, as before;</li>
 <li>a <a href="../mthds-format/#choice-options">choice option</a> written as a table carrying <code>value</code> alone normalizes to the bare string of its value, and a condition's <a href="../mthds-format/#outcome-labels">outcome table</a> carrying <code>pipe</code> alone normalizes to the bare string of its pipe reference, so a library that writes no words for its options and outcomes keeps its <a href="#fingerprint">fingerprint</a> whichever form it uses. Option and outcome tables carrying words are carried as authored, with an outcome's <code>pipe</code> rewritten to its crate key by <a href="#2-fully-qualify-every-reference">step 2</a> like any other pipe reference;</li>
 <li>a TOML date, time or date-time value, such as an item of <code>examples</code> or a <code>default_value</code>, is carried in JSON as its <a href="https://www.rfc-editor.org/rfc/rfc3339" target="_blank" rel="noopener">RFC 3339</a> string: a date as <code>YYYY-MM-DD</code>, a time as <code>HH:MM:SS</code> with its fractional seconds as authored, and a date-time as the date and the time joined by an uppercase <code>T</code>, its offset as authored, a <code>Z</code> written uppercase, and its fractional seconds as authored, so <code>2026-07-07</code> reads <code>"2026-07-07"</code> and <code>2026-07-07 09:30:00z</code> reads <code>"2026-07-07T09:30:00Z"</code>. Both encodings carry the same value, so one crate keeps one fingerprint;</li>
-<li>a pipe's <code>activity</code> and <code>output_filename</code>, and a field's contract facts, are carried as authored. Every member a library does not author is absent, never <code>null</code>, so a library that authors none of them keeps its fingerprint.</li>
+<li>a pipe's <code>activity</code>, <code>action</code>, <code>hints</code> and <code>output_filename</code>, and a field's contract facts, <code>file_formats</code> included, are carried as authored, a pipe's <code>hints</code> emitted sorted by key like any other <code>hints</code> table and an empty one removed. Every member a library does not author is absent, never <code>null</code>, so a library that authors none of them keeps its fingerprint.</li>
 </ul>
 <h3 id="6-promote-string-described-concepts">6. Promote String-Described Concepts</h3>
 <p>A concept written in string-shorthand form (<code>Foo = "a short description"</code>) is promoted to the explicit concept object with that string as its <code>description</code> and no <code>structure</code> or <code>refines</code>. The promoted concept is <strong>structureless</strong>; a consumer treats an absent structure as declared imprecision to surface (see <a href="#sufficiency-guarantee">Sufficiency</a>), never as a shape to invent.</p>
@@ -3704,7 +3738,7 @@
 <h2 id="encodings">Encodings</h2>
 <p>The normalized library crate has two canonical encodings of the same blueprint model. Both MUST round-trip to an identical logical crate and MUST yield the same <code>fingerprint</code>.</p>
 <h3 id="json">JSON</h3>
-<p>The machine-native encoding. A crate serialized as JSON is a single object with the members defined in <a href="#crate-structure">Crate Structure</a>; its concept and pipe objects follow the blueprint shapes of the published MTHDS schema (<code>mthds_schema.json</code>), while the crate envelope itself is defined by this document rather than by that schema. JSON is the encoding third-party generators consume as emitter input.</p>
+<p>The machine-native encoding. A crate serialized as JSON is a single object with the members defined in <a href="#crate-structure">Crate Structure</a>; its concept and pipe objects follow the blueprint shapes the specification defines and the published MTHDS schema (<code>mthds_schema.json</code>) describes, the specification governing where the schema lags (see <a href="#crate-structure">Crate Structure</a>), while the crate envelope itself is defined by this document rather than by that schema. JSON is the encoding third-party generators consume as emitter input.</p>
 <h3 id="toml">TOML</h3>
 <p>The human-diffable encoding, meant to be committed so that a semantic diff of two crates reads cleanly. A crate serialized as TOML is a valid TOML document that a validator or runner can load directly as a bundle set — a normalized crate is a distinct document shape from an authored bundle (one flat, fully-qualified, multi-domain document versus one <code>domain</code>-headed file per bundle), so "loadable as a bundle set" requires the loader to accept the crate's flat qualified keyspace; that loader accommodation is part of realizing this encoding, not an authored-bundle equivalence.</p>
 <p>Because crate keys are dotted qualified refs (<code>scoring.WeightedScore</code>) — and, for dependency-contributed entries, contain <code>/</code> and <code>::</code> as well (<code>github.com/acme/legal-tools::legal.ContractClause</code>) — each key <strong>MUST be quoted</strong> as a single TOML key (<code>["concepts"."scoring.WeightedScore"]</code>, <code>["concepts"."github.com/acme/legal-tools::legal.ContractClause"]</code>), never written as an unquoted dotted path (which TOML would parse as nested tables) — the same rule <a href="../lock-format/#structure">methods.lock Format</a> applies to its dotted package-address keys.</p>
@@ -3712,11 +3746,20 @@
 <p>For a given encoding, a compliant producer MUST emit crates deterministically so that version control diffs are minimal and independent implementations agree byte-for-byte:</p>
 <ul>
 <li>map entries (<code>concepts</code>, <code>pipes</code>, <code>domains</code>, <code>source_map</code>) sorted by key;</li>
-<li>object members emitted in a fixed, schema-defined order;</li>
+<li>object members emitted in the fixed order the specification of the crate's <code>mthds_version</code> gives them (see <a href="#member-order">Member Order</a>), whichever copy of the published schema the producer holds;</li>
 <li>dotted qualified refs quoted as single keys (see <a href="#toml">TOML</a> above);</li>
 <li>no encoding-specific ambiguity (e.g. consistent string quoting, no trailing insignificant whitespace).</li>
 </ul>
 <p>The <code>fingerprint</code> is a property of the <em>logical</em> crate (computed via the JSON canonicalization above), not of a particular encoding's bytes, so both encodings of one crate carry the same fingerprint.</p>
+<h4 id="member-order">Member Order</h4>
+<p>The order of a concept's, a structure field's, an input slot's and a pipe's members is fixed by the specification of the crate's <code>mthds_version</code>, never by the copy of the published schema a producer holds: the schema <a href="../../tooling/json-schema/">can lag the standard</a> and a refreshed copy may list members elsewhere, and an encoding's bytes, unlike the fingerprint, which sorts every key, depend on the order. Two producers of a crate of one <code>mthds_version</code> therefore emit the same bytes whether or not the schema they hold has been refreshed.</p>
+<p>For a crate whose <code>mthds_version</code> is <code>11.2.0</code>, the order is:</p>
+<ul>
+<li>every member the published MTHDS schema served with standard <code>11.1.0</code> describes, in the order that schema lists the properties of the object's blueprint, so that a pipe opens with <code>type</code>, <code>description</code>, <code>inputs</code>, <code>output</code> and <code>activity</code>, in that order, before the members of its pipe type;</li>
+<li>a concrete pipe's <code>action</code> immediately after its <code>activity</code>, and its <code>hints</code> immediately after <code>action</code>, both before every member of the pipe type, such as a PipeLLM's <code>output_filename</code> or <code>model</code>;</li>
+<li><code>file_formats</code> after <code>unit</code> on a concept, its last member, and immediately after <code>examples</code> on a structure field and on an expanded input slot, with the other <a href="../mthds-format/#contract-facts">contract facts</a>.</li>
+</ul>
+<p>A later version of the standard states the place of every member it adds, and any other change to the order, in the same way. A schema generated by a later implementation release changes no crate's member order for an <code>mthds_version</code> whose order is already stated.</p>
 <h2 id="sufficiency-guarantee">Sufficiency Guarantee</h2>
 <p>The defining property of the normalized library crate is <strong>sufficiency</strong>, stated here as a testable contract:</p>
 <blockquote>
