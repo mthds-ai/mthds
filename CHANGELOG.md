@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+**Next release: v11.2.1 · MTHDS standard 11.2.1 · MTHDS Protocol 2.1.0**
+
+### Changed
+
+- **The published MTHDS JSON Schema describes standard 11.2.0 again** (`mthds_schema.json`, `spec/intent-hints.md`): the copy served at `https://mthds.ai/mthds_schema.json` is regenerated from `pipelex` v0.134.0, the runtime release implementing 11.2.0, so a tool validating bundles against it accepts a pipe's `action` and `hints` and `file_formats` on a concept, a structure field and an input slot, every bundle example in the documentation included. It encodes none of 11.2.0's cross-field `file_formats` rules: a list that widens its base's formats, and a step whose `output_format` or `format` its output's formats do not hold, still pass the schema and are refused by a runtime's validation. The intent hints page now says that the published schema describes the hints on a pipe.
+
 ## [v11.2.0] - 2026-12-10
 
 **MTHDS standard 11.2.0 · MTHDS Protocol 2.1.0**
