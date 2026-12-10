@@ -1,8 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [v11.2.0] - 2026-12-10
 
-**Next release: v11.2.0 · MTHDS standard 11.2.0 · MTHDS Protocol 2.1.0**
+**MTHDS standard 11.2.0 · MTHDS Protocol 2.1.0**
 
 ### Added
 
@@ -17,6 +17,7 @@
 - **`method.contract_fact_invalid` covers file formats** (`spec/openapi/mthds-error-registry.yaml`): `file_formats` is reported under the existing reasons, `contradictory` naming a list that widens its base's or its concept's and a step whose format its output's or its template's formats do not hold, in which case `field_path` is the step's `output_format` or `format` key. `input.invalid` names a file in none of its site's formats, and `pipe.output_invalid` a produced one, each by the dotted path to the file's `mime_type`, bare `mime_type` only when the input or the output is the file itself.
 - **A library crate's blueprint members follow the specification where the published schema lags** (`spec/library-crate.md`): a crate's concept and pipe objects hold the members the `.mthds` file format of its `mthds_version` defines, so a producer carries a pipe's `action` and `hints` and every `file_formats` although the published schema does not describe them yet. The order of an object's members is fixed by the specification of the crate's `mthds_version` rather than by whichever schema copy a producer holds, so two producers of one version's crate emit the same bytes: for 11.2.0 it is the order of the schema served with 11.1.0, with a pipe's `action` and then its `hints` right after `activity`, and `file_formats` after `unit` on a concept and after `examples` on a structure field and an input slot.
 - **The published MTHDS JSON Schema does not describe this release's additions yet** (`mthds_schema.json`): the copy served at `https://mthds.ai/mthds_schema.json` predates them, so a tool validating bundles against it rejects a pipe's `action` and `hints` and every `file_formats`, the documentation's examples of them included. None of this release's refusals makes the copy accept something the standard now rejects, since each concerns a key the copy rejects outright. A later release of this site publishes the schema of the runtime release that implements them.
+- **Documentation versions served on mthds.ai**: this release stops serving `11.0.0`, so links into that version no longer resolve and should point at `/latest/`. The site serves `11.2.0`, which `/latest/` also serves, and `11.1.0`, and keeps both numbered directories out of search indexes, so that only `/latest/` is indexed.
 
 ## [v11.1.0] - 2026-12-08
 
