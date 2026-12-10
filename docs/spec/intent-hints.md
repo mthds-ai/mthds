@@ -202,6 +202,7 @@ The `task` key says what kind of work the step does. The pipe type says how a st
 | `writing` | writes new text for a person to read |
 | `translation` | says the same in another language |
 | `transformation` | reshapes data without judging it |
+| `consolidation` | merges several partial results into one, resolving where they overlap or conflict |
 | `planning` | lays out steps or a schedule |
 | `verification` | checks that something is right |
 | `ranking` | orders a list, best first |
