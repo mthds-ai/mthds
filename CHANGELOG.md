@@ -1,5 +1,15 @@
 # Changelog
 
+## [v11.2.1] - 2026-12-10
+
+**MTHDS standard 11.2.1 · MTHDS Protocol 2.1.0**
+
+### Changed
+
+- **The published MTHDS JSON Schema describes the keys standard 11.2.0 adds** (`mthds_schema.json`, `spec/intent-hints.md`, `tooling/json-schema.md`): the copy served at `https://mthds.ai/mthds_schema.json` is regenerated from `pipelex` v0.134.0, the runtime release implementing 11.2.0, so a tool validating bundles against it accepts a pipe's `action` and `hints`, and `file_formats` on a concept, a structure field and an input slot, every bundle example in the documentation included. Passing schema validation does not establish that a bundle conforms: the schema checks these keys' types, and encodes none of the specification's rules on their values and placement, so it accepts an empty or multi-line `action`, an empty `file_formats`, an unknown or repeated format token, `file_formats` on a site that holds no file, a list that widens its base's formats, and a step whose `output_format` or `format` its output's formats do not hold, each of which a runtime's validation refuses. The JSON Schema page now says so, and the intent hints page says that the published schema describes the hints on a pipe, naming no implementation.
+- **A patch release carries the crate member order of the version it patches** (`spec/library-crate.md`): the member order is stated by the version of the standard that last changed it, and a crate uses the order stated by the greatest version less than or equal to its `mthds_version`, as an implementation does with the pinned native set, so a crate stamped with a patch release such as this one uses the order stated at 11.2.0.
+- **Documentation versions served on mthds.ai**: this release stops serving `11.1.0`, so links into that version no longer resolve and should point at `/latest/`. The site serves `11.2.1`, which `/latest/` also serves, and `11.2.0`, and keeps both numbered directories out of search indexes, so that only `/latest/` is indexed.
+
 ## [v11.2.0] - 2026-12-10
 
 **MTHDS standard 11.2.0 · MTHDS Protocol 2.1.0**
