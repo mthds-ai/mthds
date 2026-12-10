@@ -212,7 +212,7 @@ refines      = "Document"
 file_formats = ["xlsx", "csv"]
 ```
 
-A `SalesWorkbook` is an Excel workbook or a CSV file, and a run given a PDF in its place is refused before it starts. A form offers only those files, and a drawing of the method shows a spreadsheet. A field or an input slot typed by `SalesWorkbook` takes the same formats unless it declares a `file_formats` list of its own, which replaces them. The [specification](../spec/mthds-format.md#file-formats) lists every format token with its media types.
+A `SalesWorkbook` is an Excel workbook or a CSV file, and a run given a PDF in its place is refused before it starts. A form offers only those files, and a drawing of the method shows a spreadsheet. A field or an input slot typed by `SalesWorkbook` takes the same formats unless it declares a `file_formats` list of its own, which replaces them and may only narrow them, as a concept refining `SalesWorkbook` may: a file outside a `SalesWorkbook`'s formats is not a `SalesWorkbook`, wherever it is used. The [specification](../spec/mthds-format.md#file-formats) lists every format token with its media types.
 
 ## Choices With Words
 

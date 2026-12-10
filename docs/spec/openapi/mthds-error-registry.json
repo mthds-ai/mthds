@@ -832,7 +832,7 @@
           "description": "The field of the input that fails, as a dotted path."
         }
       },
-      "meaning": "An input's value fails its concept's structure, such as a required field that is missing or a value of the wrong type, breaks the rules of its content type, or is a file in none of the formats its site's `file_formats` list, which names the field `mime_type`. The problem names the field and never what the check found in the value, which a validator's message can quote and which is the content of the run's input.",
+      "meaning": "An input's value fails its concept's structure, such as a required field that is missing or a value of the wrong type, breaks the rules of its content type, or is a file in none of the formats its site's `file_formats` list, its media type unknown once its bytes are read included, which names the field `mime_type`. The problem names the field and never what the check found in the value, which a validator's message can quote and which is the content of the run's input.",
       "what_to_do": "Compare the input with its concept's structure at the field `params.field` names, and correct the value.",
       "see": [
         {
@@ -2457,7 +2457,7 @@
         },
         "field_path": {
           "type": "identifier",
-          "description": "The key path of the field, input slot or concept that declares it."
+          "description": "The key path of the field, input slot or concept that declares it, or, when a step names a file format that the file formats of its output or of its template input do not hold, the key path of the step's format key, its `output_format` or its `format`."
         },
         "reason": {
           "type": "enum",
@@ -2469,10 +2469,10 @@
             "value_breaks_contract",
             "duplicate_option"
           ],
-          "description": "Whether the key does not apply to its site's value class, or names a file format the site's file class does not take; sits on an input slot whose concept holds no plain value; has a value outside its rules; contradicts another fact of the site, or the format a step names for the file it writes or the template it fills; is broken by an example or a default of the site; or gives an option table a value another option of its list holds, or a label another option carries."
+          "description": "Whether the key does not apply to its site's value class, or names a file format the site's file class does not take; sits on an input slot whose concept holds no plain value; has a value outside its rules; contradicts another fact of the site, lists a file format that the concept it refines or the concept typing its site excludes, or does not hold the format a step names for the file it writes or the template it fills; is broken by an example or a default of the site; or gives an option table a value another option of its list holds, or a label another option carries."
         }
       },
-      "meaning": "A field, an input slot or a concept declares a contract fact, such as a bound, a length, a pattern, a format, a unit, an aggregate, examples, file formats or choice options, that does not apply where it is written or whose value breaks the language's rules for it, or a step names a file format that the file formats of its output, or of its template input, do not hold.",
+      "meaning": "A field, an input slot or a concept declares a contract fact, such as a bound, a length, a pattern, a format, a unit, an aggregate, examples, file formats or choice options, that does not apply where it is written or whose value breaks the language's rules for it, file formats that widen those of the concept it refines or of the concept typing its site, or a step names a file format that the file formats of its output, or of its template input, do not hold.",
       "what_to_do": "Check the key against the contract facts the `.mthds` file format defines for the site's value class, then correct its value, move it to a field it applies to, or remove it.",
       "see": [
         {
@@ -2792,10 +2792,10 @@
           "items": {
             "type": "identifier"
           },
-          "description": "The fields of the output that fail the concept's structure."
+          "description": "The fields of the output that fail the concept's structure, `mime_type` for a produced file in none of its formats."
         }
       },
-      "meaning": "What a pipe produced fails its declared concept's structure, such as a required field that is missing or a value of the wrong type.",
+      "meaning": "What a pipe produced fails its declared concept's structure, such as a required field that is missing or a value of the wrong type, or is a file in none of the formats its output concept's `file_formats` list, or of a media type the runtime cannot determine, which names the field `mime_type`.",
       "what_to_do": "Compare the pipe's output with the concept's structure at `params.fields`, then change the pipe, its prompt or its function, or the concept, so that they agree.",
       "see": [
         {

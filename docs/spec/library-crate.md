@@ -63,7 +63,7 @@ A normalized library crate is an object with the following members. The same log
 | `fingerprint` | string | Yes | Lowercase SHA-256 hex digest of the normalized content (see [Fingerprint](#fingerprint)). |
 
 - Domain — and, for dependency-contributed entries, package identity — is encoded in the **keys**, not in a structural container: `scoring.WeightedScore`, `scoring.compute_score`, `github.com/acme/legal-tools::legal.ContractClause`. There is no per-domain or per-package nesting of concepts or pipes.
-- Concept and pipe objects are the standard blueprint shapes defined by the published MTHDS schema (`mthds_schema.json`) — a normalized crate's concept and pipe objects contain no members outside that blueprint model. The schema describes an authored `.mthds` *file*, not a crate: the crate envelope above (`mthds_version`, `concepts`, `pipes`, `domains`, `source_map`, `fingerprint`) is defined by this section, and a crate document is not itself an instance of that schema.
+- Concept and pipe objects are the standard blueprint shapes, which the [`.mthds` file format](./mthds-format.md) of the crate's `mthds_version` defines and the published MTHDS schema (`mthds_schema.json`) describes — a normalized crate's concept and pipe objects contain no members outside that blueprint model. The published schema is generated from a release of an implementation and [can lag the standard](../tooling/json-schema.md): where it does not yet describe a member the specification defines, such as a member added by the release it predates, the specification governs, so a producer carries that member as the [normalization pass](#normalization-pass) requires and a consumer accepts it, and the schema's lag never licenses dropping one. The schema describes an authored `.mthds` *file*, not a crate: the crate envelope above (`mthds_version`, `concepts`, `pipes`, `domains`, `source_map`, `fingerprint`) is defined by this section, and a crate document is not itself an instance of that schema.
 - **Provenance is dual and both parts are non-semantic.** The top-level `source_map` is the primary trace. Additionally, a concept, pipe, or domain object MAY carry an inline `source` field (from the blueprint model). Both are provenance — an inline `source` and its `source_map` entry name the same origin file — and **both are excluded from the fingerprint** (see [Fingerprint](#fingerprint)).
 
 ## Normalization Pass
@@ -167,7 +167,7 @@ The normalized library crate has two canonical encodings of the same blueprint m
 
 ### JSON
 
-The machine-native encoding. A crate serialized as JSON is a single object with the members defined in [Crate Structure](#crate-structure); its concept and pipe objects follow the blueprint shapes of the published MTHDS schema (`mthds_schema.json`), while the crate envelope itself is defined by this document rather than by that schema. JSON is the encoding third-party generators consume as emitter input.
+The machine-native encoding. A crate serialized as JSON is a single object with the members defined in [Crate Structure](#crate-structure); its concept and pipe objects follow the blueprint shapes the specification defines and the published MTHDS schema (`mthds_schema.json`) describes, the specification governing where the schema lags (see [Crate Structure](#crate-structure)), while the crate envelope itself is defined by this document rather than by that schema. JSON is the encoding third-party generators consume as emitter input.
 
 ### TOML
 
@@ -180,7 +180,7 @@ Because crate keys are dotted qualified refs (`scoring.WeightedScore`) — and, 
 For a given encoding, a compliant producer MUST emit crates deterministically so that version control diffs are minimal and independent implementations agree byte-for-byte:
 
 - map entries (`concepts`, `pipes`, `domains`, `source_map`) sorted by key;
-- object members emitted in a fixed, schema-defined order;
+- object members emitted in a fixed, schema-defined order, a member the published schema does not describe yet emitted after those it does, in the lexicographic order of member names;
 - dotted qualified refs quoted as single keys (see [TOML](#toml) above);
 - no encoding-specific ambiguity (e.g. consistent string quoting, no trailing insignificant whitespace).
 

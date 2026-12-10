@@ -55,7 +55,7 @@ The description is shown in place of the concept's own, which describes a contra
 
 ### Wording a Step and Naming a File
 
-A person following a run sees its steps worded by each pipe's `activity`, or by its `description` when it has none. Steps that only reshape data, such as a PipeCompose, are not shown (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)). A person reading the method, such as on a drawing of it, sees each step titled by its `action`, the same task in the imperative. Write both: neither is derived from the other.
+A person following a run sees its steps worded by each pipe's `activity`, by its `action` when it has none, and by its `description` when it has neither. Steps that only reshape data, such as a PipeCompose, are not shown (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)). A person reading the method, such as on a drawing of it, sees each step titled by its `action`, the same task in the imperative. Write both: neither is derived from the other.
 
 ```toml
 [pipe.write_review_pdf]
