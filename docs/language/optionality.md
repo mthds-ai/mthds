@@ -29,7 +29,7 @@ Markers apply only to pipe `inputs` and `output`. They do not apply to concept d
 When a pipe is about to run and an input slot is absent:
 
 1. A plain input skips the pipe. The pipe's output is recorded as a skipped absence, with provenance pointing to the upstream absence.
-2. An optional input lets the pipe run. Template-rendering pipes must guard optional references.
+2. An optional input lets the pipe run. Template-rendering pipes must guard optional references, and a construct field that reads the absent input through `from` gets nothing (see [Absence in a Construct](#absence-in-a-construct)).
 3. A force input fails the run with an explicit absence error and provenance.
 
 A completed pipe always resolves its declared output: either a value or a recorded absence. If a method's main output is absent, the run is still successful and the result carries an explicit absence document rather than an empty or missing output.
@@ -38,13 +38,57 @@ A completed pipe always resolves its declared output: either a value or a record
 
 Templates that reference optional inputs must guard those references. Valid guard forms include:
 
-- `@?note` shorthand in fields that run shorthand preprocessing: `PipeLLM.prompt`, `PipeLLM.system_prompt`, `PipeImgGen.prompt`, `PipeImgGen.negative_prompt`, `PipeSearch.prompt`, `PipeJudge.prompt`, every PipeJudge question, `PipeSpeechGen.text`, and `PipeCompose.template`. It renders content only when present.
+- `@?note` shorthand in fields that run shorthand preprocessing: `PipeLLM.prompt`, `PipeLLM.system_prompt`, `PipeImgGen.prompt`, `PipeImgGen.negative_prompt`, `PipeSearch.prompt`, `PipeJudge.prompt`, every PipeJudge question, `PipeSpeechGen.text`, `PipeCompose.template`, and the `template` of each field of a PipeCompose construct, nested constructs included. It renders content only when present.
 - Raw Jinja2 `{% if note %}...{% endif %}` blocks for Jinja2-rendered fields, including fields where shorthand preprocessing does not run.
 - Inline conditionals such as `{{ note.text if note else "" }}`.
 
 Unguarded optional references are validation errors.
 
 Being optional does not exempt an input from being read: `PipeLLM`, `PipeImgGen`, `PipeSearch`, `PipeJudge`, `PipeSpeechGen` and `PipeCompose` reject a declared input they never read, whether it is optional or not. A guarded reference such as `@?note` counts as a read.
+
+## Absence in a Construct
+
+A [construct](pipes-operators.md#construct-mode) handles an absent input field by field, so a PipeCompose can assemble a result from values that may be missing:
+
+```toml
+[concept.Sender]
+description = "Who is sending a parcel"
+
+[concept.Sender.structure]
+name = { type = "text", description = "The sender's name", required = true }
+
+[concept.ParcelLabel]
+description = "The label stuck on a parcel"
+
+[concept.ParcelLabel.structure]
+destination = { type = "text", description = "Where the parcel goes", required = true }
+handling    = { type = "text", description = "How to handle the parcel", default_value = "standard" }
+from_name   = { type = "text", description = "The sender's name, when it is known" }
+remark      = { type = "text", description = "A remark that names the sender's note when there is one" }
+
+[pipe.write_label]
+type        = "PipeCompose"
+description = "Put the label together from what the sender gave"
+inputs      = { destination = "Text", handling = "Text?", sender = "Sender?", note = "Text?" }
+output      = "ParcelLabel"
+
+[pipe.write_label.construct]
+destination = { from = "destination" }
+handling    = { from = "handling" }
+from_name   = { from = "sender.name" }
+remark      = { template = "To $destination{% if note %}, note: $note{% endif %}" }
+```
+
+Given a destination and nothing else, the pipe runs: `handling` takes its default, `standard`, `from_name` holds no value, and `remark` leaves the note out.
+
+The rules:
+
+- **A `from` path over an absent input gives the field nothing,** whether the path names the input alone or goes further, as `sender.name` does. The field takes its `default_value` when it declares one, and holds no value otherwise.
+- **An optional input cannot feed a required field.** Had `from_name` been `required`, the method would be refused when it is validated, even if every run supplied a sender. Remove `required` from the field (and give it a `default_value` if you want one), drop the `?` so that the pipe is skipped when the value is absent, or write the field as a template that guards the read.
+- **An optional input cannot be read under `list_to_dict_keyed_by`,** whatever field it feeds, since the transform needs a list to convert.
+- **A field's template guards its optional references,** like any other template.
+
+The same rules hold in a nested construct, whose fields are those of the concept its parent field names.
 
 ## Controllers Under Absence
 
@@ -107,7 +151,7 @@ Compliant runtimes should surface optionality problems with these codes of the [
 | Code | Meaning |
 |------|---------|
 | [`method.optional_marker_invalid`](../errors/method/optional_marker_invalid.md) | Invalid marker grammar, such as a marker on a plural reference or `!` on output. |
-| [`method.optional_unhandled`](../errors/method/optional_unhandled.md) | A maybe-absent value reaches a place that needs a value, and its `site` parameter says where: `sequence_step` or `condition` when the value escapes through a step, a sequence or a condition whose boundary is not optional, `condition_output` when a `PipeCondition` can continue without producing a value but its output is not `?`, `template` when a template reads an optional input without a guard, and `parallel_branch` when a maybe-absent `PipeParallel` branch feeds a required structured field. |
+| [`method.optional_unhandled`](../errors/method/optional_unhandled.md) | A maybe-absent value reaches a place that needs a value, and its `site` parameter says where: `sequence_step` or `condition` when the value escapes through a step, a sequence or a condition whose boundary is not optional, `condition_output` when a `PipeCondition` can continue without producing a value but its output is not `?`, `template` when a template reads an optional input without a guard, `parallel_branch` when a maybe-absent `PipeParallel` branch feeds a required structured field, and `construct_field` when a `from` path of a `PipeCompose` construct reads an optional input into a required field or under `list_to_dict_keyed_by`. |
 
 Valid reports may also include `liftable_pipes`, listing pipes that may be skipped at run time, and advisory `warnings`, such as [`method.optional_force_redundant`](../errors/method/optional_force_redundant.md) for a redundant force marker and [`method.input_presence_vacuous`](../errors/method/input_presence_vacuous.md) for a presence check that always holds.
 
