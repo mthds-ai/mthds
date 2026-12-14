@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
+**Next release: v12.0.0 · MTHDS standard 12.0.0 · MTHDS Protocol 2.1.0**
+
+### Added
+
+- **A construct field reading an absent input gets nothing** (`spec/mthds-format.md`, `language/optionality.md`, `language/pipes-operators.md`): when the input at the root of a construct's `from` path is absent, whether the path stops at its root or goes further, the runtime gives the field nothing rather than failing the run, so the field takes its `default_value` when it declares one and holds no value otherwise, in a nested construct as at the top level. The specification did not say what such a path gives.
+
+### Changed
+
+- **An optional input cannot feed a required construct field (Breaking)** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `language/optionality.md`): a construct's `from` path whose root is an optional (`?`) input MUST NOT feed a `required` field, nested constructs included, and MUST NOT carry `list_to_dict_keyed_by`, whatever field it feeds, so a bundle doing either is refused when it is validated, where no rule covered it before. The check reads the input's declaration, so a bundle whose runs always supply the input is refused too. Make the field optional or give it a default, drop the input's `?` so that the pipe is skipped when the value is absent, or write the field as a template that guards the read; under `list_to_dict_keyed_by`, only an input that is no longer optional is accepted. Because the rule refuses a bundle the previous version did not, the standard moves to 12.0.0. The published MTHDS JSON Schema does not encode the rule, so only a runtime's validation applies it.
+- **A construct's field templates guard their optional references (Breaking)** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `language/optionality.md`): the specification now states for each field template of a construct, nested constructs included, the rule every other template follows: a reference to an optional input is guarded with `@?`, a `{% if %}` block or an inline conditional, and an unguarded one is refused as `method.optional_unhandled` with the site `template`. A runtime that did not check these templates must now refuse such a bundle.
+- **`method.optional_unhandled` names a construct field (Breaking)** (`spec/openapi/mthds-error-registry.yaml`, `language/optionality.md`): its `site` gains `construct_field`, for a `from` path of a PipeCompose construct reading an optional input into a required field or under `list_to_dict_keyed_by`, so a client that reads the site as a closed list must accept it.
+- **The template shorthands are expanded in a construct's field templates** (`spec/mthds-format.md`, `implementers/runtime.md`, `language/optionality.md`): the lists of fields in which `$`, `@` and `@?` are expanded name the `template` of each field of a construct, nested constructs included, which they left out.
+
 ## [v11.2.1] - 2026-12-10
 
 **MTHDS standard 11.2.1 · MTHDS Protocol 2.1.0**
