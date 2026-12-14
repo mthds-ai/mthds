@@ -84,7 +84,7 @@ Given a destination and nothing else, the pipe runs: `handling` takes its defaul
 The rules:
 
 - **A `from` path over an absent input gives the field nothing,** whether the path names the input alone or goes further, as `sender.name` does. The field takes its `default_value` when it declares one, and holds no value otherwise.
-- **An optional input cannot feed a required field.** Had `from_name` been `required`, the method would be refused when it is validated, even if every run supplied a sender. Make the field optional or give it a default, drop the `?` so that the pipe is skipped when the value is absent, or write the field as a template that guards the read.
+- **An optional input cannot feed a required field.** Had `from_name` been `required`, the method would be refused when it is validated, even if every run supplied a sender. Remove `required` from the field (and give it a `default_value` if you want one), drop the `?` so that the pipe is skipped when the value is absent, or write the field as a template that guards the read.
 - **An optional input cannot be read under `list_to_dict_keyed_by`,** whatever field it feeds, since the transform needs a list to convert.
 - **A field's template guards its optional references,** like any other template.
 
