@@ -156,7 +156,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 **PipeSequence:**
 
 - `steps` MUST have at least one entry.
-- `nb_output` and `multiple_output` MUST NOT both be set on the same step.
+- `nb_output` and `multiple_output` MUST NOT both be set on the same step. Beside `batch_over`, either one is accepted and has no effect (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
 - `batch_over` and `batch_as` MUST either both be present or both be absent.
 - `batch_over` and `batch_as` MUST NOT be the same value.
 - A dotted `batch_over` MUST follow the [path grammar](../spec/mthds-format.md#path-grammar), or the step is rejected as `method.binding_step_invalid`. Its walk MUST derive a list, and one deriving a single value is reported as a `batch_over` naming a value that is not a list (see [Dotted `batch_over`](../spec/mthds-format.md#dotted-batch_over)).

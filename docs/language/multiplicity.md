@@ -88,7 +88,7 @@ Generate 5 different headline options for this article. Make each one unique and
 
 ### The `nb_output` Field
 
-In a `PipeSequence` step, the `nb_output` field provides an alternative to bracket notation. It overrides the output multiplicity declared on the called pipe for that particular step invocation:
+In a `PipeSequence` step, the `nb_output` field provides an alternative to bracket notation. It overrides the output multiplicity declared on the called pipe for that particular step invocation, unless the step also carries `batch_over`:
 
 ```toml
 [pipe.generate_email_variants]
@@ -102,6 +102,8 @@ steps = [
 ```
 
 Here, `generate_subject_lines` may declare `output = "SubjectLine"` (singular), but `nb_output = 3` on the step tells the runtime to produce 3 items for this invocation. The `$_nb_output` variable is automatically available in the called pipe's prompt and reflects this value.
+
+On a step that batches with `batch_over`, `nb_output` has no effect: each run gives what the called pipe declares, and the step's count does not reach `$_nb_output`. To ask for a count per item, declare it on the called pipe, as in `output = "SubjectLine[3]"`.
 
 ## Input Multiplicity
 
@@ -181,7 +183,7 @@ steps = [
 ]
 ```
 
-The batched pipe takes one `InvoiceImage` at a time, and the batch returns an open list. Had `extract_single_invoice` returned a list, the batch would have joined the lists into one (see [Batching a Pipe That Returns a List](pipes-controllers.md#batching-a-pipe-that-returns-a-list)).
+The batched pipe takes one `InvoiceImage` at a time, and the batch returns an open list. Had `extract_single_invoice` declared a list as its output, the batch would have joined the lists into one (see [Batching a Pipe That Returns a List](pipes-controllers.md#batching-a-pipe-that-returns-a-list)).
 
 ### Fixed Alternatives for Comparison
 

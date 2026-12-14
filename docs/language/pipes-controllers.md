@@ -33,8 +33,8 @@ A step is either a **pipe step**, which runs a pipe, or a [binding step](#bindin
 |-------|----------|-------------|
 | `pipe` | Yes | Pipe reference (bare, domain-qualified, or package-qualified). |
 | `result` | No | Name under which the step's output is stored in working memory. Must be a plain [input name](../spec/mthds-format.md#input-names), such as `pages`. |
-| `nb_output` | No | Expected number of output items. Mutually exclusive with `multiple_output`. |
-| `multiple_output` | No | Whether to expect multiple output items. Mutually exclusive with `nb_output`. |
+| `nb_output` | No | Expected number of output items. Mutually exclusive with `multiple_output`. Has no effect beside `batch_over`. |
+| `multiple_output` | No | Whether to expect multiple output items. Mutually exclusive with `nb_output`. Has no effect beside `batch_over`. |
 | `batch_over` | No | Working memory variable to iterate over (inline batch). Requires `batch_as`. A dotted path such as `catalog.pages` binds that field first, then iterates over it. A plain `batch_over` must not start with the [reserved prefix](../spec/mthds-format.md#stored-names) `_bound_`. |
 | `batch_as` | No | Name under which each item is handed to the step's pipe during inline batch iteration. Requires `batch_over`. Must be a plain [input name](../spec/mthds-format.md#input-names), such as `page`. |
 
@@ -42,7 +42,7 @@ A sequence must contain at least one step.
 
 Every name a step stores a value under, its `result` or its `batch_as`, must be a plain input name such as `pages`, never `Pages` or a dotted path such as `doc.pages`. A later pipe reads the value through an input, and an input name is always a plain name, so a value stored under any other name could never be read. A step that breaks this is rejected (see [Stored Names](../spec/mthds-format.md#stored-names)).
 
-Inline batching (`batch_over` / `batch_as`) allows iterating over a list within a sequence step, without needing a dedicated `PipeBatch`. Both must be provided together, and they must not have the same value. `batch_over` may be a dotted path, such as `catalog.pages`: that is a binding of the path followed by a batch over the bound list, so it follows every rule of the binding step described below. The step's pipe receives one item at a time and the step stores one flat list, as described under [PipeBatch](#batching-a-pipe-that-returns-a-list).
+Inline batching (`batch_over` / `batch_as`) allows iterating over a list within a sequence step, without needing a dedicated `PipeBatch`. Both must be provided together, and they must not have the same value. `batch_over` may be a dotted path, such as `catalog.pages`: that is a binding of the path followed by a batch over the bound list, so it follows every rule of the binding step described below. The step's pipe receives one item at a time and the step stores one list of the results, as described under [PipeBatch](#batching-a-pipe-that-returns-a-list).
 
 ### Binding Steps
 
@@ -219,7 +219,7 @@ output      = "Page[]"
 
 **What this does:** Runs `extract_document_pages` on each document and joins the pages it returns into one flat `Page[]`: the pages of the first document in order, then those of the second, and so on.
 
-A batch never returns a list of lists. When its pipe returns a list, the batch joins the lists into one, in the order of the batched list, and a fixed count does not survive: a batch over a pipe returning `Text[3]` returns a `Text[]`. The same holds for a batch written with `batch_over` on a sequence step or a parallel branch.
+When its pipe declares a list, the batch joins the lists into one, never a list of lists, in the order of the batched list, and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`. The same holds for a batch written with `batch_over` on a sequence step or a parallel branch, where `nb_output` and `multiple_output` have no effect: to ask for a count per item, declare it on the batched pipe.
 
 **To keep each item's results together, batch a small sequence that does the whole work for one item.** Here each summary needs all the pages of one document, so the sequence extracts the pages and summarizes them before the batch gathers anything:
 
