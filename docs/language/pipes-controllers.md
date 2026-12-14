@@ -124,7 +124,7 @@ Routes execution to different pipes based on an evaluated condition.
 type                = "PipeCondition"
 description         = "Route processing based on document type"
 inputs              = { doc_request = "DocumentRequest" }
-output              = "Text"
+output              = "Text?"
 expression_template = "{{ doc_request.document_type }}"
 default_outcome     = "continue"
 
@@ -134,7 +134,7 @@ business  = "process_business"
 legal     = "process_legal"
 ```
 
-**What this does:** Evaluates `doc_request.document_type` and routes to the matching pipe. If the document type is `"technical"`, it runs `process_technical`. If no outcome matches, `"continue"` means execution proceeds without running a sub-pipe.
+**What this does:** Evaluates `doc_request.document_type` and routes to the matching pipe. If the document type is `"technical"`, it runs `process_technical`. If no outcome matches, `"continue"` means execution proceeds without running a sub-pipe. The condition then gives no value, which is why its output is optional, `Text?`.
 
 **Key fields:**
 
@@ -149,7 +149,18 @@ legal     = "process_legal"
 **Special outcomes:** Two string values have special meaning and are not treated as pipe references:
 
 - `"fail"` — abort execution with an error.
-- `"continue"` — skip this branch and continue without executing a sub-pipe.
+- `"continue"` — skip this branch and continue without executing a sub-pipe. A condition that can continue must declare its output [optional](optionality.md#controllers-under-absence), as `Text?` above.
+
+**The output's multiplicity fits every outcome.** The condition's `output` is compared with the output of each pipe it can run, `default_outcome` included, and a condition that does not fit one of them is rejected before any run:
+
+| The condition declares | Each pipe it can run must declare |
+|---|---|
+| `Clause` | a single output |
+| `Clause[]` | a list, such as `Clause[]` or `Clause[3]` |
+| `Clause[3]` | a list of three, `Clause[3]` |
+| `Anything` or `Dynamic` | anything, single or list |
+
+A list cannot carry `?`, so a condition whose outcomes give lists cannot also `"continue"`, unless it declares `Anything?` or `Dynamic?`. Route the no-op case to a pipe that returns an empty list instead. See the [specification](../spec/mthds-format.md#controller-pipecondition) for the full rules.
 
 **Outcome labels:** an outcome can be written as a table that gives it words for the people following the run, as a [choice option](concepts.md#choices-with-words) does:
 

@@ -184,7 +184,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - Presence markers (`?` and `!`) MAY appear only on pipe `inputs` and `output`.
 - Presence markers MUST NOT be combined with multiplicity brackets.
 - `!` MUST NOT appear on `output`.
-- A `PipeCondition` that can resolve to `continue` MUST declare an optional (`?`) output.
+- A `PipeCondition` that can resolve to `continue` MUST declare an optional (`?`) output. A list output cannot carry `?`, so it cannot be declared by such a condition.
 - A template-rendering pipe MUST guard references to declared-optional inputs.
 - A maybe-absent `PipeParallel` branch MUST NOT feed a required structured output field.
 
@@ -193,6 +193,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - Exactly one of `expression_template` or `expression` MUST be present.
 - `outcomes` MUST have at least one entry.
 - An outcome written as a table, in `outcomes` or as `default_outcome`, MUST carry `pipe` and only `label`, `description` (each a non-empty string) and `tone`. No two outcomes of one PipeCondition carry the same `label` (see [Outcome Labels](../spec/mthds-format.md#outcome-labels)).
+- The multiplicity of `output` MUST fit the output of every pipe the condition can run, those of `outcomes` and of `default_outcome`: a single output fits only single outputs, `X[]` fits `X[]` and `X[N]`, `X[N]` fits only the same `N`, and a single `Anything` or `Dynamic` fits any. `fail` and `continue` run no pipe and are not compared, and neither is `?`. A condition breaking the rule is rejected before any run, and the refusal SHOULD be reported as `method.output_multiplicity_mismatch`. The rule applies once the pipe references resolve (see [PipeCondition](../spec/mthds-format.md#controller-pipecondition)).
 
 **Every pipe:**
 

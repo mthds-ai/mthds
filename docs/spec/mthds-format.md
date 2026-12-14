@@ -2244,6 +2244,20 @@ Certain string values in `outcomes` values and `default_outcome` have special me
 | `"fail"` | Abort execution with an error. |
 | `"continue"` | Skip this branch and continue without executing a sub-pipe. |
 
+**Validation rules:**
+
+- The multiplicity of `output` MUST fit the multiplicity that each pipe the condition can run declares for its own output: the pipe of every `outcomes` value and the pipe of `default_outcome`, whether written as a string or as an [outcome table](#outcome-labels). A condition breaking the rule is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.output_multiplicity_mismatch`. The table gives what fits, `X` standing for any concept, since the rule compares multiplicities only, and `X[1]` being a single output as everywhere in the standard:
+
+    | The condition declares | Each pipe it can run declares |
+    |---|---|
+    | a single `X` | a single output |
+    | `X[]`, `Anything[]` and `Dynamic[]` included | a list, open or of a fixed count |
+    | `X[N]` | a list of the same count `N` |
+    | a single `Anything` or `Dynamic` | any output, single or list |
+
+- The special outcomes `"fail"` and `"continue"` run no pipe, so the rule above does not compare them, and the presence marker `?` plays no part in the comparison.
+- A condition that can resolve to `"continue"` MUST declare its output optional (`?`), or is rejected as `method.optional_unhandled` (see [Optionality](../language/optionality.md#controllers-under-absence)). Since a list [cannot carry `?`](#concept-references-in-inputs-and-output), a condition whose pipes give lists cannot also resolve to `"continue"`, except under `Anything?` or `Dynamic?`. To repair such a condition, route the no-op case to a pipe that returns an empty list.
+
 **Example:**
 
 ```toml
@@ -2251,7 +2265,7 @@ Certain string values in `outcomes` values and `default_outcome` have special me
 type                = "PipeCondition"
 description         = "Route processing based on document type"
 inputs              = { doc_request = "DocumentRequest" }
-output              = "Text"
+output              = "Text?"
 expression_template = "{{ doc_request.document_type }}"
 default_outcome     = "continue"
 
