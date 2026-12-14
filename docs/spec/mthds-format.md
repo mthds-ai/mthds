@@ -2359,6 +2359,7 @@ A **batch** runs one pipe, the batched pipe, once per item of a list, and gather
 | `Text[3]` | `Text[]`, the texts of every item, in order |
 
 - Whether the runs' results are joined follows from the output the batched pipe declares, never from the value a run returns. A pipe declaring a single `Anything` or `Dynamic` contributes one item per run, even when the value it returns is a list, which then stays one item of the result.
+- A run that returns a single value where the batched pipe declares a list fails: the value never becomes one item of the result. A compliant implementation SHOULD report the failure as `pipe.output_multiplicity`, located at the batched pipe, with `declared` as `list` and `produced` as `single`.
 - A step's or a branch's `nb_output` and `multiple_output` have no effect beside `batch_over`: they are accepted, and each run gives what the batched pipe declares. To ask for a count per item, declare it on the batched pipe, as `Text[3]`.
 - A run that returns an empty list adds nothing to the result, and an absent result is dropped. The result itself is never absent: it is an empty list when the runs give nothing, or when the batched list is empty.
 - As everywhere in the standard, `X[1]` is a single value, so it is accepted as a batch item and contributes one item as an output.
