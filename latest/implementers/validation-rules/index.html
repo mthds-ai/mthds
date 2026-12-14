@@ -3374,6 +3374,8 @@
 <li><code>output</code> MUST NOT use multiplicity brackets (<code>[]</code> or <code>[N]</code>).</li>
 <li>All template/construct variables MUST have matching inputs.</li>
 <li>All inputs MUST be referenced in the template, or in construct mode by a <code>from</code> path or a field template, nested constructs included, or in <code>output_filename</code> when the output is file-valued.</li>
+<li>A construct's <code>from</code> path whose root is an optional (<code>?</code>) input MUST NOT feed a <code>required</code> field, and MUST NOT carry <code>list_to_dict_keyed_by</code> whatever field it feeds, or be rejected as <code>method.optional_unhandled</code> with the site <code>construct_field</code>. The check reads the input's declaration, and covers nested constructs, each nested field being judged against the structure of the concept its parent field names (see <a href="../../spec/mthds-format/#construct-mode">Construct Mode</a>).</li>
+<li>A construct's field templates, nested constructs included, MUST guard each reference to an optional input, or be rejected as <code>method.optional_unhandled</code> with the site <code>template</code>.</li>
 </ul>
 <p><strong>PipeSequence:</strong></p>
 <ul>

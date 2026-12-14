@@ -4983,6 +4983,7 @@
 </tbody>
 </table>
 <p>The root of every <code>from</code> path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a> when the output is an <code>Image</code>, a <code>Document</code> or an <code>Audio</code>. Unused inputs are rejected.</p>
+<p>A field that reads an absent optional input (<code>?</code>) through <code>from</code> takes its default or holds no value, so an optional input cannot feed a required field, nor be read under <code>list_to_dict_keyed_by</code>, and a field template guards its optional references. See <a href="../optionality/#absence-in-a-construct">Absence in a Construct</a>.</p>
 <p><strong>Constraint:</strong> PipeCompose output must be a single concept — multiplicity (<code>[]</code> or <code>[N]</code>) is not allowed.</p>
 <h2 id="see-also">See Also</h2>
 <ul>

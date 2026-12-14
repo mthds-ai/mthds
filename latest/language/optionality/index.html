@@ -1063,6 +1063,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#absence-in-a-construct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Absence in a Construct
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#controllers-under-absence" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3140,6 +3151,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#absence-in-a-construct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Absence in a Construct
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#controllers-under-absence" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3229,19 +3251,57 @@
 <p>When a pipe is about to run and an input slot is absent:</p>
 <ol>
 <li>A plain input skips the pipe. The pipe's output is recorded as a skipped absence, with provenance pointing to the upstream absence.</li>
-<li>An optional input lets the pipe run. Template-rendering pipes must guard optional references.</li>
+<li>An optional input lets the pipe run. Template-rendering pipes must guard optional references, and a construct field that reads the absent input through <code>from</code> gets nothing (see <a href="#absence-in-a-construct">Absence in a Construct</a>).</li>
 <li>A force input fails the run with an explicit absence error and provenance.</li>
 </ol>
 <p>A completed pipe always resolves its declared output: either a value or a recorded absence. If a method's main output is absent, the run is still successful and the result carries an explicit absence document rather than an empty or missing output.</p>
 <h2 id="guarding-templates">Guarding Templates</h2>
 <p>Templates that reference optional inputs must guard those references. Valid guard forms include:</p>
 <ul>
-<li><code>@?note</code> shorthand in fields that run shorthand preprocessing: <code>PipeLLM.prompt</code>, <code>PipeLLM.system_prompt</code>, <code>PipeImgGen.prompt</code>, <code>PipeImgGen.negative_prompt</code>, <code>PipeSearch.prompt</code>, <code>PipeJudge.prompt</code>, every PipeJudge question, <code>PipeSpeechGen.text</code>, and <code>PipeCompose.template</code>. It renders content only when present.</li>
+<li><code>@?note</code> shorthand in fields that run shorthand preprocessing: <code>PipeLLM.prompt</code>, <code>PipeLLM.system_prompt</code>, <code>PipeImgGen.prompt</code>, <code>PipeImgGen.negative_prompt</code>, <code>PipeSearch.prompt</code>, <code>PipeJudge.prompt</code>, every PipeJudge question, <code>PipeSpeechGen.text</code>, <code>PipeCompose.template</code>, and the <code>template</code> of each field of a PipeCompose construct, nested constructs included. It renders content only when present.</li>
 <li>Raw Jinja2 <code>{% if note %}...{% endif %}</code> blocks for Jinja2-rendered fields, including fields where shorthand preprocessing does not run.</li>
 <li>Inline conditionals such as <code>{{ note.text if note else "" }}</code>.</li>
 </ul>
 <p>Unguarded optional references are validation errors.</p>
 <p>Being optional does not exempt an input from being read: <code>PipeLLM</code>, <code>PipeImgGen</code>, <code>PipeSearch</code>, <code>PipeJudge</code>, <code>PipeSpeechGen</code> and <code>PipeCompose</code> reject a declared input they never read, whether it is optional or not. A guarded reference such as <code>@?note</code> counts as a read.</p>
+<h2 id="absence-in-a-construct">Absence in a Construct</h2>
+<p>A <a href="../pipes-operators/#construct-mode">construct</a> handles an absent input field by field, so a PipeCompose can assemble a result from values that may be missing:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[concept.Sender]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Who is sending a parcel"</span>
+
+<span class="k">[concept.Sender.structure]</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The sender's name"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+
+<span class="k">[concept.ParcelLabel]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"The label stuck on a parcel"</span>
+
+<span class="k">[concept.ParcelLabel.structure]</span>
+<span class="n">destination</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Where the parcel goes"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+<span class="n">handling</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"How to handle the parcel"</span><span class="p">,</span><span class="w"> </span><span class="n">default_value</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"standard"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">from_name</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The sender's name, when it is known"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">remark</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"A remark that names the sender's note when there is one"</span><span class="w"> </span><span class="p">}</span>
+
+<span class="k">[pipe.write_label]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeCompose"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Put the label together from what the sender gave"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">destination</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="p">,</span><span class="w"> </span><span class="n">handling</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text?"</span><span class="p">,</span><span class="w"> </span><span class="n">sender</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Sender?"</span><span class="p">,</span><span class="w"> </span><span class="n">note</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text?"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"ParcelLabel"</span>
+
+<span class="k">[pipe.write_label.construct]</span>
+<span class="n">destination</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"destination"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">handling</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"handling"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">from_name</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"sender.name"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">remark</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">template</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"To $destination{% if note %}, note: $note{% endif %}"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>Given a destination and nothing else, the pipe runs: <code>handling</code> takes its default, <code>standard</code>, <code>from_name</code> holds no value, and <code>remark</code> leaves the note out.</p>
+<p>The rules:</p>
+<ul>
+<li><strong>A <code>from</code> path over an absent input gives the field nothing,</strong> whether the path names the input alone or goes further, as <code>sender.name</code> does. The field takes its <code>default_value</code> when it declares one, and holds no value otherwise.</li>
+<li><strong>An optional input cannot feed a required field.</strong> Had <code>from_name</code> been <code>required</code>, the method would be refused when it is validated, even if every run supplied a sender. Remove <code>required</code> from the field (and give it a <code>default_value</code> if you want one), drop the <code>?</code> so that the pipe is skipped when the value is absent, or write the field as a template that guards the read.</li>
+<li><strong>An optional input cannot be read under <code>list_to_dict_keyed_by</code>,</strong> whatever field it feeds, since the transform needs a list to convert.</li>
+<li><strong>A field's template guards its optional references,</strong> like any other template.</li>
+</ul>
+<p>The same rules hold in a nested construct, whose fields are those of the concept its parent field names.</p>
 <h2 id="controllers-under-absence">Controllers Under Absence</h2>
 <ul>
 <li><code>PipeSequence</code> propagates skipped outputs through later steps. If the final output can be absent, the sequence output must be declared <code>?</code>.</li>
@@ -3306,7 +3366,7 @@
 </tr>
 <tr>
 <td><a href="../../errors/method/optional_unhandled/"><code>method.optional_unhandled</code></a></td>
-<td>A maybe-absent value reaches a place that needs a value, and its <code>site</code> parameter says where: <code>sequence_step</code> or <code>condition</code> when the value escapes through a step, a sequence or a condition whose boundary is not optional, <code>condition_output</code> when a <code>PipeCondition</code> can continue without producing a value but its output is not <code>?</code>, <code>template</code> when a template reads an optional input without a guard, and <code>parallel_branch</code> when a maybe-absent <code>PipeParallel</code> branch feeds a required structured field.</td>
+<td>A maybe-absent value reaches a place that needs a value, and its <code>site</code> parameter says where: <code>sequence_step</code> or <code>condition</code> when the value escapes through a step, a sequence or a condition whose boundary is not optional, <code>condition_output</code> when a <code>PipeCondition</code> can continue without producing a value but its output is not <code>?</code>, <code>template</code> when a template reads an optional input without a guard, <code>parallel_branch</code> when a maybe-absent <code>PipeParallel</code> branch feeds a required structured field, and <code>construct_field</code> when a <code>from</code> path of a <code>PipeCompose</code> construct reads an optional input into a required field or under <code>list_to_dict_keyed_by</code>.</td>
 </tr>
 </tbody>
 </table>

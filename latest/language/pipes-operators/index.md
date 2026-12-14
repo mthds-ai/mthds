@@ -984,6 +984,8 @@ Each field in the `construct` table defines how a field of the output concept is
 
 The root of every `from` path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image`, a `Document` or an `Audio`. Unused inputs are rejected.
 
+A field that reads an absent optional input (`?`) through `from` takes its default or holds no value, so an optional input cannot feed a required field, nor be read under `list_to_dict_keyed_by`, and a field template guards its optional references. See [Absence in a Construct](optionality.md#absence-in-a-construct).
+
 **Constraint:** PipeCompose output must be a single concept — multiplicity (`[]` or `[N]`) is not allowed.
 
 ## See Also

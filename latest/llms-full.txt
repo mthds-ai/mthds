@@ -1865,6 +1865,8 @@ Each field in the `construct` table defines how a field of the output concept is
 
 The root of every `from` path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image`, a `Document` or an `Audio`. Unused inputs are rejected.
 
+A field that reads an absent optional input (`?`) through `from` takes its default or holds no value, so an optional input cannot feed a required field, nor be read under `list_to_dict_keyed_by`, and a field template guards its optional references. See [Absence in a Construct](optionality.md#absence-in-a-construct).
+
 **Constraint:** PipeCompose output must be a single concept — multiplicity (`[]` or `[N]`) is not allowed.
 
 ## See Also
@@ -2123,7 +2125,7 @@ Markers apply only to pipe `inputs` and `output`. They do not apply to concept d
 When a pipe is about to run and an input slot is absent:
 
 1. A plain input skips the pipe. The pipe's output is recorded as a skipped absence, with provenance pointing to the upstream absence.
-2. An optional input lets the pipe run. Template-rendering pipes must guard optional references.
+2. An optional input lets the pipe run. Template-rendering pipes must guard optional references, and a construct field that reads the absent input through `from` gets nothing (see [Absence in a Construct](#absence-in-a-construct)).
 3. A force input fails the run with an explicit absence error and provenance.
 
 A completed pipe always resolves its declared output: either a value or a recorded absence. If a method's main output is absent, the run is still successful and the result carries an explicit absence document rather than an empty or missing output.
@@ -2132,13 +2134,57 @@ A completed pipe always resolves its declared output: either a value or a record
 
 Templates that reference optional inputs must guard those references. Valid guard forms include:
 
-- `@?note` shorthand in fields that run shorthand preprocessing: `PipeLLM.prompt`, `PipeLLM.system_prompt`, `PipeImgGen.prompt`, `PipeImgGen.negative_prompt`, `PipeSearch.prompt`, `PipeJudge.prompt`, every PipeJudge question, `PipeSpeechGen.text`, and `PipeCompose.template`. It renders content only when present.
+- `@?note` shorthand in fields that run shorthand preprocessing: `PipeLLM.prompt`, `PipeLLM.system_prompt`, `PipeImgGen.prompt`, `PipeImgGen.negative_prompt`, `PipeSearch.prompt`, `PipeJudge.prompt`, every PipeJudge question, `PipeSpeechGen.text`, `PipeCompose.template`, and the `template` of each field of a PipeCompose construct, nested constructs included. It renders content only when present.
 - Raw Jinja2 `{% if note %}...{% endif %}` blocks for Jinja2-rendered fields, including fields where shorthand preprocessing does not run.
 - Inline conditionals such as `{{ note.text if note else "" }}`.
 
 Unguarded optional references are validation errors.
 
 Being optional does not exempt an input from being read: `PipeLLM`, `PipeImgGen`, `PipeSearch`, `PipeJudge`, `PipeSpeechGen` and `PipeCompose` reject a declared input they never read, whether it is optional or not. A guarded reference such as `@?note` counts as a read.
+
+## Absence in a Construct
+
+A [construct](pipes-operators.md#construct-mode) handles an absent input field by field, so a PipeCompose can assemble a result from values that may be missing:
+
+```toml
+[concept.Sender]
+description = "Who is sending a parcel"
+
+[concept.Sender.structure]
+name = { type = "text", description = "The sender's name", required = true }
+
+[concept.ParcelLabel]
+description = "The label stuck on a parcel"
+
+[concept.ParcelLabel.structure]
+destination = { type = "text", description = "Where the parcel goes", required = true }
+handling    = { type = "text", description = "How to handle the parcel", default_value = "standard" }
+from_name   = { type = "text", description = "The sender's name, when it is known" }
+remark      = { type = "text", description = "A remark that names the sender's note when there is one" }
+
+[pipe.write_label]
+type        = "PipeCompose"
+description = "Put the label together from what the sender gave"
+inputs      = { destination = "Text", handling = "Text?", sender = "Sender?", note = "Text?" }
+output      = "ParcelLabel"
+
+[pipe.write_label.construct]
+destination = { from = "destination" }
+handling    = { from = "handling" }
+from_name   = { from = "sender.name" }
+remark      = { template = "To $destination{% if note %}, note: $note{% endif %}" }
+```
+
+Given a destination and nothing else, the pipe runs: `handling` takes its default, `standard`, `from_name` holds no value, and `remark` leaves the note out.
+
+The rules:
+
+- **A `from` path over an absent input gives the field nothing,** whether the path names the input alone or goes further, as `sender.name` does. The field takes its `default_value` when it declares one, and holds no value otherwise.
+- **An optional input cannot feed a required field.** Had `from_name` been `required`, the method would be refused when it is validated, even if every run supplied a sender. Remove `required` from the field (and give it a `default_value` if you want one), drop the `?` so that the pipe is skipped when the value is absent, or write the field as a template that guards the read.
+- **An optional input cannot be read under `list_to_dict_keyed_by`,** whatever field it feeds, since the transform needs a list to convert.
+- **A field's template guards its optional references,** like any other template.
+
+The same rules hold in a nested construct, whose fields are those of the concept its parent field names.
 
 ## Controllers Under Absence
 
@@ -2201,7 +2247,7 @@ Compliant runtimes should surface optionality problems with these codes of the [
 | Code | Meaning |
 |------|---------|
 | [`method.optional_marker_invalid`](../errors/method/optional_marker_invalid.md) | Invalid marker grammar, such as a marker on a plural reference or `!` on output. |
-| [`method.optional_unhandled`](../errors/method/optional_unhandled.md) | A maybe-absent value reaches a place that needs a value, and its `site` parameter says where: `sequence_step` or `condition` when the value escapes through a step, a sequence or a condition whose boundary is not optional, `condition_output` when a `PipeCondition` can continue without producing a value but its output is not `?`, `template` when a template reads an optional input without a guard, and `parallel_branch` when a maybe-absent `PipeParallel` branch feeds a required structured field. |
+| [`method.optional_unhandled`](../errors/method/optional_unhandled.md) | A maybe-absent value reaches a place that needs a value, and its `site` parameter says where: `sequence_step` or `condition` when the value escapes through a step, a sequence or a condition whose boundary is not optional, `condition_output` when a `PipeCondition` can continue without producing a value but its output is not `?`, `template` when a template reads an optional input without a guard, `parallel_branch` when a maybe-absent `PipeParallel` branch feeds a required structured field, and `construct_field` when a `from` path of a `PipeCompose` construct reads an optional input into a required field or under `list_to_dict_keyed_by`. |
 
 Valid reports may also include `liftable_pipes`, listing pipes that may be skipped at run time, and advisory `warnings`, such as [`method.optional_force_redundant`](../errors/method/optional_force_redundant.md) for a redundant force marker and [`method.input_presence_vacuous`](../errors/method/input_presence_vacuous.md) for a presence check that always holds.
 
@@ -3200,7 +3246,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=11.2.1"
+mthds_version = ">=12.0.0"
 main_pipe     = "analyze_nda"
 
 [exports.legal]
@@ -3228,7 +3274,7 @@ The `[package]` section defines the package's identity:
 | `description` | Yes | Human-readable summary of the package's purpose. Must not be empty. |
 | `authors` | No | List of author identifiers (e.g., `"Name <email>"`). Default: empty list. |
 | `license` | No | [SPDX license identifier](https://spdx.org/licenses/) (e.g., `"MIT"`, `"Apache-2.0"`). |
-| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `11.2.1`. |
+| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `12.0.0`. |
 | `main_pipe` | No | The package's entry-point pipe. Auto-exported by virtue of being `main_pipe`. See [Main Pipe](#main-pipe) below. |
 | `exclude` | No | Patterns, in `.gitignore` syntax, naming files to keep out of the package's method tree. See [Exclude](#exclude) below. |
 | `categories` | No | The categories the method belongs to, as lowercase slugs (e.g., `["legal", "customer-support"]`). See [Categories](#categories) below. |
@@ -4392,7 +4438,7 @@ MTHDS carries **two version numbers**, and they move independently:
 
 | Number | Governs | Current |
 |---|---|---|
-| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff, the core error registry | `11.2.1` |
+| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff, the core error registry | `12.0.0` |
 | **Protocol version** | The HTTP runner contract — its routes, their request and response shapes, and the problem document every error is | `2.1.0` |
 
 Both are [Semantic Versioning 2.0.0](https://semver.org/) numbers. Everything else that carries a version — a package's own `version`, a runner's `runner_version`, an implementation's release number — belongs to that package, runner, or implementation and is governed by whoever publishes it.
@@ -6395,7 +6441,7 @@ MTHDS defines three shorthand patterns that a compliant preprocessor MUST expand
 - When a matched name ends with a `.` (dot), the preprocessor MUST strip the trailing dot from the variable name and place it after the expanded expression (treating it as sentence punctuation).
 - Raw Jinja2 syntax (`{{ }}`, `{% %}`) MUST always be accepted alongside the shorthands.
 
-These shorthands apply to the `template` field of PipeCompose, the `prompt` and `system_prompt` fields of PipeLLM, the `prompt` and `negative_prompt` fields of PipeImgGen, the `prompt` field of PipeSearch, the `prompt` and `question` fields of PipeJudge and the `question` of each of its `questions`, and the `text` field of PipeSpeechGen. See [Pipes — Operators: Template Mode](../language/pipes-operators.md#template-mode) for the full reference on categories and filters.
+These shorthands apply to the `template` field of PipeCompose, the `template` of each field of a PipeCompose construct, nested constructs included, the `prompt` and `system_prompt` fields of PipeLLM, the `prompt` and `negative_prompt` fields of PipeImgGen, the `prompt` field of PipeSearch, the `prompt` and `question` fields of PipeJudge and the `question` of each of its `questions`, and the `text` field of PipeSpeechGen. See [Pipes — Operators: Template Mode](../language/pipes-operators.md#template-mode) for the full reference on categories and filters.
 
 **Template blueprint fields (table form):**
 
@@ -6446,6 +6492,24 @@ The `construct` table defines how each field of the output concept is composed. 
 - The root variable of every `from` path and every template variable MUST correspond to a declared input.
 - Every declared input MUST be referenced by at least one `from` path or by at least one variable in a field template, nested constructs included, or in [`output_filename`](#naming-produced-files) when the output is file-valued. Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
 - `from` and `template` are mutually exclusive within a single field definition.
+- A `from` path whose root is an optional (`?`) input MUST NOT feed a field that is `required`, since an absent input would leave that field without a value. A construct that breaks this rule MUST be rejected, and the refusal SHOULD be reported as `method.optional_unhandled` with the site `construct_field`.
+- A `from` path whose root is an optional input MUST NOT carry `list_to_dict_keyed_by`, whatever field it feeds, since the transform needs a list to convert. A construct that breaks this rule MUST be rejected, and the refusal SHOULD be reported as `method.optional_unhandled` with the site `construct_field`.
+- A field template MUST guard each reference to an optional input, as every template does, with the `@?` shorthand, a `{% if %}` block or an inline conditional (see [Guarding Templates](../language/optionality.md#guarding-templates)). An unguarded reference MUST be rejected, and SHOULD be reported as `method.optional_unhandled` with the site `template`.
+- The rules on optional inputs read the input's declaration: an input declared `?` is refused under them even when every run happens to supply it. They apply in a nested construct as they do at the top level, a nested field being judged against the structure of the concept its parent field names.
+
+**A `from` path over an absent input.** An optional input lets the pipe run when its value is absent, so a `from` path may start from an input that is absent. When it does, whether the path stops at its root or goes further, the runtime MUST give the field nothing, and this is not an error: the field takes its `default_value` when it declares one, and holds no value otherwise.
+
+With an output concept whose `destination` is `required`, whose `handling` declares a `default_value`, and whose `note`, `from_name`, `remark` and `lines_by_sku` are neither, and with `note = "Text?"`, `sender = "Sender?"` and `order = "Order?"` among the pipe's inputs:
+
+| Construct field | Verdict |
+|---|---|
+| `note = { from = "note" }` | accepted: the field holds no value when `note` is absent |
+| `handling = { from = "note" }` | accepted: the field takes its default when `note` is absent |
+| `from_name = { from = "sender.name" }` | accepted: the field holds no value when `sender` is absent |
+| `remark = { template = "{% if note %}Note: $note{% endif %}" }` | accepted: the reference is guarded |
+| `destination = { from = "note" }` | refused: an optional input feeds a required field |
+| `lines_by_sku = { from = "order.lines", list_to_dict_keyed_by = "sku" }` | refused: the transform has no list to convert when `order` is absent |
+| `remark = { template = "Note: $note" }` | refused: an optional input read without a guard |
 
 **Example — construct mode:**
 
@@ -8118,7 +8182,7 @@ MAJOR.MINOR.PATCH[-pre-release][+build-metadata]
 
 The `mthds_version` field, if present, declares which versions of the MTHDS standard this package is compatible with. It uses version constraint syntax (see [Version Constraint Syntax](#version-constraint-syntax)).
 
-The current MTHDS standard version is `11.2.1`. See [Versioning](./versioning.md) for what moves it.
+The current MTHDS standard version is `12.0.0`. See [Versioning](./versioning.md) for what moves it.
 
 ### Main Pipe
 
@@ -8488,7 +8552,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=11.2.1"
+mthds_version = ">=12.0.0"
 main_pipe     = "analyze_nda"
 exclude       = ["drafts/"]
 categories    = ["legal", "compliance"]
@@ -13422,7 +13486,7 @@ The core registry is part of the standard, and its `version` is the standard ver
 
 Every code of the MTHDS core error registry has a page here, at the URL a problem's `type` names: `https://mthds.ai/errors/<code>`. Each page says what its code means, who must act and what to do, and gives the code's steps, parameters and templates. The [Error Registry](../spec/error-registry.md) page describes the registry itself, and the [HTTP Runner Protocol](../spec/protocol.md#errors) how a problem document carries a code.
 
-These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `11.2.1` of the registry.
+These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `12.0.0` of the registry.
 
 ## Extension prefixes
 
@@ -14318,7 +14382,7 @@ version       = "0.1.0"
 description   = "Text summarization and document classification methods"
 authors       = ["Your Name <you@example.com>"]
 license       = "MIT"
-mthds_version = ">=11.2.1"
+mthds_version = ">=12.0.0"
 ```
 
 ## Step 5: Validate
@@ -14697,7 +14761,7 @@ When the `template` field of a `PipeCompose` pipe is a table (rather than a plai
 
 The `category` field influences which Jinja2 filters are available. For example, `html` templates get HTML-specific filters, while `llm_prompt` templates get prompt-specific filters. The reference implementation registers different filter sets per category.
 
-**Shorthand preprocessor:** A compliant runtime SHOULD expand the `$`, `@`, and `@?` shorthand patterns into their Jinja2 equivalents before template rendering. See the [specification](../spec/mthds-format.md#template-mode) for the normative expansion rules. The preprocessor runs on the `template` field of PipeCompose, the `prompt` and `system_prompt` fields of PipeLLM, the `prompt` and `negative_prompt` fields of PipeImgGen, the `prompt` field of PipeSearch, the `prompt` and question fields of PipeJudge, and the `text` field of PipeSpeechGen.
+**Shorthand preprocessor:** A compliant runtime SHOULD expand the `$`, `@`, and `@?` shorthand patterns into their Jinja2 equivalents before template rendering. See the [specification](../spec/mthds-format.md#template-mode) for the normative expansion rules. The preprocessor runs on the `template` field of PipeCompose, the `template` of each field of a PipeCompose construct, nested constructs included, the `prompt` and `system_prompt` fields of PipeLLM, the `prompt` and `negative_prompt` fields of PipeImgGen, the `prompt` field of PipeSearch, the `prompt` and question fields of PipeJudge, and the `text` field of PipeSpeechGen.
 
 **Filter registration per category:** The reference implementation registers the following Jinja2 filters based on the template category:
 
@@ -14876,6 +14940,8 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - `output` MUST NOT use multiplicity brackets (`[]` or `[N]`).
 - All template/construct variables MUST have matching inputs.
 - All inputs MUST be referenced in the template, or in construct mode by a `from` path or a field template, nested constructs included, or in `output_filename` when the output is file-valued.
+- A construct's `from` path whose root is an optional (`?`) input MUST NOT feed a `required` field, and MUST NOT carry `list_to_dict_keyed_by` whatever field it feeds, or be rejected as `method.optional_unhandled` with the site `construct_field`. The check reads the input's declaration, and covers nested constructs, each nested field being judged against the structure of the concept its parent field names (see [Construct Mode](../spec/mthds-format.md#construct-mode)).
+- A construct's field templates, nested constructs included, MUST guard each reference to an optional input, or be rejected as `method.optional_unhandled` with the site `template`.
 
 **PipeSequence:**
 
@@ -15252,7 +15318,7 @@ The following integration points describe the full scope of MTHDS-aware language
 
 # Roadmap
 
-The MTHDS standard is at version `11.2.1`. This page outlines planned and potential directions for future development.
+The MTHDS standard is at version `12.0.0`. This page outlines planned and potential directions for future development.
 
 ## Near-Term
 

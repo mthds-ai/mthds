@@ -146,6 +146,8 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - `output` MUST NOT use multiplicity brackets (`[]` or `[N]`).
 - All template/construct variables MUST have matching inputs.
 - All inputs MUST be referenced in the template, or in construct mode by a `from` path or a field template, nested constructs included, or in `output_filename` when the output is file-valued.
+- A construct's `from` path whose root is an optional (`?`) input MUST NOT feed a `required` field, and MUST NOT carry `list_to_dict_keyed_by` whatever field it feeds, or be rejected as `method.optional_unhandled` with the site `construct_field`. The check reads the input's declaration, and covers nested constructs, each nested field being judged against the structure of the concept its parent field names (see [Construct Mode](../spec/mthds-format.md#construct-mode)).
+- A construct's field templates, nested constructs included, MUST guard each reference to an optional input, or be rejected as `method.optional_unhandled` with the site `template`.
 
 **PipeSequence:**
 

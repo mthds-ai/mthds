@@ -1882,7 +1882,7 @@ MTHDS defines three shorthand patterns that a compliant preprocessor MUST expand
 - When a matched name ends with a `.` (dot), the preprocessor MUST strip the trailing dot from the variable name and place it after the expanded expression (treating it as sentence punctuation).
 - Raw Jinja2 syntax (`{{ }}`, `{% %}`) MUST always be accepted alongside the shorthands.
 
-These shorthands apply to the `template` field of PipeCompose, the `prompt` and `system_prompt` fields of PipeLLM, the `prompt` and `negative_prompt` fields of PipeImgGen, the `prompt` field of PipeSearch, the `prompt` and `question` fields of PipeJudge and the `question` of each of its `questions`, and the `text` field of PipeSpeechGen. See [Pipes — Operators: Template Mode](../language/pipes-operators.md#template-mode) for the full reference on categories and filters.
+These shorthands apply to the `template` field of PipeCompose, the `template` of each field of a PipeCompose construct, nested constructs included, the `prompt` and `system_prompt` fields of PipeLLM, the `prompt` and `negative_prompt` fields of PipeImgGen, the `prompt` field of PipeSearch, the `prompt` and `question` fields of PipeJudge and the `question` of each of its `questions`, and the `text` field of PipeSpeechGen. See [Pipes — Operators: Template Mode](../language/pipes-operators.md#template-mode) for the full reference on categories and filters.
 
 **Template blueprint fields (table form):**
 
@@ -1933,6 +1933,24 @@ The `construct` table defines how each field of the output concept is composed. 
 - The root variable of every `from` path and every template variable MUST correspond to a declared input.
 - Every declared input MUST be referenced by at least one `from` path or by at least one variable in a field template, nested constructs included, or in [`output_filename`](#naming-produced-files) when the output is file-valued. Unused inputs are rejected (see [Inputs Read Through Templates](#inputs-read-through-templates)).
 - `from` and `template` are mutually exclusive within a single field definition.
+- A `from` path whose root is an optional (`?`) input MUST NOT feed a field that is `required`, since an absent input would leave that field without a value. A construct that breaks this rule MUST be rejected, and the refusal SHOULD be reported as `method.optional_unhandled` with the site `construct_field`.
+- A `from` path whose root is an optional input MUST NOT carry `list_to_dict_keyed_by`, whatever field it feeds, since the transform needs a list to convert. A construct that breaks this rule MUST be rejected, and the refusal SHOULD be reported as `method.optional_unhandled` with the site `construct_field`.
+- A field template MUST guard each reference to an optional input, as every template does, with the `@?` shorthand, a `{% if %}` block or an inline conditional (see [Guarding Templates](../language/optionality.md#guarding-templates)). An unguarded reference MUST be rejected, and SHOULD be reported as `method.optional_unhandled` with the site `template`.
+- The rules on optional inputs read the input's declaration: an input declared `?` is refused under them even when every run happens to supply it. They apply in a nested construct as they do at the top level, a nested field being judged against the structure of the concept its parent field names.
+
+**A `from` path over an absent input.** An optional input lets the pipe run when its value is absent, so a `from` path may start from an input that is absent. When it does, whether the path stops at its root or goes further, the runtime MUST give the field nothing, and this is not an error: the field takes its `default_value` when it declares one, and holds no value otherwise.
+
+With an output concept whose `destination` is `required`, whose `handling` declares a `default_value`, and whose `note`, `from_name`, `remark` and `lines_by_sku` are neither, and with `note = "Text?"`, `sender = "Sender?"` and `order = "Order?"` among the pipe's inputs:
+
+| Construct field | Verdict |
+|---|---|
+| `note = { from = "note" }` | accepted: the field holds no value when `note` is absent |
+| `handling = { from = "note" }` | accepted: the field takes its default when `note` is absent |
+| `from_name = { from = "sender.name" }` | accepted: the field holds no value when `sender` is absent |
+| `remark = { template = "{% if note %}Note: $note{% endif %}" }` | accepted: the reference is guarded |
+| `destination = { from = "note" }` | refused: an optional input feeds a required field |
+| `lines_by_sku = { from = "order.lines", list_to_dict_keyed_by = "sku" }` | refused: the transform has no list to convert when `order` is absent |
+| `remark = { template = "Note: $note" }` | refused: an optional input read without a guard |
 
 **Example — construct mode:**
 

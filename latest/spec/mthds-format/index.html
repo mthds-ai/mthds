@@ -8519,7 +8519,7 @@
 <li>When a matched name ends with a <code>.</code> (dot), the preprocessor MUST strip the trailing dot from the variable name and place it after the expanded expression (treating it as sentence punctuation).</li>
 <li>Raw Jinja2 syntax (<code>{{ }}</code>, <code>{% %}</code>) MUST always be accepted alongside the shorthands.</li>
 </ul>
-<p>These shorthands apply to the <code>template</code> field of PipeCompose, the <code>prompt</code> and <code>system_prompt</code> fields of PipeLLM, the <code>prompt</code> and <code>negative_prompt</code> fields of PipeImgGen, the <code>prompt</code> field of PipeSearch, the <code>prompt</code> and <code>question</code> fields of PipeJudge and the <code>question</code> of each of its <code>questions</code>, and the <code>text</code> field of PipeSpeechGen. See <a href="../../language/pipes-operators/#template-mode">Pipes — Operators: Template Mode</a> for the full reference on categories and filters.</p>
+<p>These shorthands apply to the <code>template</code> field of PipeCompose, the <code>template</code> of each field of a PipeCompose construct, nested constructs included, the <code>prompt</code> and <code>system_prompt</code> fields of PipeLLM, the <code>prompt</code> and <code>negative_prompt</code> fields of PipeImgGen, the <code>prompt</code> field of PipeSearch, the <code>prompt</code> and <code>question</code> fields of PipeJudge and the <code>question</code> of each of its <code>questions</code>, and the <code>text</code> field of PipeSpeechGen. See <a href="../../language/pipes-operators/#template-mode">Pipes — Operators: Template Mode</a> for the full reference on categories and filters.</p>
 <p><strong>Template blueprint fields (table form):</strong></p>
 <table>
 <thead>
@@ -8674,7 +8674,51 @@
 <li>The root variable of every <code>from</code> path and every template variable MUST correspond to a declared input.</li>
 <li>Every declared input MUST be referenced by at least one <code>from</code> path or by at least one variable in a field template, nested constructs included, or in <a href="#naming-produced-files"><code>output_filename</code></a> when the output is file-valued. Unused inputs are rejected (see <a href="#inputs-read-through-templates">Inputs Read Through Templates</a>).</li>
 <li><code>from</code> and <code>template</code> are mutually exclusive within a single field definition.</li>
+<li>A <code>from</code> path whose root is an optional (<code>?</code>) input MUST NOT feed a field that is <code>required</code>, since an absent input would leave that field without a value. A construct that breaks this rule MUST be rejected, and the refusal SHOULD be reported as <code>method.optional_unhandled</code> with the site <code>construct_field</code>.</li>
+<li>A <code>from</code> path whose root is an optional input MUST NOT carry <code>list_to_dict_keyed_by</code>, whatever field it feeds, since the transform needs a list to convert. A construct that breaks this rule MUST be rejected, and the refusal SHOULD be reported as <code>method.optional_unhandled</code> with the site <code>construct_field</code>.</li>
+<li>A field template MUST guard each reference to an optional input, as every template does, with the <code>@?</code> shorthand, a <code>{% if %}</code> block or an inline conditional (see <a href="../../language/optionality/#guarding-templates">Guarding Templates</a>). An unguarded reference MUST be rejected, and SHOULD be reported as <code>method.optional_unhandled</code> with the site <code>template</code>.</li>
+<li>The rules on optional inputs read the input's declaration: an input declared <code>?</code> is refused under them even when every run happens to supply it. They apply in a nested construct as they do at the top level, a nested field being judged against the structure of the concept its parent field names.</li>
 </ul>
+<p><strong>A <code>from</code> path over an absent input.</strong> An optional input lets the pipe run when its value is absent, so a <code>from</code> path may start from an input that is absent. When it does, whether the path stops at its root or goes further, the runtime MUST give the field nothing, and this is not an error: the field takes its <code>default_value</code> when it declares one, and holds no value otherwise.</p>
+<p>With an output concept whose <code>destination</code> is <code>required</code>, whose <code>handling</code> declares a <code>default_value</code>, and whose <code>note</code>, <code>from_name</code>, <code>remark</code> and <code>lines_by_sku</code> are neither, and with <code>note = "Text?"</code>, <code>sender = "Sender?"</code> and <code>order = "Order?"</code> among the pipe's inputs:</p>
+<table>
+<thead>
+<tr>
+<th>Construct field</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>note = { from = "note" }</code></td>
+<td>accepted: the field holds no value when <code>note</code> is absent</td>
+</tr>
+<tr>
+<td><code>handling = { from = "note" }</code></td>
+<td>accepted: the field takes its default when <code>note</code> is absent</td>
+</tr>
+<tr>
+<td><code>from_name = { from = "sender.name" }</code></td>
+<td>accepted: the field holds no value when <code>sender</code> is absent</td>
+</tr>
+<tr>
+<td><code>remark = { template = "{% if note %}Note: $note{% endif %}" }</code></td>
+<td>accepted: the reference is guarded</td>
+</tr>
+<tr>
+<td><code>destination = { from = "note" }</code></td>
+<td>refused: an optional input feeds a required field</td>
+</tr>
+<tr>
+<td><code>lines_by_sku = { from = "order.lines", list_to_dict_keyed_by = "sku" }</code></td>
+<td>refused: the transform has no list to convert when <code>order</code> is absent</td>
+</tr>
+<tr>
+<td><code>remark = { template = "Note: $note" }</code></td>
+<td>refused: an optional input read without a guard</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Example — construct mode:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.compose_interview_sheet]</span>
 <span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeCompose"</span>
