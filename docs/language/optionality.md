@@ -93,7 +93,7 @@ The same rules hold in a nested construct, whose fields are those of the concept
 ## Controllers Under Absence
 
 - `PipeSequence` propagates skipped outputs through later steps. If the final output can be absent, the sequence output must be declared `?`.
-- `PipeCondition` with a `continue` outcome resolves its output as absent; such outputs must be declared `?`. A list cannot carry `?`, so a condition whose outcomes give lists routes the no-op case to a pipe that returns an empty list instead, unless it declares `Anything?` or `Dynamic?`.
+- `PipeCondition` with a `continue` outcome resolves its output as absent; such outputs must be declared `?`. A list cannot carry `?`, so a condition whose outcomes give lists cannot also `continue`, unless it declares `Anything?` or `Dynamic?`: declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
 - `PipeParallel` omits absent components from `Composite` outputs, absorbs absent branches into non-required structured fields, and rejects maybe-absent branches feeding required fields.
 - `PipeBatch` compacts absent branch results out of the output list.
 - A [binding step](pipes-controllers.md#binding-steps) in a `PipeSequence` lifts when its root is absent, and records an absence when its path reaches nothing, as described below.

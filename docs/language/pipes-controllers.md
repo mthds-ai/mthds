@@ -160,7 +160,7 @@ legal     = "process_legal"
 | `Clause[3]` | a list of three, `Clause[3]` |
 | `Anything` or `Dynamic` | anything, single or list |
 
-A list cannot carry `?`, so a condition whose outcomes give lists cannot also `"continue"`, unless it declares `Anything?` or `Dynamic?`. Route the no-op case to a pipe that returns an empty list instead. See the [specification](../spec/mthds-format.md#controller-pipecondition) for the full rules.
+A list cannot carry `?`, so a condition whose outcomes give lists cannot also `"continue"`, unless it declares `Anything?` or `Dynamic?`. Instead, declare the condition's output as an open list, such as `Clause[]`, and route the no-op case to a pipe that returns an empty list. See the [specification](../spec/mthds-format.md#controller-pipecondition) for the full rules.
 
 **Outcome labels:** an outcome can be written as a table that gives it words for the people following the run, as a [choice option](concepts.md#choices-with-words) does:
 
