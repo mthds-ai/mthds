@@ -181,6 +181,8 @@ steps = [
 ]
 ```
 
+The batched pipe takes one `InvoiceImage` at a time, and the batch returns an open list. Had `extract_single_invoice` returned a list, the batch would have joined the lists into one (see [Batching a Pipe That Returns a List](pipes-controllers.md#batching-a-pipe-that-returns-a-list)).
+
 ### Fixed Alternatives for Comparison
 
 Generate exactly 3 subject line variations for A/B testing:

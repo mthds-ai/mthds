@@ -2017,6 +2017,7 @@ Each step is either a **pipe step**, which runs a pipe, or a **binding step**, w
 - A binding step's `from` MUST follow the [path grammar](#path-grammar), or the step is rejected as `method.binding_step_invalid`, and its path MUST be walkable through the declared structures, or the step is rejected as `method.field_path_unresolved` (see [The Concept of the Result](#the-concept-of-the-result)).
 - A pipe step's `result` and `batch_as` MUST take the form of a plain [input name](#input-names), or the step is rejected as `method.identifier_invalid` (see [Stored Names](#stored-names)).
 - A pipe step's plain `batch_over` MUST NOT start with the reserved prefix `_bound_`, or the step is rejected as `method.identifier_invalid` (see [Stored Names](#stored-names)).
+- A pipe step carrying `batch_over` is a batch: its pipe MUST declare the input named by `batch_as` as one value, and the step's result is always a single open list (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)).
 
 **Example:**
 
@@ -2115,7 +2116,7 @@ The diagnostic names the segment that failed and lists the fields that were avai
 
 #### Lists Map and Flatten
 
-When the walk crosses a list, whether the root is a list or a field along the path is one, the rest of the path is applied to every item. Every list crossed is flattened into one, so the result is always a single list, never a list of lists. Wherever a segment holds nothing, on one item or on a single value before the first list is reached, that part of the path contributes no items: such items are dropped, the way a PipeBatch drops absent branch results. An empty list is a valid result, and a list result is never absent.
+When the walk crosses a list, whether the root is a list or a field along the path is one, the rest of the path is applied to every item. Every list crossed is flattened into one, so the result is always a single list, never a list of lists. Wherever a segment holds nothing, on one item or on a single value before the first list is reached, that part of the path contributes no items: such items are dropped, the way a batch drops absent results (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)). An empty list is a valid result, and a list result is never absent.
 
 - `pages.page_view`, over `pages` holding `Page[]`, gives `Image[]`, one image per page that has a page view.
 - `order.lines.amount`, where `lines` is a list of `OrderLine` and each line declares a number field `amount`, gives `Number[]`.
@@ -2201,6 +2202,7 @@ Executes multiple sub-pipes concurrently. Each branch operates independently, th
 - Each branch is a pipe step, in the format of a [PipeSequence](#controller-pipesequence) pipe step. A branch MUST NOT be a binding step: a branch carrying `from` is rejected as `method.binding_step_invalid`, and a value the branches need is bound by a sequence step before the parallel.
 - A branch MUST NOT carry a dotted `batch_over`, which is a binding followed by a batch (see [Dotted `batch_over`](#dotted-batch_over)): such a branch is rejected as `method.binding_step_invalid`, while a plain `batch_over` on a branch is unaffected.
 - A branch's `result` and `batch_as` MUST take the form of a plain [input name](#input-names), and its plain `batch_over` MUST NOT start with the reserved prefix `_bound_`, or the branch is rejected as `method.identifier_invalid`, as a sequence's pipe step is (see [Stored Names](#stored-names)).
+- A branch carrying `batch_over` is a batch, held to the same rules as a sequence's: its pipe MUST declare the input named by `batch_as` as one value, and the branch's result is always a single open list (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)).
 
 **Example:**
 
@@ -2311,7 +2313,7 @@ Maps a single pipe over each item in a list input, producing a list output.
 | `type` | `"PipeBatch"` | Yes | — |
 | `description` | string | Yes | — |
 | `inputs` | table | Yes | MUST include an entry whose name matches `input_list_name`. |
-| `output` | string | Yes | — |
+| `output` | string | Yes | An open list, `X[]`, of the concept the branch pipe gives. |
 | `branch_pipe_code` | string | Yes | The pipe reference to invoke for each item. |
 | `input_list_name` | string | Yes | The name of the input that contains the list to iterate over: a plain [input name](#input-names). |
 | `input_item_name` | string | Yes | The name under which each individual item is passed to the branch pipe. It MUST take the form of a plain [input name](#input-names), as every [stored name](#stored-names) does. |
@@ -2324,6 +2326,10 @@ Maps a single pipe over each item in a list input, producing a list output.
 - `input_item_name` MUST NOT equal `input_list_name`.
 - `input_item_name` MUST NOT equal any key in `inputs`.
 - `input_item_name` MUST take the form of a plain [input name](#input-names), or the pipe is rejected as `method.identifier_invalid` (see [Stored Names](#stored-names)).
+- The branch pipe MUST declare the input named by `input_item_name` as one value (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)).
+- The input named by `input_list_name` MUST be declared as a list, `X[]` or `X[N]`, whose concept the branch pipe accepts as its item: the concept it declares for `input_item_name`, or one that refines it. A PipeBatch whose list input is a single value, or holds another concept, is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.input_concept_mismatch`.
+- `output` MUST be an open list, `X[]`, where `X` is the concept the branch pipe declares as its output, or one that concept refines. A single value and a fixed count are rejected before any run, even when the list input has a fixed count, since the length of the result is known only once the batch has run, and a compliant implementation SHOULD report the refusal as `method.output_multiplicity_mismatch`. An open list of any other concept is rejected before any run too, and SHOULD be reported as `method.output_concept_mismatch`.
+- In the two rules above, an item or an `output` declared as `Anything` or `Dynamic` accepts any concept, and a list input or a branch pipe's output declared as `Dynamic` is accepted whatever concept is expected, since its own is known only when the batch runs. The rules on lists and counts hold for both.
 
 **Example:**
 
@@ -2337,6 +2343,26 @@ branch_pipe_code = "generate_joke"
 input_list_name  = "topics"
 input_item_name  = "topic"
 ```
+
+### What a Batch Takes and Returns
+
+A **batch** runs one pipe, the batched pipe, once per item of a list, and gathers the results into one list. It takes three forms, and the rules of this section hold for all of them: a PipeBatch, a [PipeSequence](#controller-pipesequence) step carrying `batch_over`, and a [PipeParallel](#controller-pipeparallel) branch carrying `batch_over`. The **batch item** is the input under which the batched pipe receives each item, named by `input_item_name` or `batch_as`.
+
+**The batch item is one value.** The batched pipe MUST declare the batch item as a single value, since each run receives one item of the list. A batched pipe declaring it as a list, `X[]` or `X[N]`, whatever the concept, is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.input_concept_mismatch`. The message SHOULD name both remedies: declare the item as one value, or batch a PipeSequence that takes one item and does the whole work for it.
+
+**The result is one open list.** When the batched pipe declares a single output `X`, the batch returns an `X[]` holding one item per result, in the order of the batched list. When the batched pipe declares a list, `X[]` or `X[N]`, the batch joins the lists its runs return into one `X[]`, in the order of the batched list and, within each run's list, in the order the pipe gave. The result is never a list of lists, as when a path [crosses a list](#lists-map-and-flatten), and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`.
+
+| The batched pipe declares | The batch returns |
+|---|---|
+| `Joke` | `Joke[]`, one joke per item |
+| `Page[]` | `Page[]`, the pages of every item, in order |
+| `Text[3]` | `Text[]`, the texts of every item, in order |
+
+- Whether the runs' results are joined follows from the output the batched pipe declares, never from the value a run returns. A pipe declaring a single `Anything` or `Dynamic` contributes one item per run, even when the value it returns is a list.
+- A run that returns an empty list adds nothing to the result, and an absent result is dropped. The result itself is never absent: it is an empty list when the runs give nothing, or when the batched list is empty.
+- As everywhere in the standard, `X[1]` is a single value, so it is accepted as a batch item and contributes one item as an output.
+
+A method that needs the results of each item kept together batches a PipeSequence that does the whole work for one item, or has the batched pipe return one value of a concept that holds the group.
 
 ## Pipe Reference Syntax
 

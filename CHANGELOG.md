@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+**Next release: v13.0.0 · MTHDS standard 13.0.0 · MTHDS Protocol 2.1.0**
+
+### Changed
+
+- **A batch over a pipe that returns a list returns one flat list (Breaking)** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `language/pipes-controllers.md`, `language/multiplicity.md`): when the batched pipe declares `X[]` or `X[N]`, a PipeBatch, a sequence step's `batch_over` and a parallel branch's join the lists its runs return into one `X[]`, in the order of the batched list, so the result is never a list of lists and a fixed count does not survive. The specification did not say what such a batch returns. A method that relied on keeping each item's results together batches a PipeSequence that does the whole work for one item.
+- **A batch item is one value (Breaking)** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `language/pipes-controllers.md`): in all three forms of batch, a batched pipe declaring the input it receives each item under as a list, `X[]` or `X[N]`, is refused before any run as `method.input_concept_mismatch`, where no rule covered it before. Declare the item as one value, or batch a PipeSequence that takes one item.
+- **A PipeBatch agrees with its branch pipe (Breaking)** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `language/pipes-controllers.md`): the input named by `input_list_name` MUST be a list of what the branch pipe reads as its item, refused otherwise as `method.input_concept_mismatch`, and `output` MUST be an open list, `X[]`, of the concept the branch pipe gives, refused as `method.output_multiplicity_mismatch` for a single value or a fixed count and as `method.output_concept_mismatch` for another concept. The published MTHDS JSON Schema encodes none of these batch rules, so only a runtime's validation applies them.
+
 ## [v12.0.0] - 2026-12-14
 
 **MTHDS standard 12.0.0 · MTHDS Protocol 2.1.0**
