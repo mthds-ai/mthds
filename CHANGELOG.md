@@ -1,8 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [v12.0.0] - 2026-12-14
 
-**Next release: v12.0.0 · MTHDS standard 12.0.0 · MTHDS Protocol 2.1.0**
+**MTHDS standard 12.0.0 · MTHDS Protocol 2.1.0**
 
 ### Added
 
@@ -14,6 +14,7 @@
 - **A construct's field templates guard their optional references (Breaking)** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `language/optionality.md`): the specification now states for each field template of a construct, nested constructs included, the rule every other template follows: a reference to an optional input is guarded with `@?`, a `{% if %}` block or an inline conditional, and an unguarded one is refused as `method.optional_unhandled` with the site `template`. A runtime that did not check these templates must now refuse such a bundle.
 - **`method.optional_unhandled` names a construct field (Breaking)** (`spec/openapi/mthds-error-registry.yaml`, `language/optionality.md`): its `site` gains `construct_field`, for a `from` path of a PipeCompose construct reading an optional input into a required field or under `list_to_dict_keyed_by`, so a client that reads the site as a closed list must accept it. The code's step sentences, for the method's author and for any other reader, now name every remedy: guarding the value where it is used, declaring the receiving side optional, or making the value itself no longer optional. Its `what_to_do` says that a receiving structure field stops being required, with a default if one is wanted, where it spoke of marking the field with `?`, which a structure field does not take.
 - **The template shorthands are expanded in a construct's field templates (Breaking)** (`spec/mthds-format.md`, `implementers/runtime.md`, `language/optionality.md`): the lists of fields in which `$`, `@` and `@?` are expanded name the `template` of each field of a construct, nested constructs included, which they left out. A runtime that left the shorthands as literal text in these templates must now expand them.
+- **Documentation versions served on mthds.ai**: this release stops serving `11.2.0`, so links into that version no longer resolve and should point at `/latest/`. The site serves `12.0.0`, which `/latest/` also serves, and `11.2.1`, and keeps both numbered directories out of search indexes, so that only `/latest/` is indexed.
 
 ## [v11.2.1] - 2026-12-10
 
