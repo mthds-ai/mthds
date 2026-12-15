@@ -13,7 +13,7 @@
 # Strings are double-quoted, and "no" and "yes" must be, since YAML would otherwise read them
 # as booleans. A template names a parameter as {name}.
 
-version: "12.0.0"
+version: "13.0.0"
 base_url: "https://mthds.ai/errors"
 
 extension_prefixes:
@@ -932,15 +932,15 @@ codes:
     status: 422
     detail: "Pipe '{pipe}' declares the input '{input}' as '{declared}', which its use does not accept. It accepts: {expected}."
     steps:
-      actor: {kind: change_method, detail: "Declare the input '{input}' of pipe '{pipe}' with a concept its use accepts, then validate the method again."}
-      other: {kind: contact_owner, detail: "Ask the method's owner to declare the input '{input}' of pipe '{pipe}' with a concept its use accepts."}
+      actor: {kind: change_method, detail: "Declare the input '{input}' of pipe '{pipe}' with a concept and a multiplicity its use accepts, then validate the method again."}
+      other: {kind: contact_owner, detail: "Ask the method's owner to declare the input '{input}' of pipe '{pipe}' with a concept and a multiplicity its use accepts."}
     params:
       pipe: {type: identifier, description: "The pipe at fault."}
       input: {type: identifier, description: "The input."}
-      declared: {type: identifier, description: "The concept the input is declared as."}
-      expected: {type: list, items: {type: identifier}, description: "The concepts its use accepts."}
-    meaning: "An input is declared as a concept that its use does not accept, such as a step that hands it to a pipe expecting another concept."
-    what_to_do: "Declare the input as one of `params.expected`, or as a concept that refines one, or change what reads it."
+      declared: {type: identifier, description: "The concept the input is declared as, with its multiplicity, such as `Page[]`."}
+      expected: {type: list, items: {type: identifier}, description: "What its use accepts, each a concept with its multiplicity."}
+    meaning: "An input is declared with a concept or a multiplicity that its use does not accept, such as a step that hands it to a pipe expecting another concept, or a list where a batch hands its pipe one item at a time."
+    what_to_do: "Declare the input as one of `params.expected`, its multiplicity included, or with the same multiplicity and a concept that refines one, or change what reads it."
 
   - code: method.output_concept_mismatch
     title: "A pipe's output concept does not fit"
