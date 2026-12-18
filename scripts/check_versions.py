@@ -95,9 +95,9 @@ STANDARD_READINGS = [
     ),
 ]
 
-# Deliberately NOT readings: the versions `docs/spec/native-concepts.md` and
-# `docs/spec/intent-hints.md` pin their sets at. Each is the standard version in which that
-# set last changed, so it lags the current standard version by design and comparing the two
+# Deliberately NOT readings: the versions `docs/spec/native-concepts.md`,
+# `docs/spec/intent-hints.md` and `docs/spec/default-readings.md` pin their sets at. Each is
+# the standard version in which that set last changed, so it lags the current standard version by design and comparing the two
 # would be wrong. See docs/spec/versioning.md, "The Pinned Native Set Under One Number".
 PROTOCOL_READINGS = [
     (

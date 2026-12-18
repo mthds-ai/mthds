@@ -826,12 +826,13 @@ A person following a run sees its steps. A pipe's `description` is written for t
 - `activity` MAY be set on any concrete pipe. A [contract-only signature](#contract-only-pipe-signatures) does not carry it: the pipe that implements the signature does.
 - `activity` MUST be a non-empty string holding no line break. It is plain text, not a template: `$`, `@` and `{{` mean nothing in it. It SHOULD be a short phrase in the present tense, with no final full stop.
 
-**Which steps a run shows.** Some pipes do work a person is waiting for, and others only move data from one shape to another. The pipe type decides which, by this table:
+**Which steps a run shows.** Some pipes do work a person is waiting for, and others only move data from one shape to another. The pipe type decides which, by this table, except that a plumbing pipe asking for emphasis is shown, as the paragraph after it says:
 
 | Pipe | In a view of a run |
 |---|---|
 | PipeLLM, PipeStructure, PipeImgGen, PipeExtract, PipeSearch, PipeJudge, PipeTranscribe, PipeSpeechGen | **A step.** Each calls a model, reads a file, extracts or searches. |
 | PipeFunc whose output is [file-valued](#naming-produced-files) | **A step.** It produces a file. |
+| PipeDocGen, on an implementation that provides it (see [File Formats](#file-formats)) | **A step.** It lays a document out as a file. |
 | PipeFunc whose output is not file-valued | **Plumbing.** |
 | PipeCompose | **Plumbing.** It only reshapes data already in working memory. |
 | A [binding step](#binding-steps) of a sequence | **Plumbing.** |
@@ -839,12 +840,17 @@ A person following a run sees its steps. A pipe's `description` is written for t
 | PipeBatch | **A group.** It shows its branch pipe once, with how many items are done, and its `activity`, when it has one, words the whole. |
 | PipeCondition | **A group.** It shows the outcome it took, by the outcome's [label](#outcome-labels) when it has one, then what that outcome runs. |
 
-A consumer presenting a run SHOULD NOT present a plumbing step. The table is the whole rule: an `activity` on a plumbing pipe does not make it shown, and a validator MAY warn that such an `activity` is never displayed. This version of the standard has no way for one pipe to override its type's row. The table is presentation, and it never changes how a pipe runs, what a run produces or any verdict.
+**A plumbing step that asks for emphasis is shown.** A plumbing pipe whose own [hints](./intent-hints.md#the-pipe-vocabularies) state `focus = "key"` or `stakes = "high"` is shown in a run as a step: its author has said that a person should look at it, and a view of a run that hid it would leave that out. Only those two hints do it, and only when the pipe states them: a derived [default reading](./default-readings.md) never does, and neither does an `activity`.
+
+A consumer presenting a run SHOULD NOT present any other plumbing step. An `activity` on a plumbing pipe whose hints ask for no emphasis is never displayed, and a validator MAY warn about it. The rule is presentation, and it never changes how a pipe runs, what a run produces or any verdict.
+
+**A run and a drawing of the method may treat one step differently.** Plumbing answers whether a person following a run waits on the step. A drawing of the method asks something else: what part the step plays, its [stage](./default-readings.md#stage), and a step whose stage is `support` assembles what other steps need. The two are separate rules, and they disagree on purpose. A PipeExtract reading the company playbook is `support`, so a drawing may keep it small, yet a run shows it, since a person waits on a slow extraction. A PipeFunc returning a number is plumbing in a run, yet its stage is `analysis`, since its code may compute the figure the method exists for.
 
 | Declaration | Verdict |
 |---|---|
 | `activity = "Reading the NDA"` on a PipeExtract | accepted |
 | `activity = "Assembling the review"` on a PipeCompose | accepted, and never displayed; a validator may warn |
+| `activity = "Computing the margin"` on a PipeFunc returning a `Number`, with `hints = { focus = "key" }` | accepted, and displayed: the step is shown |
 | `activity = ""` | refused: an empty activity |
 | `activity = "Reading\nthe NDA"` | refused: an activity holds no line break |
 | `activity = 3` | refused: an activity is a string |
