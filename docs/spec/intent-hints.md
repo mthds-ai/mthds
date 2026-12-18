@@ -26,7 +26,7 @@ This document specifies a forward contract, and the reference implementation now
 Every hint, present and future, is bound by two rules:
 
 1. **Hints are non-normative.** An implementation MUST NOT consult hints when executing a pipe, validating a payload, deciding whether an input blocks a run, or producing any verdict about a bundle, library, or method. The presence, absence, or content of any well-formed hint MUST NOT change any of those outcomes. A *verdict* here is the validity outcome — whether a bundle, library, or method is valid, whether a payload conforms, whether a run proceeds. Advisory diagnostics are outside it: hint content may produce a warning (see the content rules below) and nothing stronger.
-2. **Consumers that ignore hints stay correct.** Every site is presentable with no hint: absence means the consumer's own defaults apply, derived from the semantic layer. A hint refines a presentation the semantics already determine; it MUST NOT be the only source of any fact a consumer needs.
+2. **Consumers that ignore hints stay correct.** Every site is presentable with no hint. Where a hint is absent, the method's [default readings](./default-readings.md) apply to what they cover, a step's stage, task and focus and an input's role, each derived from the semantic layer by a rule the standard names; everywhere else, the consumer's own defaults apply, derived from the semantic layer too. A hint refines a presentation the semantics already determine; it MUST NOT be the only source of any fact a consumer needs.
 
 A corollary the vocabulary below obeys, and every future addition MUST obey: **a hint never carries a semantic fact.** A bound, a unit, an example, a description, a set of allowed values — anything that changes what a value *is* — belongs to the language's semantic surface, where it serves validation, documentation, and tool-calling at once, not only rendering.
 
@@ -107,7 +107,7 @@ language     = { concept = "OutputLanguage?", hints = { role = "setting" } }
 
 **Applicability:** `role` applies to **input slot sites** only. A concept MAY declare a `role` as the default for every slot it types, since some concepts nearly always play the same part — a `NegotiationPlaybook` is usually a reference — and a slot overrides it under the ordinary [precedence](#precedence-and-inheritance): the same `Checklist` concept is the subject of a method that improves checklists and the reference of a method that audits a document against one. A `role` a concept declares means nothing where that concept types a structure field or an output, and a consumer ignores it there. A `role` written in a structure field's own `hints` applies to nothing: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.
 
-A role describes the job, and so it holds whatever the slot's value class: a document, a text or a structure may each be the subject. Absent a role, a consumer applies its own defaults derived from the semantic layer; a sensible one reads a file input as the subject, an optional prose text as guidance, an optional slot holding a choice or a number as a setting and anything else as context. A slot that is honestly two things, such as an earlier version of a contract that is both context and reference, takes the role that should decide how it is presented.
+A role describes the job, and so it holds whatever the slot's value class: a document, a text or a structure may each be the subject. Absent a role, a method input takes its [default reading](./default-readings.md#the-role-of-an-input): the method's first file input is its subject, another file input a reference and any other input context, or, when the method takes no file, its first input is the subject and the others context. An input of a pipe that is not the main pipe has no role reading of its own. A slot that is honestly two things, such as an earlier version of a contract that is both context and reference, takes the role that should decide how it is presented.
 
 ## The Part Vocabulary
 
@@ -170,7 +170,7 @@ output      = "Text"
 template    = "@playbook\n\n@clauses"
 ```
 
-Most of what they say a consumer can guess from the semantics: a PipeExtract takes material in, a step producing a verdict judges, a PipeCompose only supports other steps. A pipe hint corrects the guess where the method's author knows better, which is why each key is optional and none is needed for a method to be presented well.
+Where a pipe states none of them, the method's [default readings](./default-readings.md#the-readings-of-a-step) derive its stage, its task and its focus from the semantics, each by a named rule: a PipeExtract takes material in, a step producing a verdict judges, a PipeCompose only supports other steps. Stakes are never derived. A pipe hint overrides the derived reading where the method's author knows better, which is why each key is optional and none is needed for a method to be presented well.
 
 ### `stage`
 
@@ -304,9 +304,9 @@ The effective hints of a site are assembled **key by key** from at most two laye
 1. the hints of the concept that types the site — an input slot's concept, a `concept`-typed field's `concept_ref`, or a list field's `item_concept_ref` — where a refining concept inherits its base's hints along the refinement chain, a nearer declaration winning key by key; a site typed by a field type rather than a concept (`text`, `integer`, `number`, …) has no concept layer;
 2. the site's own hints — a structure field's `hints`, or an input slot's `hints` in the expanded form.
 
-The site layer wins, key by key. A key absent at every layer is absent, and the consumer's defaults apply. A pipe's hints have one layer, the pipe's own.
+The site layer wins, key by key. A key absent at every layer is absent, and the [default reading](./default-readings.md) applies where the standard defines one, the consumer's defaults elsewhere. A pipe's hints have one layer, the pipe's own.
 
-A key declared at a farther layer can be **overridden** at a nearer one, but not **cleared**: there is no syntax to unset an inherited key. An empty `hints` table is equivalent to no hints and so inherits everything; an empty string is an unknown word, not a clearing mark. An unknown word at a nearer layer still replaces the inherited one — the nearer layer wins — and a consumer then ignores it and falls back to its own defaults; that is a warning-bearing accident, not a clearing mechanism. A refinement or site that wants a different presentation names the intent it wants. Should a later version of the standard define a clearing mark, it is a vocabulary addition under [Vocabulary Growth and Versioning](#vocabulary-growth-and-versioning).
+A key declared at a farther layer can be **overridden** at a nearer one, but not **cleared**: there is no syntax to unset an inherited key. An empty `hints` table is equivalent to no hints and so inherits everything; an empty string is an unknown word, not a clearing mark. An unknown word at a nearer layer still replaces the inherited one — the nearer layer wins — and a consumer then ignores it and falls back to the default reading, or to its own defaults where the standard defines none; that is a warning-bearing accident, not a clearing mechanism. A refinement or site that wants a different presentation names the intent it wants. Should a later version of the standard define a clearing mark, it is a vocabulary addition under [Vocabulary Growth and Versioning](#vocabulary-growth-and-versioning).
 
 ```toml
 [concept.Summary]
@@ -340,13 +340,13 @@ A key or a word belongs in the hints table, rather than in the semantic layer, o
 
 1. **It names what a value is or what part it plays, never a widget.** `prose`, not `textarea`; `setting`, not `collapsible`; `title`, not `bold`.
 2. **It changes no verdict.** A method computes the same output, validates the same payloads and starts the same runs whatever the hint says.
-3. **A consumer can ignore it.** Every site stays presentable without it, from the consumer's defaults.
+3. **A consumer can ignore it.** Every site stays presentable without it, from the [default readings](./default-readings.md) and the consumer's defaults.
 
 The keys and words of this version pass them. A `role` changes nothing a method computes, so a slot keeps its meaning without one; a `part` changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a `webpage` is a document like any other, and its address is one way of providing it. The pipe keys pass them one by one:
 
-- **`stage`** names the chapter of the method a step belongs to, `intake` or `judgment`, never a band, a colour or a lane. It changes nothing the step does, and a consumer that ignores it can still read a stage from the pipe type and the step's output, or draw no stages at all.
-- **`task`** names the kind of work, `comparison` or `ranking`, never an icon. The step's prompt and output decide what it computes, whatever its task says, and a consumer without it falls back on what the pipe type says.
-- **`focus`** names how much a step matters to a reader, `key` or `minor`, never `expanded` or `collapsed`. It changes no run and no verdict, and a consumer without it decides from the method's shape what to show first.
+- **`stage`** names the chapter of the method a step belongs to, `intake` or `judgment`, never a band, a colour or a lane. It changes nothing the step does, and a method without it still reads a [stage](./default-readings.md#stage) derived from the pipe type and the step's output, and a consumer may draw no stages at all.
+- **`task`** names the kind of work, `comparison` or `ranking`, never an icon. The step's prompt and output decide what it computes, whatever its task says, and a method without it reads the [task](./default-readings.md#task) derived from the pipe type and the step's output, or none.
+- **`focus`** names how much a step matters to a reader, `key` or `minor`, never `expanded` or `collapsed`. It changes no run and no verdict, and a method without it reads the [focus](./default-readings.md#focus) derived from the step's stage.
 - **`stakes`** names what a mistake costs, `high`, never a red outline. It asks for no approval and changes nothing a run does; a step a person must approve before a run goes on would be an execution fact, and would belong to the semantic layer. A consumer that ignores it marks no step.
 
 What fails the tests goes elsewhere: a bound, a unit, a text format or a file's [formats](./mthds-format.md#file-formats) change what a value is and belong to the [contract facts](./mthds-format.md#contract-facts); the words of a choice option and its `tone` sit on the [option table](./mthds-format.md#choice-options), where a flat hints map has no place; and a pipe's [`activity`](./mthds-format.md#what-a-run-shows) and [`action`](./mthds-format.md#what-a-step-does) are free text, as a description is, not words from a vocabulary.

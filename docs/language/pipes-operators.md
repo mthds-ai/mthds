@@ -55,7 +55,7 @@ The description is shown in place of the concept's own, which describes a contra
 
 ### Wording a Step and Naming a File
 
-A person following a run sees its steps worded by each pipe's `activity`, by its `action` when it has none, and by its `description` when it has neither. Steps that only reshape data, such as a PipeCompose, are not shown (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)). A person reading the method, such as on a drawing of it, sees each step titled by its `action`, the same task in the imperative. Write both: neither is derived from the other.
+A person following a run sees its steps worded by each pipe's `activity`, by its `action` when it has none, and by its `description` when it has neither. Steps that only reshape data, such as a PipeCompose, are not shown, unless their hints state `focus = "key"` or `stakes = "high"` (see [What a Run Shows](../spec/mthds-format.md#what-a-run-shows)). A person reading the method, such as on a drawing of it, sees each step titled by its `action`, the same task in the imperative. Write both: neither is derived from the other.
 
 ```toml
 [pipe.write_review_pdf]
@@ -72,7 +72,7 @@ output_filename = "{{ counterparty }} - NDA review"
 
 A pipe whose output is a `Document`, an `Image` or an `Audio` can name the file it writes with `output_filename`, a template over its inputs: this one produces `Acme Corp - NDA review.pdf`. See [Naming Produced Files](../spec/mthds-format.md#naming-produced-files).
 
-Its `hints` say that the step hands the deliverable over and that a reader of the method can pass over it. They change nothing the step does, and a consumer that ignores them guesses as much from the pipe type and the output.
+Its `hints` say that the step hands the deliverable over and that a reader of the method can pass over it. They change nothing the step does. Without them, the step would read as `analysis` and `standard`, the [default readings](../spec/default-readings.md) of a PipeFunc, whose code a reader of the method cannot see into: the hints correct those readings.
 
 ## PipeLLM
 
