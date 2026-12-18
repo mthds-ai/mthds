@@ -1554,12 +1554,16 @@
           "description": "The declarations it matches."
         }
       },
-      "meaning": "A bare pipe or concept reference resolves in several packages.",
-      "what_to_do": "Write the reference package-qualified, as `alias->domain.Name`, or domain-qualified, so that it names one of `params.candidates`.",
+      "meaning": "A bare pipe or concept reference, the manifest's `main_pipe` included, resolves in several packages or domains.",
+      "what_to_do": "Write the reference package-qualified, as `alias->domain.Name`, or domain-qualified, so that it names one of `params.candidates`. A manifest's `main_pipe` is always a bare code: list it under one domain only in `[exports]`, or rename one of the pipes.",
       "see": [
         {
           "title": "Namespace Resolution Rules",
           "href": "spec/namespace-resolution.md"
+        },
+        {
+          "title": "Main Pipe",
+          "href": "spec/manifest-format.md#main-pipe"
         }
       ]
     },

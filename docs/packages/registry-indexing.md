@@ -96,10 +96,10 @@ Each pipe definition produces a `PipeSignature`:
 }
 ```
 
-The `is_exported` flag reflects the package's export surface: a pipe is exported when it appears in the manifest's `[exports]` for its domain, or when it is auto-exported as a `main_pipe` (see [Exports & Visibility](exports-visibility.md)).
+The `is_exported` flag reflects the package's export surface: a pipe is exported when it appears in the manifest's `[exports]` for its domain, or when it is auto-exported as the `main_pipe` of one of the package's bundles (see [Exports & Visibility](exports-visibility.md)).
 
 !!! warning "Open question: the no-exports default at the index edge"
-    Historically, indexers have treated a package with no `[exports]` section as all-public, while the manifest's own default is pipes-private (only auto-exported main pipes are visible). Which default the index should present for an exports-less manifest is an open question of the standard — deliberately recorded here rather than silently decided by an implementation.
+    Historically, indexers have treated a package with no `[exports]` section as all-public, while the manifest's own default is pipes-private (only the main pipes its bundles declare are visible). Which default the index should present for an exports-less manifest is an open question of the standard — deliberately recorded here rather than silently decided by an implementation.
 
 ### Step 4: Assemble the Index Entry
 

@@ -46,7 +46,7 @@ The `[package]` section defines the package's identity:
 | `authors` | No | List of author identifiers (e.g., `"Name <email>"`). Default: empty list. |
 | `license` | No | [SPDX license identifier](https://spdx.org/licenses/) (e.g., `"MIT"`, `"Apache-2.0"`). |
 | `mthds_version` | No | MTHDS standard version constraint. The current standard version is `13.0.0`. |
-| `main_pipe` | No | The package's entry-point pipe. Auto-exported by virtue of being `main_pipe`. See [Main Pipe](#main-pipe) below. |
+| `main_pipe` | No | The package's entry-point pipe. Must be listed under a domain in `[exports]`. See [Main Pipe](#main-pipe) below. |
 | `exclude` | No | Patterns, in `.gitignore` syntax, naming files to keep out of the package's method tree. See [Exclude](#exclude) below. |
 | `categories` | No | The categories the method belongs to, as lowercase slugs (e.g., `["legal", "customer-support"]`). See [Categories](#categories) below. |
 | `result_line` | No | A template over the main pipe's output that words a finished run in one line, such as `3 to negotiate · 3 accepted`. Requires `main_pipe`. See [Result Line](../spec/manifest-format.md#result-line). |
@@ -94,16 +94,21 @@ mthds run method github.com/acme/legal-tools
 
 Both commands above execute the pipe referenced by `main_pipe`.
 
-The value is a `snake_case` pipe code:
+The value is a `snake_case` pipe code, listed in the `[exports]` of the domain that defines the pipe:
 
 ```toml
+[package]
 main_pipe = "analyze_nda"
+
+[exports.legal.contracts]
+pipes = ["analyze_nda"]
 ```
 
 **Validation rules:**
 
 - The value MUST be a valid `snake_case` pipe code (matching `[a-z][a-z0-9_]*`).
-- The referenced pipe is **auto-exported** — it is part of the package's public surface by virtue of being `main_pipe`, whether or not it also appears in `[exports]`.
+- The value MUST be listed in the `pipes` of a domain under `[exports]`. The listing makes the pipe public and says which domain's pipe the bare code names. A manifest whose `main_pipe` no domain lists is refused.
+- Exactly one of the domains listing the code should define a pipe of that code. When none does, or several do, a run that names no pipe is refused (see the [specification](../spec/manifest-format.md#main-pipe)).
 - The field is optional. Packages without a `main_pipe` can still be used as libraries — consumers import specific pipes by their qualified names.
 
 ## Exclude

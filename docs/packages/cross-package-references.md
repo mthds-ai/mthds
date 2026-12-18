@@ -52,7 +52,7 @@ steps = [
 ]
 ```
 
-**Visibility constraint:** The referenced pipe must be exported by the dependency package — listed in its `[exports]` section or auto-exported as a `main_pipe`. A reference to a non-exported pipe is diagnosed as a validation error naming the dependency's export surface.
+**Visibility constraint:** The referenced pipe must be exported by the dependency package — listed in its `[exports]` section or auto-exported as the `main_pipe` of one of its bundles. A reference to a non-exported pipe is diagnosed as a validation error naming the dependency's export surface.
 
 ## Referencing Concepts
 

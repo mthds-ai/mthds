@@ -69,7 +69,7 @@ pipes = ["summarize"]
 pipes = ["classify_document"]
 ```
 
-Pipes not listed in `[exports]` are private — they are implementation details invisible to consumers. Pipes designated as `main_pipe` — in the manifest or in a bundle header — are auto-exported regardless of whether they appear here.
+Pipes not listed in `[exports]` are private — they are implementation details invisible to consumers. A pipe a bundle header designates as its `main_pipe` is auto-exported, whether or not it appears here. If you give the package a `main_pipe` of its own in `[package]`, list that pipe here, under the domain that defines it: the manifest is refused otherwise.
 
 Concepts are always public — they do not need to be listed.
 

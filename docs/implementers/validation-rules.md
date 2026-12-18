@@ -237,7 +237,7 @@ For `METHODS.toml`:
 3. `address` MUST match the pattern `^[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+/[a-zA-Z0-9._/-]+$`.
 4. `version` MUST be valid semver.
 5. `description` MUST NOT be empty.
-6. `main_pipe`, if present, MUST be a valid `snake_case` pipe code.
+6. `main_pipe`, if present, MUST be a valid `snake_case` pipe code, and MUST be listed in the `pipes` of a domain under `[exports]`. A manifest whose `main_pipe` no domain lists is refused as `method.package_invalid` (see [Main Pipe](../spec/manifest-format.md#main-pipe)).
 7. All dependency aliases MUST be unique and `snake_case`.
 8. All dependency addresses MUST match the hostname/path pattern.
 9. All dependency version constraints MUST be valid.
