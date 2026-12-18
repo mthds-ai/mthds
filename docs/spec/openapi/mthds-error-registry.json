@@ -1463,7 +1463,7 @@
       "params": {
         "pipe": {
           "type": "identifier",
-          "description": "The pipe whose declaration names the missing pipe."
+          "description": "The pipe whose declaration names the missing pipe, or `main_pipe` when a `main_pipe` declaration names it."
         },
         "missing": {
           "type": "identifier",
@@ -1478,7 +1478,7 @@
         }
       },
       "meaning": "A controller's step, a branch, an outcome or the manifest's `main_pipe` names a pipe that does not exist.",
-      "what_to_do": "Look in `params.candidates` for the pipe the reference most likely meant, then correct the reference or declare the pipe.",
+      "what_to_do": "Look in `params.candidates` for the pipe the reference most likely meant, then correct the reference or declare the pipe. A manifest's `main_pipe` is a bare code that names a pipe only in the domains listing it under `[exports]`, so when the pipe exists in another domain, list it under that one.",
       "see": [
         {
           "title": "Namespace Resolution Rules",
@@ -1534,11 +1534,11 @@
       "steps": {
         "actor": {
           "kind": "change_method",
-          "detail": "Qualify the reference '{ref}' so that it names one declaration, then validate the method again."
+          "detail": "Make the reference '{ref}' name one declaration, then validate the method again."
         },
         "other": {
           "kind": "contact_owner",
-          "detail": "Ask the method's owner to qualify the reference '{ref}'."
+          "detail": "Ask the method's owner to make the reference '{ref}' name one declaration."
         }
       },
       "params": {
@@ -1554,12 +1554,16 @@
           "description": "The declarations it matches."
         }
       },
-      "meaning": "A bare pipe or concept reference resolves in several packages.",
-      "what_to_do": "Write the reference package-qualified, as `alias->domain.Name`, or domain-qualified, so that it names one of `params.candidates`.",
+      "meaning": "A bare pipe or concept reference, the manifest's `main_pipe` included, resolves in several packages or domains.",
+      "what_to_do": "Write the reference package-qualified, as `alias->domain.Name`, or domain-qualified, so that it names one of `params.candidates`. A manifest's `main_pipe` is always a bare code: list it under one domain only in `[exports]`, or rename one of the pipes.",
       "see": [
         {
           "title": "Namespace Resolution Rules",
           "href": "spec/namespace-resolution.md"
+        },
+        {
+          "title": "Main Pipe",
+          "href": "spec/manifest-format.md#main-pipe"
         }
       ]
     },

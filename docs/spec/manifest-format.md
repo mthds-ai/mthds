@@ -32,7 +32,7 @@ A `METHODS.toml` file contains up to three top-level sections:
 | `authors` | array of strings | No | List of author identifiers (e.g., `"Name <email>"`). Default: empty list. |
 | `license` | string | No | SPDX license identifier (e.g., `"MIT"`, `"Apache-2.0"`). |
 | `mthds_version` | string | No | MTHDS standard version constraint. If set, MUST be a valid version constraint. |
-| `main_pipe` | string | No | The package's entry-point pipe code. MUST be `snake_case` (matching `[a-z][a-z0-9_]*`). Auto-exported by virtue of being `main_pipe`. See [Main Pipe](#main-pipe). |
+| `main_pipe` | string | No | The package's entry-point pipe code. MUST be `snake_case` (matching `[a-z][a-z0-9_]*`), and MUST be listed in the `pipes` of a domain under [`[exports]`](#the-exports-section), which says which domain's pipe it names. See [Main Pipe](#main-pipe). |
 | `exclude` | array of strings | No | Patterns, in `.gitignore` syntax, naming files to keep out of the package's method tree. See [Exclude](#exclude). |
 | `categories` | array of strings | No | The categories the method belongs to, as lowercase slugs. Each entry MUST match `^[a-z0-9]+(-[a-z0-9]+)*$`. Default: empty list. See [Categories](#categories). |
 | `result_line` | string | No | A template wording a finished run of `main_pipe` in one line, such as `3 to negotiate · 3 accepted`. Requires `main_pipe`. See [Result Line](#result-line). |
@@ -134,7 +134,9 @@ mthds run method github.com/acme/legal-tools
 **Constraints:**
 
 - The value MUST be a valid `snake_case` pipe code (matching `[a-z][a-z0-9_]*`).
-- The referenced pipe is **auto-exported**: it is part of the package's public surface by virtue of being `main_pipe`, whether or not it also appears in `[exports]`. There is no requirement to list it there. See [The `[exports]` Section](#the-exports-section).
+- The value MUST be listed in the `pipes` of a domain under [`[exports]`](#the-exports-section), even when a bundle declares the same pipe as its own `main_pipe`. A manifest whose `main_pipe` no domain lists MUST be refused, and SHOULD be reported as `method.package_invalid` with the reason `manifest_invalid`. Being the manifest's `main_pipe` exports nothing by itself: the listing is what makes the pipe public.
+- The value is a bare pipe code, and its listing says which domain's pipe it names: the main pipe is the pipe of that code defined by a bundle of a domain that lists it. A pipe of the same code in a domain that does not list it is never the main pipe.
+- A run that names no pipe is refused as `method.pipe_unresolved`, with `main_pipe` as its `pipe` parameter, when no bundle of a domain listing the code defines it, and as `method.ref_ambiguous` when bundles of several domains listing it do. The author resolves the second by listing the code under one domain only, or by renaming one of the pipes.
 - When `main_pipe` is not set, the package has no default entry point. It can still be consumed as a library by importing specific pipes.
 
 **Example:**
@@ -145,6 +147,9 @@ name      = "nda_analyzer"
 address   = "github.com/acme/legal-tools"
 version   = "0.3.0"
 main_pipe = "analyze_nda"
+
+[exports.legal.contracts]
+pipes = ["analyze_nda"]
 ```
 
 ### Exclude
@@ -223,6 +228,9 @@ version     = "1.2.0"
 description = "Review an NDA clause by clause against the company playbook"
 main_pipe   = "review_nda"
 result_line = "{{ output.clauses | selectattr('verdict', 'equalto', 'negotiate') | list | length }} to negotiate · {{ output.clauses | selectattr('verdict', 'equalto', 'accept') | list | length }} accepted"
+
+[exports.legal]
+pipes = ["review_nda"]
 ```
 
 A finished run is often shown in one line: a row of a run history, a notification, a webhook's summary, a link's preview. The optional `result_line` words that line from what the run produced, here `3 to negotiate · 3 accepted`. The runtime evaluates it once, when a run of the main pipe succeeds, and keeps the line with the run, so every surface that shows the run shows the same line.
@@ -278,6 +286,9 @@ version   = "1.2.0"
 description = "Review an NDA clause by clause against the company playbook"
 main_pipe = "review_nda"
 examples  = ["examples/mutual-nda.json"]
+
+[exports.legal]
+pipes = ["review_nda"]
 ```
 
 `examples/mutual-nda.json` holds one complete set of inputs for the main pipe:
@@ -387,7 +398,8 @@ The `[exports]` section controls which pipes are visible to consumers of the pac
 
 - **Concepts are always public.** Concepts are vocabulary — they are always accessible from outside the package.
 - **Pipes are private by default.** A pipe not listed in `[exports]` is an implementation detail, invisible to consumers.
-- **`main_pipe` is auto-exported.** A pipe designated as `main_pipe` — in the manifest's `[package]` section or in a bundle header — is exported by virtue of being `main_pipe`, whether or not it also appears in `[exports]`. The export surface of a package is the union of `[exports]` and its auto-exported main pipes.
+- **A bundle's `main_pipe` is auto-exported.** A pipe a bundle header designates as its `main_pipe` is exported by virtue of being `main_pipe`, whether or not it also appears in `[exports]`. The export surface of a package is the union of `[exports]` and the main pipes its bundles declare.
+- **The manifest's `main_pipe` is listed.** The `main_pipe` of the manifest's `[package]` section MUST appear in the `pipes` of a domain under `[exports]`. That listing exports it and says which domain's pipe it names (see [Main Pipe](#main-pipe)).
 
 ### Exports Table Structure
 

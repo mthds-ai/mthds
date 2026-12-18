@@ -93,7 +93,7 @@ The library provides the lookup context for namespace resolution. When a pipe re
 1. Find the dependency by alias `scoring_lib`.
 2. Look up domain `scoring` in the dependency's bundles.
 3. Find the pipe `compute_weighted_score`.
-4. Verify it is exported (in the `[exports]` list or declared as `main_pipe`).
+4. Verify it is exported (in the `[exports]` list or declared as the `main_pipe` of a bundle).
 
 ## Namespace Isolation
 
@@ -142,8 +142,8 @@ function check_visibility(manifest, bundles):
 The checker runs three passes:
 
 1. **Reserved domain check** — ensures no bundle uses `native`, `mthds`, or `pipelex` as the first domain segment.
-2. **Intra-package visibility** — ensures cross-domain pipe references target exported or main_pipe pipes.
-3. **Cross-package visibility** — ensures `->` references use aliases declared in `[dependencies]` and target pipes the dependency actually exports (its `[exports]` union its auto-exported main pipes). A reference to a dependency's non-exported pipe is a validation error diagnosed here, naming the dependency's export surface — it is never silently filtered at load time.
+2. **Intra-package visibility** — ensures cross-domain pipe references target pipes that are exported or are the `main_pipe` of a bundle of their domain.
+3. **Cross-package visibility** — ensures `->` references use aliases declared in `[dependencies]` and target pipes the dependency actually exports (its `[exports]` union the main pipes its bundles declare). A reference to a dependency's non-exported pipe is a validation error diagnosed here, naming the dependency's export surface — it is never silently filtered at load time.
 
 ## See Also
 

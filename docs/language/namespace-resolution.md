@@ -71,7 +71,7 @@ When resolving `alias->domain_path.name` (e.g., `docproc->extraction.extract_tex
 
 **Visibility rules for cross-package pipe references:**
 
-- The referenced pipe must be exported by the dependency package (listed in its `[exports]` section or auto-exported as a `main_pipe` — declared in the manifest's `[package]` section or in a bundle header).
+- The referenced pipe must be exported by the dependency package (listed in its `[exports]` section or auto-exported as the `main_pipe` of one of its bundles).
 - If the pipe is not exported, the reference fails with a visibility error.
 
 **Concepts are always public.** No visibility check is needed for cross-package concept references.
@@ -154,7 +154,7 @@ steps = [
 
 **If Package A tried `scoring_lib->scoring.internal_helper`:**
 
-Steps 1–4 would succeed (the pipe exists), but the visibility check would fail — `internal_helper` is not in `[exports.scoring]` and is not `main_pipe`. This is a visibility error.
+Steps 1–4 would succeed (the pipe exists), but the visibility check would fail — `internal_helper` is not in `[exports.scoring]` and is not the `main_pipe` of a bundle in `scoring`. This is a visibility error.
 
 **Cross-package concept references** work the same way but skip the visibility check, since concepts are always public:
 

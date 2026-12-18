@@ -8,11 +8,12 @@ When a bundle is part of a package, not every pipe needs to be visible to consum
 
 ## Default Visibility Rules
 
-Three rules govern visibility:
+These rules govern visibility:
 
 - **Concepts are always public.** Concepts are vocabulary — they are always accessible from outside the package.
 - **Pipes are private by default.** A pipe not listed in `[exports]` is an implementation detail, invisible to consumers.
-- **`main_pipe` is auto-exported.** A pipe designated as `main_pipe` — in the manifest or in a bundle header — is public by virtue of being `main_pipe`, whether or not it appears in `[exports]`. The public surface of a package is the union of `[exports]` and its auto-exported main pipes.
+- **A bundle's `main_pipe` is auto-exported.** A pipe a bundle header designates as its `main_pipe` is public by virtue of being `main_pipe`, whether or not it appears in `[exports]`. The public surface of a package is the union of `[exports]` and the main pipes its bundles declare.
+- **The manifest's `main_pipe` must be listed.** The pipe the manifest designates as the package's `main_pipe` must appear in the `pipes` of a domain under `[exports]`. The manifest gives a bare pipe code, so the listing also says which domain's pipe it names. A manifest whose `main_pipe` no domain lists is refused. See [Main Pipe](manifest.md#main-pipe).
 
 ## Declaring Exports
 
