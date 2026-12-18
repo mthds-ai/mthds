@@ -26,7 +26,7 @@ This document specifies a forward contract, and the reference implementation now
 Every hint, present and future, is bound by two rules:
 
 1. **Hints are non-normative.** An implementation MUST NOT consult hints when executing a pipe, validating a payload, deciding whether an input blocks a run, or producing any verdict about a bundle, library, or method. The presence, absence, or content of any well-formed hint MUST NOT change any of those outcomes. A *verdict* here is the validity outcome — whether a bundle, library, or method is valid, whether a payload conforms, whether a run proceeds. Advisory diagnostics are outside it: hint content may produce a warning (see the content rules below) and nothing stronger.
-2. **Consumers that ignore hints stay correct.** Every site is presentable with no hint. Where a hint is absent, the method's [default readings](./default-readings.md) apply to what they cover, a step's stage, task and focus and an input's role, each derived from the semantic layer by a rule the standard names; everywhere else, the consumer's own defaults apply, derived from the semantic layer too. A hint refines a presentation the semantics already determine; it MUST NOT be the only source of any fact a consumer needs.
+2. **Consumers that ignore hints stay correct.** Every site is presentable with no hint. Where a hint is absent, the method's [default readings](./default-readings.md) apply to what they cover, a step's stage, task and focus and an input's role, each derived from the semantic layer by a rule the standard names; everywhere else, the consumer's own defaults apply, derived from the semantic layer too. A consumer that presents a reading the default readings define presents the stated one where a hint states it. A hint refines a presentation the semantics already determine; it MUST NOT be the only source of any fact a consumer needs.
 
 A corollary the vocabulary below obeys, and every future addition MUST obey: **a hint never carries a semantic fact.** A bound, a unit, an example, a description, a set of allowed values — anything that changes what a value *is* — belongs to the language's semantic surface, where it serves validation, documentation, and tool-calling at once, not only rendering.
 
@@ -107,7 +107,7 @@ language     = { concept = "OutputLanguage?", hints = { role = "setting" } }
 
 **Applicability:** `role` applies to **input slot sites** only. A concept MAY declare a `role` as the default for every slot it types, since some concepts nearly always play the same part — a `NegotiationPlaybook` is usually a reference — and a slot overrides it under the ordinary [precedence](#precedence-and-inheritance): the same `Checklist` concept is the subject of a method that improves checklists and the reference of a method that audits a document against one. A `role` a concept declares means nothing where that concept types a structure field or an output, and a consumer ignores it there. A `role` written in a structure field's own `hints` applies to nothing: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.
 
-A role describes the job, and so it holds whatever the slot's value class: a document, a text or a structure may each be the subject. Absent a role, a method input takes its [default reading](./default-readings.md#the-role-of-an-input): the method's first file input is its subject, another file input a reference and any other input context, or, when the method takes no file, its first input is the subject and the others context. An input of a pipe that is not the main pipe has no role reading of its own. A slot that is honestly two things, such as an earlier version of a contract that is both context and reference, takes the role that should decide how it is presented.
+A role describes the job, and so it holds whatever the slot's value class: a document, a text or a structure may each be the subject. Absent a role, a method input takes its [default reading](./default-readings.md#the-role-of-an-input): the method's first file input is its subject, another file input a reference and any other input context, or, when the method takes no file, its first input is the subject and the others context, and an input read alike with an earlier one takes that input's role. An input of a pipe that is not the main pipe has no role reading of its own. A slot that is honestly two things, such as an earlier version of a contract that is both context and reference, takes the role that should decide how it is presented.
 
 ## The Part Vocabulary
 
@@ -216,7 +216,7 @@ The `focus` key says how much the step matters to a person reading the method. T
 | `focus` | The step |
 |---|---|
 | `key` | is one the method exists for, which a reader looks at first |
-| `standard` | is an ordinary step of the method, as a step with no `focus` is |
+| `standard` | is an ordinary step of the method |
 | `minor` | is one a reader can pass over |
 
 On a controller, `focus` applies to the group as a whole: a `minor` batch is one a reader can pass over with every step it runs, and a `key` parallel is one a reader opens.
@@ -233,7 +233,7 @@ The `stakes` key says what a mistake at the step costs.
 
 ### Applicability of the Pipe Keys
 
-`stage`, `task`, `focus` and `stakes` apply to **pipe sites** only, on any concrete pipe, operator or controller. One of them written in a concept's, a structure field's or an input slot's `hints` applies to nothing, and `intent`, `role` and `part` written in a pipe's `hints` apply to nothing: a consumer ignores them, and a validating implementation SHOULD report them as a warning, never as an error. Whether `stage` on a controller names a phase that the steps of its group belong to is left to a later version of the standard, and a consumer MAY ignore `stage` on a controller.
+`stage`, `task`, `focus` and `stakes` apply to **pipe sites** only, on any concrete pipe, operator or controller. One of them written in a concept's, a structure field's or an input slot's `hints` applies to nothing, and `intent`, `role` and `part` written in a pipe's `hints` apply to nothing: a consumer ignores them, and a validating implementation SHOULD report them as a warning, never as an error. Whether `stage` on a controller names a phase that the steps of its group belong to is left to a later version of the standard. A consumer that presents stages presents a controller's stated `stage` as that controller's reading; how it draws it is its own.
 
 ## Attachment Sites
 
@@ -340,7 +340,7 @@ A key or a word belongs in the hints table, rather than in the semantic layer, o
 
 1. **It names what a value is or what part it plays, never a widget.** `prose`, not `textarea`; `setting`, not `collapsible`; `title`, not `bold`.
 2. **It changes no verdict.** A method computes the same output, validates the same payloads and starts the same runs whatever the hint says.
-3. **A consumer can ignore it.** Every site stays presentable without it, from the [default readings](./default-readings.md) and the consumer's defaults.
+3. **A consumer can ignore it.** Every site stays presentable without it, from the [default readings](./default-readings.md) and the consumer's defaults, and a consumer that presents a reading the default readings define presents the stated one where the hint states it.
 
 The keys and words of this version pass them. A `role` changes nothing a method computes, so a slot keeps its meaning without one; a `part` changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a `webpage` is a document like any other, and its address is one way of providing it. The pipe keys pass them one by one:
 
