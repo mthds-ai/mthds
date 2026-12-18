@@ -137,7 +137,7 @@ When no run or consumer selects a main pipe, a method has no entry in the cases 
 | It has no manifest, and its bundles declare no `main_pipe`, or several. | [`request.pipe_unspecified`](../errors/request/pipe_unspecified.md) |
 | Its manifest declares no `main_pipe`. | [`request.pipe_unspecified`](../errors/request/pipe_unspecified.md) |
 | Its manifest declares a `main_pipe` that no domain lists under `[exports]`, so the manifest itself is refused. | [`method.package_invalid`](../errors/method/package_invalid.md) |
-| Its manifest declares a `main_pipe` that no bundle of a domain listing it defines. | [`method.pipe_unresolved`](../errors/method/pipe_unresolved.md), whose `pipe` names the `main_pipe` declaration |
+| Its manifest declares a `main_pipe` that no bundle of a domain listing it defines. | [`method.pipe_unresolved`](../errors/method/pipe_unresolved.md), whose `pipe` parameter is `main_pipe` |
 | Its manifest declares a `main_pipe` that bundles of several domains listing it define. | [`method.ref_ambiguous`](../errors/method/ref_ambiguous.md) |
 
 A method with no entry has no site of a main pipe, no method input and no main output, and each of its pipes reads as a pipe the main pipe never runs ([The Readings of a Pipe](#the-readings-of-a-pipe)). A consumer SHOULD report a missing `main_pipe` as a warning, and a `main_pipe` that names no pipe a run could start from, or several bundles each declaring one, as an error, on whatever diagnostics channel it provides. It MUST NOT read another pipe as the main pipe in its place, such as one a bundle declares as its own `main_pipe` beside a manifest.

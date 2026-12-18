@@ -134,9 +134,9 @@ mthds run method github.com/acme/legal-tools
 **Constraints:**
 
 - The value MUST be a valid `snake_case` pipe code (matching `[a-z][a-z0-9_]*`).
-- The value MUST be listed in the `pipes` of a domain under [`[exports]`](#the-exports-section), even when a bundle declares the same pipe as its own `main_pipe`. A manifest whose `main_pipe` no domain lists MUST be refused, and SHOULD be reported as `method.package_invalid`. Being the manifest's `main_pipe` exports nothing by itself: the listing is what makes the pipe public.
+- The value MUST be listed in the `pipes` of a domain under [`[exports]`](#the-exports-section), even when a bundle declares the same pipe as its own `main_pipe`. A manifest whose `main_pipe` no domain lists MUST be refused, and SHOULD be reported as `method.package_invalid` with the reason `manifest_invalid`. Being the manifest's `main_pipe` exports nothing by itself: the listing is what makes the pipe public.
 - The value is a bare pipe code, and its listing says which domain's pipe it names: the main pipe is the pipe of that code defined by a bundle of a domain that lists it. A pipe of the same code in a domain that does not list it is never the main pipe.
-- A run that names no pipe is refused as `method.pipe_unresolved`, with the `main_pipe` declaration as its `pipe`, when no bundle of a domain listing the code defines it, and as `method.ref_ambiguous` when bundles of several domains listing it do. The author resolves the second by listing the code under one domain only, or by renaming one of the pipes.
+- A run that names no pipe is refused as `method.pipe_unresolved`, with `main_pipe` as its `pipe` parameter, when no bundle of a domain listing the code defines it, and as `method.ref_ambiguous` when bundles of several domains listing it do. The author resolves the second by listing the code under one domain only, or by renaming one of the pipes.
 - When `main_pipe` is not set, the package has no default entry point. It can still be consumed as a library by importing specific pipes.
 
 **Example:**

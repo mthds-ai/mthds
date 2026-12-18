@@ -736,11 +736,11 @@ codes:
       actor: {kind: change_method, detail: "Declare the pipe '{missing}', or correct the reference in pipe '{pipe}', then validate the method again."}
       other: {kind: contact_owner, detail: "Ask the method's owner to declare or correct the pipe '{missing}'."}
     params:
-      pipe: {type: identifier, description: "The pipe whose declaration names the missing pipe."}
+      pipe: {type: identifier, description: "The pipe whose declaration names the missing pipe, or `main_pipe` when a `main_pipe` declaration names it."}
       missing: {type: identifier, description: "The pipe reference that names nothing."}
       candidates: {type: list, items: {type: identifier}, description: "The pipes the reference most likely meant, the likeliest first."}
     meaning: "A controller's step, a branch, an outcome or the manifest's `main_pipe` names a pipe that does not exist."
-    what_to_do: "Look in `params.candidates` for the pipe the reference most likely meant, then correct the reference or declare the pipe."
+    what_to_do: "Look in `params.candidates` for the pipe the reference most likely meant, then correct the reference or declare the pipe. A manifest's `main_pipe` is a bare code that names a pipe only in the domains listing it under `[exports]`, so when the pipe exists in another domain, list it under that one."
     see:
       - {title: "Namespace Resolution Rules", href: "spec/namespace-resolution.md"}
 
@@ -770,8 +770,8 @@ codes:
     status: 422
     detail: "The reference '{ref}' matches several declarations: {candidates}."
     steps:
-      actor: {kind: change_method, detail: "Qualify the reference '{ref}' so that it names one declaration, then validate the method again."}
-      other: {kind: contact_owner, detail: "Ask the method's owner to qualify the reference '{ref}'."}
+      actor: {kind: change_method, detail: "Make the reference '{ref}' name one declaration, then validate the method again."}
+      other: {kind: contact_owner, detail: "Ask the method's owner to make the reference '{ref}' name one declaration."}
     params:
       ref: {type: identifier, description: "The bare reference."}
       candidates: {type: list, items: {type: identifier}, description: "The declarations it matches."}
