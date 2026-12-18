@@ -128,6 +128,8 @@ How a reading is presented stays the consumer's to decide, as for every hint. Th
 
 The readings are defined over a **method as written**: its bundles, every reference resolved as the [namespace resolution rules](./namespace-resolution.md) resolve it, and one pipe of them run as its **main pipe**, which is the manifest's [`main_pipe`](./manifest-format.md#main-pipe) or whichever pipe a run or a consumer selects. They are never defined over the structure an implementation builds from the method, such as a graph, so two implementations building different structures read one method alike.
 
+**A method may have no entry.** When no run or consumer selects a main pipe and the method's manifest declares no `main_pipe`, the method has no entry: it has no site of a main pipe, no method input and no main output, and each of its pipes reads as a pipe the main pipe never runs ([The Readings of a Pipe](#the-readings-of-a-pipe)). A consumer SHOULD report the missing entry as a warning, on whatever diagnostics channel it provides. A manifest whose `main_pipe` names no pipe a run could start from, because no bundle of the method defines a pipe of that code or several bundles do, leaves the method without an entry in the same way: a consumer SHOULD report the cause as an error, and MUST NOT read another pipe as the main pipe in its place, such as one a bundle declares as its own `main_pipe`.
+
 ### Sites
 
 One pipe may run at several places in a method, and a reading may differ between them: a step that produces the main output at one place is drafting there, and the same pipe run elsewhere is not. So the readings of steps are defined per **site**, one place in the tree of pipes the main pipe runs:
@@ -140,6 +142,8 @@ One pipe may run at several places in a method, and a reading may differ between
 - A pipe that runs at a site runs its own children at sites below that one, and so on down the tree. A site whose pipe already runs at a site above it ends the tree there: its pipe's children have no sites under it.
 
 A binding step is a site but runs no pipe, and so is a batch site written as a step or a branch carrying `batch_over`: neither carries hints, and both are read by their own rules.
+
+**A consumer may bound its walk.** A method that reuses pipes can run far more sites than it has pipes, so a consumer MAY stop walking the tree of sites past a number of sites or a depth of nesting of its choosing, provided it reports that it stopped, and at which bound, on whatever diagnostics channel it provides: it MUST NOT leave sites out silently. A pipe the main pipe never runs is still read on its own, as [The Readings of a Pipe](#the-readings-of-a-pipe) defines, unless the same report says that the bound left it out.
 
 ### Site Paths
 
