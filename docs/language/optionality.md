@@ -12,7 +12,7 @@ A concept reference in a pipe's `inputs` or `output` can carry a presence marker
 
 | Declaration | Meaning |
 |-------------|---------|
-| `note = "Note"` | Plain. The value is required by this pipe. If it is absent at run time, the pipe is skipped, and its output is a recorded absence, or an empty list when the output is an open list, `Concept[]`. |
+| `note = "Note"` | Plain. The value is required by this pipe. If it is absent at run time, the pipe is skipped: a single output is then a recorded absence, and an open list output, `Concept[]`, is an empty list. |
 | `note = "Note?"` | Optional. The pipe runs even when the value is absent and must handle that case. On an output, the pipe may produce a recorded absence instead of a value. |
 | `note = "Note!"` | Force. Inputs only. The pipe asserts the value must be present; an absent value fails the run loudly. |
 
@@ -28,7 +28,7 @@ Markers apply only to pipe `inputs` and `output`. They do not apply to concept d
 
 When a pipe is about to run and an input slot is absent:
 
-1. A plain input skips the pipe. A single output is recorded as a skipped absence, with provenance pointing to the upstream absence. An open list output, `Concept[]`, is an empty list instead, never an absence.
+1. A plain input skips the pipe. A single output is recorded as a skipped absence, with provenance pointing to the upstream absence. An open list output, `Concept[]`, is an empty list instead, never an absence. This version of the standard does not settle what a skipped pipe gives when its output declares a fixed count of 2 or more, such as `Concept[3]`. The reference runtime currently gives an empty list.
 2. An optional input lets the pipe run. Template-rendering pipes must guard optional references, and a construct field that reads the absent input through `from` gets nothing (see [Absence in a Construct](#absence-in-a-construct)).
 3. A force input fails the run with an explicit absence error and provenance.
 
