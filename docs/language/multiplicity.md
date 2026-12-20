@@ -103,6 +103,8 @@ steps = [
 
 Here, `generate_subject_lines` may declare `output = "SubjectLine"` (singular), but `nb_output = 3` on the step tells the runtime to produce 3 items for this invocation. The `$_nb_output` variable is automatically available in the called pipe's prompt and reflects this value.
 
+A pipe that does not honour the request fails the run, such as a `PipeCompose`, which gives one value when the step asks for several, or a `PipeExtract`, which gives a list when the step asks for a single item with `nb_output = 1` (see the [specification](../spec/mthds-format.md#asking-a-pipe-for-another-multiplicity)).
+
 On a step that batches with `batch_over`, `nb_output` has no effect: each run gives what the called pipe declares, and the step's count does not reach `$_nb_output`. To ask for a count per item, declare it on the called pipe, as in `output = "SubjectLine[3]"`.
 
 ### One Item Where a List Is Declared
