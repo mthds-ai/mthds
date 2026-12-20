@@ -147,7 +147,7 @@ The rule has limits, and a method that oversteps one is rejected before any run:
 - **Only an open list takes a single item.** A controller declaring `Page[3]` still needs a list of three.
 - **A list never becomes a single item.** A sequence declaring `Page` refuses a last step that gives `Page[]`.
 - **A single `Anything` or `Dynamic` does not fulfil a list,** since the value it stands for may already be a list.
-- **An optional output does not fulfil a list.** A pipe giving `Page?` may produce nothing, which is not the same as producing an empty list.
+- **A single item that may be absent does not fulfil a list.** A pipe giving `Page?` may produce nothing, and so may a pipe giving `Page` that can be skipped, which is not the same as producing an empty list. A pipe giving `Page[]` always fits: when it is skipped, its output is an empty list (see [Optionality](optionality.md#runtime-behavior)).
 - **A list is never wrapped again.** A last step that asks for several items with `nb_output` or `multiple_output` already gives a list, which the sequence returns as it is.
 
 Only the declared output of these two controllers works this way. A step that reads `Page[]` is not satisfied by a single `Page`, and neither is a `batch_over`. When a step needs a list and you hold one item, run a `PipeSequence` of one step that declares the list first. See the [specification](../spec/mthds-format.md#a-single-value-for-a-declared-list) for the full rules.

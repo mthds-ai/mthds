@@ -823,12 +823,13 @@ When `extract_pages` declares `Page[]` and `keep_cover_page` declares `Page`, th
 - Only an open list takes a single value. A controller declaring a fixed count of 2 or more, `X[N]`, refuses one. `X[1]` is a single value here as everywhere in the standard: it fulfils an open list as `X` does, and a controller declaring `X[1]` gives a single value, never a list.
 - A list never becomes a single value. A controller declaring a single output refuses a list, except a PipeCondition declaring a single `Anything` or `Dynamic`, which gives the list unchanged.
 - A single `Anything` or `Dynamic` does not fulfil a list, not even `Anything[]` or `Dynamic[]`. A pipe declaring one may return a list, which nothing knows before the run.
-- A value that may be absent does not fulfil a list, whether the output carries `?`, the pipe may be skipped because a value it reads may be absent, or a binding step's path may reach nothing. An absence says that nothing was produced, and an empty list that there are no items, so the one never stands for the other.
+- A single value that may be absent does not fulfil a list, whether the output carries `?`, the pipe may be skipped because a value it reads may be absent, or a binding step's path may reach nothing. An absent single value is never turned into an empty list. A pipe or a last step that gives a list is not concerned: when it is skipped, its output is an empty list, never an absence (see [Optionality](../language/optionality.md#runtime-behavior)), so it fulfils the declared list.
 
 | The condition or the sequence declares | The pipe or the last step gives | Verdict |
 |---|---|---|
 | `Page[]` | `Page` or `Page[1]` | accepted, and the result is a list of one page |
 | `Page[]` | `Page[]` or `Page[3]` | accepted, and the result is the list as given |
+| `Page[]` | `Page[]`, from a pipe that may be skipped | accepted, and the result is an empty list when the pipe is skipped |
 | `Page[]` | `Page?` | refused: an absence is not an empty list |
 | `Anything[]` | `Anything` or `Dynamic` | refused: the value may itself be a list |
 | `Page[3]` | `Page` | refused: only an open list takes a single value |

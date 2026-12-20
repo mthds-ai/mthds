@@ -12,7 +12,7 @@ A concept reference in a pipe's `inputs` or `output` can carry a presence marker
 
 | Declaration | Meaning |
 |-------------|---------|
-| `note = "Note"` | Plain. The value is required by this pipe. If it is absent at run time, the pipe is skipped and absence propagates. |
+| `note = "Note"` | Plain. The value is required by this pipe. If it is absent at run time, the pipe is skipped, and its output is a recorded absence, or an empty list when the output is a list. |
 | `note = "Note?"` | Optional. The pipe runs even when the value is absent and must handle that case. On an output, the pipe may produce a recorded absence instead of a value. |
 | `note = "Note!"` | Force. Inputs only. The pipe asserts the value must be present; an absent value fails the run loudly. |
 
@@ -28,11 +28,11 @@ Markers apply only to pipe `inputs` and `output`. They do not apply to concept d
 
 When a pipe is about to run and an input slot is absent:
 
-1. A plain input skips the pipe. The pipe's output is recorded as a skipped absence, with provenance pointing to the upstream absence.
+1. A plain input skips the pipe. A single output is recorded as a skipped absence, with provenance pointing to the upstream absence. A list output is an empty list instead, since a plural slot is never absent.
 2. An optional input lets the pipe run. Template-rendering pipes must guard optional references, and a construct field that reads the absent input through `from` gets nothing (see [Absence in a Construct](#absence-in-a-construct)).
 3. A force input fails the run with an explicit absence error and provenance.
 
-A completed pipe always resolves its declared output: either a value or a recorded absence. If a method's main output is absent, the run is still successful and the result carries an explicit absence document rather than an empty or missing output.
+A completed pipe always resolves its declared output: either a value or a recorded absence, and always a value, possibly an empty list, when the output is a list. If a method's main output is absent, the run is still successful and the result carries an explicit absence document rather than an empty or missing output.
 
 ## Guarding Templates
 
@@ -92,9 +92,9 @@ The same rules hold in a nested construct, whose fields are those of the concept
 
 ## Controllers Under Absence
 
-- `PipeSequence` propagates skipped outputs through later steps. If the final output can be absent, the sequence output must be declared `?`.
+- `PipeSequence` propagates the absence of a skipped step's single output through later steps, while a skipped step whose output is a list gives an empty list, which later steps read as any list. If the final output is a single value that can be absent, the sequence output must be declared `?`.
 - `PipeCondition` with a `continue` outcome resolves its output as absent; such outputs must be declared `?`. A list cannot carry `?`, so a condition whose outcomes give lists cannot also `continue`, unless it declares `Anything?` or `Dynamic?`: declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
-- A value that may be absent does not fulfil a list. A `PipeCondition` or a `PipeSequence` declaring `X[]` accepts a pipe giving one `X`, which becomes [a list of one item](multiplicity.md#one-item-where-a-list-is-declared), but refuses one whose single output is `X?` or may be skipped, since an absence is not an empty list. The refusal is `method.output_multiplicity_mismatch`.
+- A single value that may be absent does not fulfil a list. A `PipeCondition` or a `PipeSequence` declaring `X[]` accepts a pipe giving one `X`, which becomes [a list of one item](multiplicity.md#one-item-where-a-list-is-declared), but refuses one whose single output is `X?` or may be skipped, since an absent single value is never turned into an empty list. The refusal is `method.output_multiplicity_mismatch`. A pipe giving a list fulfils `X[]` even when it may be skipped, since its output is then an empty list.
 - `PipeParallel` omits absent components from `Composite` outputs, absorbs absent branches into non-required structured fields, and rejects maybe-absent branches feeding required fields.
 - `PipeBatch` compacts absent branch results out of the output list.
 - A [binding step](pipes-controllers.md#binding-steps) in a `PipeSequence` lifts when its root is absent, and records an absence when its path reaches nothing, as described below.
