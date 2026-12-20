@@ -40,6 +40,8 @@ A step is either a **pipe step**, which runs a pipe, or a [binding step](#bindin
 
 A sequence must contain at least one step.
 
+**The last step gives the sequence's output,** so the sequence's `output` must fit it in being one value or a list. A sequence declaring an open list, such as `Page[]`, also accepts a last step that gives one `Page`, a binding step included, and its result is then a list of one page (see [One Item Where a List Is Declared](multiplicity.md#one-item-where-a-list-is-declared)).
+
 Every name a step stores a value under, its `result` or its `batch_as`, must be a plain input name such as `pages`, never `Pages` or a dotted path such as `doc.pages`. A later pipe reads the value through an input, and an input name is always a plain name, so a value stored under any other name could never be read. A step that breaks this is rejected (see [Stored Names](../spec/mthds-format.md#stored-names)).
 
 Inline batching (`batch_over` / `batch_as`) allows iterating over a list within a sequence step, without needing a dedicated `PipeBatch`. Both must be provided together, and they must not have the same value. `batch_over` may be a dotted path, such as `catalog.pages`: that is a binding of the path followed by a batch over the bound list, so it follows every rule of the binding step described below. The step's pipe receives one item at a time and the step stores one list of the results, as described under [PipeBatch](#batching-a-pipe-that-returns-a-list).
@@ -156,9 +158,11 @@ legal     = "process_legal"
 | The condition declares | Each pipe it can run must declare |
 |---|---|
 | `Clause` | a single output |
-| `Clause[]` | a list, such as `Clause[]` or `Clause[3]` |
+| `Clause[]` | a list, such as `Clause[]` or `Clause[3]`, or one `Clause`, which becomes a list of one item |
 | `Clause[3]` | a list of three, `Clause[3]` |
 | `Anything` or `Dynamic` | anything, single or list |
+
+When one outcome gives `Clause[]` and another gives one `Clause`, declare the condition's output as `Clause[]`: what reads the result finds a list whichever outcome ran. An outcome giving `Clause?`, or a single `Anything` or `Dynamic`, does not fulfil a list. [One Item Where a List Is Declared](multiplicity.md#one-item-where-a-list-is-declared) shows a complete example and the limits of the rule.
 
 A list cannot carry `?`, so a condition whose outcomes give lists cannot also `"continue"`, unless it declares `Anything?` or `Dynamic?`. Instead, declare the condition's output as an open list, such as `Clause[]`, and route the no-op case to a pipe that returns an empty list. See the [specification](../spec/mthds-format.md#controller-pipecondition) for the full rules.
 
