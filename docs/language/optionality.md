@@ -94,6 +94,7 @@ The same rules hold in a nested construct, whose fields are those of the concept
 
 - `PipeSequence` propagates skipped outputs through later steps. If the final output can be absent, the sequence output must be declared `?`.
 - `PipeCondition` with a `continue` outcome resolves its output as absent; such outputs must be declared `?`. A list cannot carry `?`, so a condition whose outcomes give lists cannot also `continue`, unless it declares `Anything?` or `Dynamic?`: declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
+- A value that may be absent does not fulfil a list. A `PipeCondition` or a `PipeSequence` declaring `X[]` accepts a pipe giving one `X`, which becomes [a list of one item](multiplicity.md#one-item-where-a-list-is-declared), but refuses one whose single output is `X?` or may be skipped, since an absence is not an empty list. The refusal is `method.output_multiplicity_mismatch`.
 - `PipeParallel` omits absent components from `Composite` outputs, absorbs absent branches into non-required structured fields, and rejects maybe-absent branches feeding required fields.
 - `PipeBatch` compacts absent branch results out of the output list.
 - A [binding step](pipes-controllers.md#binding-steps) in a `PipeSequence` lifts when its root is absent, and records an absence when its path reaches nothing, as described below.
@@ -142,7 +143,7 @@ The rules:
 - **A list result is never absent.** When the path crosses a list, an item that holds nothing contributes nothing, and the result is a shorter list, or an empty one.
 - **Statically,** a single result may be absent when its root may be, or when its path walks a field that is not `required` and has no `default_value`. Structure fields default to `required = false`, so most single-value bindings may be absent unless the concept marks the field required.
 
-From there the usual rules apply: a plain consumer lifts, an optional consumer runs and guards the read, and a maybe-absent result reaching the sequence's output requires the output to be declared `?`.
+From there the usual rules apply: a plain consumer lifts, an optional consumer runs and guards the read, and a maybe-absent result reaching the sequence's output requires the output to be declared `?`, which a list cannot be.
 
 ## Validation Surface
 

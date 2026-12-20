@@ -105,6 +105,53 @@ Here, `generate_subject_lines` may declare `output = "SubjectLine"` (singular), 
 
 On a step that batches with `batch_over`, `nb_output` has no effect: each run gives what the called pipe declares, and the step's count does not reach `$_nb_output`. To ask for a count per item, declare it on the called pipe, as in `output = "SubjectLine[3]"`.
 
+### One Item Where a List Is Declared
+
+A `PipeCondition` or a `PipeSequence` that declares its output as an open list, such as `Page[]`, also accepts a pipe giving one `Page`. Its result is then a list of one page:
+
+```toml
+[pipe.select_pages]
+type                = "PipeCondition"
+description         = "Select the pages of a contract to read"
+inputs              = { contract = "Document", cover_page = "Page", scope = "Text" }
+output              = "Page[]"
+expression_template = "{{ scope }}"
+default_outcome     = "fail"
+
+[pipe.select_pages.outcomes]
+whole = "extract_pages"
+cover = "keep_cover_page"
+
+[pipe.extract_pages]
+type        = "PipeExtract"
+description = "Extract every page of the contract"
+inputs      = { contract = "Document" }
+output      = "Page[]"
+
+[pipe.keep_cover_page]
+type        = "PipeSequence"
+description = "Keep the cover page alone"
+inputs      = { cover_page = "Page" }
+output      = "Page"
+steps = [
+    { from = "cover_page", result = "kept_page" },
+]
+```
+
+**What this does:** When `scope` is `whole`, the condition gives every page that `extract_pages` returns. When it is `cover`, `keep_cover_page` gives one `Page`, and the condition gives a list holding that page. Whatever reads the result finds a `Page[]` either way, and can batch over it or loop through it in a template.
+
+A `PipeSequence` follows the same rule with its last step. Had `keep_cover_page` declared `Page[]`, it would have given the list of one page itself.
+
+The rule has limits, and a method that oversteps one is rejected before any run:
+
+- **Only an open list takes a single item.** A controller declaring `Page[3]` still needs a list of three.
+- **A list never becomes a single item.** A sequence declaring `Page` refuses a last step that gives `Page[]`.
+- **A single `Anything` or `Dynamic` does not fulfil a list,** since the value it stands for may already be a list.
+- **An optional output does not fulfil a list.** A pipe giving `Page?` may produce nothing, which is not the same as producing an empty list.
+- **A list is never wrapped again.** A last step that asks for several items with `nb_output` or `multiple_output` already gives a list, which the sequence returns as it is.
+
+Only the declared output of these two controllers works this way. A step that reads `Page[]` is not satisfied by a single `Page`, and neither is a `batch_over`. When a step needs a list and you hold one item, run a `PipeSequence` of one step that declares the list first. See the [specification](../spec/mthds-format.md#a-single-value-for-a-declared-list) for the full rules.
+
 ## Input Multiplicity
 
 Input multiplicity specifies whether a pipe expects a single item or a list. It uses the same bracket notation, applied to concept references in the `inputs` field.
@@ -157,7 +204,7 @@ Describe their similarities, differences, and relative strengths.
 
 !!! note "A count of one is not a list"
 
-    `Concept[1]` declares a **single** instance, not a one-item list — it is the same slot as `Concept`, with the count written out. Nothing wraps such a value in an array, so a fixed count only ever means a real list when it is 2 or more. `Concept[0]` is invalid.
+    `Concept[1]` declares a **single** instance, not a one-item list — it is the same slot as `Concept`, with the count written out. Writing the count never wraps the value in an array, so a fixed count only ever means a real list when it is 2 or more. `Concept[0]` is invalid.
 
 ## Practical Use Cases
 
