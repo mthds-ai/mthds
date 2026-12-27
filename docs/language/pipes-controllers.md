@@ -162,9 +162,9 @@ legal     = "process_legal"
 | `Clause[3]` | a list of three, `Clause[3]` |
 | `Anything` or `Dynamic` | anything, single or list |
 
-When one outcome gives `Clause[]` and another gives one `Clause`, declare the condition's output as `Clause[]`: what reads the result finds a list whichever outcome ran. An outcome giving `Clause?`, or a single `Anything` or `Dynamic`, does not fulfil a list. [One Item Where a List Is Declared](multiplicity.md#one-item-where-a-list-is-declared) shows a complete example and the limits of the rule.
+When one outcome gives `Clause[]` and another gives one `Clause`, declare the condition's output as `Clause[]`: what reads the result finds a list whichever outcome ran. An outcome giving `Clause?` or `Clause??`, or a single `Anything` or `Dynamic`, does not fulfil a list. [One Item Where a List Is Declared](multiplicity.md#one-item-where-a-list-is-declared) shows a complete example and the limits of the rule.
 
-A list cannot carry `?`, so a condition whose outcomes give lists cannot also `"continue"`, unless it declares `Anything?` or `Dynamic?`. Instead, declare the condition's output as an open list, such as `Clause[]`, and route the no-op case to a pipe that returns an empty list. See the [specification](../spec/mthds-format.md#controller-pipecondition) for the full rules.
+A list cannot carry a marker, so a condition whose outcomes give lists cannot also `"continue"`, unless it declares a single `Anything` or `Dynamic` with one, such as `Anything?`. Instead, declare the condition's output as an open list, such as `Clause[]`, and route the no-op case to a pipe that returns an empty list. See the [specification](../spec/mthds-format.md#controller-pipecondition) for the full rules.
 
 **Outcome labels:** an outcome can be written as a table that gives it words for the people following the run, as a [choice option](concepts.md#choices-with-words) does:
 
@@ -235,6 +235,8 @@ output      = "Page[]"
 **What this does:** Runs `extract_document_pages` on each document and joins the pages it returns into one flat `Page[]`: the pages of the first document in order, then those of the second, and so on.
 
 When its pipe declares a list, the batch joins the lists into one, never a list of lists, in the order of the batched list, and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`. The same holds for a batch written with `batch_over` on a sequence step or a parallel branch, where `nb_output` and `multiple_output` have no effect: to ask for a count per item, declare it on the batched pipe.
+
+An item whose pipe gave nothing, from a pipe declared `Page?`, is left out of the list. An item that failed never is: the failure fails the batch, and a batch over a pipe that [tolerates its failure](optionality.md#tolerating-a-failure), declared `Page??`, is rejected before any run, since the list could not show which item failed.
 
 **To keep each item's results together, batch a small sequence that does the whole work for one item.** Here each summary needs all the pages of one document, so the sequence extracts the pages and summarizes them before the batch gathers anything:
 

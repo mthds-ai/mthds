@@ -4,7 +4,7 @@ description: "Formal specification of pipe I/O contracts — the per-pipe map of
 
 # Pipe I/O Contracts
 
-A **pipe I/O contract** states, for one pipe, exactly what a caller must supply and what the pipe resolves to: for each declared input, the concept it expects, whether it may be omitted, how many items it takes, and the JSON Schema its content must satisfy; for the output, the concept it produces and how many items that is.
+A **pipe I/O contract** states, for one pipe, exactly what a caller must supply and what the pipe resolves to: for each declared input, the concept it expects, whether it may be omitted, how many items it takes, and the JSON Schema its content must satisfy; for the output, the concept it produces, whether it may be absent, and how many items it is.
 
 ```json
 {
@@ -36,6 +36,7 @@ A **pipe I/O contract** states, for one pipe, exactly what a caller must supply 
     },
     "output": {
       "concept_ref": "legal.Summary",
+      "presence": "plain",
       "multiplicity": "single",
       "item_count": null,
       "optional": false
@@ -78,13 +79,15 @@ One entry per declared input slot, keyed by the authored [input name](./mthds-fo
 
 ### Presence
 
-`presence` carries the authored marker as written, and is **three-valued** so that `!` survives:
+`presence` carries the authored marker as written. On an input it is **three-valued**, so that `!` survives:
 
 | `presence` | Authored as | Means |
 |------------|-------------|-------|
 | `"plain"` | no marker | The caller must supply the slot. |
 | `"optional"` | `?` | The caller may omit the slot; the pipe handles the absence itself. |
 | `"force"` | `!` | The caller must supply the slot, and the author has asserted so explicitly. |
+
+The marker `??` MUST NOT appear on an input, so its word, `"tolerant"`, is reported only by an [output](#output-presence).
 
 `plain` and `force` are the same requirement on the caller and differ only in what the author asserted. The distinction is kept on the wire because it is a fact lint and graph surfaces read, and a producer flattening it to a boolean destroys it for every consumer at once. A consumer that only needs "may this be absent?" answers it as `presence == "optional"`, and is well advised to answer it in exactly one place: that is what keeps a marker a later version of the standard adds from meaning one thing on one of its surfaces and something else on another.
 
@@ -155,11 +158,20 @@ One object per pipe, describing what the pipe resolves to.
 | `concept_ref` | string | Yes | The fully-qualified concept the pipe produces, multiplicity suffix stripped. |
 | `multiplicity` | `"single"` \| `"variable"` \| `"fixed"` | Yes | How many items the pipe resolves to; the same three values and the same `[1]`-is-single rule as an input. |
 | `item_count` | integer or `null` | Yes | The exact item count, non-`null` exactly when `multiplicity` is `"fixed"`. |
-| `optional` | boolean | Yes | `true` when the output is declared optional (`?`): the pipe may resolve it as a recorded absence instead of a value. |
+| `presence` | `"plain"` \| `"optional"` \| `"tolerant"` | Yes | The authored [presence marker](#output-presence), verbatim. |
+| `optional` | boolean | Yes | Whether a successful run may leave the output absent, a recorded absence standing in place of a value: `true` exactly when `presence` is not `"plain"`. |
 
-**The two sides are deliberately asymmetric, and this is the one thing to know about the output contract.** An input carries a three-valued `presence`; an output carries a two-valued boolean. That is not a lag in one half of the artifact — it is the language: [`!` MUST NOT appear on `output`](./mthds-format.md#concept-references-in-inputs-and-output), because a force marker is a use-site assertion about an input. With no third state to carry, a three-valued output slot would have an arm nothing can ever produce.
+### Output presence
 
-`optional: true` means a **successful** run may leave the output absent — a recorded absence, per [Optionality](../language/optionality.md#runtime-behavior) — not that the run may fail. No output member carries a schema: an output contract states identity and shape-of-plurality, and the payload a run actually produces is the run's own result.
+| `presence` | Authored as | Means |
+|------------|-------------|-------|
+| `"plain"` | no marker | A successful run gives a value. |
+| `"optional"` | `?` | A successful run may leave the output absent. |
+| `"tolerant"` | `??` | A successful run may leave the output absent, and does so when the pipe fails with a failure that [`??` tolerates](./mthds-format.md#tolerating-a-failure). |
+
+**The two sides share the word `presence` and not its values, and this is the one thing to know about the output contract.** That is the language: [`!` MUST NOT appear on `output`](./mthds-format.md#concept-references-in-inputs-and-output), because a force marker is a use-site assertion about an input, and `??` MUST NOT appear on an input, because the failure it tolerates is that of the pipe giving the value. An output is therefore never `"force"`, and an input never `"tolerant"`. As on an input, a slot whose `multiplicity` is `"variable"` or `"fixed"` always reports `"plain"`.
+
+`optional` answers the question most consumers have, whether they must expect an absence, so that each of them need not list the markers that allow one. A producer derives it from `presence` and never states the two apart. `optional: true` means a **successful** run may leave the output absent — a recorded absence, per [Optionality](../language/optionality.md#runtime-behavior), which a run's result carries as an [absence document](./cli-io-contract.md#the-absence-document) — not that the run may fail. No output member carries a schema: an output contract states identity and shape-of-plurality, and the payload a run actually produces is the run's own result.
 
 What the output *is* — its kind, its nesting, the fields of its structure in declared order — is stated by the [output-form descriptor](./output-form-descriptor.md), the presentation view over this same output and the twin of the input-form descriptor. It is keyed by the same `pipe_ref` set, so a consumer holding both never has to match them up, and this contract stays byte-stable whatever presenting a result requires.
 

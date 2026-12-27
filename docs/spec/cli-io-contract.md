@@ -25,6 +25,57 @@ On input, a runtime MUST accept the crate key. As a convenience for a caller typ
 
 An implementation MAY carry fields of its own beside `concept` and `content` — an identifier for the stuff, for instance. A consumer ignores fields it does not know and never needs them to read the value.
 
+## The Absence Document
+
+A value that is [absent](../language/optionality.md) is written, wherever its content would stand, as an **absence document**: an object that says the value is missing and why. This is the output of a method whose main pipe, declared `output = "GroupReading??"`, failed because the model refused the content:
+
+```json
+{
+  "_absent": true,
+  "variable_name": "reading",
+  "kind": "failed",
+  "reason": "The model 'some-model' or its provider refused the request's content on policy grounds.",
+  "producing_pipe": "read_group",
+  "problem": {
+    "type": "https://mthds.ai/errors/model.content_refused",
+    "title": "The provider refused the content",
+    "detail": "The model 'some-model' or its provider refused the request's content on policy grounds.",
+    "code": "model.content_refused",
+    "domain": "input",
+    "retry": "no",
+    "next_step": {
+      "kind": "change_input",
+      "detail": "Pass this to the caller, whose inputs the provider refused."
+    },
+    "params": { "model": "some-model" },
+    "location": { "pipe": "read_group", "path": ["read_group"] }
+  }
+}
+```
+
+| Member | Present | Meaning |
+|---|---|---|
+| `_absent` | on the document | Always `true`. It tells an absence from a value. |
+| `variable_name` | always | The name of the value that is absent. |
+| `kind` | always | How the value came to be absent, one of the kinds below. |
+| `reason` | always | Why, in one or two sentences a person can read. For the kind `failed`, it is the `detail` of `problem`. |
+| `producing_pipe` | when a pipe left the value absent | The code of the pipe whose output is absent. |
+| `problem` | exactly when `kind` is `failed` | The failure that was tolerated, as a [problem document](./protocol.md#errors) without its `status`. |
+| `upstream` | exactly when `kind` is `skipped` | The absence that caused this one, an object of the same members except `_absent`. |
+
+| Kind | The value is absent because |
+|---|---|
+| `declared_absent` | A pipe whose output may be absent gave nothing, as a `PipeCondition` does when it continues, or a binding step's path reached nothing. |
+| `skipped` | The pipe or the binding step that gives the value was skipped, since a value it needs was absent. |
+| `not_provided` | The caller left out an optional input. |
+| `failed` | The pipe failed, and an output declared [`??`](../language/optionality.md#tolerating-a-failure) tolerated the failure. |
+
+- **An object is an absence document exactly when it holds `_absent` with the value `true`.** A concept may declare a field named `absent`, `kind` or `reason`, so none of these identifies an absence. No value holds the key `_absent`, because a [field name](./mthds-format.md#concept-structure-fields) and a [stored name](./mthds-format.md#stored-names) never start with an underscore. A reader therefore decides from the object alone, and needs neither the output's concept nor its declaration. An implementation MUST NOT write `_absent` in anything but an absence. One value has keys that no method chooses: the object of a `native.JSON`. In the [wire form](#stuffs-on-the-wire) it sits under `json_obj`, so its keys never stand where `_absent` does. A CLI that prints that object bare, as its compact output, can print one whose data holds the key, and a reader that must be certain reads the full output.
+- **`problem` is written for the caller.** It is the problem the run would have failed with, in the view of whoever reads the run's result, under every rule of the protocol: it carries no operator-only parameter and no content of the run's inputs or outputs. Its `location.pipe` names the pipe that failed, which may be further down than `producing_pipe`, the pipe whose output tolerated the failure.
+- **The first absence of a chain holds the reason.** Following `upstream` from a `skipped` absence ends at one of another kind, which says why the value is really missing. A consumer telling a person why a value is absent shows the `reason` of that one, not that a step was skipped.
+- **A member with no value is left out**, never written as `null`.
+- **The kinds can grow.** An implementation MUST NOT write a kind that this page does not define. A reader that meets one it does not know still reads the document as an absence, and shows its `reason`.
+
 ## Output Modes
 
 A method's CLI produces structured JSON on stdout. Two output modes are defined: **compact** (default) and **full** (opt-in via `--with-memory`).
@@ -52,7 +103,7 @@ mthds-agent pipelex run method extract-terms | jq '.clauses[] | select(.risk_lev
 extract-terms | jq '.clauses[] | select(.risk_level == "high")'
 ```
 
-A completed method always has a main output. If the declared output resolves as absent (for example, an optional `?` output produced no value), the CLI emits an explicit absence document rather than an empty or missing result.
+A completed method always has a main output. If the declared output resolves as absent, for example because an optional `?` output produced no value or because a tolerant `??` output's pipe failed, the CLI emits an explicit [absence document](#the-absence-document) rather than an empty or missing result.
 
 ### Full Output (`--with-memory`)
 
