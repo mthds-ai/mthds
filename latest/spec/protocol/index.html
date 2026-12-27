@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1848,6 +1848,34 @@
     
   
     Intent Hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
   
 
     
@@ -5455,8 +5483,8 @@ https://api.example.com/v1/execute
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>files</code> carries the method: its whole <a href="../method-tree/">method tree</a>, as a map from tree path to file entry (see <a href="#method-files">Method files</a> below). At least one of <code>pipe_code</code> / <code>files</code> is required, and <code>pipe_code</code> alone names a pipe the runner already holds. When <code>files</code> is given without <code>pipe_code</code>, the run starts at the manifest's <code>main_pipe</code> when the tree holds a <code>METHODS.toml</code> at its root, or else, in a method with no manifest, at the one <code>main_pipe</code> its bundles declare. A tree whose manifest declares no <code>main_pipe</code>, or with no manifest whose bundles declare none or several, is refused with a <code>422</code> naming its bundles by their tree paths. Optional fields: <code>output_name</code>, <code>output_multiplicity</code>, <code>dynamic_output_concept_ref</code>. Each input is a stuff in the wire form the <a href="../cli-io-contract/#stuffs-on-the-wire">CLI I/O Contract</a> defines: <code>concept</code> names the concept by its crate key, as a string, and <code>content</code> is its value.</p>
-<p>The 200 response is a <code>RunResultExecute</code> — the completed run, holding two base fields: <code>pipeline_run_id</code> (mandatory, server-generated and authoritative) and <code>pipe_output</code> (the method's serialized output; always present — a completed run has output, either a value or an explicit absence document). Anything more an implementation returns — a run state, timestamps, output naming, anything else — is an extension field (see <a href="#extension-policy">Extension policy</a>), declared and documented by that implementation.</p>
+<p><code>files</code> carries the method: its whole <a href="../method-tree/">method tree</a>, as a map from tree path to file entry (see <a href="#method-files">Method files</a> below). At least one of <code>pipe_code</code> / <code>files</code> is required, and <code>pipe_code</code> alone names a pipe the runner already holds. When <code>files</code> is given without <code>pipe_code</code>, the run starts at the manifest's <code>main_pipe</code> when the tree holds a <code>METHODS.toml</code> at its root, or else, in a method with no manifest, at the one <code>main_pipe</code> its bundles declare. The manifest's <code>main_pipe</code> is a bare code, resolved through the manifest's <code>[exports]</code> as <a href="../manifest-format/#main-pipe">Main Pipe</a> defines. A tree whose manifest declares no <code>main_pipe</code>, or with no manifest whose bundles declare none or several, is refused with a <code>422</code> naming its bundles by their tree paths. A tree whose manifest declares a <code>main_pipe</code> that gives no single pipe to start at is refused with a <code>422</code> too. <a href="../default-readings/#a-method-may-have-no-entry">A method may have no entry</a> gives the code of each case. Optional fields: <code>output_name</code>, <code>output_multiplicity</code>, <code>dynamic_output_concept_ref</code>. Each input is a stuff in the wire form the <a href="../cli-io-contract/#stuffs-on-the-wire">CLI I/O Contract</a> defines: <code>concept</code> names the concept by its crate key, as a string, and <code>content</code> is its value.</p>
+<p>The 200 response is a <code>RunResultExecute</code> — the completed run, holding two base fields: <code>pipeline_run_id</code> (mandatory, server-generated and authoritative) and <code>pipe_output</code> (the method's serialized output; always present — a completed run has output, either a value or an explicit <a href="../cli-io-contract/#the-absence-document">absence document</a>). Anything more an implementation returns — a run state, timestamps, output naming, anything else — is an extension field (see <a href="#extension-policy">Extension policy</a>), declared and documented by that implementation.</p>
 <p><code>pipe_output</code> is a working memory of stuffs in the same wire form as the inputs, and it carries references only: a concept's definition never travels in a working memory. A client that needs the structure behind a <code>concept</code> resolves the key against the library crate, or reads it from the <code>pipe_io_contracts</code> a validating runner reports. The stuff's shape is the standard's, not the protocol's: the OpenAPI document types an input's <code>concept</code> as a string and leaves <code>pipe_output</code> an open object, the CLI I/O Contract fixes what its entries look like, and a change to that shape moves the <a href="../versioning/#the-protocol-version">standard version</a> and no protocol number — the way the recommended extension fields of the validate report are shaped by their own pages.</p>
 <p>The protocol sets no time limit on <code>/execute</code>; deployments cap it at their proxy layer. For long-running methods prefer <code>/start</code>. Implementations <strong>MAY</strong> answer <code>202 + RunResultStart</code> (just the run id, no output yet) with a <code>Location</code> header pointing at an implementation-defined status resource when they cannot hold the connection open (<a href="https://www.rfc-editor.org/rfc/rfc9110#section-15.3.3" target="_blank" rel="noopener">RFC 9110</a> asynchronous pattern). A runner that keeps a run store points it at the run's <a href="#get-runspipeline_run_idstatus">status read</a> and keeps the run's output for its results read. Simple runners never emit 202; clients that cannot handle it should use <code>/start</code>.</p>
 <h3 id="method-files">Method files</h3>
@@ -8894,7 +8922,7 @@ Most likely, it is not desirable to edit this file by hand!
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -2037,6 +2037,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../manifest-format/" class="md-nav__link">
         
   
@@ -3305,8 +3333,8 @@
 <tbody>
 <tr>
 <td><strong>Standard version</strong></td>
-<td>The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff, the core error registry</td>
-<td><code>12.0.0</code></td>
+<td>The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff and of an absence, the core error registry</td>
+<td><code>13.0.0</code></td>
 </tr>
 <tr>
 <td><strong>Protocol version</strong></td>
@@ -3325,7 +3353,7 @@
 <li>The <a href="../method-tree/">method tree</a> — which files make up a method, how a file is named and referenced, the tree digest, the file entry, and <code>requirements.txt</code>.</li>
 <li>The <a href="../manifest-format/"><code>METHODS.toml</code> format</a> and the <a href="../lock-format/"><code>methods.lock</code> format</a>.</li>
 <li>The <a href="../library-crate/">library crate format</a> and the <a href="../namespace-resolution/">namespace resolution rules</a>.</li>
-<li>The <a href="../cli-io-contract/">CLI I/O contract</a> — the wire form of a stuff, and the envelopes a method reads and writes when it is invoked from a command line.</li>
+<li>The <a href="../cli-io-contract/">CLI I/O contract</a> — the wire form of a stuff and of an absence, and the envelopes a method reads and writes when it is invoked from a command line.</li>
 <li>The <a href="../error-registry/">core error registry</a> — the core codes and everything each declares, and the list of registered extension prefixes.</li>
 </ul>
 <h3 id="what-bumps-the-standard-version">What Bumps the Standard Version</h3>
@@ -3342,7 +3370,7 @@
 <h3 id="the-core-error-registry">The Core Error Registry</h3>
 <p>The <a href="../error-registry/">core error registry</a> declares the standard version it is published with as its own <code>version</code>, and it moves under the classes above. No change to it makes an authored document invalid, so it never moves the major number:</p>
 <ul>
-<li><strong>MINOR</strong> — a new code, family or extension prefix, a new parameter, or a change to what a runtime emits or a client acts on: a code removed or renamed, a parameter removed, or a code's domain, retry verdict, step kind, HTTP status or parameter type changed. Each of the latter is marked breaking in the changelog, because a runtime or a client following the previous registry may have to change.</li>
+<li><strong>MINOR</strong> — a new code, family or extension prefix, a new parameter, or a change to what a runtime emits or a client acts on: a code removed or renamed, a parameter removed, or a code's domain, retry verdict, step kind, HTTP status, parameter type or <a href="../error-registry/#tolerable-codes"><code>tolerable</code></a> changed. Each of the latter is marked breaking in the changelog, because a runtime or a client following the previous registry may have to change.</li>
 <li><strong>PATCH</strong> — a reworded title, template, meaning, what to do or description, or a corrected reference. These are written for a person, and no reader parses them.</li>
 </ul>
 <h3 id="mthds_version-and-the-crate-stamp"><code>mthds_version</code> and the Crate Stamp</h3>
@@ -3658,7 +3686,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

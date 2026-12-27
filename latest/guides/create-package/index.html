@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1856,6 +1856,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../spec/default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../spec/manifest-format/" class="md-nav__link">
         
   
@@ -3258,7 +3286,7 @@ mthds<span class="w"> </span>package<span class="w"> </span>init
 <span class="k">[exports.classification]</span>
 <span class="n">pipes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"classify_document"</span><span class="p">]</span>
 </code></pre></div>
-<p>Pipes not listed in <code>[exports]</code> are private — they are implementation details invisible to consumers. Pipes designated as <code>main_pipe</code> — in the manifest or in a bundle header — are auto-exported regardless of whether they appear here.</p>
+<p>Pipes not listed in <code>[exports]</code> are private — they are implementation details invisible to consumers. A pipe a bundle header designates as its <code>main_pipe</code> is auto-exported, whether or not it appears here. If you give the package a <code>main_pipe</code> of its own in <code>[package]</code>, list that pipe here, under the domain that defines it: the manifest is refused otherwise.</p>
 <p>Concepts are always public — they do not need to be listed.</p>
 <h2 id="step-4-add-metadata">Step 4: Add Metadata</h2>
 <p>Add optional but recommended fields:</p>
@@ -3269,7 +3297,7 @@ mthds<span class="w"> </span>package<span class="w"> </span>init
 <span class="n">description</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text summarization and document classification methods"</span>
 <span class="n">authors</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"Your Name &lt;you@example.com&gt;"</span><span class="p">]</span>
 <span class="n">license</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"MIT"</span>
-<span class="n">mthds_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&gt;=12.0.0"</span>
+<span class="n">mthds_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&gt;=13.0.0"</span>
 </code></pre></div>
 <h2 id="step-5-validate">Step 5: Validate</h2>
 <p>Verify the manifest and the package are well-formed:</p>
@@ -3517,7 +3545,7 @@ mthds<span class="w"> </span>validate<span class="w"> </span>--all
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

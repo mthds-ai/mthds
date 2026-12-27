@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1988,6 +1988,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../spec/default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../spec/manifest-format/" class="md-nav__link">
         
   
@@ -3198,11 +3226,12 @@
 <h1 id="exports-visibility">Exports &amp; Visibility</h1>
 <p>When a bundle is part of a package, not every pipe needs to be visible to consumers. The <code>[exports]</code> section of <code>METHODS.toml</code> controls which pipes are part of the public API.</p>
 <h2 id="default-visibility-rules">Default Visibility Rules</h2>
-<p>Three rules govern visibility:</p>
+<p>These rules govern visibility:</p>
 <ul>
 <li><strong>Concepts are always public.</strong> Concepts are vocabulary — they are always accessible from outside the package.</li>
 <li><strong>Pipes are private by default.</strong> A pipe not listed in <code>[exports]</code> is an implementation detail, invisible to consumers.</li>
-<li><strong><code>main_pipe</code> is auto-exported.</strong> A pipe designated as <code>main_pipe</code> — in the manifest or in a bundle header — is public by virtue of being <code>main_pipe</code>, whether or not it appears in <code>[exports]</code>. The public surface of a package is the union of <code>[exports]</code> and its auto-exported main pipes.</li>
+<li><strong>A bundle's <code>main_pipe</code> is auto-exported.</strong> A pipe a bundle header designates as its <code>main_pipe</code> is public by virtue of being <code>main_pipe</code>, whether or not it appears in <code>[exports]</code>. The public surface of a package is the union of <code>[exports]</code> and the main pipes its bundles declare.</li>
+<li><strong>The manifest's <code>main_pipe</code> must be listed.</strong> The pipe the manifest designates as the package's <code>main_pipe</code> must appear in the <code>pipes</code> of a domain under <code>[exports]</code>. The manifest gives a bare pipe code, so the listing also says which domain's pipe it names. A manifest whose <code>main_pipe</code> no domain lists is refused. See <a href="../manifest/#main-pipe">Main Pipe</a>.</li>
 </ul>
 <h2 id="declaring-exports">Declaring Exports</h2>
 <p>The <code>[exports]</code> section uses nested TOML tables that mirror the domain hierarchy. The domain path maps directly to the TOML table path:</p>
@@ -3482,7 +3511,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

@@ -12,7 +12,7 @@
     <link rel="prev" href="../anchor-concepts/">
   
   
-    <link rel="next" href="../manifest-format/">
+    <link rel="next" href="../default-readings/">
   
   
     
@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -2219,6 +2219,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../manifest-format/" class="md-nav__link">
         
   
@@ -3671,7 +3699,7 @@
 <p>Every hint, present and future, is bound by two rules:</p>
 <ol>
 <li><strong>Hints are non-normative.</strong> An implementation MUST NOT consult hints when executing a pipe, validating a payload, deciding whether an input blocks a run, or producing any verdict about a bundle, library, or method. The presence, absence, or content of any well-formed hint MUST NOT change any of those outcomes. A <em>verdict</em> here is the validity outcome — whether a bundle, library, or method is valid, whether a payload conforms, whether a run proceeds. Advisory diagnostics are outside it: hint content may produce a warning (see the content rules below) and nothing stronger.</li>
-<li><strong>Consumers that ignore hints stay correct.</strong> Every site is presentable with no hint: absence means the consumer's own defaults apply, derived from the semantic layer. A hint refines a presentation the semantics already determine; it MUST NOT be the only source of any fact a consumer needs.</li>
+<li><strong>Consumers that ignore hints stay correct.</strong> Every site is presentable with no hint. Where a hint is absent, the method's <a href="../default-readings/">default readings</a> apply to what they cover, a step's stage, task and focus and an input's role, each derived from the semantic layer by a rule the standard names; everywhere else, the consumer's own defaults apply, derived from the semantic layer too. A consumer that presents a reading the default readings define presents the stated one where a hint states it. A hint refines a presentation the semantics already determine; it MUST NOT be the only source of any fact a consumer needs.</li>
 </ol>
 <p>A corollary the vocabulary below obeys, and every future addition MUST obey: <strong>a hint never carries a semantic fact.</strong> A bound, a unit, an example, a description, a set of allowed values — anything that changes what a value <em>is</em> — belongs to the language's semantic surface, where it serves validation, documentation, and tool-calling at once, not only rendering.</p>
 <p>A runtime that reads a hint for presentation stays within the first rule. Deriving a run's <a href="../manifest-format/#result-line">result line</a> from the field whose <code>part</code> is <code>verdict</code> words a finished run for people; it changes no execution, no payload's validity and no verdict, and a method whose hints are all removed runs, validates and succeeds exactly as before.</p>
@@ -3766,7 +3794,7 @@
 <li>A <strong>text-valued site</strong> is a structure field with <code>type = "text"</code>; a concept that is <code>native.Text</code>, whose refinement chain reaches <code>native.Text</code>, that declares neither <code>structure</code> nor <code>refines</code> (a description-only concept is text-valued), or whose refinement chain reaches such a description-only concept (refining one specializes its meaning, not its shape, so the specialization is text-valued too); a structure field with <code>type = "concept"</code> whose <code>concept_ref</code> names such a concept; or an input slot whose concept is such a concept.</li>
 <li>A <strong>number-valued site</strong> is a structure field with <code>type = "integer"</code> or <code>type = "number"</code>; a concept that is <code>native.Number</code> or whose refinement chain reaches <code>native.Number</code>; a structure field with <code>type = "concept"</code> whose <code>concept_ref</code> names such a concept; or an input slot whose concept is such a concept.</li>
 <li>An <strong>image-valued site</strong> is a concept that is <code>native.Image</code> or whose refinement chain reaches <code>native.Image</code>; a structure field with <code>type = "concept"</code> whose <code>concept_ref</code> names such a concept; or an input slot whose concept is such a concept. A <strong>document-valued site</strong> is the same with <code>native.Document</code> in place of <code>native.Image</code>.</li>
-<li>On a <strong>plural site</strong> — an input slot or an <code>output</code> with <code>[]</code> or <code>[N]</code> multiplicity, or a structure field with <code>type = "list"</code> — applicability is judged against the item as if it stood alone: a slot's or an output's item is its concept; a list field's item is a field of its <code>item_type</code>, which for <code>item_type = "concept"</code> is the concept its <code>item_concept_ref</code> names. An applicable word refines the presentation of each item. The collection's own presentation follows from its semantics. An item that is itself plural is judged by the same rule again. A site with no type, a <code>dict</code> field, and any site of a type not named above is of none of these classes, and no intent word of this version applies to it.</li>
+<li>On a <strong>plural site</strong> — an input slot or an <code>output</code> with <code>[]</code> or <code>[N]</code> multiplicity, or a structure field with <code>type = "list"</code> — applicability is judged against the item as if it stood alone: a slot's or an output's item is its concept; a list field's item is a field of its <code>item_type</code>, which for <code>item_type = "concept"</code> is the concept its <code>item_concept_ref</code> names. An applicable word refines the presentation of each item. The collection's own presentation follows from its semantics. An item that is itself plural is judged by the same rule again. A site with no type, a <code>dict</code> field, an enumeration field (one declaring <code>choices</code> and no <code>type</code>, whose value is a text all the same), and any site of a type not named above is of none of these classes, and no intent word of this version applies to it.</li>
 <li>An intent word attached to a site it does not apply to has no defined meaning: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.</li>
 </ul>
 <p>How a consumer honors a word is the consumer's decision, and this specification deliberately names no controls. A consumer might give <code>prose</code> room to write, keep <code>label</code> to a single line, present a <code>rating</code> against its bounds where the semantic layer provides them, set <code>code</code> and <code>identifier</code> in a monospace face without spell-checking, make a <code>question</code> the main box of the page, offer the camera first for a <code>photo</code>, a paste from the clipboard for a <code>screenshot</code> and a document capture for a <code>scan</code>, ask for the page's address first for a <code>webpage</code> — or do none of that and remain conformant.</p>
@@ -3816,7 +3844,7 @@
 </tbody>
 </table>
 <p><strong>Applicability:</strong> <code>role</code> applies to <strong>input slot sites</strong> only. A concept MAY declare a <code>role</code> as the default for every slot it types, since some concepts nearly always play the same part — a <code>NegotiationPlaybook</code> is usually a reference — and a slot overrides it under the ordinary <a href="#precedence-and-inheritance">precedence</a>: the same <code>Checklist</code> concept is the subject of a method that improves checklists and the reference of a method that audits a document against one. A <code>role</code> a concept declares means nothing where that concept types a structure field or an output, and a consumer ignores it there. A <code>role</code> written in a structure field's own <code>hints</code> applies to nothing: a consumer ignores it, and a validating implementation SHOULD report it as a warning, never as an error.</p>
-<p>A role describes the job, and so it holds whatever the slot's value class: a document, a text or a structure may each be the subject. Absent a role, a consumer applies its own defaults derived from the semantic layer; a sensible one reads a file input as the subject, an optional prose text as guidance, an optional slot holding a choice or a number as a setting and anything else as context. A slot that is honestly two things, such as an earlier version of a contract that is both context and reference, takes the role that should decide how it is presented.</p>
+<p>A role describes the job, and so it holds whatever the slot's value class: a document, a text or a structure may each be the subject. Absent a role, a method input takes its <a href="../default-readings/#the-role-of-an-input">default reading</a>: the method's first file input is its subject, another file input a reference and any other input context, or, when the method takes no file, its first input is the subject and the others context, and an input read alike with an earlier one takes that input's role. An input of a pipe that is not the main pipe has no role reading of its own. A slot that is honestly two things, such as an earlier version of a contract that is both context and reference, takes the role that should decide how it is presented.</p>
 <h2 id="the-part-vocabulary">The Part Vocabulary</h2>
 <p>The <code>part</code> key says what part of its record a structure field is:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[concept.ClauseReview.structure]</span>
@@ -3904,7 +3932,7 @@
 <span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text"</span>
 <span class="n">template</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"@playbook</span><span class="se">\n\n</span><span class="s2">@clauses"</span>
 </code></pre></div>
-<p>Most of what they say a consumer can guess from the semantics: a PipeExtract takes material in, a step producing a verdict judges, a PipeCompose only supports other steps. A pipe hint corrects the guess where the method's author knows better, which is why each key is optional and none is needed for a method to be presented well.</p>
+<p>Where a pipe states none of them, the method's <a href="../default-readings/#the-readings-of-a-step">default readings</a> derive its stage, its task and its focus from the semantics, each by a named rule: a PipeExtract takes material in, a step producing a verdict judges, a PipeCompose only supports other steps. Stakes are never derived. A pipe hint overrides the derived reading where the method's author knows better, which is why each key is optional and none is needed for a method to be presented well.</p>
 <h3 id="stage"><code>stage</code></h3>
 <p>The <code>stage</code> key says where the step sits in the method's arc: take the material in, understand it, reach an answer, produce the deliverable.</p>
 <table>
@@ -4037,7 +4065,7 @@
 </tr>
 <tr>
 <td><code>standard</code></td>
-<td>is an ordinary step of the method, as a step with no <code>focus</code> is</td>
+<td>is an ordinary step of the method</td>
 </tr>
 <tr>
 <td><code>minor</code></td>
@@ -4064,7 +4092,7 @@
 </table>
 <p><code>high</code> is the only word. A step with no <code>stakes</code> states nothing about what its mistakes cost. Whether a person must approve a step before a run goes on is an execution fact, not a hint, and no <code>stakes</code> word says it.</p>
 <h3 id="applicability-of-the-pipe-keys">Applicability of the Pipe Keys</h3>
-<p><code>stage</code>, <code>task</code>, <code>focus</code> and <code>stakes</code> apply to <strong>pipe sites</strong> only, on any concrete pipe, operator or controller. One of them written in a concept's, a structure field's or an input slot's <code>hints</code> applies to nothing, and <code>intent</code>, <code>role</code> and <code>part</code> written in a pipe's <code>hints</code> apply to nothing: a consumer ignores them, and a validating implementation SHOULD report them as a warning, never as an error. Whether <code>stage</code> on a controller names a phase that the steps of its group belong to is left to a later version of the standard, and a consumer MAY ignore <code>stage</code> on a controller.</p>
+<p><code>stage</code>, <code>task</code>, <code>focus</code> and <code>stakes</code> apply to <strong>pipe sites</strong> only, on any concrete pipe, operator or controller. One of them written in a concept's, a structure field's or an input slot's <code>hints</code> applies to nothing, and <code>intent</code>, <code>role</code> and <code>part</code> written in a pipe's <code>hints</code> apply to nothing: a consumer ignores them, and a validating implementation SHOULD report them as a warning, never as an error. Whether <code>stage</code> on a controller names a phase that the steps of its group belong to is left to a later version of the standard. A consumer that presents stages presents a controller's stated <code>stage</code> as that controller's reading; how it draws it is its own.</p>
 <h2 id="attachment-sites">Attachment Sites</h2>
 <p>Value hints attach at three sites, forming two levels. A concept and its structure fields carry <strong>concept-level</strong> knowledge that travels with the concept wherever it is used; a pipe input slot carries a <strong>slot-level</strong> override local to one use. A structure field is both at once: its hints travel with the concept that owns it, and they refine the concept its <code>concept_ref</code> or <code>item_concept_ref</code> names, when it has one (see <a href="#precedence-and-inheritance">Precedence and Inheritance</a>). A pipe is a fourth site, which describes the step rather than a value, and stands alone: nothing inherits its hints and it inherits none.</p>
 <h3 id="on-a-concept">On a Concept</h3>
@@ -4111,8 +4139,8 @@
 <li>the hints of the concept that types the site — an input slot's concept, a <code>concept</code>-typed field's <code>concept_ref</code>, or a list field's <code>item_concept_ref</code> — where a refining concept inherits its base's hints along the refinement chain, a nearer declaration winning key by key; a site typed by a field type rather than a concept (<code>text</code>, <code>integer</code>, <code>number</code>, …) has no concept layer;</li>
 <li>the site's own hints — a structure field's <code>hints</code>, or an input slot's <code>hints</code> in the expanded form.</li>
 </ol>
-<p>The site layer wins, key by key. A key absent at every layer is absent, and the consumer's defaults apply. A pipe's hints have one layer, the pipe's own.</p>
-<p>A key declared at a farther layer can be <strong>overridden</strong> at a nearer one, but not <strong>cleared</strong>: there is no syntax to unset an inherited key. An empty <code>hints</code> table is equivalent to no hints and so inherits everything; an empty string is an unknown word, not a clearing mark. An unknown word at a nearer layer still replaces the inherited one — the nearer layer wins — and a consumer then ignores it and falls back to its own defaults; that is a warning-bearing accident, not a clearing mechanism. A refinement or site that wants a different presentation names the intent it wants. Should a later version of the standard define a clearing mark, it is a vocabulary addition under <a href="#vocabulary-growth-and-versioning">Vocabulary Growth and Versioning</a>.</p>
+<p>The site layer wins, key by key. A key absent at every layer is absent, and the <a href="../default-readings/">default reading</a> applies where the standard defines one, the consumer's defaults elsewhere. A pipe's hints have one layer, the pipe's own.</p>
+<p>A key declared at a farther layer can be <strong>overridden</strong> at a nearer one, but not <strong>cleared</strong>: there is no syntax to unset an inherited key. An empty <code>hints</code> table is equivalent to no hints and so inherits everything; an empty string is an unknown word, not a clearing mark. An unknown word at a nearer layer still replaces the inherited one — the nearer layer wins — and a consumer then ignores it and falls back to the default reading, or to its own defaults where the standard defines none; that is a warning-bearing accident, not a clearing mechanism. A refinement or site that wants a different presentation names the intent it wants. Should a later version of the standard define a clearing mark, it is a vocabulary addition under <a href="#vocabulary-growth-and-versioning">Vocabulary Growth and Versioning</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[concept.Summary]</span>
 <span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"A summary of the source material"</span>
 <span class="n">refines</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"native.Text"</span>
@@ -4139,13 +4167,13 @@
 <ol>
 <li><strong>It names what a value is or what part it plays, never a widget.</strong> <code>prose</code>, not <code>textarea</code>; <code>setting</code>, not <code>collapsible</code>; <code>title</code>, not <code>bold</code>.</li>
 <li><strong>It changes no verdict.</strong> A method computes the same output, validates the same payloads and starts the same runs whatever the hint says.</li>
-<li><strong>A consumer can ignore it.</strong> Every site stays presentable without it, from the consumer's defaults.</li>
+<li><strong>A consumer can ignore it.</strong> Every site stays presentable without it, from the <a href="../default-readings/">default readings</a> and the consumer's defaults, and a consumer that presents a reading the default readings define presents the stated one where the hint states it.</li>
 </ol>
 <p>The keys and words of this version pass them. A <code>role</code> changes nothing a method computes, so a slot keeps its meaning without one; a <code>part</code> changes no field's type or validity; and the picture, document and text words refine how a value is offered or shown, never what it may hold: a <code>webpage</code> is a document like any other, and its address is one way of providing it. The pipe keys pass them one by one:</p>
 <ul>
-<li><strong><code>stage</code></strong> names the chapter of the method a step belongs to, <code>intake</code> or <code>judgment</code>, never a band, a colour or a lane. It changes nothing the step does, and a consumer that ignores it can still read a stage from the pipe type and the step's output, or draw no stages at all.</li>
-<li><strong><code>task</code></strong> names the kind of work, <code>comparison</code> or <code>ranking</code>, never an icon. The step's prompt and output decide what it computes, whatever its task says, and a consumer without it falls back on what the pipe type says.</li>
-<li><strong><code>focus</code></strong> names how much a step matters to a reader, <code>key</code> or <code>minor</code>, never <code>expanded</code> or <code>collapsed</code>. It changes no run and no verdict, and a consumer without it decides from the method's shape what to show first.</li>
+<li><strong><code>stage</code></strong> names the chapter of the method a step belongs to, <code>intake</code> or <code>judgment</code>, never a band, a colour or a lane. It changes nothing the step does, and a method without it still reads a <a href="../default-readings/#stage">stage</a> derived from the pipe type and the step's output, and a consumer may draw no stages at all.</li>
+<li><strong><code>task</code></strong> names the kind of work, <code>comparison</code> or <code>ranking</code>, never an icon. The step's prompt and output decide what it computes, whatever its task says, and a method without it reads the <a href="../default-readings/#task">task</a> derived from the pipe type and the step's output, or none.</li>
+<li><strong><code>focus</code></strong> names how much a step matters to a reader, <code>key</code> or <code>minor</code>, never <code>expanded</code> or <code>collapsed</code>. It changes no run and no verdict, and a method without it reads the <a href="../default-readings/#focus">focus</a> derived from the step's stage.</li>
 <li><strong><code>stakes</code></strong> names what a mistake costs, <code>high</code>, never a red outline. It asks for no approval and changes nothing a run does; a step a person must approve before a run goes on would be an execution fact, and would belong to the semantic layer. A consumer that ignores it marks no step.</li>
 </ul>
 <p>What fails the tests goes elsewhere: a bound, a unit, a text format or a file's <a href="../mthds-format/#file-formats">formats</a> change what a value is and belong to the <a href="../mthds-format/#contract-facts">contract facts</a>; the words of a choice option and its <code>tone</code> sit on the <a href="../mthds-format/#choice-options">option table</a>, where a flat hints map has no place; and a pipe's <a href="../mthds-format/#what-a-run-shows"><code>activity</code></a> and <a href="../mthds-format/#what-a-step-does"><code>action</code></a> are free text, as a description is, not words from a vocabulary.</p>
@@ -4269,13 +4297,13 @@
         
         
           
-          <a href="../manifest-format/" class="md-footer__link md-footer__link--next" aria-label="Next: METHODS.toml Format">
+          <a href="../default-readings/" class="md-footer__link md-footer__link--next" aria-label="Next: Default Readings">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                METHODS.toml Format
+                Default Readings
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -4406,7 +4434,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

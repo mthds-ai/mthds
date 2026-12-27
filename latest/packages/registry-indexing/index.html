@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -2029,6 +2029,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../spec/default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../spec/manifest-format/" class="md-nav__link">
         
   
@@ -3388,10 +3416,10 @@
 <span class="w">  </span><span class="nt">"is_exported"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>The <code>is_exported</code> flag reflects the package's export surface: a pipe is exported when it appears in the manifest's <code>[exports]</code> for its domain, or when it is auto-exported as a <code>main_pipe</code> (see <a href="../exports-visibility/">Exports &amp; Visibility</a>).</p>
+<p>The <code>is_exported</code> flag reflects the package's export surface: a pipe is exported when it appears in the manifest's <code>[exports]</code> for its domain, or when it is auto-exported as the <code>main_pipe</code> of one of the package's bundles (see <a href="../exports-visibility/">Exports &amp; Visibility</a>).</p>
 <div class="admonition warning">
 <p class="admonition-title">Open question: the no-exports default at the index edge</p>
-<p>Historically, indexers have treated a package with no <code>[exports]</code> section as all-public, while the manifest's own default is pipes-private (only auto-exported main pipes are visible). Which default the index should present for an exports-less manifest is an open question of the standard — deliberately recorded here rather than silently decided by an implementation.</p>
+<p>Historically, indexers have treated a package with no <code>[exports]</code> section as all-public, while the manifest's own default is pipes-private (only the main pipes its bundles declare are visible). Which default the index should present for an exports-less manifest is an open question of the standard — deliberately recorded here rather than silently decided by an implementation.</p>
 </div>
 <h3 id="step-4-assemble-the-index-entry">Step 4: Assemble the Index Entry</h3>
 <p>The registry assembles a <code>PackageIndexEntry</code> from the parsed manifest and scanned bundles — the full field set is specified in <a href="../registry/#the-index-entry">The Registry: The Index Entry</a>:</p>
@@ -3725,7 +3753,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

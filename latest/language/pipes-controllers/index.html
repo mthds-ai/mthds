@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1049,6 +1049,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="PipeBatch">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#batching-a-pipe-that-returns-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Batching a Pipe That Returns a List
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1971,6 +1988,34 @@
     
   
     Intent Hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
   
 
     
@@ -3160,6 +3205,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="PipeBatch">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#batching-a-pipe-that-returns-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Batching a Pipe That Returns a List
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3244,12 +3306,12 @@
 <tr>
 <td><code>nb_output</code></td>
 <td>No</td>
-<td>Expected number of output items. Mutually exclusive with <code>multiple_output</code>.</td>
+<td>Expected number of output items. Mutually exclusive with <code>multiple_output</code>. Has no effect beside <code>batch_over</code>.</td>
 </tr>
 <tr>
 <td><code>multiple_output</code></td>
 <td>No</td>
-<td>Whether to expect multiple output items. Mutually exclusive with <code>nb_output</code>.</td>
+<td>Whether to expect multiple output items. Mutually exclusive with <code>nb_output</code>. Has no effect beside <code>batch_over</code>.</td>
 </tr>
 <tr>
 <td><code>batch_over</code></td>
@@ -3264,8 +3326,9 @@
 </tbody>
 </table>
 <p>A sequence must contain at least one step.</p>
+<p><strong>The last step gives the sequence's output,</strong> so the sequence's <code>output</code> must fit it in being one value or a list. A sequence declaring an open list, such as <code>Page[]</code>, also accepts a last step that gives one <code>Page</code>, a binding step included, and its result is then a list of one page (see <a href="../multiplicity/#one-item-where-a-list-is-declared">One Item Where a List Is Declared</a>).</p>
 <p>Every name a step stores a value under, its <code>result</code> or its <code>batch_as</code>, must be a plain input name such as <code>pages</code>, never <code>Pages</code> or a dotted path such as <code>doc.pages</code>. A later pipe reads the value through an input, and an input name is always a plain name, so a value stored under any other name could never be read. A step that breaks this is rejected (see <a href="../../spec/mthds-format/#stored-names">Stored Names</a>).</p>
-<p>Inline batching (<code>batch_over</code> / <code>batch_as</code>) allows iterating over a list within a sequence step, without needing a dedicated <code>PipeBatch</code>. Both must be provided together, and they must not have the same value. <code>batch_over</code> may be a dotted path, such as <code>catalog.pages</code>: that is a binding of the path followed by a batch over the bound list, so it follows every rule of the binding step described below.</p>
+<p>Inline batching (<code>batch_over</code> / <code>batch_as</code>) allows iterating over a list within a sequence step, without needing a dedicated <code>PipeBatch</code>. Both must be provided together, and they must not have the same value. <code>batch_over</code> may be a dotted path, such as <code>catalog.pages</code>: that is a binding of the path followed by a batch over the bound list, so it follows every rule of the binding step described below. The step's pipe receives one item at a time and the step stores one list of the results, as described under <a href="#batching-a-pipe-that-returns-a-list">PipeBatch</a>.</p>
 <h3 id="binding-steps">Binding Steps</h3>
 <p>A binding step takes the value at a path in working memory and stores it under a new name, so that the next steps can read one field of a larger value without a pipe written to extract it:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.review_invoice]</span>
@@ -3341,7 +3404,7 @@
 <span class="n">type</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeCondition"</span>
 <span class="n">description</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s2">"Route processing based on document type"</span>
 <span class="n">inputs</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">doc_request</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"DocumentRequest"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">output</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text"</span>
+<span class="n">output</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text?"</span>
 <span class="n">expression_template</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ doc_request.document_type }}"</span>
 <span class="n">default_outcome</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"continue"</span>
 
@@ -3350,7 +3413,7 @@
 <span class="n">business</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"process_business"</span>
 <span class="n">legal</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"process_legal"</span>
 </code></pre></div>
-<p><strong>What this does:</strong> Evaluates <code>doc_request.document_type</code> and routes to the matching pipe. If the document type is <code>"technical"</code>, it runs <code>process_technical</code>. If no outcome matches, <code>"continue"</code> means execution proceeds without running a sub-pipe.</p>
+<p><strong>What this does:</strong> Evaluates <code>doc_request.document_type</code> and routes to the matching pipe. If the document type is <code>"technical"</code>, it runs <code>process_technical</code>. If no outcome matches, <code>"continue"</code> means execution proceeds without running a sub-pipe. The condition then gives no value, which is why its output is optional, <code>Text?</code>.</p>
 <p><strong>Key fields:</strong></p>
 <table>
 <thead>
@@ -3391,8 +3454,37 @@
 <p><strong>Special outcomes:</strong> Two string values have special meaning and are not treated as pipe references:</p>
 <ul>
 <li><code>"fail"</code> — abort execution with an error.</li>
-<li><code>"continue"</code> — skip this branch and continue without executing a sub-pipe.</li>
+<li><code>"continue"</code> — skip this branch and continue without executing a sub-pipe. A condition that can continue must declare its output <a href="../optionality/#controllers-under-absence">optional</a>, as <code>Text?</code> above.</li>
 </ul>
+<p><strong>The output's multiplicity fits every outcome.</strong> The condition's <code>output</code> is compared with the output of each pipe it can run, <code>default_outcome</code> included, and a condition that does not fit one of them is rejected before any run:</p>
+<table>
+<thead>
+<tr>
+<th>The condition declares</th>
+<th>Each pipe it can run must declare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Clause</code></td>
+<td>a single output</td>
+</tr>
+<tr>
+<td><code>Clause[]</code></td>
+<td>a list, such as <code>Clause[]</code> or <code>Clause[3]</code>, or one <code>Clause</code>, which becomes a list of one item</td>
+</tr>
+<tr>
+<td><code>Clause[3]</code></td>
+<td>a list of three, <code>Clause[3]</code></td>
+</tr>
+<tr>
+<td><code>Anything</code> or <code>Dynamic</code></td>
+<td>anything, single or list</td>
+</tr>
+</tbody>
+</table>
+<p>When one outcome gives <code>Clause[]</code> and another gives one <code>Clause</code>, declare the condition's output as <code>Clause[]</code>: what reads the result finds a list whichever outcome ran. An outcome giving <code>Clause?</code> or <code>Clause??</code>, or a single <code>Anything</code> or <code>Dynamic</code>, does not fulfil a list. <a href="../multiplicity/#one-item-where-a-list-is-declared">One Item Where a List Is Declared</a> shows a complete example and the limits of the rule.</p>
+<p>A list cannot carry a marker, so a condition whose outcomes give lists cannot also <code>"continue"</code>, unless it declares a single <code>Anything</code> or <code>Dynamic</code> with one, such as <code>Anything?</code>. Instead, declare the condition's output as an open list, such as <code>Clause[]</code>, and route the no-op case to a pipe that returns an empty list. See the <a href="../../spec/mthds-format/#controller-pipecondition">specification</a> for the full rules.</p>
 <p><strong>Outcome labels:</strong> an outcome can be written as a table that gives it words for the people following the run, as a <a href="../concepts/#choices-with-words">choice option</a> does:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.route_by_risk.outcomes]</span>
 <span class="n">high</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"detailed_check"</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Detailed check"</span><span class="p">,</span><span class="w"> </span><span class="n">tone</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"caution"</span><span class="w"> </span><span class="p">}</span>
@@ -3444,8 +3536,66 @@
 <li><code>input_item_name</code> must not equal <code>input_list_name</code>.</li>
 <li><code>input_item_name</code> must not equal any key in <code>inputs</code>.</li>
 <li><code>input_item_name</code> must be a plain input name, since the branch pipe receives each item through an input of that name (see <a href="../../spec/mthds-format/#stored-names">Stored Names</a>).</li>
+<li>The branch pipe must declare that input as one value (<code>topic = "Topic"</code>), never as a list (<code>Topic[]</code> or <code>Topic[3]</code>), since each run receives one item.</li>
+<li>The input named by <code>input_list_name</code> must be a list of what the branch pipe reads as its item: <code>Topic[]</code> here, or a list of a concept refining <code>Topic</code>.</li>
+<li><code>output</code> must be an open list (<code>Joke[]</code>) of the concept the branch pipe gives, never a single value or a fixed count.</li>
 </ul>
 <p>A naming tip: use the plural for the list and its singular form for the item (e.g., list <code>"topics"</code> → item <code>"topic"</code>).</p>
+<h3 id="batching-a-pipe-that-returns-a-list">Batching a Pipe That Returns a List</h3>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.extract_all_pages]</span>
+<span class="n">type</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeBatch"</span>
+<span class="n">description</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Extract the pages of every document"</span>
+<span class="n">inputs</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">documents</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Document[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="s2">"Page[]"</span>
+<span class="n">branch_pipe_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"extract_document_pages"</span>
+<span class="n">input_list_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"documents"</span>
+<span class="n">input_item_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"document"</span>
+
+<span class="k">[pipe.extract_document_pages]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeExtract"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Extract the pages of one document"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">document</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Document"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Page[]"</span>
+</code></pre></div>
+<p><strong>What this does:</strong> Runs <code>extract_document_pages</code> on each document and joins the pages it returns into one flat <code>Page[]</code>: the pages of the first document in order, then those of the second, and so on.</p>
+<p>When its pipe declares a list, the batch joins the lists into one, never a list of lists, in the order of the batched list, and a fixed count does not survive: a batch over a pipe declaring <code>Text[3]</code> returns a <code>Text[]</code>. The same holds for a batch written with <code>batch_over</code> on a sequence step or a parallel branch, where <code>nb_output</code> and <code>multiple_output</code> have no effect: to ask for a count per item, declare it on the batched pipe.</p>
+<p>An item whose pipe gave nothing, from a pipe declared <code>Page?</code>, is left out of the list. When an item fails, the batch fails, and a batch over a pipe that <a href="../optionality/#tolerating-a-failure">tolerates its failure</a>, declared <code>Page??</code>, is rejected before any run, since the list could not show which item failed.</p>
+<p><strong>To keep each item's results together, batch a small sequence that does the whole work for one item.</strong> Here each summary needs all the pages of one document, so the sequence extracts the pages and summarizes them before the batch gathers anything:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[concept]</span>
+<span class="n">DocumentSummary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"A summary of one whole document"</span>
+
+<span class="k">[pipe.summarize_documents]</span>
+<span class="n">type</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeBatch"</span>
+<span class="n">description</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Summarize each document"</span>
+<span class="n">inputs</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">documents</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Document[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="s2">"DocumentSummary[]"</span>
+<span class="n">branch_pipe_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"extract_and_summarize"</span>
+<span class="n">input_list_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"documents"</span>
+<span class="n">input_item_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"document"</span>
+
+<span class="k">[pipe.extract_and_summarize]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeSequence"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Extract the pages of one document and summarize them"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">document</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Document"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"DocumentSummary"</span>
+<span class="n">steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"extract_document_pages"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"pages"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"summarize_pages"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"summary"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">]</span>
+
+<span class="k">[pipe.summarize_pages]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Summarize one document from its pages"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">pages</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Page[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"DocumentSummary"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"""</span>
+<span class="s2">Summarize the document made of these pages:</span>
+
+<span class="s2">@pages</span>
+<span class="s2">"""</span>
+</code></pre></div>
+<p><strong>What this does:</strong> Each run of <code>extract_and_summarize</code> takes one <code>Document</code> and holds the pages of that document alone, so <code>summarize_pages</code> reads them together and the batch returns one <code>DocumentSummary</code> per document.</p>
+<p>Batching <code>summarize_pages</code> directly over the pages would be rejected: it declares <code>pages</code> as a list, and a batch hands its pipe one item at a time. See <a href="../../spec/mthds-format/#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a> for the full rules.</p>
 <h2 id="pipe-reference-syntax-in-controllers">Pipe Reference Syntax in Controllers</h2>
 <p>Every location in a controller that references another pipe supports three forms:</p>
 <table>
@@ -3714,7 +3864,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1868,6 +1868,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../manifest-format/" class="md-nav__link">
         
   
@@ -2091,6 +2119,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="The Output Contract">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#output-presence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Output presence
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3236,6 +3281,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The Output Contract">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#output-presence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Output presence
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3303,7 +3365,7 @@
 
 
 <h1 id="pipe-io-contracts">Pipe I/O Contracts</h1>
-<p>A <strong>pipe I/O contract</strong> states, for one pipe, exactly what a caller must supply and what the pipe resolves to: for each declared input, the concept it expects, whether it may be omitted, how many items it takes, and the JSON Schema its content must satisfy; for the output, the concept it produces and how many items that is.</p>
+<p>A <strong>pipe I/O contract</strong> states, for one pipe, exactly what a caller must supply and what the pipe resolves to: for each declared input, the concept it expects, whether it may be omitted, how many items it takes, and the JSON Schema its content must satisfy; for the output, the concept it produces, whether it may be absent, and how many items it is.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"legal.summarize_contract"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"inputs"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -3333,6 +3395,7 @@
 <span class="w">    </span><span class="p">},</span>
 <span class="w">    </span><span class="nt">"output"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">      </span><span class="nt">"concept_ref"</span><span class="p">:</span><span class="w"> </span><span class="s2">"legal.Summary"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"presence"</span><span class="p">:</span><span class="w"> </span><span class="s2">"plain"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"multiplicity"</span><span class="p">:</span><span class="w"> </span><span class="s2">"single"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"item_count"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"optional"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
@@ -3398,7 +3461,7 @@
 </tbody>
 </table>
 <h3 id="presence">Presence</h3>
-<p><code>presence</code> carries the authored marker as written, and is <strong>three-valued</strong> so that <code>!</code> survives:</p>
+<p><code>presence</code> carries the authored marker as written. On an input it is <strong>three-valued</strong>, so that <code>!</code> survives:</p>
 <table>
 <thead>
 <tr>
@@ -3425,6 +3488,7 @@
 </tr>
 </tbody>
 </table>
+<p>The marker <code>??</code> MUST NOT appear on an input, so its word, <code>"tolerant"</code>, is reported only by an <a href="#output-presence">output</a>.</p>
 <p><code>plain</code> and <code>force</code> are the same requirement on the caller and differ only in what the author asserted. The distinction is kept on the wire because it is a fact lint and graph surfaces read, and a producer flattening it to a boolean destroys it for every consumer at once. A consumer that only needs "may this be absent?" answers it as <code>presence == "optional"</code>, and is well advised to answer it in exactly one place: that is what keeps a marker a later version of the standard adds from meaning one thing on one of its surfaces and something else on another.</p>
 <p>The vocabulary is the <a href="../library-crate/#5-materialize-defaults-and-multiplicity">crate's materialized presence</a>: normalization makes each slot's marker explicit, and this artifact reports it.</p>
 <p>Because <a href="../mthds-format/#concept-references-in-inputs-and-output">markers may not be combined with multiplicity</a>, a slot whose <code>multiplicity</code> is <code>"variable"</code> or <code>"fixed"</code> always reports <code>presence: "plain"</code>.</p>
@@ -3552,15 +3616,48 @@
 <td>The exact item count, non-<code>null</code> exactly when <code>multiplicity</code> is <code>"fixed"</code>.</td>
 </tr>
 <tr>
+<td><code>presence</code></td>
+<td><code>"plain"</code> | <code>"optional"</code> | <code>"tolerant"</code></td>
+<td>Yes</td>
+<td>The authored <a href="#output-presence">presence marker</a>, verbatim.</td>
+</tr>
+<tr>
 <td><code>optional</code></td>
 <td>boolean</td>
 <td>Yes</td>
-<td><code>true</code> when the output is declared optional (<code>?</code>): the pipe may resolve it as a recorded absence instead of a value.</td>
+<td>Whether a successful run may leave the output absent, a recorded absence standing in place of a value: <code>true</code> exactly when <code>presence</code> is not <code>"plain"</code>.</td>
 </tr>
 </tbody>
 </table>
-<p><strong>The two sides are deliberately asymmetric, and this is the one thing to know about the output contract.</strong> An input carries a three-valued <code>presence</code>; an output carries a two-valued boolean. That is not a lag in one half of the artifact — it is the language: <a href="../mthds-format/#concept-references-in-inputs-and-output"><code>!</code> MUST NOT appear on <code>output</code></a>, because a force marker is a use-site assertion about an input. With no third state to carry, a three-valued output slot would have an arm nothing can ever produce.</p>
-<p><code>optional: true</code> means a <strong>successful</strong> run may leave the output absent — a recorded absence, per <a href="../../language/optionality/#runtime-behavior">Optionality</a> — not that the run may fail. No output member carries a schema: an output contract states identity and shape-of-plurality, and the payload a run actually produces is the run's own result.</p>
+<h3 id="output-presence">Output presence</h3>
+<table>
+<thead>
+<tr>
+<th><code>presence</code></th>
+<th>Authored as</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"plain"</code></td>
+<td>no marker</td>
+<td>A successful run gives a value.</td>
+</tr>
+<tr>
+<td><code>"optional"</code></td>
+<td><code>?</code></td>
+<td>A successful run may leave the output absent.</td>
+</tr>
+<tr>
+<td><code>"tolerant"</code></td>
+<td><code>??</code></td>
+<td>A successful run may leave the output absent, and does so when the pipe fails with a failure that <a href="../mthds-format/#tolerating-a-failure"><code>??</code> tolerates</a>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The two sides share the word <code>presence</code> and not its values, and this is the one thing to know about the output contract.</strong> That is the language: <a href="../mthds-format/#concept-references-in-inputs-and-output"><code>!</code> MUST NOT appear on <code>output</code></a>, because a force marker is a use-site assertion about an input, and <code>??</code> MUST NOT appear on an input, because the failure it tolerates is that of the pipe giving the value. An output is therefore never <code>"force"</code>, and an input never <code>"tolerant"</code>. As on an input, a slot whose <code>multiplicity</code> is <code>"variable"</code> or <code>"fixed"</code> always reports <code>"plain"</code>.</p>
+<p><code>optional</code> answers the question most consumers have, whether they must expect an absence, so that each of them need not list the markers that allow one. A producer derives it from <code>presence</code> and never states the two apart. <code>optional: true</code> means a <strong>successful</strong> run may leave the output absent — a recorded absence, per <a href="../../language/optionality/#runtime-behavior">Optionality</a>, which a run's result carries as an <a href="../cli-io-contract/#the-absence-document">absence document</a> — not that the run may fail. No output member carries a schema: an output contract states identity and shape-of-plurality, and the payload a run actually produces is the run's own result.</p>
 <p>What the output <em>is</em> — its kind, its nesting, the fields of its structure in declared order — is stated by the <a href="../output-form-descriptor/">output-form descriptor</a>, the presentation view over this same output and the twin of the input-form descriptor. It is keyed by the same <code>pipe_ref</code> set, so a consumer holding both never has to match them up, and this contract stays byte-stable whatever presenting a result requires.</p>
 <h2 id="strictness">Strictness</h2>
 <p>Every object this document defines — a contract entry, an input contract, an output contract — is a <strong>closed shape</strong>. A producer MUST NOT emit a member this version of the standard does not define, and a consumer MAY reject one. An unrecognized member is version drift, and catching it where a payload is parsed is more useful than discovering it three layers later.</p>
@@ -3814,7 +3911,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

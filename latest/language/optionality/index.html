@@ -3,7 +3,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   
-    <meta name="description" content="Declare values that may legitimately be absent with MTHDS presence markers, recorded absences, lifting, and validation checks.">
+    <meta name="description" content="Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, and see how recorded absences, skipped pipes and validation checks work.">
   
   
   
@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -147,14 +147,14 @@
 <meta property="og:site_name" content="MTHDS">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Optionality">
-<meta property="og:description" content="Declare values that may legitimately be absent with MTHDS presence markers, recorded absences, lifting, and validation checks.">
+<meta property="og:description" content="Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, and see how recorded absences, skipped pipes and validation checks work.">
 <meta property="og:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mthds.ai/latest/language/optionality/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Optionality">
-<meta name="twitter:description" content="Declare values that may legitimately be absent with MTHDS presence markers, recorded absences, lifting, and validation checks.">
+<meta name="twitter:description" content="Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, and see how recorded absences, skipped pipes and validation checks work.">
 <meta name="twitter:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
 <script type="application/ld+json">
 {
@@ -173,7 +173,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Optionality",
-  "description": "Declare values that may legitimately be absent with MTHDS presence markers, recorded absences, lifting, and validation checks.",
+  "description": "Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, and see how recorded absences, skipped pipes and validation checks work.",
   "url": "https://mthds.ai/latest/language/optionality/",
   "publisher": {
     "@type": "Organization",
@@ -1048,6 +1048,34 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tolerating-a-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tolerating a Failure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tolerating a Failure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#which-failures-are-tolerated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which Failures Are Tolerated
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1976,6 +2004,34 @@
     
   
     Intent Hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
   
 
     
@@ -3140,6 +3196,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tolerating-a-failure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tolerating a Failure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tolerating a Failure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#which-failures-are-tolerated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which Failures Are Tolerated
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#guarding-templates" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3215,7 +3299,8 @@
 
 
 <h1 id="optionality">Optionality</h1>
-<p>Optionality lets a method say that a value may legitimately be absent. This is different from a failed pipe, a missing field, or a silent <code>null</code>: absence is a declared part of the pipe contract and is carried through the run as data.</p>
+<p>Optionality lets a method say that a value may legitimately be absent. This is different from a missing field or a silent <code>null</code>: absence is a declared part of the pipe contract and is carried through the run as data, with the reason why the value is missing.</p>
+<p>A pipe that fails is a different case, and by default it stops the run. A method can also say that it carries on without the result of a pipe that fails: that pipe then gives an absence too, which records the failure (see <a href="#tolerating-a-failure">Tolerating a Failure</a>).</p>
 <h2 id="presence-markers">Presence Markers</h2>
 <p>A concept reference in a pipe's <code>inputs</code> or <code>output</code> can carry a presence marker:</p>
 <table>
@@ -3228,11 +3313,15 @@
 <tbody>
 <tr>
 <td><code>note = "Note"</code></td>
-<td>Plain. The value is required by this pipe. If it is absent at run time, the pipe is skipped and absence propagates.</td>
+<td>Plain. The value is required by this pipe. If it is absent at run time, the pipe is skipped: a single output is then a recorded absence, and an open list output, <code>Concept[]</code>, is an empty list.</td>
 </tr>
 <tr>
 <td><code>note = "Note?"</code></td>
 <td>Optional. The pipe runs even when the value is absent and must handle that case. On an output, the pipe may produce a recorded absence instead of a value.</td>
+</tr>
+<tr>
+<td><code>output = "Note??"</code></td>
+<td>Tolerant. Outputs only. The pipe may produce a recorded absence, as with <code>?</code>, and when it fails, its output is an absence that carries the failure, instead of the failure stopping the run.</td>
 </tr>
 <tr>
 <td><code>note = "Note!"</code></td>
@@ -3243,18 +3332,127 @@
 <p>Markers apply only to pipe <code>inputs</code> and <code>output</code>. They do not apply to concept definitions, <code>refines</code>, or structure fields.</p>
 <h2 id="grammar-rules">Grammar Rules</h2>
 <ul>
-<li>Presence markers come after the concept reference: <code>Concept?</code>, <code>domain.Concept!</code>.</li>
-<li>Markers never combine with multiplicity. <code>Concept[]?</code>, <code>Concept[3]?</code>, and <code>Concept[]!</code> are invalid because plural slots use an empty list when no items are produced.</li>
-<li>Outputs accept only <code>?</code>. <code>Concept!</code> is invalid on <code>output</code> because a pipe cannot force its own result into existence.</li>
+<li>Presence markers come after the concept reference: <code>Concept?</code>, <code>Concept??</code>, <code>domain.Concept!</code>. A reference carries one marker at most.</li>
+<li>Markers never combine with multiplicity, on either side of the brackets. <code>Concept[]?</code>, <code>Concept[3]?</code>, <code>Concept[]!</code>, <code>Concept[]??</code> and <code>Concept??[]</code> are invalid: a list as a whole is never absent, and a plural slot uses an empty list when no items are produced.</li>
+<li>Outputs accept <code>?</code> and <code>??</code>. <code>Concept!</code> is invalid on <code>output</code> because a pipe cannot force its own result into existence.</li>
+<li>Inputs accept <code>?</code> and <code>!</code>. <code>Concept??</code> is invalid on an input because the failure to tolerate is that of the pipe giving the value. The pipe that reads the value declares it <code>?</code>, whatever the reason it may be missing.</li>
 </ul>
+<p><code>!</code> and <code>??</code> are opposites: <code>!</code> turns an absence into a failure, and <code>??</code> turns a failure into an absence.</p>
 <h2 id="runtime-behavior">Runtime Behavior</h2>
 <p>When a pipe is about to run and an input slot is absent:</p>
 <ol>
-<li>A plain input skips the pipe. The pipe's output is recorded as a skipped absence, with provenance pointing to the upstream absence.</li>
+<li>A plain input skips the pipe. A single output is recorded as a skipped absence, with provenance pointing to the upstream absence. An open list output, <code>Concept[]</code>, is an empty list instead, never an absence. This version of the standard does not settle what a skipped pipe gives when its output declares a fixed count of 2 or more, such as <code>Concept[3]</code>. The reference runtime currently gives an empty list.</li>
 <li>An optional input lets the pipe run. Template-rendering pipes must guard optional references, and a construct field that reads the absent input through <code>from</code> gets nothing (see <a href="#absence-in-a-construct">Absence in a Construct</a>).</li>
 <li>A force input fails the run with an explicit absence error and provenance.</li>
 </ol>
-<p>A completed pipe always resolves its declared output: either a value or a recorded absence. If a method's main output is absent, the run is still successful and the result carries an explicit absence document rather than an empty or missing output.</p>
+<p>A pipe that fails stops the run, unless its output, or the output of a pipe that runs it, is declared <code>??</code> and the failure is one that <code>??</code> tolerates (see <a href="#tolerating-a-failure">Tolerating a Failure</a>).</p>
+<p>A completed pipe always resolves its declared output: either a value or a recorded absence. An open list output, <code>Concept[]</code>, always resolves to a list, which may be empty. If a method's main output is absent, the run is still successful and the result carries an explicit <a href="../../spec/cli-io-contract/#the-absence-document">absence document</a> rather than an empty or missing output.</p>
+<h2 id="tolerating-a-failure">Tolerating a Failure</h2>
+<p>Some steps can fail for reasons the method cannot prevent, such as a provider that refuses the content of one product, while the rest of the method can do without their result. The marker <code>??</code> on a pipe's output says so:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.write_product_sheet]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeSequence"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Write a product's sheet, with a picture when one can be made"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">product</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Product"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text"</span>
+<span class="n">steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"make_visual"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"visual"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"write_sheet"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"sheet"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">]</span>
+
+<span class="k">[pipe.make_visual]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeImgGen"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Make the picture of a product"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">product</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Product"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Image??"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"A studio photograph of $product"</span>
+
+<span class="k">[pipe.write_sheet]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Write the sheet of a product"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">product</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Product"</span><span class="p">,</span><span class="w"> </span><span class="n">visual</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Image?"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"""</span>
+<span class="s2">Write the sheet of this product.</span>
+
+<span class="s2">@product</span>
+
+<span class="s2">{% if visual %}</span>
+<span class="s2">Refer to the picture that illustrates it: $visual</span>
+<span class="s2">{% endif %}</span>
+<span class="s2">"""</span>
+</code></pre></div>
+<p>If the provider refuses to make the picture, <code>visual</code> is an absence that says so, and <code>write_sheet</code> runs without it. Had <code>make_visual</code> declared <code>Image</code> or <code>Image?</code>, the refusal would have stopped the run.</p>
+<p>The marker decides what each of the two cases gives:</p>
+<table>
+<thead>
+<tr>
+<th>Written on the output</th>
+<th>The pipe gives nothing</th>
+<th>The pipe fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>X</code></td>
+<td>Refused by validation when it can happen</td>
+<td>The run stops</td>
+</tr>
+<tr>
+<td><code>X?</code></td>
+<td>An absence</td>
+<td>The run stops</td>
+</tr>
+<tr>
+<td><code>X??</code></td>
+<td>An absence</td>
+<td>An absence that carries the failure</td>
+</tr>
+</tbody>
+</table>
+<p>The rules:</p>
+<ul>
+<li><strong>The output is an absence of the kind <code>failed</code>.</strong> It carries the <a href="../../spec/protocol/#errors">problem</a> the run would have failed with, and its reason is that problem's <code>detail</code> (see <a href="../../spec/cli-io-contract/#the-absence-document">The Absence Document</a>). Nothing the pipe produced before it failed is kept.</li>
+<li><strong>From there it is an absence like any other.</strong> A pipe reading it through a plain input is skipped, one declaring it <code>?</code> runs and guards the read, and one declaring it <code>!</code> fails. When a pipe is skipped because of it, the skipped pipe's own absence points back to it, so the original reason is never lost. A skipped pipe that gives an open list is the exception, in a batch as elsewhere: its output is an empty list, and the reason stays in the run's trace. A method that has to handle the failure declares the input <code>?</code>.</li>
+<li><strong>A failure is tolerated by the nearest pipe that declares <code>??</code>.</strong> It goes up from the pipe that failed through the controllers that run it, until it reaches a pipe whose output is declared <code>??</code>, and it fails the run when it meets none. Nothing is inherited: declaring a sequence <code>??</code> tolerates the failure of the sequence as a whole, and its remaining steps do not run.</li>
+<li><strong>A failure is tolerated once the runtime has given up,</strong> after any retries of its own. The marker adds no retry and removes none.</li>
+<li><strong>A list has no marker.</strong> A step that asks the pipe for several items, with <code>nb_output</code> or <code>multiple_output</code>, gets a list, and a failure of that run is not tolerated.</li>
+<li><strong>Only a failure of the pipe's run is tolerated.</strong> A request refused before the run starts, such as one that omits a required input, is refused as always, even when the main pipe declares <code>??</code>.</li>
+<li><strong>The run succeeds.</strong> When the method's main output is such an absence, the run is completed and its result is the absence document. The run's trace should still show that the pipe failed.</li>
+</ul>
+<p>To tolerate the failure of a pipe you cannot change, such as another package's, run it from a <code>PipeSequence</code> of one step whose output is declared <code>??</code>.</p>
+<h3 id="which-failures-are-tolerated">Which Failures Are Tolerated</h3>
+<p><code>??</code> accepts the failures that say something about this run's content or about a service that did not serve it, and never those that say the method is wrong. Each code of the <a href="../../spec/error-registry/">error registry</a> states which it is, in its <code>tolerable</code> member, so that a method behaves alike on every runtime. A code that does not state it is not tolerable. The <a href="../../errors/">Error Codes</a> page shows the answer for every core code.</p>
+<table>
+<thead>
+<tr>
+<th>Tolerated: the output is an absence</th>
+<th>Never tolerated: the run fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The model on this content: it refused it, found nothing, or gave an answer that could not be used</td>
+<td>A mistake in the method: an unknown model, a template that does not render, an output of the wrong structure</td>
+</tr>
+<tr>
+<td>The provider, whatever its reason for not serving the request, once the runtime's own retries are over, or another service the runtime depends on when it is down</td>
+<td>A deployment that is misconfigured before any provider is asked, or that serves no backend for the model</td>
+</tr>
+<tr>
+<td>A quota or a credit that ran out during the run</td>
+<td>The end of the run: cancelled, stopped, or past its time limit</td>
+</tr>
+<tr>
+<td>A value the pipe cannot handle: an unreadable file, an empty prompt, a condition that refuses it</td>
+<td>A refusal made for security</td>
+</tr>
+<tr>
+<td>An error raised by the method's own function, or its time limit</td>
+<td>A fault of the runtime itself</td>
+</tr>
+</tbody>
+</table>
+<p>An error raised by the author's function is tolerated because functions often reject a malformed value that way. Every refusal by a provider is tolerated, that of the deployment's credential included: the run then succeeds with an absence whose problem names the credential, so whoever operates the deployment should watch for that problem in the runs' results.</p>
 <h2 id="guarding-templates">Guarding Templates</h2>
 <p>Templates that reference optional inputs must guard those references. Valid guard forms include:</p>
 <ul>
@@ -3304,10 +3502,11 @@
 <p>The same rules hold in a nested construct, whose fields are those of the concept its parent field names.</p>
 <h2 id="controllers-under-absence">Controllers Under Absence</h2>
 <ul>
-<li><code>PipeSequence</code> propagates skipped outputs through later steps. If the final output can be absent, the sequence output must be declared <code>?</code>.</li>
-<li><code>PipeCondition</code> with a <code>continue</code> outcome resolves its output as absent; such outputs must be declared <code>?</code>.</li>
+<li><code>PipeSequence</code> propagates the absence of a skipped step's single output through later steps, while a skipped step whose output is an open list, <code>X[]</code>, gives an empty list, which later steps read as any list. If the final output is a single value that can be absent, the sequence output must be declared <code>?</code> or <code>??</code>.</li>
+<li><code>PipeCondition</code> with a <code>continue</code> outcome resolves its output as absent; such outputs must be declared <code>?</code> or <code>??</code>. A <code>fail</code> outcome is a failure, which <code>??</code> tolerates. A list cannot carry a marker, so a condition whose outcomes give lists cannot also <code>continue</code>, unless it declares <code>Anything?</code> or <code>Dynamic?</code>: declare its output as an open list, <code>X[]</code>, and route the no-op case to a pipe that returns an empty list.</li>
+<li>A single value that may be absent does not fulfil a list. A <code>PipeCondition</code> or a <code>PipeSequence</code> declaring <code>X[]</code> accepts a pipe giving one <code>X</code>, which becomes <a href="../multiplicity/#one-item-where-a-list-is-declared">a list of one item</a>, but refuses one whose single output is <code>X?</code> or <code>X??</code> or may be skipped, since an absent single value is never turned into an empty list. The refusal is <code>method.output_multiplicity_mismatch</code>. A pipe giving an open list fulfils <code>X[]</code> even when it may be skipped, since its output is then an empty list.</li>
 <li><code>PipeParallel</code> omits absent components from <code>Composite</code> outputs, absorbs absent branches into non-required structured fields, and rejects maybe-absent branches feeding required fields.</li>
-<li><code>PipeBatch</code> compacts absent branch results out of the output list.</li>
+<li>A batch leaves out of its list the items whose pipe gave nothing. A list cannot say yet that one of its items failed, so a batch over a pipe declared <code>X??</code> is refused before any run, as <code>method.optional_unhandled</code>. This holds for a <code>PipeBatch</code> and for <code>batch_over</code>. When the batched pipe is declared <code>X?</code> and an item's result is absent because of a failure tolerated further down, the batch fails with that failure's problem. An item whose pipe gives an open list and was skipped because of such a failure gives an empty list, which adds nothing (see <a href="../../spec/mthds-format/#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</li>
 <li>A <a href="../pipes-controllers/#binding-steps">binding step</a> in a <code>PipeSequence</code> lifts when its root is absent, and records an absence when its path reaches nothing, as described below.</li>
 </ul>
 <h2 id="absence-through-a-binding-step">Absence Through a Binding Step</h2>
@@ -3341,7 +3540,7 @@
 <span class="s2">@?courier_note</span>
 <span class="s2">"""</span>
 </code></pre></div>
-<p><code>note</code> is not required, so <code>courier_note</code> may be absent: for a delivery with no note, the binding records an absence whose provenance names <code>note</code> as the segment that held nothing. <code>write_briefing</code> declares the input optional and guards the read with <code>@?</code>, so it runs either way. Had it declared <code>courier_note = "Text"</code>, it would be skipped when the note is missing, and the sequence, whose output it produces, would have to declare its output <code>Text?</code>. <code>address</code> is required, so its binding is never absent.</p>
+<p><code>note</code> is not required, so <code>courier_note</code> may be absent: for a delivery with no note, the binding records an absence whose provenance names <code>note</code> as the segment that held nothing. <code>write_briefing</code> declares the input optional and guards the read with <code>@?</code>, so it runs either way. Had it declared <code>courier_note = "Text"</code>, it would be skipped when the note is missing, and the sequence, whose output it produces, would have to declare its output <code>Text?</code> or <code>Text??</code>. <code>address</code> is required, so its binding is never absent.</p>
 <p>The rules:</p>
 <ul>
 <li><strong>An absent root lifts the step.</strong> The root is read like a plain input. When it is absent, the binding step is skipped and a single result is recorded as a skipped absence, with provenance pointing to the root's absence. A list result is an empty list instead, since a plural slot is never absent.</li>
@@ -3349,7 +3548,7 @@
 <li><strong>A list result is never absent.</strong> When the path crosses a list, an item that holds nothing contributes nothing, and the result is a shorter list, or an empty one.</li>
 <li><strong>Statically,</strong> a single result may be absent when its root may be, or when its path walks a field that is not <code>required</code> and has no <code>default_value</code>. Structure fields default to <code>required = false</code>, so most single-value bindings may be absent unless the concept marks the field required.</li>
 </ul>
-<p>From there the usual rules apply: a plain consumer lifts, an optional consumer runs and guards the read, and a maybe-absent result reaching the sequence's output requires the output to be declared <code>?</code>.</p>
+<p>From there the usual rules apply: a plain consumer lifts, an optional consumer runs and guards the read, and a maybe-absent result reaching the sequence's output requires the output to be declared <code>?</code> or <code>??</code>, which a list cannot be.</p>
 <h2 id="validation-surface">Validation Surface</h2>
 <p>Compliant runtimes should surface optionality problems with these codes of the <a href="../../spec/error-registry/">core error registry</a>:</p>
 <table>
@@ -3362,11 +3561,11 @@
 <tbody>
 <tr>
 <td><a href="../../errors/method/optional_marker_invalid/"><code>method.optional_marker_invalid</code></a></td>
-<td>Invalid marker grammar, such as a marker on a plural reference or <code>!</code> on output.</td>
+<td>Invalid marker grammar: a marker on a plural reference, <code>!</code> on an output, <code>??</code> on an input, or two markers on one reference.</td>
 </tr>
 <tr>
 <td><a href="../../errors/method/optional_unhandled/"><code>method.optional_unhandled</code></a></td>
-<td>A maybe-absent value reaches a place that needs a value, and its <code>site</code> parameter says where: <code>sequence_step</code> or <code>condition</code> when the value escapes through a step, a sequence or a condition whose boundary is not optional, <code>condition_output</code> when a <code>PipeCondition</code> can continue without producing a value but its output is not <code>?</code>, <code>template</code> when a template reads an optional input without a guard, <code>parallel_branch</code> when a maybe-absent <code>PipeParallel</code> branch feeds a required structured field, and <code>construct_field</code> when a <code>from</code> path of a <code>PipeCompose</code> construct reads an optional input into a required field or under <code>list_to_dict_keyed_by</code>.</td>
+<td>A maybe-absent value reaches a place that needs a value, and its <code>site</code> parameter says where: <code>sequence_step</code> or <code>condition</code> when the value escapes through a step, a sequence or a condition whose boundary is not optional, <code>condition_output</code> when a <code>PipeCondition</code> can continue without producing a value but its output is neither <code>?</code> nor <code>??</code>, <code>template</code> when a template reads an optional input without a guard, <code>parallel_branch</code> when a maybe-absent <code>PipeParallel</code> branch feeds a required structured field, <code>construct_field</code> when a <code>from</code> path of a <code>PipeCompose</code> construct reads an optional input into a required field or under <code>list_to_dict_keyed_by</code>, and <code>batch_result</code> when a batch runs a pipe whose output is declared <code>??</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -3598,7 +3797,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

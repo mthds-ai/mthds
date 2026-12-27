@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1856,6 +1856,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../spec/default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../spec/manifest-format/" class="md-nav__link">
         
   
@@ -3380,7 +3408,7 @@
 <p><strong>PipeSequence:</strong></p>
 <ul>
 <li><code>steps</code> MUST have at least one entry.</li>
-<li><code>nb_output</code> and <code>multiple_output</code> MUST NOT both be set on the same step.</li>
+<li><code>nb_output</code> and <code>multiple_output</code> MUST NOT both be set on the same step. Beside <code>batch_over</code>, either one is accepted and has no effect (see <a href="../../spec/mthds-format/#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</li>
 <li><code>batch_over</code> and <code>batch_as</code> MUST either both be present or both be absent.</li>
 <li><code>batch_over</code> and <code>batch_as</code> MUST NOT be the same value.</li>
 <li>A dotted <code>batch_over</code> MUST follow the <a href="../../spec/mthds-format/#path-grammar">path grammar</a>, or the step is rejected as <code>method.binding_step_invalid</code>. Its walk MUST derive a list, and one deriving a single value is reported as a <code>batch_over</code> naming a value that is not a list (see <a href="../../spec/mthds-format/#dotted-batch_over">Dotted <code>batch_over</code></a>).</li>
@@ -3389,6 +3417,10 @@
 <li>A binding step's path MUST be walkable through the declared structures, or the step is rejected as <code>method.field_path_unresolved</code>. The walk starts from the concept and multiplicity of the latest value stored under the root's name before the step, in step order, and from those the sequence's <code>inputs</code> declare only when no earlier step stored that name (see <a href="../../spec/mthds-format/#the-concept-of-the-result">The Concept of the Result</a>).</li>
 <li>A pipe step's <code>result</code> and <code>batch_as</code> are stored names, and each MUST take the form of a plain input name (<a href="#stage-2-bundle-structural-validation">Stage 2</a>, rule 7), as a binding step's <code>result</code> does. The schema rejects a name in any other form, such as <code>Pages</code> or <code>a.b</code>, and the refusal SHOULD be reported as <code>method.identifier_invalid</code> (see <a href="../../spec/mthds-format/#stored-names">Stored Names</a>).</li>
 <li>A pipe step's plain <code>batch_over</code> MUST NOT start with <code>_bound_</code>, a prefix reserved for the private names under which an implementation binds a dotted <code>batch_over</code>. The schema rejects such a name, and the refusal SHOULD be reported as <code>method.identifier_invalid</code>.</li>
+<li>The pipe of a step carrying <code>batch_over</code> MUST declare the input named by <code>batch_as</code> as one value. One declaring it as a list, <code>X[]</code> or <code>X[N]</code>, whatever the concept, is rejected before any run, and the refusal SHOULD be reported as <code>method.input_concept_mismatch</code>. A pipe that does not declare that input at all is rejected before any run too, and the refusal SHOULD be reported as <code>method.wiring_invalid</code> (see <a href="../../spec/mthds-format/#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</li>
+<li>The multiplicity of <code>output</code> MUST fit what the last step gives: a single output fits only a single value, <code>X[]</code> fits <code>X[]</code>, <code>X[N]</code> and, within the limits of the next rule, a single value, and <code>X[N]</code> fits only the same <code>N</code>. A pipe step gives the output its pipe declares, with the multiplicity its <code>nb_output</code> or <code>multiple_output</code> asks for when it carries one, a step carrying <code>batch_over</code> gives <code>X[]</code>, and a binding step gives what its path derives. A sequence breaking the rule is rejected before any run, and the refusal SHOULD be reported as <code>method.output_multiplicity_mismatch</code>, whose <code>pipe</code> is the sequence. The rule applies once the last step's reference resolves (see <a href="../../spec/mthds-format/#controller-pipesequence">PipeSequence</a>).</li>
+<li>A single value fulfils an <code>output</code> declared as an open list, <code>X[]</code>, and the run then gives a list of one item. It MUST be refused when it is a single <code>Anything</code> or <code>Dynamic</code>, or when it may be absent, because it carries <code>?</code> or <code>??</code>, because its step may be skipped, or because its binding may reach nothing. The refusal SHOULD be reported as <code>method.output_multiplicity_mismatch</code>. A step that gives an open list, <code>X[]</code>, fits even when it may be skipped, since its output is then an empty list (see <a href="../../spec/mthds-format/#a-single-value-for-a-declared-list">A Single Value for a Declared List</a>).</li>
+<li>The result of a step carrying <code>batch_over</code> is typed <code>X[]</code>, <code>X</code> being the concept its pipe declares as its output, whether that pipe declares <code>X</code>, <code>X[]</code> or <code>X[N]</code>.</li>
 </ul>
 <p><strong>PipeParallel:</strong></p>
 <ul>
@@ -3396,16 +3428,19 @@
 <li>Every branch MUST be a pipe step. A binding step in <code>branches</code> is rejected as <code>method.binding_step_invalid</code>.</li>
 <li>A branch MUST NOT carry a dotted <code>batch_over</code>, which is a binding followed by a batch, and one that does is rejected as <code>method.binding_step_invalid</code>. A plain <code>batch_over</code> on a branch is allowed (see <a href="../../spec/mthds-format/#dotted-batch_over">Dotted <code>batch_over</code></a>).</li>
 <li>A branch's <code>result</code> and <code>batch_as</code> MUST take the form of a plain input name, and its plain <code>batch_over</code> MUST NOT start with the reserved prefix <code>_bound_</code>. A branch that breaks either rule is rejected as <code>method.identifier_invalid</code>, as on a sequence step.</li>
+<li>A branch carrying <code>batch_over</code> follows the same two rules as a sequence step carrying it: its pipe MUST declare the input named by <code>batch_as</code> as one value, and its result is typed <code>X[]</code>.</li>
 <li><code>output</code> MUST be <code>Composite</code> or a structured concept.</li>
 <li><code>output</code> MUST NOT use multiplicity brackets (<code>[]</code> or <code>[N]</code>).</li>
 <li>For structured output, required fields MUST be produced by matching branch <code>result</code> names and branch output concepts MUST be compatible with the corresponding fields.</li>
 </ul>
 <p><strong>Optionality:</strong></p>
 <ul>
-<li>Presence markers (<code>?</code> and <code>!</code>) MAY appear only on pipe <code>inputs</code> and <code>output</code>.</li>
-<li>Presence markers MUST NOT be combined with multiplicity brackets.</li>
+<li>Presence markers (<code>?</code>, <code>??</code> and <code>!</code>) MAY appear only on pipe <code>inputs</code> and <code>output</code>, at most one on each reference. A marker that breaks this rule or one of the next three SHOULD be reported as <code>method.optional_marker_invalid</code>.</li>
+<li>Presence markers MUST NOT be combined with multiplicity brackets, on either side of them.</li>
 <li><code>!</code> MUST NOT appear on <code>output</code>.</li>
-<li>A <code>PipeCondition</code> that can resolve to <code>continue</code> MUST declare an optional (<code>?</code>) output.</li>
+<li><code>??</code> MUST NOT appear on an input.</li>
+<li>A <code>PipeCondition</code> that can resolve to <code>continue</code> MUST declare its output <code>?</code> or <code>??</code>. A list output cannot carry a marker, so it cannot be declared by such a condition.</li>
+<li>A pipe that a batch runs, whether by a <code>PipeBatch</code> or by <code>batch_over</code>, MUST NOT declare its output <code>??</code>. The refusal SHOULD be reported as <code>method.optional_unhandled</code> with the site <code>batch_result</code> (see <a href="../../spec/mthds-format/#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</li>
 <li>A template-rendering pipe MUST guard references to declared-optional inputs.</li>
 <li>A maybe-absent <code>PipeParallel</code> branch MUST NOT feed a required structured output field.</li>
 </ul>
@@ -3414,6 +3449,8 @@
 <li>Exactly one of <code>expression_template</code> or <code>expression</code> MUST be present.</li>
 <li><code>outcomes</code> MUST have at least one entry.</li>
 <li>An outcome written as a table, in <code>outcomes</code> or as <code>default_outcome</code>, MUST carry <code>pipe</code> and only <code>label</code>, <code>description</code> (each a non-empty string) and <code>tone</code>. No two outcomes of one PipeCondition carry the same <code>label</code> (see <a href="../../spec/mthds-format/#outcome-labels">Outcome Labels</a>).</li>
+<li>The multiplicity of <code>output</code> MUST fit the output of every pipe the condition can run, those of <code>outcomes</code> and of <code>default_outcome</code>: a single output fits only single outputs, <code>X[]</code> fits <code>X[]</code>, <code>X[N]</code> and, within the limits of the next rule, a single output, <code>X[N]</code> fits only the same <code>N</code>, and a single <code>Anything</code> or <code>Dynamic</code> fits any. <code>fail</code> and <code>continue</code> run no pipe and are not compared, and <code>?</code> and <code>??</code> are compared only by the next rule. A condition breaking the rule is rejected before any run, and the refusal SHOULD be reported as <code>method.output_multiplicity_mismatch</code>, whose <code>pipe</code> is the condition. The rule applies once the pipe references resolve (see <a href="../../spec/mthds-format/#controller-pipecondition">PipeCondition</a>).</li>
+<li>A pipe giving a single value fulfils an <code>output</code> declared as an open list, <code>X[]</code>, and a run taking its outcome then gives a list of one item. It MUST be refused when its output is a single <code>Anything</code> or <code>Dynamic</code>, or may be absent, because it carries <code>?</code> or <code>??</code> or because the pipe may be skipped. The refusal SHOULD be reported as <code>method.output_multiplicity_mismatch</code>. A pipe that gives an open list, <code>X[]</code>, fits even when it may be skipped, since its output is then an empty list (see <a href="../../spec/mthds-format/#a-single-value-for-a-declared-list">A Single Value for a Declared List</a>).</li>
 </ul>
 <p><strong>Every pipe:</strong></p>
 <ul>
@@ -3432,7 +3469,12 @@
 <li><code>input_item_name</code> MUST NOT equal <code>input_list_name</code>.</li>
 <li><code>input_item_name</code> MUST NOT equal any key in <code>inputs</code>.</li>
 <li><code>input_item_name</code> MUST take the form of a plain input name, and one that does not is rejected as <code>method.identifier_invalid</code>, which the schema catches (see <a href="../../spec/mthds-format/#stored-names">Stored Names</a>).</li>
+<li>The branch pipe MUST declare the input named by <code>input_item_name</code> as one value. One declaring it as a list, <code>X[]</code> or <code>X[N]</code>, whatever the concept, is rejected, and the refusal SHOULD be reported as <code>method.input_concept_mismatch</code>. A branch pipe that does not declare that input at all is rejected too, and the refusal SHOULD be reported as <code>method.wiring_invalid</code> (see <a href="../../spec/mthds-format/#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</li>
+<li>The input named by <code>input_list_name</code> MUST be a list, <code>X[]</code> or <code>X[N]</code>, of a concept the branch pipe accepts as its item. A single value or another concept is rejected, and the refusal SHOULD be reported as <code>method.input_concept_mismatch</code>.</li>
+<li><code>output</code> MUST be an open list, <code>X[]</code>, where <code>X</code> is the concept the branch pipe declares as its output or one that concept refines. A single value or a fixed count is rejected and SHOULD be reported as <code>method.output_multiplicity_mismatch</code>, and another concept as <code>method.output_concept_mismatch</code>.</li>
+<li>In the two rules above, an item or an <code>output</code> declared as <code>Anything</code> or <code>Dynamic</code> accepts any concept, and a list input or a branch pipe's output declared as <code>Dynamic</code> is accepted whatever concept is expected. The rules on lists and counts hold for both (see <a href="../../spec/mthds-format/#controller-pipebatch">PipeBatch</a>).</li>
 </ul>
+<p>The rules of a batch read the declarations of the batched pipe, so they apply once the pipe reference resolves.</p>
 <h2 id="stage-5-reference-validation-bundle-level">Stage 5: Reference Validation (Bundle-Level)</h2>
 <p>Within a single bundle:</p>
 <ul>
@@ -3449,7 +3491,7 @@
 <li><code>address</code> MUST match the pattern <code>^[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+/[a-zA-Z0-9._/-]+$</code>.</li>
 <li><code>version</code> MUST be valid semver.</li>
 <li><code>description</code> MUST NOT be empty.</li>
-<li><code>main_pipe</code>, if present, MUST be a valid <code>snake_case</code> pipe code.</li>
+<li><code>main_pipe</code>, if present, MUST be a valid <code>snake_case</code> pipe code, and MUST be listed in the <code>pipes</code> of a domain under <code>[exports]</code>. A manifest whose <code>main_pipe</code> no domain lists is refused as <code>method.package_invalid</code> (see <a href="../../spec/manifest-format/#main-pipe">Main Pipe</a>).</li>
 <li>All dependency aliases MUST be unique and <code>snake_case</code>.</li>
 <li>All dependency addresses MUST match the hostname/path pattern.</li>
 <li>All dependency version constraints MUST be valid.</li>
@@ -3707,7 +3749,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

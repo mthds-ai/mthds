@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1856,6 +1856,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../spec/default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../spec/manifest-format/" class="md-nav__link">
         
   
@@ -3267,7 +3295,7 @@
 <li>Find the dependency by alias <code>scoring_lib</code>.</li>
 <li>Look up domain <code>scoring</code> in the dependency's bundles.</li>
 <li>Find the pipe <code>compute_weighted_score</code>.</li>
-<li>Verify it is exported (in the <code>[exports]</code> list or declared as <code>main_pipe</code>).</li>
+<li>Verify it is exported (in the <code>[exports]</code> list or declared as the <code>main_pipe</code> of a bundle).</li>
 </ol>
 <h2 id="namespace-isolation">Namespace Isolation</h2>
 <p>Packages isolate namespaces completely. Two packages declaring <code>domain = "recruitment"</code> have independent concept and pipe namespaces. The isolation boundary is the package, not the domain.</p>
@@ -3308,8 +3336,8 @@
 <p>The checker runs three passes:</p>
 <ol>
 <li><strong>Reserved domain check</strong> — ensures no bundle uses <code>native</code>, <code>mthds</code>, or <code>pipelex</code> as the first domain segment.</li>
-<li><strong>Intra-package visibility</strong> — ensures cross-domain pipe references target exported or main_pipe pipes.</li>
-<li><strong>Cross-package visibility</strong> — ensures <code>-&gt;</code> references use aliases declared in <code>[dependencies]</code> and target pipes the dependency actually exports (its <code>[exports]</code> union its auto-exported main pipes). A reference to a dependency's non-exported pipe is a validation error diagnosed here, naming the dependency's export surface — it is never silently filtered at load time.</li>
+<li><strong>Intra-package visibility</strong> — ensures cross-domain pipe references target pipes that are exported or are the <code>main_pipe</code> of a bundle of their domain.</li>
+<li><strong>Cross-package visibility</strong> — ensures <code>-&gt;</code> references use aliases declared in <code>[dependencies]</code> and target pipes the dependency actually exports (its <code>[exports]</code> union the main pipes its bundles declare). A reference to a dependency's non-exported pipe is a validation error diagnosed here, naming the dependency's export surface — it is never silently filtered at load time.</li>
 </ol>
 <h2 id="see-also">See Also</h2>
 <ul>
@@ -3542,7 +3570,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -2093,6 +2093,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#a-single-value-for-a-declared-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Single Value for a Declared List
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#what-a-run-shows" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2630,6 +2641,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Controller: PipeBatch">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-batch-takes-and-returns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a Batch Takes and Returns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2773,6 +2801,34 @@
     
   
     Intent Hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
   
 
     
@@ -4212,6 +4268,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#a-single-value-for-a-declared-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Single Value for a Declared List
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#what-a-run-shows" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4749,6 +4816,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Controller: PipeBatch">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-a-batch-takes-and-returns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a Batch Takes and Returns
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4977,7 +5061,7 @@
 <li>A cross-package reference: <code>"acme_legal-&gt;legal.contracts.NonDisclosureAgreement"</code> — resolved from a dependency.</li>
 </ul>
 <h3 id="concept-structure-fields">Concept Structure Fields</h3>
-<p>When <code>structure</code> is a table, each key is a field name and each value is a field blueprint. Field names MUST NOT start with an underscore (<code>_</code>), as these are reserved for internal use. Field names MUST NOT collide with reserved field names (Pydantic model attributes and internal metadata fields).</p>
+<p>When <code>structure</code> is a table, each key is a field name and each value is a field blueprint. Field names MUST NOT start with an underscore (<code>_</code>), as these are reserved for internal use. The standard relies on this rule to tell an absence from a value on the wire: an <a href="../cli-io-contract/#the-absence-document">absence document</a> holds the key <code>_absent</code>, which no field can be named. Field names MUST NOT collide with reserved field names (Pydantic model attributes and internal metadata fields).</p>
 <p>A field's value is either a <strong>field blueprint table</strong> or a <strong>bare string</strong>, which is shorthand for a required text field: <code>summary = "A one-line summary"</code> declares exactly what <code>summary = { type = "text", required = true, description = "A one-line summary" }</code> declares. The shorthand carries a description and nothing else, so a field needing any other key is written as a table.</p>
 <h4 id="field-blueprint">Field Blueprint</h4>
 <p>Each field in a concept structure is defined by a field blueprint:</p>
@@ -6238,19 +6322,34 @@
 <td>Optional single value. The slot may resolve as a recorded absence.</td>
 </tr>
 <tr>
+<td><code>ConceptName??</code></td>
+<td>Tolerant single output. The slot may resolve as a recorded absence, and when the pipe fails, the slot resolves as an absence that carries the failure instead of the run failing. Outputs only.</td>
+</tr>
+<tr>
 <td><code>ConceptName!</code></td>
 <td>Forced single input. If the slot is absent at run time, the run fails loudly. Inputs only.</td>
 </tr>
 </tbody>
 </table>
-<p>The <strong>bracketed count</strong> MUST be at least 1: <code>ConceptName[0]</code> is invalid, because a fixed count of zero declares a slot that can hold nothing. A count of exactly one is <strong>single throughout the standard</strong> — <code>ConceptName[1]</code> is a way of writing <code>ConceptName</code>, never a one-element list — so nothing downstream wraps such a value in an array, and a fixed count reported on any wire is always greater than one. Every artifact that carries multiplicity states the same rule: the <a href="../library-crate/#5-materialize-defaults-and-multiplicity">library crate</a> materializes it, and <a href="../pipe-io-contracts/#multiplicity-and-item-count">pipe I/O contracts</a>, the <a href="../input-form-descriptor/#structured-multiplicity">input-form descriptor</a> and the <a href="../output-form-descriptor/#plurality-is-on-the-descriptor-never-on-the-concept">output-form descriptor</a> report it.</p>
+<p>The <strong>bracketed count</strong> MUST be at least 1: <code>ConceptName[0]</code> is invalid, because a fixed count of zero declares a slot that can hold nothing. A count of exactly one is <strong>single throughout the standard</strong> — <code>ConceptName[1]</code> is a way of writing <code>ConceptName</code>, never a one-element list — so writing the count never wraps a value in an array, and a fixed count reported on any wire is always greater than one. A value declared <code>ConceptName[1]</code> is then treated as any single value is, which includes fulfilling an open list that a PipeCondition or a PipeSequence declares as its output (see <a href="#a-single-value-for-a-declared-list">A Single Value for a Declared List</a>). Every artifact that carries multiplicity states the same rule: the <a href="../library-crate/#5-materialize-defaults-and-multiplicity">library crate</a> materializes it, and <a href="../pipe-io-contracts/#multiplicity-and-item-count">pipe I/O contracts</a>, the <a href="../input-form-descriptor/#structured-multiplicity">input-form descriptor</a> and the <a href="../output-form-descriptor/#plurality-is-on-the-descriptor-never-on-the-concept">output-form descriptor</a> report it.</p>
 <p>Concept references MAY be bare codes (<code>Text</code>), domain-qualified (<code>legal.ContractClause</code>), or cross-package qualified (<code>alias-&gt;domain.ConceptCode</code>).</p>
 <p>Presence markers have these constraints:</p>
 <ul>
 <li>Markers apply only to pipe <code>inputs</code> and <code>output</code>, not concept definitions, <code>refines</code>, or structure fields.</li>
-<li>Markers MUST NOT be combined with multiplicity. <code>Concept[]?</code>, <code>Concept[N]?</code>, <code>Concept[]!</code>, and <code>Concept[N]!</code> are invalid because plural slots use an empty list when no items are produced.</li>
+<li>A concept reference carries at most one marker, written after the reference. <code>Concept?!</code> and <code>Concept???</code> are invalid.</li>
+<li>Markers MUST NOT be combined with multiplicity, on either side of the brackets. <code>Concept[]?</code>, <code>Concept[N]?</code>, <code>Concept[]!</code>, <code>Concept[N]!</code>, <code>Concept[]??</code> and <code>Concept??[]</code> are invalid because plural slots use an empty list when no items are produced.</li>
 <li><code>!</code> MUST NOT appear on <code>output</code>. A force marker is an input-side assertion.</li>
+<li><code>??</code> MUST NOT appear on an input. The failure it tolerates is that of the pipe giving the value, so it is written on that pipe's <code>output</code>, and the pipe reading the value declares it <code>?</code>.</li>
 </ul>
+<p>A marker that breaks one of these rules MUST be rejected before any run, and a compliant implementation SHOULD report the refusal as <code>method.optional_marker_invalid</code>. The message refusing a <code>??</code> SHOULD name the remedy: on an input, write <code>?</code> there and <code>??</code> on the output of the pipe that gives the value, and beside brackets, write <code>??</code> on the output of a pipe that gives one value.</p>
+<p id="tolerating-a-failure"><strong>Tolerating a failure.</strong> A pipe whose <code>output</code> is declared <code>??</code> turns its own failure into an absence. When the pipe, or a pipe it runs, fails with a problem whose code the <a href="../error-registry/#tolerable-codes">error registry</a> declares <code>tolerable</code>, and no pipe declared <code>??</code> nearer to the failure has tolerated it:</p>
+<ul>
+<li>The runtime MUST NOT fail the run. It MUST resolve the pipe's output as an absence of the kind <code>failed</code> that carries the problem, as <a href="../cli-io-contract/#the-absence-document">The Absence Document</a> defines, and the run goes on as it does after any other absence.</li>
+<li>What the pipe produced before it failed MUST NOT be kept as its output. A controller that fails stops as it does without the marker.</li>
+<li>The runtime makes the retries it would make without the marker, and tolerates the failure only once they are over.</li>
+</ul>
+<p>A marker belongs to a single value, so a pipe <a href="#asking-a-pipe-for-another-multiplicity">asked for several items</a> tolerates no failure in that run, even when its output is declared <code>??</code>: the failure goes up as it does from a pipe without the marker.</p>
+<p>A failure whose code is not <code>tolerable</code>, one whose code the runtime does not find in a registry included, fails the run whatever the outputs declare, and so does a failure met before the first pipe starts, such as an input the request omits. <a href="../../language/optionality/#tolerating-a-failure">Tolerating a Failure</a> shows the marker in a method.</p>
 <p id="input-slot-declarations"><strong>Input slot declarations:</strong></p>
 <p>Each value in <code>inputs</code> declares one input slot, in one of two forms. The <strong>string form</strong> is a concept reference with optional multiplicity and presence marker, as specified above. The <strong>expanded form</strong> is a table:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.summarize]</span>
@@ -6491,7 +6590,7 @@
 <td><code>output</code></td>
 <td>string</td>
 <td>Yes</td>
-<td>Output concept reference. Multiplicity and <code>?</code> are supported.</td>
+<td>Output concept reference. Multiplicity, <code>?</code> and <code>??</code> are supported.</td>
 </tr>
 <tr>
 <td><code>signature_for</code></td>
@@ -6518,7 +6617,93 @@
 <li>An optional (<code>?</code>) input is not exempt. A conditional reference such as <code>@?note</code> or <code>{% if note %}…{% endif %}</code> reads it.</li>
 </ul>
 <p>A variable's value and its concept are what its path reaches through the root's declared concept. Each segment after the root names a field of the concept reached so far, found in that concept's <code>structure</code>, or, for a native concept, in its <a href="../native-concepts/">pinned definition</a>. An operator that handles a value according to its concept MUST handle a variable according to the concept its path reaches, never the root's concept: PipeLLM's attachment of images and documents to the model call, PipeImgGen's injection of reference images, and PipeJudge's presentation of images and documents with its evidence apply to the reached concept, whether the path reaches a single value or a list. With <code>page = "Page"</code>, <code>@page.page_view</code> reaches the <code>page_view</code> field of the pinned <code>Page</code> definition, an <code>Image</code>, so PipeLLM attaches it as an image, PipeImgGen injects it as a reference image, and a PipeJudge's <code>prompt</code> presents it as an image.</p>
-<p id="no-model-listens-to-audio"><strong>No model listens to audio through a template.</strong> A variable whose path reaches an <code>Audio</code>, a single value or a list, MUST NOT be read by a template of PipeLLM, PipeImgGen, PipeSearch, PipeJudge or PipeSpeechGen, since none of them presents audio to its model in this version of the standard. A bundle in which one does is rejected, and the refusal SHOULD be reported as <code>method.schema_violation</code>, its <code>field_path</code> the key path of the template field and its <code>finding</code> naming the variable and pointing to <a href="#operator-pipetranscribe">PipeTranscribe</a>, which turns a recording into text that these operators read. It is not <code>method.input_concept_mismatch</code>: the root input's concept may be one the pipe accepts, as <code>Meeting</code> is when <code>$meeting.recording</code> is the variable, and what is refused is the path. A field of an <code>Audio</code> that holds text, such as <code>$recording.title</code>, is not audio and is read as text.</p>
+<p id="no-model-listens-to-audio"><strong>No model listens to audio through a template.</strong> A variable whose path reaches an <code>Audio</code>, a single value or a list, MUST NOT be read by a template of PipeLLM, PipeImgGen, PipeSearch, PipeJudge or PipeSpeechGen, since none of them presents audio to its model in this version of the standard. A bundle in which one does is rejected, and the refusal SHOULD be reported as <code>method.schema_violation</code>, its <code>field_path</code> the key path of the template field and its <code>finding</code> naming the variable and pointing to <a href="#operator-pipetranscribe">PipeTranscribe</a>, which turns a recording into text that these operators read. It is not <code>method.input_concept_mismatch</code>: the root input's concept and multiplicity may be ones the pipe accepts, as <code>Meeting</code> is when <code>$meeting.recording</code> is the variable, and what is refused is the path. A field of an <code>Audio</code> that holds text, such as <code>$recording.title</code>, is not audio and is read as text.</p>
+<h3 id="a-single-value-for-a-declared-list">A Single Value for a Declared List</h3>
+<p>A PipeCondition and a PipeSequence run other pipes, and their result is what one of those pipes gives: the pipe of the outcome that ran, or the sequence's last step, which may also be a <a href="#binding-steps">binding step</a>. <strong>When a PipeCondition or a PipeSequence declares its <code>output</code> as an open list, <code>X[]</code>, a pipe or a last step that gives one <code>X</code> fulfils it, and the result of the controller is then a list of one item.</strong> The rule concerns multiplicity alone: the concepts are held to the same rules as when both sides are single.</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.select_pages]</span>
+<span class="n">type</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeCondition"</span>
+<span class="n">description</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s2">"Select the pages of a contract to read"</span>
+<span class="n">inputs</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">contract</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Document"</span><span class="p">,</span><span class="w"> </span><span class="n">cover_page</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Page"</span><span class="p">,</span><span class="w"> </span><span class="n">scope</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="s2">"Page[]"</span>
+<span class="n">expression_template</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ scope }}"</span>
+<span class="n">default_outcome</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"fail"</span>
+
+<span class="k">[pipe.select_pages.outcomes]</span>
+<span class="n">whole</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"extract_pages"</span>
+<span class="n">cover</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"keep_cover_page"</span>
+</code></pre></div>
+<p>When <code>extract_pages</code> declares <code>Page[]</code> and <code>keep_cover_page</code> declares <code>Page</code>, the condition is accepted. A run taking the <code>whole</code> outcome gives the list <code>extract_pages</code> returned, and one taking the <code>cover</code> outcome gives a list holding the cover page.</p>
+<p><strong>The result is a real list.</strong> When a single value fulfils a declared open list, a compliant runtime MUST deliver a list holding that value as its one item to everything that reads the controller's result: the output of the run when the controller is the main pipe, and otherwise the value stored under the <code>result</code> name of the step or branch that runs the controller, which a later step, a batch, a template or a PipeFunc then reads. The single value is never found in the place of the list. Inside a sequence, the last step still stores its own single value under its own <code>result</code>.</p>
+<p><strong>Which single values fulfil a list.</strong> The rule has these limits, and a controller that oversteps one is rejected before any run. A compliant implementation SHOULD report the refusal as <code>method.output_multiplicity_mismatch</code>, whose <code>pipe</code> is the controller.</p>
+<ul>
+<li>Only an open list takes a single value. A controller declaring a fixed count of 2 or more, <code>X[N]</code>, refuses one. <code>X[1]</code> is a single value here as everywhere in the standard: it fulfils an open list as <code>X</code> does, and a controller declaring <code>X[1]</code> gives a single value, never a list.</li>
+<li>A list never becomes a single value. A controller declaring a single output refuses a list, except a PipeCondition declaring a single <code>Anything</code> or <code>Dynamic</code>, which gives the list unchanged.</li>
+<li>A single <code>Anything</code> or <code>Dynamic</code> does not fulfil a list, not even <code>Anything[]</code> or <code>Dynamic[]</code>. A pipe declaring one may return a list, which nothing knows before the run.</li>
+<li>A single value that may be absent does not fulfil a list, whether the output carries <code>?</code> or <code>??</code>, the pipe may be skipped because a value it reads may be absent, or a binding step's path may reach nothing. An absent single value is never turned into an empty list. A pipe or a last step that gives an open list, <code>X[]</code>, is not concerned: when it is skipped, its output is an empty list, never an absence (see <a href="../../language/optionality/#runtime-behavior">Optionality</a>), so it fulfils the declared list.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>The condition or the sequence declares</th>
+<th>The pipe or the last step gives</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Page[]</code></td>
+<td><code>Page</code> or <code>Page[1]</code></td>
+<td>accepted, and the result is a list of one page</td>
+</tr>
+<tr>
+<td><code>Page[]</code></td>
+<td><code>Page[]</code> or <code>Page[3]</code></td>
+<td>accepted, and the result is the list as given</td>
+</tr>
+<tr>
+<td><code>Page[]</code></td>
+<td><code>Page[]</code>, from a pipe that may be skipped</td>
+<td>accepted, and the result is an empty list when the pipe is skipped</td>
+</tr>
+<tr>
+<td><code>Page[]</code></td>
+<td><code>Page?</code> or <code>Page??</code></td>
+<td>refused: an absence is not an empty list</td>
+</tr>
+<tr>
+<td><code>Anything[]</code></td>
+<td><code>Anything</code> or <code>Dynamic</code></td>
+<td>refused: the value may itself be a list</td>
+</tr>
+<tr>
+<td><code>Page[3]</code></td>
+<td><code>Page</code></td>
+<td>refused: only an open list takes a single value</td>
+</tr>
+<tr>
+<td><code>Page</code></td>
+<td><code>Page[]</code> or <code>Page[3]</code></td>
+<td>refused: a list never becomes a single value</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Wrapping follows the declarations.</strong> The value is wrapped into a list when the controller is declared as an open list and what gives the value is declared as single. The <code>nb_output</code> or <code>multiple_output</code> of a last step counts as part of the declaration of the pipe the step runs. A last step asking for several items, with <code>nb_output = 3</code> or <code>multiple_output = true</code>, gives a list, which MUST NOT be wrapped again, and one asking for a single item, with <code>nb_output = 1</code> or <code>multiple_output = false</code>, gives a single value, which is wrapped. A last step carrying <code>batch_over</code> gives an open list, so nothing is wrapped. A value that contradicts its declaration never changes this. A pipe declared as single that returns a list no step asked it for breaks its own declaration: the runtime MUST NOT wrap that list into a list of lists, and SHOULD report the failure as <code>pipe.output_multiplicity</code>, located at the pipe that returned it, with <code>declared</code> as <code>single</code> and <code>produced</code> as <code>list</code>. In the same way, a single value returned by a pipe that is declared as a list, or that the last step asks for several items, MUST NOT be wrapped.</p>
+<p id="asking-a-pipe-for-another-multiplicity"><strong>A step may ask its pipe for another multiplicity.</strong> The <code>nb_output</code> or <code>multiple_output</code> of a step or a branch that does not batch replaces, for that run, the multiplicity its pipe declares, whatever the type of the pipe: <code>nb_output = 3</code> asks for a count, <code>multiple_output = true</code> for a list of any length, and <code>nb_output = 1</code> or <code>multiple_output = false</code> for a single item. What the pipe gives MUST answer the request in being a list or a single value, or the run fails:</p>
+<ul>
+<li>A single value that comes back where several items are asked for, by a count or with <code>multiple_output = true</code>, fails the run, and a compliant implementation SHOULD report the failure as <code>pipe.output_multiplicity</code>, with <code>declared</code> as <code>list</code> and <code>produced</code> as <code>single</code>.</li>
+<li>A list that comes back where a single item is asked for fails the run too, and SHOULD be reported under the same code, with <code>declared</code> as <code>single</code> and <code>produced</code> as <code>list</code>. A pipe declaring a single <code>Anything</code> or <code>Dynamic</code> is not compared when it is asked for a single item, since its one value may itself be a list. When a PipeCondition declaring one is asked for a single item, the exemption holds through the controllers below it: an outcome that is itself a PipeSequence or a PipeCondition giving a list does not fail for that request. The request is still passed on, and a step below that makes a request of its own is compared as usual.</li>
+<li>The comparison tells a list from a single value and nothing more: this rule says nothing of the number of items in a list. An absent result is not compared.</li>
+<li>A pipe asked for several items, by a step or by a request a controller passes on, is asked for a list, which carries no marker. Its <code>??</code> therefore <a href="#tolerating-a-failure">tolerates no failure</a> in that run. Asked for a single item, it keeps the marker.</li>
+</ul>
+<p>The same rules hold when the pipe the step runs is a PipeCondition or a PipeSequence, whose result is compared with the request once the controller has wrapped what it has to:</p>
+<ul>
+<li>The controller passes the request on to the pipe that gives its result, except a <code>multiple_output = true</code> asked of a controller that already declares an open list. A PipeCondition passes it to the outcome's pipe, and a PipeSequence to its last step alone, never to the steps before it. A last step that binds, that batches or that carries an <code>nb_output</code> or a <code>multiple_output</code> of its own does not take the request. A list given in answer is the controller's result as it is, even when the pipe giving it declares a single output, and MUST NOT be wrapped again.</li>
+<li>Asked for a single item, a controller declaring <code>Page[]</code> is single for that run and wraps nothing. When the step asking is the last one of a sequence that declares <code>Page[]</code>, the calling sequence wraps the value itself.</li>
+<li>Asked for a list with <code>multiple_output = true</code>, a controller that already declares an open list, such as <code>Page[]</code>, is asked for nothing new: it does not pass the request on, and it wraps a single value by the declarations alone. Its result is still compared with the request, so a single value given by a pipe that declares a list, which is never wrapped, fails the run. A controller declaring a single <code>Page</code> passes the request on and wraps nothing, so a single value fails the run.</li>
+<li>Asked for a count, such as <code>nb_output = 3</code>, a controller passes the request on and wraps nothing: a single value fails the run even when the controller declares <code>Page[]</code>, since a list of one item is not the count asked for.</li>
+</ul>
+<p>The failure is located at the pipe that gave the result, or at the controller itself when its last step binds, batches or carries a request of its own.</p>
+<p><strong>The rule covers no other place.</strong> It applies to the declared output of a PipeCondition and of a PipeSequence. The inputs a step or a branch reads, the list a <code>batch_over</code> names and the inputs of a method are not covered: where one of them expects a list, this rule does not make a single value acceptable. A method that has to hand a single value to a pipe reading a list first runs a PipeSequence of one step that declares the open list, such as a sequence declaring <code>Page[]</code> whose step is <code>{ from = "page", result = "kept_page" }</code>.</p>
 <h3 id="what-a-run-shows">What a Run Shows</h3>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.review_nda]</span>
 <span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeSequence"</span>
@@ -6545,7 +6730,7 @@
 <li><code>activity</code> MAY be set on any concrete pipe. A <a href="#contract-only-pipe-signatures">contract-only signature</a> does not carry it: the pipe that implements the signature does.</li>
 <li><code>activity</code> MUST be a non-empty string holding no line break. It is plain text, not a template: <code>$</code>, <code>@</code> and <code>{{</code> mean nothing in it. It SHOULD be a short phrase in the present tense, with no final full stop.</li>
 </ul>
-<p><strong>Which steps a run shows.</strong> Some pipes do work a person is waiting for, and others only move data from one shape to another. The pipe type decides which, by this table:</p>
+<p><strong>Which steps a run shows.</strong> Some pipes do work a person is waiting for, and others only move data from one shape to another. The pipe type decides which, by this table, except that a plumbing pipe asking for emphasis is shown, as the paragraph after it says:</p>
 <table>
 <thead>
 <tr>
@@ -6561,6 +6746,10 @@
 <tr>
 <td>PipeFunc whose output is <a href="#naming-produced-files">file-valued</a></td>
 <td><strong>A step.</strong> It produces a file.</td>
+</tr>
+<tr>
+<td>PipeDocGen, on an implementation that provides it (see <a href="#file-formats">File Formats</a>)</td>
+<td><strong>A step.</strong> It lays a document out as a file.</td>
 </tr>
 <tr>
 <td>PipeFunc whose output is not file-valued</td>
@@ -6588,7 +6777,9 @@
 </tr>
 </tbody>
 </table>
-<p>A consumer presenting a run SHOULD NOT present a plumbing step. The table is the whole rule: an <code>activity</code> on a plumbing pipe does not make it shown, and a validator MAY warn that such an <code>activity</code> is never displayed. This version of the standard has no way for one pipe to override its type's row. The table is presentation, and it never changes how a pipe runs, what a run produces or any verdict.</p>
+<p><strong>A plumbing step that asks for emphasis is shown.</strong> A plumbing pipe whose own <a href="../intent-hints/#the-pipe-vocabularies">hints</a> state <code>focus = "key"</code> or <code>stakes = "high"</code> is shown in a run as a step: its author has said that a person should look at it, and a view of a run that hid it would leave that out. Only those two hints do it, and only when the pipe states them: a derived <a href="../default-readings/">default reading</a> never does, and neither does an <code>activity</code>.</p>
+<p>A consumer presenting a run SHOULD NOT present any other plumbing step. An <code>activity</code> on a plumbing pipe whose hints ask for no emphasis is never displayed, and a validator MAY warn about it. The rule is presentation, and it never changes how a pipe runs, what a run produces or any verdict.</p>
+<p><strong>A run and a drawing of the method may treat one step differently.</strong> Plumbing answers whether a person following a run waits on the step. A drawing of the method asks something else: what part the step plays, its <a href="../default-readings/#stage">stage</a>, and a step whose stage is <code>support</code> assembles what other steps need. The two are separate rules, and they disagree on purpose. A PipeExtract reading the company playbook is <code>support</code>, so a drawing may keep it small, yet a run shows it, since a person waits on a slow extraction. A PipeFunc returning a number is plumbing in a run, yet its stage is <code>analysis</code>, since its code may compute the figure the method exists for.</p>
 <table>
 <thead>
 <tr>
@@ -6604,6 +6795,10 @@
 <tr>
 <td><code>activity = "Assembling the review"</code> on a PipeCompose</td>
 <td>accepted, and never displayed; a validator may warn</td>
+</tr>
+<tr>
+<td><code>activity = "Computing the margin"</code> on a PipeFunc returning a <code>Number</code>, with <code>hints = { focus = "key" }</code></td>
+<td>accepted, and displayed: the step is shown</td>
 </tr>
 <tr>
 <td><code>activity = ""</code></td>
@@ -8804,13 +8999,13 @@
 <td><code>nb_output</code></td>
 <td>integer</td>
 <td>No</td>
-<td>Expected number of output items. Mutually exclusive with <code>multiple_output</code>.</td>
+<td>Expected number of output items. Mutually exclusive with <code>multiple_output</code>. What the pipe gives MUST be a list or a single value as the step asks (see <a href="#asking-a-pipe-for-another-multiplicity">A Single Value for a Declared List</a>). It has no effect beside <code>batch_over</code> (see <a href="#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</td>
 </tr>
 <tr>
 <td><code>multiple_output</code></td>
 <td>boolean</td>
 <td>No</td>
-<td>Whether to expect multiple output items. Mutually exclusive with <code>nb_output</code>.</td>
+<td>Whether to expect multiple output items. Mutually exclusive with <code>nb_output</code>. Set to <code>true</code>, it asks for nothing new of a PipeCondition or a PipeSequence that already declares an open list, whose result is still compared with it. What the pipe gives MUST be a list or a single value as the step asks (see <a href="#asking-a-pipe-for-another-multiplicity">A Single Value for a Declared List</a>). It has no effect beside <code>batch_over</code> (see <a href="#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</td>
 </tr>
 <tr>
 <td><code>batch_over</code></td>
@@ -8864,6 +9059,34 @@
 <li>A binding step's <code>from</code> MUST follow the <a href="#path-grammar">path grammar</a>, or the step is rejected as <code>method.binding_step_invalid</code>, and its path MUST be walkable through the declared structures, or the step is rejected as <code>method.field_path_unresolved</code> (see <a href="#the-concept-of-the-result">The Concept of the Result</a>).</li>
 <li>A pipe step's <code>result</code> and <code>batch_as</code> MUST take the form of a plain <a href="#input-names">input name</a>, or the step is rejected as <code>method.identifier_invalid</code> (see <a href="#stored-names">Stored Names</a>).</li>
 <li>A pipe step's plain <code>batch_over</code> MUST NOT start with the reserved prefix <code>_bound_</code>, or the step is rejected as <code>method.identifier_invalid</code> (see <a href="#stored-names">Stored Names</a>).</li>
+<li>
+<p>The multiplicity of <code>output</code> MUST fit the multiplicity of what the last step gives. A pipe step gives what its pipe declares as its output, with the multiplicity the step's <code>nb_output</code> or <code>multiple_output</code> asks for when it carries one, a pipe step carrying <code>batch_over</code> gives an open list, and a binding step gives the concept and multiplicity <a href="#the-concept-of-the-result">its path derives</a>. A sequence breaking the rule is rejected before any run, and a compliant implementation SHOULD report the refusal as <code>method.output_multiplicity_mismatch</code>, whose <code>pipe</code> is the sequence. The table gives what fits, <code>X</code> standing for any concept, <code>Anything</code> and <code>Dynamic</code> included, since the rule compares multiplicities only:</p>
+<table>
+<thead>
+<tr>
+<th>The sequence declares</th>
+<th>The last step gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a single <code>X</code></td>
+<td>a single value</td>
+</tr>
+<tr>
+<td><code>X[]</code></td>
+<td>a list, open or of a fixed count, or a single value, which becomes a list of one item within the limits of <a href="#a-single-value-for-a-declared-list">A Single Value for a Declared List</a></td>
+</tr>
+<tr>
+<td><code>X[N]</code></td>
+<td>a list of the same count <code>N</code></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>A pipe step carrying <code>batch_over</code> is a batch: its pipe MUST declare the input named by <code>batch_as</code> as one value, and the step's result is typed as one open list, <code>X[]</code> (see <a href="#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</p>
+</li>
 </ul>
 <p><strong>Example:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.process_document]</span>
@@ -8965,7 +9188,7 @@
 <p>The walk reads only the concept references the structures declare. A field the table above calls a leaf holds a plain value, which has no fields of its own, so the walk always ends on it, whatever native concept it derives. A native concept reached through a concept reference is walked through its <a href="../native-concepts/">pinned definition</a>, so <code>page.page_view</code> is a <code>native.Image</code> and <code>page.page_view.caption</code> is a <code>native.Text</code>. The exceptions are the natives whose pinned definition holds a single value itself, which are leaves wherever the walk reaches them. A concept that <a href="#concept-refinement">refines</a> another is walked through the structure it inherits. The walk never infers a concept from the shape of a value: several concepts can share one structure, and only the declaration says which of them a field holds.</p>
 <p><strong>A native that holds a single value is a leaf wherever it is reached.</strong> A native concept whose pinned definition holds one value itself, rather than parts of it, is a leaf for the walk, and so is any concept that refines one: a path never enters it. In the pinned set, these natives are <code>Text</code>, whose value is <code>text</code>, <code>Number</code>, whose value is <code>number</code>, <code>Time</code>, whose value is <code>time</code>, and <code>JSON</code>, whose value is <code>json_obj</code>. <code>Text</code> and <code>JSON</code> may hold that value <a href="../native-concepts/#stored-values">stored</a> rather than inline, through <code>url</code> and the fields that describe it, and those fields are not parts of the value either, so <code>from = "note.url"</code> is rejected exactly as <code>from = "note.text"</code> is. How the walk reached the concept makes no difference: a field declared <code>type = "number"</code> and a field declared <code>type = "concept"</code> with <code>concept_ref = "native.Number"</code> both derive <code>native.Number</code>, and both end the walk. A path may end on such a concept, but no segment may follow it: <code>from = "note.text"</code>, over a <code>note</code> holding a <code>Text</code>, is rejected as <code>method.field_path_unresolved</code>, and so is <code>from = "invoice.total.number"</code> over the invoice above, whether <code>Invoice</code> declares <code>total</code> as a number field or as a reference to <code>native.Number</code>. Every other native that has a structure, such as <code>YesNo</code>, <code>Date</code>, <code>Image</code>, <code>Html</code> or <code>Page</code>, carries several values and is walked through its pinned definition when a concept reference leads to it.</p>
 <p><strong>A plain field stays a leaf even when its native has several fields.</strong> A <code>boolean</code> field derives <code>native.YesNo</code> and a <code>date</code> field derives <code>native.Date</code>, both natives with several fields, yet the walk ends on the field itself. This makes the walk asymmetric, and the asymmetry is intended. Over an invoice declaring a boolean field <code>paid</code>, the one-step path <code>from = "invoice.paid.probability"</code> is rejected as <code>method.field_path_unresolved</code> before any run. Binding <code>invoice.paid</code> first, with <code>{ from = "invoice.paid", result = "paid" }</code>, stores a <code>YesNo</code> carrying only the field's value, and a later step's <code>from = "paid.probability"</code> then validates, because its walk starts from a <code>YesNo</code> and follows its pinned definition. A plain boolean carries no probability, so that later step records an absence at run time.</p>
-<p>When the walk crosses no list, the result is a single value of the concept the walk ends on. When it crosses at least one list, the result is a variable-length list of that concept, <code>X[]</code>. A bare name has no segment to walk, and its result takes the root's concept and multiplicity unchanged. A step that reads the result is checked against the derived concept and multiplicity exactly as it would be against a pipe's output, and a binding step that ends the sequence is checked against the sequence's <code>output</code> the same way.</p>
+<p>When the walk crosses no list, the result is a single value of the concept the walk ends on. When it crosses at least one list, the result is a variable-length list of that concept, <code>X[]</code>. A bare name has no segment to walk, and its result takes the root's concept and multiplicity unchanged. A step that reads the result is checked against the derived concept and multiplicity exactly as it would be against a pipe's output. A binding step that ends the sequence is checked against the sequence's <code>output</code> as a pipe step ending it is, so a single result fulfils an <code>output</code> declared as an open list, and the sequence then gives a list of one item (see <a href="#a-single-value-for-a-declared-list">A Single Value for a Declared List</a>).</p>
 <p>The walk refuses the path, and the step is rejected as <code>method.field_path_unresolved</code>, when:</p>
 <ul>
 <li>a segment names no field of the structure it walks;</li>
@@ -8976,7 +9199,7 @@
 </ul>
 <p>The diagnostic names the segment that failed and lists the fields that were available at that point, so that a typo can be repaired from the message alone.</p>
 <h4 id="lists-map-and-flatten">Lists Map and Flatten</h4>
-<p>When the walk crosses a list, whether the root is a list or a field along the path is one, the rest of the path is applied to every item. Every list crossed is flattened into one, so the result is always a single list, never a list of lists. Wherever a segment holds nothing, on one item or on a single value before the first list is reached, that part of the path contributes no items: such items are dropped, the way a PipeBatch drops absent branch results. An empty list is a valid result, and a list result is never absent.</p>
+<p>When the walk crosses a list, whether the root is a list or a field along the path is one, the rest of the path is applied to every item. Every list crossed is flattened into one, so the result is always a single list, never a list of lists. Wherever a segment holds nothing, on one item or on a single value before the first list is reached, that part of the path contributes no items: such items are dropped, the way a batch drops absent results (see <a href="#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>). An empty list is a valid result, and a list result is never absent.</p>
 <ul>
 <li><code>pages.page_view</code>, over <code>pages</code> holding <code>Page[]</code>, gives <code>Image[]</code>, one image per page that has a page view.</li>
 <li><code>order.lines.amount</code>, where <code>lines</code> is a list of <code>OrderLine</code> and each line declares a number field <code>amount</code>, gives <code>Number[]</code>.</li>
@@ -8989,7 +9212,7 @@
 <li><strong>The path reaches nothing.</strong> When the result is a single value and a segment holds nothing, at the leaf or at any segment before it (<code>invoice.scan.url</code> on an invoice with no <code>scan</code>), the result is a recorded absence whose provenance names the segment that held nothing. This is not an error. A stored value is not nothing: a path ending on the <code>inner_html</code> of an <code>Html</code> stored at <code>url</code> binds that markup. When the result is a list, the <a href="#lists-map-and-flatten">list rule</a> applies instead.</li>
 <li><strong>Statically,</strong> a single result may be absent when its root may be absent, judged from the same latest value stored under the root's name that gives the root its concept (see <a href="#the-concept-of-the-result">The Concept of the Result</a>), or when its path walks a field that may hold nothing, meaning one that is not <code>required</code> and has no <code>default_value</code>. Structure fields default to <code>required = false</code>, so most single-value bindings may be absent unless the concept marks the field required, which is correct, since the data may lack the field. The one exception is the inline value field of a native whose value may be <a href="../native-concepts/#stored-values">stored</a>, <code>Html</code>'s <code>inner_html</code>: a compliant <code>Html</code> always holds its markup, inline or at <code>url</code>, so walking <code>inner_html</code> does not by itself make a result maybe-absent. A list result is never considered maybe-absent.</li>
 </ul>
-<p>What follows is the existing machinery: a step reading the result through a plain input lifts when it is absent, a step reading it through an optional (<code>?</code>) input runs and guards the read, and a sequence whose output can be absent MUST declare its output <code>?</code>.</p>
+<p>What follows is the existing machinery: a step reading the result through a plain input lifts when it is absent, a step reading it through an optional (<code>?</code>) input runs and guards the read, and a sequence whose output can be absent MUST declare its output <code>?</code> or <code>??</code>.</p>
 <h4 id="the-value-is-a-copy">The Value Is a Copy</h4>
 <p>The result is a new value holding a deep copy of the value at the path, taken when the step runs. It is never an alias of the root: a later step that stores a new value under the root's name, or anything that changes the root's content, leaves the bound value as it was, and a change to the bound value leaves the root as it was. The whole value at the path is copied, every field of a concept included, never field by field, so a bound <code>Image</code> keeps its <code>caption</code> and every other field it holds.</p>
 <p>A leaf holding a plain value is stored as its derived native concept, with the value in that concept's pinned field: a text field's string becomes a <code>Text</code> whose <code>text</code> is the string, a number or an integer becomes a <code>Number</code>, a boolean a <code>YesNo</code>, a date a <code>Date</code>, a datetime a <code>Date</code> carrying both its date and its time of day, a time a <code>Time</code>, and a dict a <code>JSON</code>. The new value has its own identity, and the binding step is its producer wherever an implementation records which step produced a value.</p>
@@ -9037,7 +9260,7 @@
 </tr>
 </tbody>
 </table>
-<p>A binding step can also cause faults that are not its own, and an implementation reports each of them the way it reports the same fault caused by a pipe step: a root that is neither an input of the sequence nor stored by an earlier step, whose diagnostic asks for the concept whose structure holds the path; a step that reads the result through an input declaring a concept or multiplicity incompatible with the ones the binding derives; a binding step ending the sequence whose derived concept or multiplicity does not match the sequence's declared <code>output</code>; and a dotted <code>batch_over</code> whose walk derives a single value, which is reported as a <code>batch_over</code> naming a value that is not a list. A maybe-absent result escaping a sequence whose output is not <code>?</code> is <code>method.optional_unhandled</code>, as <a href="../../language/optionality/#validation-surface">Optionality</a> defines it.</p>
+<p>A binding step can also cause faults that are not its own, and an implementation reports each of them the way it reports the same fault caused by a pipe step: a root that is neither an input of the sequence nor stored by an earlier step, whose diagnostic asks for the concept whose structure holds the path; a step that reads the result through an input declaring a concept or multiplicity incompatible with the ones the binding derives; a binding step ending the sequence whose derived concept or multiplicity does not fit the sequence's declared <code>output</code>, under the validation rules of <a href="#controller-pipesequence">PipeSequence</a>; and a dotted <code>batch_over</code> whose walk derives a single value, which is reported as a <code>batch_over</code> naming a value that is not a list. A maybe-absent result escaping a sequence whose output is a single value declared neither <code>?</code> nor <code>??</code> is <code>method.optional_unhandled</code>, as <a href="../../language/optionality/#validation-surface">Optionality</a> defines it, while one ending a sequence whose output is a list <a href="#a-single-value-for-a-declared-list">does not fulfil that list</a> and is <code>method.output_multiplicity_mismatch</code>.</p>
 <h2 id="controller-pipeparallel">Controller: PipeParallel</h2>
 <p>Executes multiple sub-pipes concurrently. Each branch operates independently, then the branch results are combined into the pipe's declared <code>output</code>.</p>
 <table>
@@ -9098,6 +9321,7 @@
 <li>Each branch is a pipe step, in the format of a <a href="#controller-pipesequence">PipeSequence</a> pipe step. A branch MUST NOT be a binding step: a branch carrying <code>from</code> is rejected as <code>method.binding_step_invalid</code>, and a value the branches need is bound by a sequence step before the parallel.</li>
 <li>A branch MUST NOT carry a dotted <code>batch_over</code>, which is a binding followed by a batch (see <a href="#dotted-batch_over">Dotted <code>batch_over</code></a>): such a branch is rejected as <code>method.binding_step_invalid</code>, while a plain <code>batch_over</code> on a branch is unaffected.</li>
 <li>A branch's <code>result</code> and <code>batch_as</code> MUST take the form of a plain <a href="#input-names">input name</a>, and its plain <code>batch_over</code> MUST NOT start with the reserved prefix <code>_bound_</code>, or the branch is rejected as <code>method.identifier_invalid</code>, as a sequence's pipe step is (see <a href="#stored-names">Stored Names</a>).</li>
+<li>A branch carrying <code>batch_over</code> is a batch, held to the same rules as a sequence's: its pipe MUST declare the input named by <code>batch_as</code> as one value, and the branch's result is typed as one open list, <code>X[]</code> (see <a href="#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</li>
 </ul>
 <p><strong>Example:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.extract_documents]</span>
@@ -9199,12 +9423,48 @@
 </tr>
 </tbody>
 </table>
+<p><strong>Validation rules:</strong></p>
+<ul>
+<li>
+<p>The multiplicity of <code>output</code> MUST fit the multiplicity that each pipe the condition can run declares for its own output: the pipe of every <code>outcomes</code> value and the pipe of <code>default_outcome</code>, whether written as a string or as an <a href="#outcome-labels">outcome table</a>. A condition breaking the rule is rejected before any run, and a compliant implementation SHOULD report the refusal as <code>method.output_multiplicity_mismatch</code>, whose <code>pipe</code> is the condition. The table gives what fits, <code>X</code> standing for any concept, since the rule compares multiplicities only, and <code>X[1]</code> being a single output as everywhere in the standard:</p>
+<table>
+<thead>
+<tr>
+<th>The condition declares</th>
+<th>Each pipe it can run declares</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a single <code>X</code></td>
+<td>a single output</td>
+</tr>
+<tr>
+<td><code>X[]</code>, <code>Anything[]</code> and <code>Dynamic[]</code> included</td>
+<td>a list, open or of a fixed count, or a single output, which becomes a list of one item within the limits of <a href="#a-single-value-for-a-declared-list">A Single Value for a Declared List</a></td>
+</tr>
+<tr>
+<td><code>X[N]</code></td>
+<td>a list of the same count <code>N</code></td>
+</tr>
+<tr>
+<td>a single <code>Anything</code> or <code>Dynamic</code></td>
+<td>any output, single or list</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>The special outcomes <code>"fail"</code> and <code>"continue"</code> run no pipe, so the rule above does not compare them. The presence markers <code>?</code> and <code>??</code> play no part in the comparison, except that a single output that may be absent never fulfils a list.</p>
+</li>
+<li>A condition that can resolve to <code>"continue"</code> MUST declare its output <code>?</code> or <code>??</code>, or is rejected as <code>method.optional_unhandled</code> (see <a href="../../language/optionality/#controllers-under-absence">Optionality</a>). Since a list <a href="#concept-references-in-inputs-and-output">cannot carry a marker</a>, a condition whose pipes give lists cannot also resolve to <code>"continue"</code>, except under a single <code>Anything</code> or <code>Dynamic</code> carrying one, such as <code>Anything?</code>. To repair such a condition, declare its output as an open list, <code>X[]</code>, and route the no-op case to a pipe that returns an empty list.</li>
+</ul>
 <p><strong>Example:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.route_by_document_type]</span>
 <span class="n">type</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeCondition"</span>
 <span class="n">description</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s2">"Route processing based on document type"</span>
 <span class="n">inputs</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">doc_request</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"DocumentRequest"</span><span class="w"> </span><span class="p">}</span>
-<span class="n">output</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text"</span>
+<span class="n">output</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text?"</span>
 <span class="n">expression_template</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ doc_request.document_type }}"</span>
 <span class="n">default_outcome</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"continue"</span>
 
@@ -9338,7 +9598,7 @@
 <td><code>output</code></td>
 <td>string</td>
 <td>Yes</td>
-<td>—</td>
+<td>An open list, <code>X[]</code>, of the concept the branch pipe gives.</td>
 </tr>
 <tr>
 <td><code>branch_pipe_code</code></td>
@@ -9368,6 +9628,10 @@
 <li><code>input_item_name</code> MUST NOT equal <code>input_list_name</code>.</li>
 <li><code>input_item_name</code> MUST NOT equal any key in <code>inputs</code>.</li>
 <li><code>input_item_name</code> MUST take the form of a plain <a href="#input-names">input name</a>, or the pipe is rejected as <code>method.identifier_invalid</code> (see <a href="#stored-names">Stored Names</a>).</li>
+<li>The branch pipe MUST declare the input named by <code>input_item_name</code> as one value (see <a href="#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</li>
+<li>The input named by <code>input_list_name</code> MUST be declared as a list, <code>X[]</code> or <code>X[N]</code>, whose concept the branch pipe accepts as its item: the concept it declares for <code>input_item_name</code>, or one that refines it. A PipeBatch whose list input is a single value, or holds another concept, is rejected before any run, and a compliant implementation SHOULD report the refusal as <code>method.input_concept_mismatch</code>.</li>
+<li><code>output</code> MUST be an open list, <code>X[]</code>, where <code>X</code> is the concept the branch pipe declares as its output, or one that concept refines. A single value and a fixed count are rejected before any run, even when the list input has a fixed count, since the length of the result is known only once the batch has run, and a compliant implementation SHOULD report the refusal as <code>method.output_multiplicity_mismatch</code>. An open list of any other concept is rejected before any run too, and SHOULD be reported as <code>method.output_concept_mismatch</code>.</li>
+<li>In the two rules above, an item or an <code>output</code> declared as <code>Anything</code> or <code>Dynamic</code> accepts any concept, and a list input or a branch pipe's output declared as <code>Dynamic</code> is accepted whatever concept is expected, since its own is known only when the batch runs. The rules on lists and counts hold for both.</li>
 </ul>
 <p><strong>Example:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.batch_generate_jokes]</span>
@@ -9379,6 +9643,45 @@
 <span class="n">input_list_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"topics"</span>
 <span class="n">input_item_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"topic"</span>
 </code></pre></div>
+<h3 id="what-a-batch-takes-and-returns">What a Batch Takes and Returns</h3>
+<p>A <strong>batch</strong> runs one pipe, the batched pipe, once per item of a list, and gathers the results into one list. It takes three forms, and the rules of this section hold for all of them: a PipeBatch, a <a href="#controller-pipesequence">PipeSequence</a> step carrying <code>batch_over</code>, and a <a href="#controller-pipeparallel">PipeParallel</a> branch carrying <code>batch_over</code>. The <strong>batch item</strong> is the input under which the batched pipe receives each item, named by <code>input_item_name</code> or <code>batch_as</code>.</p>
+<p><strong>The batch item is one value.</strong> The batched pipe MUST declare the batch item as a single value, since each run receives one item of the list. A batched pipe declaring it as a list, <code>X[]</code> or <code>X[N]</code>, whatever the concept, is rejected before any run, and a compliant implementation SHOULD report the refusal as <code>method.input_concept_mismatch</code>. To repair such a method, declare the item as one value, or batch a PipeSequence that takes one item and does the whole work for it. A batched pipe that does not declare the batch item among its <code>inputs</code> at all is rejected before any run too, and a compliant implementation SHOULD report the refusal as <code>method.wiring_invalid</code>.</p>
+<p><strong>The result is typed as one open list.</strong> When the batched pipe declares a single output <code>X</code>, the batch returns an <code>X[]</code> holding one item per result, in the order of the batched list. When the batched pipe declares a list, <code>X[]</code> or <code>X[N]</code>, the batch joins the lists its runs return into one <code>X[]</code>, in the order of the batched list and, within each run's list, in the order the pipe gave. In that case the result is never a list of lists, as when a path <a href="#lists-map-and-flatten">crosses a list</a>, and a fixed count does not survive: a batch over a pipe declaring <code>Text[3]</code> returns a <code>Text[]</code>.</p>
+<table>
+<thead>
+<tr>
+<th>The batched pipe declares</th>
+<th>The batch returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Joke</code></td>
+<td><code>Joke[]</code>, one joke per item</td>
+</tr>
+<tr>
+<td><code>Page[]</code></td>
+<td><code>Page[]</code>, the pages of every item, in order</td>
+</tr>
+<tr>
+<td><code>Text[3]</code></td>
+<td><code>Text[]</code>, the texts of every item, in order</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Whether the runs' results are joined follows from the output the batched pipe declares, never from the value a run returns. A pipe declaring a single <code>Anything</code> or <code>Dynamic</code> contributes one item per run, even when the value it returns is a list, which then stays one item of the result.</li>
+<li>A batched PipeCondition or PipeSequence that declares an open list gives a list on every run, a single value that <a href="#a-single-value-for-a-declared-list">fulfils its output</a> having become a list of one item, so the batch joins its lists like any others.</li>
+<li>A run that returns a single value where the batched pipe declares a list fails: the value never becomes one item of the result. A compliant implementation SHOULD report the failure as <code>pipe.output_multiplicity</code>, located at the batched pipe, with <code>declared</code> as <code>list</code> and <code>produced</code> as <code>single</code>.</li>
+<li>A run that returns a list where the batched pipe declares a single value fails too, unless the pipe declares <code>Anything</code> or <code>Dynamic</code>: the list is neither joined into the result nor kept as one item of it. A compliant implementation SHOULD report the failure as <code>pipe.output_multiplicity</code>, located at the batched pipe, with <code>declared</code> as <code>single</code> and <code>produced</code> as <code>list</code>.</li>
+<li>A step's or a branch's <code>nb_output</code> and <code>multiple_output</code> have no effect beside <code>batch_over</code>: they are accepted, and each run gives what the batched pipe declares. To ask for a count per item, declare it on the batched pipe, as <code>Text[3]</code>.</li>
+<li>A run of a pipe declaring an open list that returns an empty list adds nothing to the result, and an absent result is dropped, unless it is absent because of a failure, as the next rules state. The result itself is never absent: it is an empty list when the runs give nothing, or when the batched list is empty.</li>
+<li><strong>An absence never hides a failed item.</strong> This version of the standard gives a list no way to say that one of its items failed, so the batched pipe MUST NOT declare its output <code>??</code>. A batch over a pipe declaring <code>X??</code> is rejected before any run, and a compliant implementation SHOULD report the refusal as <code>method.optional_unhandled</code> with the site <code>batch_result</code>. To repair such a method, declare the batched pipe <code>X</code> or <code>X?</code>, so that the failure of an item fails the run.</li>
+<li>The same holds for a failure that a pipe further down tolerated. When a run's result is absent and the <a href="../cli-io-contract/#the-absence-document">chain of absences</a> it ends starts with a failure that happened during that run, a compliant runtime MUST NOT drop the result: the batch fails with the problem that failure carries.</li>
+<li>The two rules above concern a batched pipe that gives a single value. A pipe giving an open list, <code>X[]</code>, and skipped because of a tolerated failure gives an empty list, in a batch as elsewhere, so that run adds nothing to the result. The reason stays in the run's trace. A method that has to handle the failure declares the input <code>?</code> on the pipe that reads the absent value.</li>
+<li>As everywhere in the standard, <code>X[1]</code> is a single value, so it is accepted as a batch item and contributes one item as an output.</li>
+</ul>
+<p>A method that needs the results of each item kept together batches a PipeSequence that does the whole work for one item, or has the batched pipe return one value of a concept that holds the group.</p>
 <h2 id="pipe-reference-syntax">Pipe Reference Syntax</h2>
 <p>Every location in a <code>.mthds</code> file that references another pipe supports three forms:</p>
 <table>
@@ -9734,7 +10037,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

@@ -46,6 +46,7 @@
 - [Native Concept Definitions](https://mthds.ai/latest/spec/native-concepts/index.md): Native Concept Definitions
 - [Anchor Concepts (Design Note)](https://mthds.ai/latest/spec/anchor-concepts/index.md): Anchor Concepts (Design Note)
 - [Intent Hints](https://mthds.ai/latest/spec/intent-hints/index.md): Intent Hints
+- [Default Readings](https://mthds.ai/latest/spec/default-readings/index.md): Default Readings
 - [METHODS.toml Format](https://mthds.ai/latest/spec/manifest-format/index.md): METHODS.toml Format
 - [methods.lock Format](https://mthds.ai/latest/spec/lock-format/index.md): methods.lock Format
 - [Library Crate Format](https://mthds.ai/latest/spec/library-crate/index.md): Library Crate Format

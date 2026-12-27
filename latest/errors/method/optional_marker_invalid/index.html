@@ -20,7 +20,7 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1850,6 +1850,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../spec/default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../spec/manifest-format/" class="md-nav__link">
         
   
@@ -3074,15 +3102,19 @@
 <td><code>422</code></td>
 </tr>
 <tr>
+<td><a href="../../../language/optionality/#which-failures-are-tolerated">Tolerated by <code>??</code></a></td>
+<td>no: the run fails, whatever the pipe's output declares</td>
+</tr>
+<tr>
 <td>Raised as</td>
 <td>a problem document, sent as the body of an HTTP response or kept in a run's record</td>
 </tr>
 </tbody>
 </table>
 <h2 id="what-it-means">What it means</h2>
-<p>A presence marker sits where the language does not allow one, such as a <code>?</code> on a plural reference or a <code>!</code> on an output.</p>
+<p>A presence marker sits where the language does not allow one: any marker beside brackets, such as <code>Page[]?</code>, <code>Page[]??</code> or <code>Page??[]</code>, a <code>!</code> on an output, a <code>??</code> on an input, or two markers on one reference.</p>
 <h2 id="what-to-do">What to do</h2>
-<p>Read where <code>?</code> and <code>!</code> may appear, and move or remove the marker.</p>
+<p>Read where <code>?</code>, <code>??</code> and <code>!</code> may appear, and move or remove the marker. To carry on when a pipe fails, write <code>??</code> on the output of that pipe, which gives one value, and not on its inputs, nor on the input of the pipe that reads the result, which declares <code>?</code>. A list carries no marker: a pipe that must give several values and tolerate a failure returns one structure that holds them.</p>
 <h2 id="next-steps">Next steps</h2>
 <p>A problem carries the <a href="../../../spec/protocol/#next-steps">step</a> aimed at whoever reads it: the first when its reader is the domain's actor, the method's author, and the second for any other reader.</p>
 <table>
@@ -3136,7 +3168,7 @@
 </table>
 <h2 id="see-also">See also</h2>
 <ul>
-<li><a href="../../../language/optionality/">Optionality</a></li>
+<li><a href="../../../language/optionality/#grammar-rules">Optionality</a></li>
 <li><a href="../../../spec/error-registry/">Error Registry</a>, which describes the members of this page</li>
 <li><a href="../../">Error Codes</a>, every code of the core registry</li>
 </ul>
@@ -3296,7 +3328,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

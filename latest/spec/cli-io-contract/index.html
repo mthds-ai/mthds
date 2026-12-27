@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1868,6 +1868,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../manifest-format/" class="md-nav__link">
         
   
@@ -2128,6 +2156,17 @@
     <span class="md-ellipsis">
       
         Stuffs on the Wire
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-absence-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Absence Document
       
     </span>
   </a>
@@ -3251,6 +3290,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-absence-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Absence Document
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#output-modes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3483,6 +3533,109 @@
 <p>The reference is the whole of what a stuff says about its concept. The concept's definition — its description, its structure, what it refines, and anything an implementation attaches to it, such as the name of a runtime class — belongs to the library the method loads and never travels beside a stuff. A consumer that needs the definition resolves the reference against that library, or reads it from the <a href="../pipe-io-contracts/">pipe I/O contracts</a> a validating runtime reports. A runtime MUST emit <code>concept</code> as this string and MUST NOT emit an object in its place.</p>
 <p>On input, a runtime MUST accept the crate key. As a convenience for a caller typing inputs by hand, it MAY also accept a package-qualified reference (<code>alias-&gt;domain.Code</code>) or a bare concept code and resolve either against the method's library — how it resolves an ambiguous bare code is implementation-defined — and it MAY accept a bare value in place of the stuff (a string, a number, an object or a list) and shape it against the input's declared concept. What it emits is always a stuff, its <code>concept</code> the crate key.</p>
 <p>An implementation MAY carry fields of its own beside <code>concept</code> and <code>content</code> — an identifier for the stuff, for instance. A consumer ignores fields it does not know and never needs them to read the value.</p>
+<h2 id="the-absence-document">The Absence Document</h2>
+<p>A value that is <a href="../../language/optionality/">absent</a> is written, wherever its content would stand, as an <strong>absence document</strong>: an object that says the value is missing and why. This is the output of a method whose main pipe, declared <code>output = "GroupReading??"</code>, failed because the model refused the content:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"_absent"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"variable_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reading"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"failed"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The model 'some-model' or its provider refused the request's content on policy grounds."</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"producing_pipe"</span><span class="p">:</span><span class="w"> </span><span class="s2">"read_group"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"problem"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://mthds.ai/errors/model.content_refused"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The provider refused the content"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The model 'some-model' or its provider refused the request's content on policy grounds."</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"model.content_refused"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"domain"</span><span class="p">:</span><span class="w"> </span><span class="s2">"input"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"retry"</span><span class="p">:</span><span class="w"> </span><span class="s2">"no"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"next_step"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"change_input"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Change the inputs so that they meet the provider's content policy, then send the request again."</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"some-model"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"location"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"pipe"</span><span class="p">:</span><span class="w"> </span><span class="s2">"read_group"</span><span class="p">,</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"read_group"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Present</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_absent</code></td>
+<td>on the document</td>
+<td>Always <code>true</code>. It tells an absence from a value.</td>
+</tr>
+<tr>
+<td><code>variable_name</code></td>
+<td>always</td>
+<td>The name of the value that is absent.</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>always</td>
+<td>How the value came to be absent, one of the kinds below.</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td>always</td>
+<td>Why, in one or two sentences a person can read. For the kind <code>failed</code>, it is the <code>detail</code> of <code>problem</code>.</td>
+</tr>
+<tr>
+<td><code>producing_pipe</code></td>
+<td>when a pipe left the value absent</td>
+<td>The code of the pipe whose output is absent.</td>
+</tr>
+<tr>
+<td><code>problem</code></td>
+<td>exactly when <code>kind</code> is <code>failed</code></td>
+<td>The failure that was tolerated, as a <a href="../protocol/#errors">problem document</a> without its <code>status</code>.</td>
+</tr>
+<tr>
+<td><code>upstream</code></td>
+<td>exactly when <code>kind</code> is <code>skipped</code></td>
+<td>The absence that caused this one, an object of the same members except <code>_absent</code>.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>The value is absent because</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>declared_absent</code></td>
+<td>A pipe whose output may be absent gave nothing, as a <code>PipeCondition</code> does when it continues, or a binding step's path reached nothing.</td>
+</tr>
+<tr>
+<td><code>skipped</code></td>
+<td>The pipe or the binding step that gives the value was skipped, since a value it needs was absent.</td>
+</tr>
+<tr>
+<td><code>not_provided</code></td>
+<td>The caller left out an optional input.</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>The pipe failed, and an output declared <a href="../../language/optionality/#tolerating-a-failure"><code>??</code></a> tolerated the failure.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>An object is an absence document exactly when it holds <code>_absent</code> with the value <code>true</code>.</strong> A concept may declare a field named <code>absent</code>, <code>kind</code> or <code>reason</code>, so none of these identifies an absence. No value holds the key <code>_absent</code>, because a <a href="../mthds-format/#concept-structure-fields">field name</a> and a <a href="../mthds-format/#stored-names">stored name</a> never start with an underscore. A reader therefore decides from the object alone, and needs neither the output's concept nor its declaration. An implementation MUST NOT write <code>_absent</code> in anything but an absence. One value has keys that no method chooses: the object of a <code>native.JSON</code>. In the <a href="#stuffs-on-the-wire">wire form</a> it sits under <code>json_obj</code>, so its keys never stand where <code>_absent</code> does. A CLI that prints that object bare, as its compact output, can print one whose data holds the key, and a reader that must be certain reads the full output.</li>
+<li><strong><code>problem</code> is written for the caller.</strong> It is the problem the run would have failed with, in the view of whoever reads the run's result, under every rule of the protocol: it carries no operator-only parameter and no content of the run's inputs or outputs. Its <code>location.pipe</code> names the pipe that failed, which may be further down than <code>producing_pipe</code>, the pipe whose output tolerated the failure.</li>
+<li><strong>The first absence of a chain holds the reason.</strong> Following <code>upstream</code> from a <code>skipped</code> absence ends at one of another kind, which says why the value is really missing. A consumer telling a person why a value is absent shows the <code>reason</code> of that one, not that a step was skipped.</li>
+<li><strong>A member with no value is left out</strong>, never written as <code>null</code>.</li>
+<li><strong>The kinds can grow.</strong> An implementation MUST NOT write a kind that this page does not define. A reader that meets one it does not know still reads the document as an absence, and shows its <code>reason</code>.</li>
+</ul>
 <h2 id="output-modes">Output Modes</h2>
 <p>A method's CLI produces structured JSON on stdout. Two output modes are defined: <strong>compact</strong> (default) and <strong>full</strong> (opt-in via <code>--with-memory</code>).</p>
 <h3 id="compact-output-default">Compact Output (Default)</h3>
@@ -3501,7 +3654,7 @@
 <span class="c1"># Or using the installed CLI shim:</span>
 extract-terms<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.clauses[] | select(.risk_level == "high")'</span>
 </code></pre></div>
-<p>A completed method always has a main output. If the declared output resolves as absent (for example, an optional <code>?</code> output produced no value), the CLI emits an explicit absence document rather than an empty or missing result.</p>
+<p>A completed method always has a main output. If the declared output resolves as absent, for example because an optional <code>?</code> output produced no value or because a tolerant <code>??</code> output's pipe failed, the CLI emits an explicit <a href="#the-absence-document">absence document</a> rather than an empty or missing result.</p>
 <h3 id="full-output-with-memory">Full Output (<code>--with-memory</code>)</h3>
 <p>When <code>--with-memory</code> is passed, the output includes the main stuff renderings and the full working memory:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
@@ -3860,7 +4013,7 @@ extract-terms<span class="w"> </span>--inputs<span class="w"> </span>data.json<s
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

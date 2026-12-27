@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -2263,6 +2263,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../spec/default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../spec/manifest-format/" class="md-nav__link">
         
   
@@ -3804,7 +3832,7 @@
 </tbody>
 </table>
 <p><strong>Pipe codes</strong> are the keys in <code>[pipe.&lt;pipe_code&gt;]</code> tables. They must be <code>snake_case</code>, matching <code>[a-z][a-z0-9_]*</code>.</p>
-<p><strong>Concept references in inputs and output</strong> support multiplicity suffixes, and pipe contracts also support presence markers (<code>?</code> / <code>!</code>):</p>
+<p><strong>Concept references in inputs and output</strong> support multiplicity suffixes, and pipe contracts also support presence markers (<code>?</code>, <code>??</code> and <code>!</code>):</p>
 <table>
 <thead>
 <tr>
@@ -3834,6 +3862,10 @@
 <td>Optional single value; the slot may resolve as absent.</td>
 </tr>
 <tr>
+<td><code>ConceptName??</code></td>
+<td>Tolerant single output; the slot may resolve as absent, also when the pipe fails. Outputs only.</td>
+</tr>
+<tr>
 <td><code>ConceptName!</code></td>
 <td>Forced single input; absence fails the run. Inputs only.</td>
 </tr>
@@ -3849,7 +3881,7 @@
 </code></pre></div>
 <p>The description is shown in place of the concept's own, which describes a contract in general rather than this one. The bounds and the unit work as they do on a <a href="../concepts/#contract-facts">concept's fields</a>, and are allowed only on a slot holding a text, a number, a date or a time: a structured concept such as <code>legal.Contract</code> carries such facts on its own fields. The <code>role</code> hint says what part the input plays in the job — the <a href="../../spec/intent-hints/#the-role-vocabulary">Intent Hints</a> page lists the five roles.</p>
 <h3 id="wording-a-step-and-naming-a-file">Wording a Step and Naming a File</h3>
-<p>A person following a run sees its steps worded by each pipe's <code>activity</code>, by its <code>action</code> when it has none, and by its <code>description</code> when it has neither. Steps that only reshape data, such as a PipeCompose, are not shown (see <a href="../../spec/mthds-format/#what-a-run-shows">What a Run Shows</a>). A person reading the method, such as on a drawing of it, sees each step titled by its <code>action</code>, the same task in the imperative. Write both: neither is derived from the other.</p>
+<p>A person following a run sees its steps worded by each pipe's <code>activity</code>, by its <code>action</code> when it has none, and by its <code>description</code> when it has neither. Steps that only reshape data, such as a PipeCompose, are not shown, unless their hints state <code>focus = "key"</code> or <code>stakes = "high"</code> (see <a href="../../spec/mthds-format/#what-a-run-shows">What a Run Shows</a>). A person reading the method, such as on a drawing of it, sees each step titled by its <code>action</code>, the same task in the imperative. Write both: neither is derived from the other.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.write_review_pdf]</span>
 <span class="n">type</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeFunc"</span>
 <span class="n">description</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"Render the NDA review as a PDF"</span>
@@ -3862,7 +3894,7 @@
 <span class="n">output_filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ counterparty }} - NDA review"</span>
 </code></pre></div>
 <p>A pipe whose output is a <code>Document</code>, an <code>Image</code> or an <code>Audio</code> can name the file it writes with <code>output_filename</code>, a template over its inputs: this one produces <code>Acme Corp - NDA review.pdf</code>. See <a href="../../spec/mthds-format/#naming-produced-files">Naming Produced Files</a>.</p>
-<p>Its <code>hints</code> say that the step hands the deliverable over and that a reader of the method can pass over it. They change nothing the step does, and a consumer that ignores them guesses as much from the pipe type and the output.</p>
+<p>Its <code>hints</code> say that the step hands the deliverable over and that a reader of the method can pass over it. They change nothing the step does. Without them, the step would read as <code>analysis</code> and <code>standard</code>, the <a href="../../spec/default-readings/">default readings</a> of a PipeFunc, whose code a reader of the method cannot see into: the hints correct those readings.</p>
 <h2 id="pipellm">PipeLLM</h2>
 <p>Generates output by invoking a large language model with a prompt.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.analyze_cv]</span>
@@ -5216,7 +5248,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

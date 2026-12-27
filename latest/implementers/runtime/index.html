@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1856,6 +1856,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../spec/default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../spec/manifest-format/" class="md-nav__link">
         
   
@@ -2716,6 +2744,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tolerating-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tolerating Failures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#model-references" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3206,6 +3245,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tolerating-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tolerating Failures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#model-references" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3327,7 +3377,7 @@
 </ol>
 <h2 id="working-memory">Working Memory</h2>
 <p>Controllers orchestrate pipes through <strong>working memory</strong> — a key-value store that accumulates results as a pipeline executes.</p>
-<p>When a <code>PipeSequence</code> runs, each of its steps is a pipe step or a <a href="../../spec/mthds-format/#binding-steps">binding step</a>. A pipe step's output is stored under its <code>result</code> name, and a binding step stores a deep copy of the value at its path under its <code>result</code> name. Subsequent steps can consume any previously stored value. The final step's output (or the value matching the sequence's <code>output</code> concept) becomes the sequence's output.</p>
+<p>When a <code>PipeSequence</code> runs, each of its steps is a pipe step or a <a href="../../spec/mthds-format/#binding-steps">binding step</a>. A pipe step's output is stored under its <code>result</code> name, and a binding step stores a deep copy of the value at its path under its <code>result</code> name. Subsequent steps can consume any previously stored value. The last step's output becomes the sequence's output, and a value an earlier step stored never takes its place, even when its concept matches the sequence's <code>output</code>. When the sequence declares an open list and its last step gives a single value, that output is a list of one item (see <a href="#output-validation">Output Validation</a>).</p>
 <p>Working memory is scoped to a pipeline execution. Each top-level <code>mthds run</code> invocation starts with a fresh working memory containing only the declared inputs.</p>
 <h2 id="concept-refinement-at-runtime">Concept Refinement at Runtime</h2>
 <p>Concept refinement establishes a type-compatibility relationship. When a pipe declares <code>inputs = { doc = "ContractClause" }</code>, any concept that refines <code>ContractClause</code> (directly or transitively) is an acceptable input.</p>
@@ -3349,9 +3399,22 @@
 <ol>
 <li>After a pipe produces output, resolve the output concept's definition (including its <code>structure</code> fields if any).</li>
 <li>Validate the produced data against the concept's type and field constraints — required fields, field types (<code>text</code>, <code>integer</code>, <code>boolean</code>, <code>list</code>, <code>dict</code>, <code>number</code>, <code>date</code>, <code>datetime</code>, <code>time</code>, <code>concept</code>), any <code>choices</code> enums, checked against the option values only, and every <a href="../../spec/mthds-format/#contract-facts">constraint</a> a field declares: its numeric bounds, its lengths counted in Unicode code points, its <code>pattern</code> and its <code>format</code>, which a runtime asserts even where its schema library treats formats as annotations, and, for a file the pipe produces, the effective <a href="../../spec/mthds-format/#file-formats"><code>file_formats</code></a> of the site that holds it, checked on the media type the specification's precedence decides, the type learned when the file's bytes are read before its declared <code>mime_type</code>, a file whose type stays unknown being in none of them.</li>
-<li>If validation fails, report the error as a <code>pipe.output_invalid</code> <a href="../../spec/protocol/#errors">problem</a>, whose <code>fields</code> name a produced file in none of its formats by <a href="../../spec/mthds-format/#file-formats">the file's path</a>, <code>mime_type</code> when the output is the file and the holding field's path followed by <code>mime_type</code>, such as <code>report.mime_type</code>, when a field of the output holds it, whose <code>location.pipe</code> is the failing pipe's code and whose <code>location.path</code> lists the pipe codes from the run's main pipe down to it, as <a href="../../spec/protocol/#parameters-and-location">Parameters and location</a> defines them, and halt execution of the current pipeline.</li>
+<li>If validation fails, report the error as a <code>pipe.output_invalid</code> <a href="../../spec/protocol/#errors">problem</a>, whose <code>fields</code> name a produced file in none of its formats by <a href="../../spec/mthds-format/#file-formats">the file's path</a>, <code>mime_type</code> when the output is the file and the holding field's path followed by <code>mime_type</code>, such as <code>report.mime_type</code>, when a field of the output holds it, whose <code>location.pipe</code> is the failing pipe's code and whose <code>location.path</code> lists the pipe codes from the run's main pipe down to it, as <a href="../../spec/protocol/#parameters-and-location">Parameters and location</a> defines them, and halt execution of the current pipeline. No output marker changes this: <code>pipe.output_invalid</code> is not a code that <code>??</code> tolerates (see <a href="#tolerating-failures">Tolerating Failures</a>).</li>
 </ol>
+<p>The multiplicity of a batched pipe's output is checked at run time too. A run that returns a single value where the batched pipe declares a list fails, and so does one that returns a list where the batched pipe declares a single value other than <code>Anything</code> or <code>Dynamic</code>, whose list is one item of the result. Either failure SHOULD be reported as <code>pipe.output_multiplicity</code>, located at the batched pipe (see <a href="../../spec/mthds-format/#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</p>
+<p>The multiplicity a step or a branch asks of its pipe, with <code>nb_output</code> or <code>multiple_output</code>, is checked against what comes back, whatever the type of the pipe, unless the step batches. A single value where several items are asked for, or a list where a single item is asked for, fails the run, and the failure SHOULD be reported as <code>pipe.output_multiplicity</code>, located at the pipe that gave the result, or at a PipeSequence itself when its last step binds, batches or carries a request of its own. Compare only a list with a single value, leave an absent result alone, and make no comparison when a pipe declaring a single <code>Anything</code> or <code>Dynamic</code> is asked for a single item. When that pipe is a PipeCondition, nothing is compared for that request in the controllers below it either, although the request is still passed on and a step below that makes a request of its own is compared as usual. A PipeCondition passes the request on to its outcome's pipe, and a PipeSequence to its last step alone, unless that step binds, batches or carries a request of its own. Neither passes on a <code>multiple_output = true</code> when it already declares an open list, since it is then asked for nothing new. Each compares its own result with the request after any wrap, a request it did not pass on included, so a single value given by a pipe that declares a list, which is never wrapped, fails the run (see <a href="../../spec/mthds-format/#asking-a-pipe-for-another-multiplicity">A Single Value for a Declared List</a>).</p>
+<p>When a PipeCondition or a PipeSequence declares its output as an open list and the pipe or the last step giving its result is declared as single, the runtime MUST wrap the value into a list of one item as it leaves the controller. The output of the run, the value stored under the <code>result</code> name of the step or branch running the controller, and everything that reads them then hold a real list, while the last step of a sequence still stores its own single value under its own <code>result</code>. Decide the wrap from the declarations, the <code>nb_output</code> or <code>multiple_output</code> of the last step included. When the step running the controller asks it for a single item or for a count, the controller wraps nothing. When that step asks it for a list with <code>multiple_output = true</code>, the controller wraps by the declarations alone. A list that was not asked of it, returned by a pipe declared as single, MUST NOT become a list of lists: the pipe breaks its own declaration, and the failure SHOULD be reported as <code>pipe.output_multiplicity</code>, located at that pipe. A pipe whose output is an open list, <code>X[]</code>, and that is skipped because a plain input is absent gives an empty list, never an absence (see <a href="../../language/optionality/#runtime-behavior">Optionality</a>), and that list passes through the controller as it is. Nothing else is wrapped under this rule, neither an input a step reads, nor a list a batch runs over, nor an input of the method (see <a href="../../spec/mthds-format/#a-single-value-for-a-declared-list">A Single Value for a Declared List</a>).</p>
 <p>Validation libraries such as Pydantic (Python) or Zod (TypeScript) are natural fits for implementing these checks. Beyond mapping MTHDS concept structures to schema definitions, these libraries also support custom validation logic — expressed in Python or TypeScript — that goes beyond what the MTHDS standard defines.</p>
+<h2 id="tolerating-failures">Tolerating Failures</h2>
+<p>A pipe whose output is declared <code>??</code> turns its failure, or that of a pipe it runs which nothing nearer tolerated, into an absence (see <a href="../../spec/mthds-format/#tolerating-a-failure">Tolerating a Failure</a>). Handle it in the one place every pipe's run goes through, so that single steps, the branches of a parallel, the outcomes of a condition and the last step of a sequence all behave alike:</p>
+<ol>
+<li>Let the pipe fail as it does without the marker, retries included, and build its problem as the run would report it, located at the pipe that failed.</li>
+<li>Look the problem's code up in the <a href="../../spec/error-registry/">error registry</a> that declares it, the core's or an extension owner's, and tolerate the failure only when the entry says <code>tolerable: true</code>. Decide on the code alone, never on the domain, the retry verdict or the status: <code>run.cancelled</code> and <code>model.content_refused</code> share the domain <code>input</code>, and only the second is tolerable.</li>
+<li>Record the output as an absence of the kind <code>failed</code> whose <code>problem</code> is that problem in the caller's view, without its <code>status</code> and without any operator-only parameter, and whose <code>reason</code> is the problem's <code>detail</code>.</li>
+<li>Keep the pipe marked as failed in the run's trace, so that whoever reads the run finds where the reason comes from, and do not report the run as failed.</li>
+</ol>
+<p>Do none of this for a pipe asked for several items with <code>nb_output</code> or <code>multiple_output</code>: its output is a list in that run, and a list carries no marker.</p>
+<p>In a batch, do not drop a result whose absence comes from a failure tolerated during the run of that item: fail the batch with that failure's problem. The absence's own chain says so, and nothing more has to be kept: a pipe giving an open list and skipped because of a tolerated failure gives an empty list, in a batch as elsewhere (see <a href="../../spec/mthds-format/#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</p>
 <h2 id="model-references">Model References</h2>
 <p>MTHDS defines several forms of model reference (<code>$</code> preset, <code>@</code> alias, <code>~</code> waterfall, and bare handle) that method authors use in the <code>model</code> field of <code>PipeLLM</code>, <code>PipeStructure</code>, <code>PipeImgGen</code>, <code>PipeExtract</code>, <code>PipeSearch</code>, <code>PipeJudge</code>, <code>PipeTranscribe</code>, and <code>PipeSpeechGen</code>. See <a href="../../language/model-references/">Model References</a> for the full description and examples.</p>
 <p>A runtime must resolve each form to a concrete model configuration. The recommended approach:</p>
@@ -3674,7 +3737,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

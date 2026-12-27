@@ -20,7 +20,7 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1850,6 +1850,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../spec/default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../spec/manifest-format/" class="md-nav__link">
         
   
@@ -3074,6 +3102,10 @@
 <td><code>422</code></td>
 </tr>
 <tr>
+<td><a href="../../../language/optionality/#which-failures-are-tolerated">Tolerated by <code>??</code></a></td>
+<td>no: the run fails, whatever the pipe's output declares</td>
+</tr>
+<tr>
 <td>Raised as</td>
 <td>a problem document, sent as the body of an HTTP response or kept in a run's record</td>
 </tr>
@@ -3082,7 +3114,7 @@
 <h2 id="what-it-means">What it means</h2>
 <p>A controller's step, a branch, an outcome or the manifest's <code>main_pipe</code> names a pipe that does not exist.</p>
 <h2 id="what-to-do">What to do</h2>
-<p>Look in <code>params.candidates</code> for the pipe the reference most likely meant, then correct the reference or declare the pipe.</p>
+<p>Look in <code>params.candidates</code> for the pipe the reference most likely meant, then correct the reference or declare the pipe. A manifest's <code>main_pipe</code> is a bare code that names a pipe only in the domains listing it under <code>[exports]</code>, so when the pipe exists in another domain, list it under that one.</p>
 <h2 id="next-steps">Next steps</h2>
 <p>A problem carries the <a href="../../../spec/protocol/#next-steps">step</a> aimed at whoever reads it: the first when its reader is the domain's actor, the method's author, and the second for any other reader.</p>
 <table>
@@ -3125,7 +3157,7 @@
 <tr>
 <td><code>pipe</code></td>
 <td><code>identifier</code></td>
-<td>The pipe whose declaration names the missing pipe.</td>
+<td>The pipe whose declaration names the missing pipe, or <code>main_pipe</code> when a <code>main_pipe</code> declaration names it.</td>
 </tr>
 <tr>
 <td><code>missing</code></td>
@@ -3301,7 +3333,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

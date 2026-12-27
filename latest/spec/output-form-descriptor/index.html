@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1868,6 +1868,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../manifest-format/" class="md-nav__link">
         
   
@@ -3428,7 +3456,7 @@
 <p>An output node carries <strong>neither <code>presence</code> nor <code>gating</code></strong> — not at the top, and not at any depth. A producer MUST NOT emit either, and a consumer MAY reject a descriptor that does.</p>
 <p>Both are facts of an <em>input slot</em>, and an output has none:</p>
 <ul>
-<li><code>presence</code> is the authored marker, and <a href="../mthds-format/#concept-references-in-inputs-and-output"><code>!</code> MUST NOT appear on an <code>output</code></a>: a force marker is a use-site assertion about an input. The one marker an output does take, <code>?</code>, is stated by the contract's <a href="../pipe-io-contracts/#the-output-contract"><code>optional</code></a>, which is where a consumer reads it.</li>
+<li><code>presence</code> is the authored marker, and <a href="../mthds-format/#concept-references-in-inputs-and-output"><code>!</code> MUST NOT appear on an <code>output</code></a>: a force marker is a use-site assertion about an input. The markers an output does take, <code>?</code> and <code>??</code>, are stated by the contract's <a href="../pipe-io-contracts/#output-presence"><code>presence</code></a>, which is where a consumer reads them.</li>
 <li><code>gating</code> asks whether the run may start. Nothing waits on a result.</li>
 </ul>
 <p>The absence is stated rather than left implicit because the node type is shared with the input side, where both slots are optional precisely so that a node belonging to no slot can exist at all — not so that a producer may fill them in with something plausible.</p>
@@ -3438,7 +3466,7 @@
 <p>The output node therefore carries <strong>no <code>title</code></strong> — there is nothing authored to make one from — and the <a href="../input-form-descriptor/#common-slots">fallback the input page states</a>, where a renderer without a title falls back to <code>name</code>, is another inherited rule this position overrides. A consumer needing a label for a result takes it from the concept.</p>
 <h3 id="required-is-always-true"><code>required</code> is always <code>true</code></h3>
 <p>The output node states <code>required: true</code>.</p>
-<p>On a top-level input field, <code>required</code> is derived as <code>presence != "optional"</code>; an output has no presence to derive it from, and the question that slot answers — must the caller supply this — has no output analogue. Whether a successful run may leave the output absent is the contract's <code>optional</code>, and a consumer reading absence off <code>required</code> is reading the wrong artifact.</p>
+<p>On a top-level input field, <code>required</code> is derived as <code>presence != "optional"</code>; an output node has no presence to derive it from, and the question that slot answers — must the caller supply this — has no output analogue. Whether a successful run may leave the output absent is the contract's <code>optional</code>, and a consumer reading absence off <code>required</code> is reading the wrong artifact.</p>
 <p>One consequence follows from the input page's rule that a descriptor never carries <code>required: true</code> beside a <code>default_value</code>: the output node carries no <code>default_value</code>. Nothing defaults a result.</p>
 <p>Nested fields inside the output's payload are unaffected and keep the ordinary nested meaning — the field must be present within its concept's payload, and an optional one reports <code>required: false</code>, exactly as it does under an input.</p>
 <h3 id="a-yesno-is-an-object">A <code>YesNo</code> is an <code>object</code></h3>
@@ -3740,7 +3768,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

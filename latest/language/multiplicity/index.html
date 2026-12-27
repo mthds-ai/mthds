@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -1141,6 +1141,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#one-item-where-a-list-is-declared" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One Item Where a List Is Declared
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2082,6 +2093,34 @@
     
   
     Intent Hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
   
 
     
@@ -3279,6 +3318,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#one-item-where-a-list-is-declared" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One Item Where a List Is Declared
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3491,7 +3541,7 @@
 <li>Produce a specific number of variations for comparison</li>
 </ul>
 <h3 id="the-nb_output-field">The <code>nb_output</code> Field</h3>
-<p>In a <code>PipeSequence</code> step, the <code>nb_output</code> field provides an alternative to bracket notation. It overrides the output multiplicity declared on the called pipe for that particular step invocation:</p>
+<p>In a <code>PipeSequence</code> step, the <code>nb_output</code> field provides an alternative to bracket notation. It overrides the output multiplicity declared on the called pipe for that particular step invocation, unless the step also carries <code>batch_over</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.generate_email_variants]</span>
 <span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeSequence"</span>
 <span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Generate subject lines for an email"</span>
@@ -3502,6 +3552,48 @@
 <span class="p">]</span>
 </code></pre></div>
 <p>Here, <code>generate_subject_lines</code> may declare <code>output = "SubjectLine"</code> (singular), but <code>nb_output = 3</code> on the step tells the runtime to produce 3 items for this invocation. The <code>$_nb_output</code> variable is automatically available in the called pipe's prompt and reflects this value.</p>
+<p>A pipe that does not honour the request fails the run, such as a <code>PipeCompose</code>, which gives one value when the step asks for several, or a <code>PipeExtract</code>, which gives a list when the step asks for a single item with <code>nb_output = 1</code> (see the <a href="../../spec/mthds-format/#asking-a-pipe-for-another-multiplicity">specification</a>).</p>
+<p>On a step that batches with <code>batch_over</code>, <code>nb_output</code> has no effect: each run gives what the called pipe declares, and the step's count does not reach <code>$_nb_output</code>. To ask for a count per item, declare it on the called pipe, as in <code>output = "SubjectLine[3]"</code>.</p>
+<h3 id="one-item-where-a-list-is-declared">One Item Where a List Is Declared</h3>
+<p>A <code>PipeCondition</code> or a <code>PipeSequence</code> that declares its output as an open list, such as <code>Page[]</code>, also accepts a pipe giving one <code>Page</code>. Its result is then a list of one page:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.select_pages]</span>
+<span class="n">type</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeCondition"</span>
+<span class="n">description</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="s2">"Select the pages of a contract to read"</span>
+<span class="n">inputs</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">contract</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Document"</span><span class="p">,</span><span class="w"> </span><span class="n">cover_page</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Page"</span><span class="p">,</span><span class="w"> </span><span class="n">scope</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">              </span><span class="o">=</span><span class="w"> </span><span class="s2">"Page[]"</span>
+<span class="n">expression_template</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"{{ scope }}"</span>
+<span class="n">default_outcome</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"fail"</span>
+
+<span class="k">[pipe.select_pages.outcomes]</span>
+<span class="n">whole</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"extract_pages"</span>
+<span class="n">cover</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"keep_cover_page"</span>
+
+<span class="k">[pipe.extract_pages]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeExtract"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Extract every page of the contract"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">contract</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Document"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Page[]"</span>
+
+<span class="k">[pipe.keep_cover_page]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeSequence"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Keep the cover page alone"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">cover_page</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Page"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Page"</span>
+<span class="n">steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"cover_page"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"kept_page"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">]</span>
+</code></pre></div>
+<p><strong>What this does:</strong> When <code>scope</code> is <code>whole</code>, the condition gives every page that <code>extract_pages</code> returns. When it is <code>cover</code>, <code>keep_cover_page</code> gives one <code>Page</code>, and the condition gives a list holding that page. Whatever reads the result finds a <code>Page[]</code> either way, and can batch over it or loop through it in a template.</p>
+<p>A <code>PipeSequence</code> follows the same rule with its last step. Had <code>keep_cover_page</code> declared <code>Page[]</code>, it would have given the list of one page itself.</p>
+<p>The rule has limits, and a method that oversteps one is rejected before any run:</p>
+<ul>
+<li><strong>Only an open list takes a single item.</strong> A controller declaring <code>Page[3]</code> still needs a list of three.</li>
+<li><strong>A list never becomes a single item.</strong> A sequence declaring <code>Page</code> refuses a last step that gives <code>Page[]</code>.</li>
+<li><strong>A single <code>Anything</code> or <code>Dynamic</code> does not fulfil a list,</strong> since the value it stands for may already be a list.</li>
+<li><strong>A single item that may be absent does not fulfil a list.</strong> A pipe giving <code>Page?</code> or <code>Page??</code> may produce nothing, and so may a pipe giving <code>Page</code> that can be skipped, which is not the same as producing an empty list. A pipe giving <code>Page[]</code> always fits: when it is skipped, its output is an empty list (see <a href="../optionality/#runtime-behavior">Optionality</a>).</li>
+<li><strong>A list is never wrapped again.</strong> A last step that asks for several items with <code>nb_output</code> or <code>multiple_output</code> already gives a list, which the sequence returns as it is.</li>
+</ul>
+<p>Only the declared output of these two controllers works this way. A step that reads <code>Page[]</code> is not satisfied by a single <code>Page</code>, and neither is a <code>batch_over</code>. When a step needs a list and you hold one item, run a <code>PipeSequence</code> of one step that declares the list first. See the <a href="../../spec/mthds-format/#a-single-value-for-a-declared-list">specification</a> for the full rules.</p>
 <h2 id="input-multiplicity">Input Multiplicity</h2>
 <p>Input multiplicity specifies whether a pipe expects a single item or a list. It uses the same bracket notation, applied to concept references in the <code>inputs</code> field.</p>
 <h3 id="single-input-default">Single Input (default)</h3>
@@ -3540,7 +3632,7 @@
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">A count of one is not a list</p>
-<p><code>Concept[1]</code> declares a <strong>single</strong> instance, not a one-item list — it is the same slot as <code>Concept</code>, with the count written out. Nothing wraps such a value in an array, so a fixed count only ever means a real list when it is 2 or more. <code>Concept[0]</code> is invalid.</p>
+<p><code>Concept[1]</code> declares a <strong>single</strong> instance, not a one-item list — it is the same slot as <code>Concept</code>, with the count written out. Writing the count never wraps the value in an array, so a fixed count only ever means a real list when it is 2 or more. <code>Concept[0]</code> is invalid.</p>
 </div>
 <h2 id="practical-use-cases">Practical Use Cases</h2>
 <h3 id="batch-processing-with-variable-input">Batch Processing with Variable Input</h3>
@@ -3561,6 +3653,7 @@
 <span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"extract_single_invoice"</span><span class="p">,</span><span class="w"> </span><span class="n">batch_over</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"invoice_images"</span><span class="p">,</span><span class="w"> </span><span class="n">batch_as</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"invoice_image"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"all_invoice_data"</span><span class="w"> </span><span class="p">}</span>
 <span class="p">]</span>
 </code></pre></div>
+<p>The batched pipe takes one <code>InvoiceImage</code> at a time, and the batch returns an open list. Had <code>extract_single_invoice</code> declared a list as its output, the batch would have joined the lists into one (see <a href="../pipes-controllers/#batching-a-pipe-that-returns-a-list">Batching a Pipe That Returns a List</a>).</p>
 <h3 id="fixed-alternatives-for-comparison">Fixed Alternatives for Comparison</h3>
 <p>Generate exactly 3 subject line variations for A/B testing:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.generate_subject_lines]</span>
@@ -3848,7 +3941,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   

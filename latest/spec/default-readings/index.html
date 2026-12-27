@@ -1,0 +1,4455 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  
+    <meta name="description" content="Formal specification of MTHDS default readings — how a method reads where its intent hints are silent: each step's stage, task, focus and stakes, each input's role, each value's standing and the subject's thread, every reading with its source.">
+  
+  
+  
+  <link rel="canonical" href="https://mthds.ai/latest/spec/default-readings/">
+  
+    <link rel="prev" href="../intent-hints/">
+  
+  
+    <link rel="next" href="../manifest-format/">
+  
+  
+    
+  
+
+    
+      
+        <title>Default Readings - MTHDS</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../../assets/external/fonts.googleapis.com/css.49ea35f2.css">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/mermaid.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/general.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/neoteroi-oad.css">
+    
+    <script>__md_scope=new URL("/",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+<script>
+  function __md_analytics() {
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing identify alias people.set people.set_once set_config reset get_distinct_id getFeatureFlag getFeatureFlagPayload isFeatureEnabled onFeatureFlags reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init("phc_LRwe2lybfPTNCzAT1ScpnsWznrxAvmc1pmCaXEr1hwJ", {
+      api_host: "https://eu.i.posthog.com",
+      person_profiles: "identified_only",
+      // The privacy policy describes page-view analytics on this site, never recordings,
+      // so replay stays off even if the PostHog project turns it on remotely.
+      disable_session_recording: true
+    });
+  }
+
+  (function () {
+    var consent = __md_get("__consent");
+
+    if (!(consent && consent.analytics)) {
+      var cookie = "ph_phc_LRwe2lybfPTNCzAT1ScpnsWznrxAvmc1pmCaXEr1hwJ_posthog";
+      var expired = "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0; path=/";
+      document.cookie = cookie + expired;
+      // PostHog sets its cookie on the widest domain it may, so try the host and each
+      // parent domain. A host name that is an IP address has no parent domain.
+      var labels = location.hostname.split(".");
+      if (!/^[\d.]+$/.test(location.hostname)) {
+        for (var i = 0; i < labels.length - 1; i++) {
+          document.cookie = cookie + expired + "; domain=" + labels.slice(i).join(".");
+        }
+      }
+      // PostHog keeps its persistence in localStorage beside the cookie, and its window
+      // and tab identifiers in sessionStorage, all under the `ph_<key>_` prefix.
+      var prefixes = ["ph_phc_LRwe2lybfPTNCzAT1ScpnsWznrxAvmc1pmCaXEr1hwJ_", "ph_debug"];
+      try {
+        [localStorage, sessionStorage].forEach(function (storage) {
+          Object.keys(storage).forEach(function (key) {
+            if (prefixes.some(function (prefix) { return key.indexOf(prefix) === 0; })) {
+              storage.removeItem(key);
+            }
+          });
+        });
+      } catch (error) {
+        // Storage can be disabled or blocked; nothing was stored there either.
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      var form = document.forms.consent;
+      if (form && !__md_get("__consent")) {
+        setPurposes(form, false);
+      }
+    });
+    // Capturing on the document runs before the listener Material puts on the form.
+    document.addEventListener("submit", function (event) {
+      var form = document.forms.consent;
+      if (event.target === form && !form.elements.__settings.checked) {
+        setPurposes(form, true);
+      }
+    }, true);
+
+    function setPurposes(form, checked) {
+      for (var input of form.elements) {
+        if (input.name) {
+          input.checked = checked;
+        }
+      }
+    }
+  })();
+</script>
+  
+    <script>if("undefined"!=typeof __md_analytics){var consent=__md_get("__consent");consent&&consent.analytics&&__md_analytics()}</script>
+  
+
+    
+    
+
+<link rel="icon" type="image/png" sizes="32x32" href="../../images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="128x128" href="../../images/favicon-128.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../images/favicon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../images/favicon-192.png">
+
+
+
+
+
+
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MTHDS">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Default Readings">
+<meta property="og:description" content="Formal specification of MTHDS default readings — how a method reads where its intent hints are silent: each step's stage, task, focus and stakes, each input's role, each value's standing and the subject's thread, every reading with its source.">
+<meta property="og:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://mthds.ai/latest/spec/default-readings/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Default Readings">
+<meta name="twitter:description" content="Formal specification of MTHDS default readings — how a method reads where its intent hints are silent: each step's stage, task, focus and stakes, each input's role, each value's standing and the subject's thread, every reading with its source.">
+<meta name="twitter:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "MTHDS",
+  "url": "https://mthds.ai",
+  "logo": "https://mthds.ai/images/mthds-black_on_transparent.png",
+  "description": "Official documentation for the MTHDS open standard: to give AI methods to AI agents."
+}
+</script>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Default Readings",
+  "description": "Formal specification of MTHDS default readings \u2014 how a method reads where its intent hints are silent: each step\u0027s stage, task, focus and stakes, each input\u0027s role, each value\u0027s standing and the subject\u0027s thread, every reading with its source.",
+  "url": "https://mthds.ai/latest/spec/default-readings/",
+  "publisher": {
+    "@type": "Organization",
+    "name": "MTHDS",
+    "url": "https://mthds.ai"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "MTHDS",
+    "url": "https://mthds.ai"
+  }
+}
+</script>
+
+
+<!-- Vercel Web Analytics — script served by Vercel's edge when Web Analytics
+     is enabled for the project; 404s harmlessly under `mkdocs serve`. It stores
+     nothing in the browser, so it needs no consent. PostHog does, and lives in
+     partials/integrations/analytics/posthog.html behind Material's consent banner. -->
+<script defer src="/_vercel/insights/script.js"></script>
+
+
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#default-readings" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="MTHDS" class="md-header__button md-logo" aria-label="MTHDS" data-md-component="logo">
+      
+  <img src="../../images/mthds-black_on_transparent.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MTHDS
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Default Readings
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mthds-ai/mthds" title="Go to repository" class="md-source" data-md-component="source" target="_blank" rel="noopener">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    MTHDS on GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../.." class="md-tabs__link">
+          
+  
+  
+  Home
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../language/bundles/" class="md-tabs__link">
+          
+  
+  
+  The Language
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../packages/structure/" class="md-tabs__link">
+          
+  
+  
+  The Package System
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../versioning/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/first-method/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../implementers/runtime/" class="md-tabs__link">
+          
+  
+  
+  For Implementers
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../about/roadmap/" class="md-tabs__link">
+          
+  
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://mthds.sh" class="md-tabs__link" target="_blank" rel="noopener">
+        
+  
+  
+    
+  
+  Hub ↗
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="MTHDS" class="md-nav__button md-logo" aria-label="MTHDS" data-md-component="logo">
+      
+  <img src="../../images/mthds-black_on_transparent.png" alt="logo">
+
+    </a>
+    MTHDS
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mthds-ai/mthds" title="Go to repository" class="md-source" data-md-component="source" target="_blank" rel="noopener">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    MTHDS on GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1">
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../what-is-mthds/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What is MTHDS?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/philosophy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design Philosophy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/comparison-agent-skills/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comparison with Agent Skills
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../know-how-graph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Know-How Graph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Language
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The Language
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/bundles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bundles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/pipes-operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipes — Operators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/pipes-controllers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipes — Controllers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/optionality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optionality
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/working-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/multiplicity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multiplicity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/model-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/putting-it-all-together/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Putting It All Together
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/domains/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../language/namespace-resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Namespace Resolution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Package System
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The Package System
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package Structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Manifest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/exports-visibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exports &amp; Visibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/cross-package-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-Package References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/lock-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Lock File
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/distribution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/version-resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version Resolution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_9">
+        
+          
+          <label class="md-nav__link" for="__nav_3_9" id="__nav_3_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Registry
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The Registry
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registry Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/registry-indexing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registry Indexing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../packages/future-directions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Future Directions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specification
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mthds-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    .mthds File Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../method-tree/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Method Tree
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../native-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native Concept Definitions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../anchor-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anchor Concepts (Design Note)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../intent-hints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intent Hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#specification-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Specification Status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-reading-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a Reading Is
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What a Reading Is">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#readings-are-presentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Readings Are Presentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-consumer-does-with-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a Consumer Does With Them
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-method-as-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Method as Read
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The Method as Read">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-method-may-have-no-entry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Method May Have No Entry
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sites
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#site-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Site Paths
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-readings-of-a-pipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Readings of a Pipe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Values
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#terms-the-rules-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terms the Rules Use
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-readings-of-a-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Readings of a Step
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The Readings of a Step">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Focus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stakes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-batch-read-as-one-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Batch Read as One Step
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-role-of-an-input" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Role of an Input
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-standing-of-a-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Standing of a Value
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-subjects-thread" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Subject's Thread
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#support-and-plumbing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Support and Plumbing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#versioning-of-the-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versioning of the Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manifest-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    METHODS.toml Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lock-format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    methods.lock Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../library-crate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Library Crate Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pipe-io-contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipe I/O Contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../input-form-descriptor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input-Form Descriptor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../output-form-descriptor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Output-Form Descriptor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../namespace-resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Namespace Resolution Rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli-io-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI I/O Contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP Runner Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../error-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Error Registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Error Codes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tooling
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tooling
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tooling/editor-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editor Support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tooling/formatting-linting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Formatting &amp; Linting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tooling/json-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MTHDS JSON Schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/first-method/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write Your First Method
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/create-package/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create a Package
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/use-dependencies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use Dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/discover-methods/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Discover Methods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For Implementers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    For Implementers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../implementers/runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building a Runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../implementers/validation-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation Rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../implementers/package-loading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Package Loading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../implementers/editor-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building Editor Support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing to MTHDS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CODE_OF_CONDUCT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code of Conduct
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../license/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://mthds.sh" class="md-nav__link" target="_blank" rel="noopener">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hub ↗
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#specification-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Specification Status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-reading-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a Reading Is
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What a Reading Is">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#readings-are-presentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Readings Are Presentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-consumer-does-with-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What a Consumer Does With Them
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-method-as-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Method as Read
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The Method as Read">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-method-may-have-no-entry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Method May Have No Entry
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sites
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#site-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Site Paths
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-readings-of-a-pipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Readings of a Pipe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Values
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#terms-the-rules-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terms the Rules Use
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-readings-of-a-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Readings of a Step
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The Readings of a Step">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Focus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stakes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-batch-read-as-one-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Batch Read as One Step
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-role-of-an-input" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Role of an Input
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-standing-of-a-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Standing of a Value
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-subjects-thread" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Subject's Thread
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#support-and-plumbing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Support and Plumbing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#versioning-of-the-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versioning of the Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="default-readings">Default Readings</h1>
+<p>A method states some of what its parts are with <a href="../intent-hints/">intent hints</a>, and leaves the rest unstated. Where it says nothing, MTHDS defines what it reads as anyway: its <strong>default readings</strong>. Take a method that reviews an NDA against the company playbook:</p>
+<div class="highlight"><pre><span></span><code><span class="n">domain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"legal"</span>
+
+<span class="k">[concept.Nda]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"A non-disclosure agreement, as a PDF"</span>
+<span class="n">refines</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"Document"</span>
+
+<span class="k">[concept.Playbook]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"The company's positions on each kind of clause"</span>
+<span class="n">refines</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"Document"</span>
+
+<span class="k">[concept.ClauseReview]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"One clause of the NDA, held against the playbook"</span>
+
+<span class="k">[concept.ClauseReview.structure]</span>
+<span class="n">heading</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"The clause heading"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">part</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"title"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="n">verdict</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"What to do with the clause"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">part</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"verdict"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">choices</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"accept"</span><span class="p">,</span><span class="w"> </span><span class="s2">"negotiate"</span><span class="p">,</span><span class="w"> </span><span class="s2">"refuse"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+
+<span class="k">[concept.NdaDecision]</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Whether to sign the NDA"</span>
+
+<span class="k">[concept.NdaDecision.structure]</span>
+<span class="n">decision</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">description</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"What to do with the NDA"</span><span class="p">,</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">hints</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">part</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"verdict"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="n">choices</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"sign"</span><span class="p">,</span><span class="w"> </span><span class="s2">"negotiate"</span><span class="p">,</span><span class="w"> </span><span class="s2">"refuse"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+
+<span class="k">[pipe.review_nda]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeSequence"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Review an NDA against the company playbook and decide whether to sign"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">nda</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Nda"</span><span class="p">,</span><span class="w"> </span><span class="n">playbook</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Playbook"</span><span class="p">,</span><span class="w"> </span><span class="n">counterparty</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"NdaDecision"</span>
+<span class="n">steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"read_nda"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"nda_pages"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"read_playbook"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"positions"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"review_clauses"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"reviews"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"decide_on_nda"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"decision"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">]</span>
+
+<span class="k">[pipe.read_nda]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeExtract"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Turn the NDA's PDF into pages"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">nda</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Nda"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Page[]"</span>
+
+<span class="k">[pipe.read_playbook]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeExtract"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Turn the playbook's PDF into pages"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">playbook</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Playbook"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Page[]"</span>
+
+<span class="k">[pipe.review_clauses]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Hold each clause of the NDA against the playbook"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">nda_pages</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Page[]"</span><span class="p">,</span><span class="w"> </span><span class="n">positions</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Page[]"</span><span class="p">,</span><span class="w"> </span><span class="n">counterparty</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Text"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"ClauseReview[]"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Review this NDA with $counterparty clause by clause: @nda_pages</span><span class="se">\n\n</span><span class="s2">Our positions: @positions"</span>
+
+<span class="k">[pipe.decide_on_nda]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Weigh the clause reviews and decide whether to sign"</span>
+<span class="n">hints</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">stakes</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"high"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">reviews</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"ClauseReview[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"NdaDecision"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Decide whether to sign the NDA, given these clause reviews: @reviews"</span>
+</code></pre></div>
+<p>Run from <code>review_nda</code>, the method states one hint about its steps, <code>stakes = "high"</code> on <code>decide_on_nda</code>, and none about its inputs. It reads as follows, each reading with its source:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Reading</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>input <code>nda</code></td>
+<td>role <code>subject</code></td>
+<td>derived: <a href="#the-role-of-an-input"><code>role.first-file-input</code></a></td>
+</tr>
+<tr>
+<td>input <code>playbook</code></td>
+<td>role <code>reference</code></td>
+<td>derived: <a href="#the-role-of-an-input"><code>role.other-file-input</code></a></td>
+</tr>
+<tr>
+<td>input <code>counterparty</code></td>
+<td>role <code>context</code></td>
+<td>derived: <a href="#the-role-of-an-input"><code>role.non-file-input</code></a></td>
+</tr>
+<tr>
+<td>step <code>read_nda</code></td>
+<td>stage <code>intake</code>, focus <code>standard</code></td>
+<td>derived: <a href="#stage"><code>stage.intake</code></a>, <a href="#focus"><code>focus.standard</code></a></td>
+</tr>
+<tr>
+<td>step <code>read_playbook</code></td>
+<td>stage <code>support</code>, focus <code>minor</code></td>
+<td>derived: <a href="#stage"><code>stage.reads-reference</code></a>, <a href="#focus"><code>focus.support</code></a></td>
+</tr>
+<tr>
+<td>step <code>review_clauses</code></td>
+<td>stage <code>judgment</code>, task <code>decision</code>, focus <code>key</code></td>
+<td>derived: <a href="#stage"><code>stage.verdict-output</code></a>, <a href="#task"><code>task.verdict-output</code></a>, <a href="#focus"><code>focus.judgment</code></a></td>
+</tr>
+<tr>
+<td>step <code>decide_on_nda</code></td>
+<td>stage <code>judgment</code>, task <code>decision</code>, focus <code>key</code>, stakes <code>high</code></td>
+<td>derived, and stakes stated by the pipe's hint</td>
+</tr>
+<tr>
+<td>value <code>reviews</code></td>
+<td>standing <code>finding</code></td>
+<td>derived: <a href="#the-standing-of-a-value"><code>standing.finding-field</code></a></td>
+</tr>
+<tr>
+<td>value <code>decision</code></td>
+<td>standing <code>deliverable</code></td>
+<td>derived: <a href="#the-standing-of-a-value"><code>standing.main-output</code></a></td>
+</tr>
+<tr>
+<td>the subject's thread</td>
+<td><code>nda</code>, <code>nda_pages</code>, <code>reviews</code>, <code>decision</code></td>
+<td>derived: <a href="#the-subjects-thread"><code>thread.subject-input</code>, <code>thread.derived</code></a></td>
+</tr>
+</tbody>
+</table>
+<p>Had <code>read_playbook</code> stated <code>hints = { stage = "intake" }</code>, it would read as intake, stated, and its focus would be derived from that stage again, as <code>standard</code>. A stated hint always wins over a derived reading; a derived reading is what a method means where its author did not say.</p>
+<h2 id="specification-status">Specification Status</h2>
+<p>The default readings were first defined at MTHDS <code>13.0.0</code>. Before it, the standard left the parts a method's hints do not state to each consumer's own defaults, so two consumers presenting one method could read it differently. The rules on this page are pinned per standard version, like the <a href="../intent-hints/#the-intent-vocabulary">hint vocabularies</a> whose words they derive, and a change to one is recorded under <a href="#versioning-of-the-rules">Versioning of the Rules</a>.</p>
+<h2 id="what-a-reading-is">What a Reading Is</h2>
+<p>A <strong>reading</strong> says what one part of a method is, in the words of the hint vocabularies or in words this page defines. The standard defines these readings:</p>
+<table>
+<thead>
+<tr>
+<th>Reading</th>
+<th>Of</th>
+<th>Words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#stage">stage</a></td>
+<td>each site</td>
+<td>a <a href="../intent-hints/#stage"><code>stage</code> word</a>, or none</td>
+</tr>
+<tr>
+<td><a href="#task">task</a></td>
+<td>each site</td>
+<td>a <a href="../intent-hints/#task"><code>task</code> word</a>, or none</td>
+</tr>
+<tr>
+<td><a href="#focus">focus</a></td>
+<td>each site</td>
+<td>a <a href="../intent-hints/#focus"><code>focus</code> word</a></td>
+</tr>
+<tr>
+<td><a href="#stakes">stakes</a></td>
+<td>each site</td>
+<td><code>high</code>, or none</td>
+</tr>
+<tr>
+<td><a href="#the-role-of-an-input">role</a></td>
+<td>each method input</td>
+<td>a <a href="../intent-hints/#the-role-vocabulary"><code>role</code> word</a></td>
+</tr>
+<tr>
+<td><a href="#the-standing-of-a-value">standing</a></td>
+<td>each value</td>
+<td><code>deliverable</code>, <code>finding</code> or <code>working</code></td>
+</tr>
+<tr>
+<td><a href="#the-subjects-thread">the subject's thread</a></td>
+<td>the method</td>
+<td>the values derived from a subject input, and the sites that read them</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Every reading carries its source</strong>, which is one of two words:</p>
+<ul>
+<li><strong><code>stated</code></strong>: a hint the method writes states it. A pipe's own <code>hints</code> state a site's stage, task, focus and stakes, and an input slot's effective <code>role</code> hint states a method input's role: the slot's own <code>role</code> over the one its concept declares, directly or along its refinement chain, as <a href="../intent-hints/#precedence-and-inheritance">Precedence and Inheritance</a> defines. A role a concept declares therefore counts as stated, by the concept, for every input it types that states none of its own.</li>
+<li><strong><code>derived</code></strong>: no hint states it, and a rule of this page derives it. A derived reading names its rule, such as <code>stage.intake</code>, and the rule names on this page are stable: a name is never reused with another meaning.</li>
+</ul>
+<p><strong>A stated hint overrides any derived reading.</strong> Where a hint states a reading, the rules of this page do not apply to it, whatever they would derive. A hint states a reading only when its word is one of its key's vocabulary as pinned for the standard version read: an unknown word, or a key the standard does not define, states nothing, and the reading is derived as if it were absent. A standing and the subject's thread have no hint, so they are always derived.</p>
+<p><strong>Each rule table is read top to bottom, and the first rule that applies decides.</strong> A reading one rule depends on, such as the role of the inputs a step reads, is read before it: roles first, then the thread and the standings, then the steps.</p>
+<h3 id="readings-are-presentation">Readings Are Presentation</h3>
+<p>A reading changes nothing a method does, exactly as the hints it completes change nothing (<a href="../intent-hints/#the-two-governing-rules">The Two Governing Rules</a>). An implementation MUST NOT consult a reading when executing a pipe, validating a payload, deciding whether a run proceeds or producing any verdict about a bundle, a library or a method.</p>
+<h3 id="what-a-consumer-does-with-them">What a Consumer Does With Them</h3>
+<p>A consumer is never required to present a reading: one that presents none stays correct, as one that ignores every hint does. <strong>A consumer that presents a site's stage, task, focus or stakes, a method input's role, a value's standing or the subject's thread MUST present the reading this page defines</strong>, the stated one where the method states it and the derived one otherwise, or a partial one as <a href="#sites">a bounded walk</a> allows, so that every consumer presenting one method reads it alike: a drawing of the method, a view of its runs, a documentation page and a tool helping its author.</p>
+<p>How a reading is presented stays the consumer's to decide, as for every hint. This page defines no presentation: not how much room an input takes, which groups a drawing opens first or folds, how steps are laid out, nor whether a step that lays out another step's text is drawn as part of it. A consumer that tells an author what a method reads as SHOULD give each reading's source, so the author can see which readings a hint would correct.</p>
+<h2 id="the-method-as-read">The Method as Read</h2>
+<p>The readings are defined over a <strong>method as written</strong>: its bundles, every reference resolved as the <a href="../namespace-resolution/">namespace resolution rules</a> resolve it, and one pipe of them run as its <strong>main pipe</strong>: whichever pipe a run or a consumer selects, else the manifest's <a href="../manifest-format/#main-pipe"><code>main_pipe</code></a>, or, in a method with no manifest, the one <code>main_pipe</code> its bundles declare, as the <a href="../protocol/#executing-a-method">HTTP Runner Protocol</a> starts a run that names no pipe. They are never defined over the structure an implementation builds from the method, such as a graph, so two implementations building different structures read one method alike.</p>
+<h3 id="a-method-may-have-no-entry">A Method May Have No Entry</h3>
+<p>When no run or consumer selects a main pipe, a method has no entry in the cases below. A run of such a method that names no pipe is refused, under the code of the <a href="../error-registry/">core error registry</a> given for its case:</p>
+<table>
+<thead>
+<tr>
+<th>Why the method has no entry</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>It has no manifest, and its bundles declare no <code>main_pipe</code>, or several.</td>
+<td><a href="../../errors/request/pipe_unspecified/"><code>request.pipe_unspecified</code></a></td>
+</tr>
+<tr>
+<td>Its manifest declares no <code>main_pipe</code>.</td>
+<td><a href="../../errors/request/pipe_unspecified/"><code>request.pipe_unspecified</code></a></td>
+</tr>
+<tr>
+<td>Its manifest declares a <code>main_pipe</code> that no domain lists under <code>[exports]</code>, so the manifest itself is refused.</td>
+<td><a href="../../errors/method/package_invalid/"><code>method.package_invalid</code></a></td>
+</tr>
+<tr>
+<td>Its manifest declares a <code>main_pipe</code> that no bundle of a domain listing it defines.</td>
+<td><a href="../../errors/method/pipe_unresolved/"><code>method.pipe_unresolved</code></a>, whose <code>pipe</code> parameter is <code>main_pipe</code></td>
+</tr>
+<tr>
+<td>Its manifest declares a <code>main_pipe</code> that bundles of several domains listing it define.</td>
+<td><a href="../../errors/method/ref_ambiguous/"><code>method.ref_ambiguous</code></a></td>
+</tr>
+</tbody>
+</table>
+<p>A method with no entry has no site of a main pipe, no method input and no main output, and each of its pipes reads as a pipe the main pipe never runs (<a href="#the-readings-of-a-pipe">The Readings of a Pipe</a>). A consumer SHOULD report a missing <code>main_pipe</code> as a warning, and a <code>main_pipe</code> that names no pipe a run could start from, or several bundles each declaring one, as an error, on whatever diagnostics channel it provides. It MUST NOT read another pipe as the main pipe in its place, such as one a bundle declares as its own <code>main_pipe</code> beside a manifest.</p>
+<h3 id="sites">Sites</h3>
+<p>One pipe may run at several places in a method, and a reading may differ between them: a step that produces the main output at one place is drafting there, and the same pipe run elsewhere is not. So the readings of steps are defined per <strong>site</strong>, one place in the tree of pipes the main pipe runs:</p>
+<ul>
+<li>The main pipe runs at the <strong>root site</strong>.</li>
+<li>A PipeSequence runs each of its <code>steps</code> at a site of its own, a binding step included.</li>
+<li>A PipeParallel runs each of its <code>branches</code> at a site of its own.</li>
+<li>A PipeCondition runs the pipe of each of its outcome groups at a site of its own. An <strong>outcome group</strong> is every outcome, <code>default_outcome</code> included, that runs one pipe: outcomes are grouped by the pipe their reference resolves to, never by how it is spelled. An outcome mapped to <code>fail</code> or <code>continue</code> runs no pipe and has no site.</li>
+<li>A <strong>batch</strong> runs the pipe it batches at one site, which stands for the runs of every item. A batch is a PipeBatch, which runs its <code>branch_pipe_code</code>, or a sequence step or a parallel branch carrying <code>batch_over</code>, which runs its <code>pipe</code>: such a step or branch is a batch site of its own, with no pipe of its own, and the pipe it batches runs at the site below it.</li>
+<li>A pipe that runs at a site runs its own children at sites below that one, and so on down the tree. A site whose pipe already runs at a site above it ends the tree there: its pipe's children have no sites under it.</li>
+</ul>
+<p>A binding step is a site but runs no pipe, and so is a batch site written as a step or a branch carrying <code>batch_over</code>: neither carries hints, and both are read by their own rules.</p>
+<p><strong>A consumer may bound its walk.</strong> A method that reuses pipes can run far more sites than it has pipes, so a consumer MAY stop walking the tree of sites past a number of sites or a depth of nesting of its choosing, provided it reports that it stopped, and at which bound, on whatever diagnostics channel it provides: it MUST NOT leave sites out silently. A reading that depends on other sites, such as an input's role, a site's stage, a value's standing, the subject's thread or a pipe's shared reading, may then differ from the one this page defines for the whole tree. A consumer that stopped MAY present the readings of the sites it walked, computed over those sites alone, and its report that it stopped marks every reading it presents as partial. Consumers that stop at different bounds may present different partial readings; consumers that do not stop present the same ones. A pipe the main pipe never runs is decided on the pipes of the method, never on the sites a consumer walked, and is still read on its own, as <a href="#the-readings-of-a-pipe">The Readings of a Pipe</a> defines, unless the same report says that the bound left it out. A pipe that runs only at sites past the bound has no reading, and a consumer MUST NOT read it as a pipe the main pipe never runs.</p>
+<h3 id="site-paths">Site Paths</h3>
+<p>Each site is addressed by its <strong>site path</strong>, the route from the root site to it, one segment per controller level, separated by <code>/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Under</th>
+<th>The site it names</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>root</em></td>
+<td>—</td>
+<td>The root site. The segment is the main pipe's domain-qualified reference, <code>&lt;domain&gt;.&lt;pipe_code&gt;</code>, such as <code>legal.review_nda</code>.</td>
+</tr>
+<tr>
+<td><code>step_&lt;n&gt;</code></td>
+<td>A PipeSequence</td>
+<td>Its step <code>n</code>, numbered from 1 in the order the sequence writes its steps, binding steps included. A step carrying a dotted <code>batch_over</code> is one step and takes one number, although it <a href="../mthds-format/#dotted-batch_over">behaves as a binding followed by a batch</a>.</td>
+</tr>
+<tr>
+<td><code>branch_&lt;n&gt;</code></td>
+<td>A PipeParallel</td>
+<td>Its branch <code>n</code>, numbered from 1 in the order the parallel declares its branches.</td>
+</tr>
+<tr>
+<td><code>outcome_&lt;key&gt;</code></td>
+<td>A PipeCondition</td>
+<td>The pipe of one outcome group, named by the first key of the <code>outcomes</code> table, in declared order, whose outcome is in the group. The key is percent-encoded: every byte of its UTF-8 form outside the unreserved set, letters, digits, <code>-</code>, <code>.</code>, <code>_</code> and <code>~</code>, is written as <code>%</code> and two upper-case hexadecimal digits, so the key <code>high risk</code> gives <code>outcome_high%20risk</code>.</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>A PipeCondition</td>
+<td>The pipe of the outcome group that holds only <code>default_outcome</code>.</td>
+</tr>
+<tr>
+<td><code>item</code></td>
+<td>A batch</td>
+<td>The site at which the batch runs the pipe it batches.</td>
+</tr>
+</tbody>
+</table>
+<p>An ordinal counts from 1 and has no leading zero. With the bundle above run from <code>review_nda</code>, <code>read_playbook</code> runs at <code>legal.review_nda/step_2</code>; had <code>review_clauses</code> been a PipeBatch running <code>review_clause</code> for each clause, that pipe would run at <code>legal.review_nda/step_3/item</code>, and the first step of a sequence it ran would be at <code>legal.review_nda/step_3/item/step_1</code>.</p>
+<p><strong>A runtime's invocations map onto sites.</strong> A runtime that names each run of a pipe by its route from the main pipe, one segment per controller level, with the segments above and an item's number in place of <code>item</code> (<code>item_1</code> for the item at index 0, <code>item_2</code> for the next), finds the site of a run by replacing each <code>item_&lt;n&gt;</code> segment of its route with <code>item</code>: the run named <code>legal.review_nda/step_3/item_2/step_1</code> is a run of the site <code>legal.review_nda/step_3/item/step_1</code>, and reads as that site does. A batch site's own run is named by the batch's segment, as a PipeBatch's is. A binding step runs no pipe, so no run maps onto its site.</p>
+<h3 id="the-readings-of-a-pipe">The Readings of a Pipe</h3>
+<p>A pipe's readings are those of the sites it runs at:</p>
+<ul>
+<li>A pipe the main pipe runs at one site reads as that site does.</li>
+<li>A pipe the main pipe runs at several sites has, for each reading, the reading all its sites share, value and source alike. Where its sites read a key differently, the pipe has no single reading of that key, and a consumer presenting the pipe rather than one of its sites presents each site's reading with its site path.</li>
+<li>A pipe the main pipe never runs reads as it would at the root site of a method whose main pipe it is. A consumer presenting a bundle with no main pipe reads each pipe that way.</li>
+</ul>
+<p>A pipe the main pipe <strong>never runs</strong> is one that no chain of pipe references leads to from the main pipe. A pipe references the pipes it runs: a sequence step's or a parallel branch's <code>pipe</code>, the pipe of a condition's outcome, <code>default_outcome</code> included, and the pipe a batch batches, <code>branch_pipe_code</code> or the <code>pipe</code> of a step or a branch carrying <code>batch_over</code>. An outcome mapped to <code>fail</code> or <code>continue</code>, and a reference that resolves to no pipe, lead nowhere. Since a site ends the tree only where its pipe already runs at a site above it, whose children all have sites, a pipe has a site exactly when such a chain leads to it.</p>
+<h3 id="values">Values</h3>
+<p>A <strong>value</strong> is what working memory holds under a name during a run, read off the method as written:</p>
+<ul>
+<li>each <strong>method input</strong>, an input the main pipe declares, in the order it declares them;</li>
+<li>the output of each site whose pipe is an operator, the result of each binding step, and the list a step carrying a dotted <code>batch_over</code> binds under its <strong>private name</strong>: <code>_bound_</code> followed by the path with each <code>.</code> written <code>_</code>, so <code>catalog.pages</code> gives <code>_bound_catalog_pages</code>, and, when an earlier step of the same sequence carrying a dotted <code>batch_over</code> already took that name, the same followed by <code>_2</code>, or <code>_3</code>, the first number no earlier step took (no name an author writes can take the prefix, <a href="../mthds-format/#stored-names">Stored Names</a>);</li>
+<li>each <strong>batch item</strong>, the value the batched pipe receives under its item name (<code>input_item_name</code> or <code>batch_as</code>), which stands for every item of the list the batch runs over;</li>
+<li>the list a batch gathers from its runs, and the value a PipeParallel combines from its branches;</li>
+<li>the <strong>alias</strong> a PipeCondition stores under its <code>add_alias_from_expression_to</code> name, a text, made at the condition's site.</li>
+</ul>
+<p>A PipeSequence makes no value of its own: its output is the value its last step makes. A PipeCondition makes none either: its output is the value the pipe of each of its outcome groups makes, one value whichever group runs. When either wraps that value into a list of one item, because it declares an open list (<a href="../mthds-format/#a-single-value-for-a-declared-list">A Single Value for a Declared List</a>), the readings still take its output as the value the last step or the outcome's pipe makes. The <strong>main output</strong> is the value the main pipe makes.</p>
+<p><strong>What a site reads.</strong> Each input a site's pipe declares holds the value working memory holds under that name where the site runs, as the <a href="../mthds-format/#controller-pipesequence">PipeSequence</a>, <a href="../mthds-format/#controller-pipeparallel">PipeParallel</a>, <a href="../mthds-format/#controller-pipecondition">PipeCondition</a> and <a href="../mthds-format/#controller-pipebatch">PipeBatch</a> sections define working memory: at the root site, the method input of that name; at a sequence's step, the value the latest earlier step stored under that name (a pipe step's or a binding step's <code>result</code>, a branch's result a parallel exposes with <code>add_each_output</code>, or a condition's alias), else the value the sequence holds under it; at a parallel's branch, the value the parallel holds under it; at a condition's outcome, the condition's alias under its <code>add_alias_from_expression_to</code> name, and under any other name the value the condition holds; at a batch's <code>item</code> site, the batch item under the item name, and under any other name the value the batch holds. A site <strong>reads</strong> a value when an input its pipe declares holds it there. A binding step reads the value at the root of its <code>from</code> path. A batch site written as a step or a branch has no pipe, and reads the list it batches over: under a plain <code>batch_over</code>, the value held under that name where the site runs, and under a dotted one, the value at the root of its path. Its <code>item</code> site reads the batch items, as its pipe's input named by <code>batch_as</code>. A PipeCondition's <strong>expression reads</strong> the values held by the inputs it declares whose names its <code>expression</code> or <code>expression_template</code> uses as the root of a variable, a name inside a quoted string not counting.</p>
+<p><strong>Derived values.</strong> A value is <strong>derived from</strong> another when one of these links leads from the other to it, directly or through a chain of them:</p>
+<ul>
+<li>a site whose pipe is an operator, a binding step, or a batch site carrying a dotted <code>batch_over</code> binding its list, reads the other and makes it;</li>
+<li>it is a batch item, and the other is the list the batch runs over, the list a dotted <code>batch_over</code> binds included;</li>
+<li>it is the list a batch gathers, and the other is the value the batched pipe makes;</li>
+<li>it is the value a PipeParallel combines, and the other is the value one of its branches makes;</li>
+<li>it is a PipeCondition's alias, and the other is a value the condition's expression reads.</li>
+</ul>
+<p><strong>The concept of a value</strong> is the one its maker declares: a method input's is its slot's; an operator's output's is the output its pipe declares; a binding step's result's, and that of the list a dotted <code>batch_over</code> binds, is the concept its walk derives (<a href="../mthds-format/#the-concept-of-the-result">The Concept of the Result</a>); a condition's alias's is <code>native.Text</code>; a batch's gathered list's and a parallel's combined value's are the output the batch or the parallel declares, a batch written as a step or a branch declaring the output of the pipe it batches. A value more than one pipe may make, as the output of a PipeCondition whose outcome groups run different pipes is, takes the output the condition declares.</p>
+<h3 id="terms-the-rules-use">Terms the Rules Use</h3>
+<ul>
+<li>A concept's <strong>fields</strong> are its effective structure fields, those it declares and those it inherits along its refinement chain, in declared order. A native concept's fields are those of its <a href="../native-concepts/">pinned definition</a>, and a concept refining a native inherits them: they count as fields, as the binding walk reads them, but they carry no hints, so no rule reads a <code>part</code> or an <code>intent</code> from them, and they make no concept a structure of the method's own, since such a structure reaches no native concept. A field's <strong>effective</strong> <code>part</code> and <code>intent</code> are its own hints merged with those of the concept its <code>concept_ref</code> or <code>item_concept_ref</code> names, as <a href="../intent-hints/#precedence-and-inheritance">Precedence and Inheritance</a> defines, keeping only a word that applies to the field under its key's applicability (<a href="../intent-hints/#the-intent-vocabulary">intent</a>, <a href="../intent-hints/#the-part-vocabulary">part</a>): a word that does not apply is absent. An <strong>enumeration field</strong>, one declaring <code>choices</code> and no <code>type</code>, is of no value class, although the binding walk derives <code>native.Text</code> for the value it holds: the <code>part</code> <code>verdict</code> applies to it, while <code>title</code>, <code>summary</code>, <code>metric</code> and every <code>intent</code> word do not.</li>
+<li>A concept <strong>holds</strong> a <code>part</code> when one of its fields has that effective <code>part</code>. It <strong>holds</strong> an <code>intent</code> when one of its fields has that effective <code>intent</code>, or when the concept declares that <code>intent</code> itself, directly or along its refinement chain, and the word applies to the concept, so <code>Essay</code>, refining <code>native.Text</code> with <code>intent = "prose"</code>, holds <code>prose</code>, and <code>Score</code>, refining <code>native.Number</code> with <code>intent = "rating"</code>, holds <code>rating</code>. A concept's <strong>verdict field</strong> is the first of its fields whose effective <code>part</code> is <code>verdict</code>.</li>
+<li>A concept <strong>is</strong> a native concept, such as <code>native.Text</code>, only when it is that concept itself, never when it refines it. A concept <strong>reaches</strong> a native concept when it is that concept or its refinement chain reaches it.</li>
+<li>An input slot, an output or a value is <strong>file-valued</strong> when its concept reaches <code>native.Image</code>, <code>native.Document</code> or <code>native.Audio</code>, single or plural, as <a href="../mthds-format/#naming-produced-files">Naming Produced Files</a> defines it.</li>
+<li>A <strong>structure of the method's own</strong> is a concept outside the <code>native</code> domain that reaches no native concept and has at least one field.</li>
+<li>An <strong>AI step</strong> is a site whose pipe is a PipeLLM, a PipeImgGen or a PipeStructure.</li>
+<li>A <strong>condition routes on a verdict</strong> when its routing reads exactly one field of one of its inputs, and that field is a field of the input's concept whose effective <code>part</code> is <code>verdict</code>. Its routing reads exactly the field <code>f</code> of its input <code>x</code> when its <code>expression</code> is the path <code>x.f</code>, whitespace around it ignored, or when its <code>expression_template</code> is <code>{{ x.f }}</code>, whitespace inside the braces ignored, with no text around it that the template would render: whitespace before it only when it opens with <code>{{-</code>, and after it nothing but a single line break, or any whitespace when it closes with <code>-}}</code>. A path of any other length reads no single field.</li>
+<li>A value <strong>reaches a deliverable</strong> when the main output, or a value a PipeDocGen site reads, is the value itself or derived from it. <code>PipeDocGen</code> is the operator <a href="../mthds-format/#file-formats">File Formats</a> describes, which this version of the standard does not define: an implementation that provides it lays its inputs out as a document, and the rules below read it where it is present.</li>
+</ul>
+<h2 id="the-readings-of-a-step">The Readings of a Step</h2>
+<h3 id="stage">Stage</h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>The site</th>
+<th>Stage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stage.binding-step</code></td>
+<td>is a binding step</td>
+<td><code>support</code></td>
+</tr>
+<tr>
+<td><code>stage.compose</code></td>
+<td>runs a PipeCompose</td>
+<td><code>support</code></td>
+</tr>
+<tr>
+<td><code>stage.condition-on-verdict</code></td>
+<td>runs a PipeCondition that routes on a verdict</td>
+<td><code>judgment</code></td>
+</tr>
+<tr>
+<td><code>stage.condition</code></td>
+<td>runs any other PipeCondition</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>stage.group</code></td>
+<td>runs a PipeSequence, a PipeParallel or a PipeBatch, or is a batch site written as a step or a branch</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>stage.verdict-output</code></td>
+<td>runs any other pipe whose output concept has a verdict field</td>
+<td><code>judgment</code></td>
+</tr>
+<tr>
+<td><code>stage.doc-gen</code></td>
+<td>runs a PipeDocGen</td>
+<td><code>delivery</code></td>
+</tr>
+<tr>
+<td><code>stage.speech-gen</code></td>
+<td>runs a PipeSpeechGen</td>
+<td><code>delivery</code></td>
+</tr>
+<tr>
+<td><code>stage.search</code></td>
+<td>runs a PipeSearch</td>
+<td><code>research</code></td>
+</tr>
+<tr>
+<td><code>stage.judge</code></td>
+<td>runs a PipeJudge</td>
+<td><code>judgment</code></td>
+</tr>
+<tr>
+<td><code>stage.reads-reference</code></td>
+<td>runs a PipeExtract or a PipeTranscribe that reads a method input whose role is <code>reference</code> or <code>setting</code></td>
+<td><code>support</code></td>
+</tr>
+<tr>
+<td><code>stage.intake</code></td>
+<td>runs any other PipeExtract or PipeTranscribe</td>
+<td><code>intake</code></td>
+</tr>
+<tr>
+<td><code>stage.writes-main-output</code></td>
+<td>is an AI step that makes the main output, directly or through batches and parallels alone: a batch gathers, or a parallel combines, the value it makes into the main output, at any depth</td>
+<td><code>drafting</code></td>
+</tr>
+<tr>
+<td><code>stage.writes-toward-deliverable</code></td>
+<td>is an AI step whose output concept holds the <code>part</code> <code>body</code> or the <code>intent</code> <code>prose</code>, and whose output reaches a deliverable</td>
+<td><code>drafting</code></td>
+</tr>
+<tr>
+<td><code>stage.ai-analysis</code></td>
+<td>is any other AI step</td>
+<td><code>analysis</code></td>
+</tr>
+<tr>
+<td><code>stage.other</code></td>
+<td>runs any other pipe: a PipeFunc, or a contract-only signature</td>
+<td><code>analysis</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>stage.reads-reference</code> reads the method input itself: a step that reads an item of it through a batch, or a field of it through a binding, does not read it. A method input's role is its <a href="#the-role-of-an-input">reading</a>, stated or derived.</p>
+<h3 id="task">Task</h3>
+<p>The pipe type says what most steps do: a PipeExtract reads, a PipeSearch searches. Only a PipeLLM and a PipeStructure may do several kinds of work, so only they are given a derived task.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>The site</th>
+<th>Task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task.pipe-type</code></td>
+<td>runs anything but a PipeLLM or a PipeStructure</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>task.verdict-output</code></td>
+<td>its output concept has a verdict field</td>
+<td><code>decision</code></td>
+</tr>
+<tr>
+<td><code>task.choice-output</code></td>
+<td>its output concept reaches <code>native.Choice</code> or <code>native.YesNo</code></td>
+<td><code>classification</code></td>
+</tr>
+<tr>
+<td><code>task.reads-image</code></td>
+<td>an input its pipe declares has a concept that reaches <code>native.Image</code></td>
+<td><code>inspection</code></td>
+</tr>
+<tr>
+<td><code>task.prose-output</code></td>
+<td>its output concept holds the <code>part</code> <code>body</code> or the <code>intent</code> <code>prose</code></td>
+<td><code>writing</code></td>
+</tr>
+<tr>
+<td><code>task.rating-output</code></td>
+<td>its output concept reaches <code>native.Rating</code>, or holds the <code>intent</code> <code>rating</code></td>
+<td><code>scoring</code></td>
+</tr>
+<tr>
+<td><code>task.summary-output</code></td>
+<td>its output concept holds the <code>part</code> <code>summary</code></td>
+<td><code>summarization</code></td>
+</tr>
+<tr>
+<td><code>task.text-output</code></td>
+<td>its output concept reaches <code>native.Text</code></td>
+<td><code>writing</code></td>
+</tr>
+<tr>
+<td><code>task.document-to-structure</code></td>
+<td>an input its pipe declares has a concept that reaches <code>native.Document</code>, <code>native.Page</code> or <code>native.TextAndImages</code>, and its output concept is a structure of the method's own</td>
+<td><code>extraction</code></td>
+</tr>
+<tr>
+<td><code>task.none</code></td>
+<td>any other PipeLLM or PipeStructure</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h3 id="focus">Focus</h3>
+<p>A site's focus is derived from its stage reading, stated or derived, so a step whose hints state <code>stage = "judgment"</code> is <code>key</code> unless they state its focus too.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>The site's stage</th>
+<th>Focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>focus.support</code></td>
+<td><code>support</code></td>
+<td><code>minor</code></td>
+</tr>
+<tr>
+<td><code>focus.judgment</code></td>
+<td><code>judgment</code></td>
+<td><code>key</code></td>
+</tr>
+<tr>
+<td><code>focus.standard</code></td>
+<td>anything else, or none</td>
+<td><code>standard</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="stakes">Stakes</h3>
+<p>Nothing in a method says reliably which mistake costs most, so stakes are never derived. A site whose pipe's hints state <code>stakes = "high"</code> reads as <code>high</code>, stated; any other site has no stakes, by the rule <code>stakes.unstated</code>.</p>
+<h3 id="a-batch-read-as-one-step">A Batch Read as One Step</h3>
+<p>A consumer may present a batch and the pipe it batches as one step, the batched pipe standing for the whole batch. That step reads key by key: each of stage, task, focus and stakes that the batch's own hints state is the batch's, stated; every other key is the reading of the batched pipe's site, at the batch's <code>item</code> site, with its source. When the batch's hints state its stage and neither the batch nor the batched pipe's site states a focus, the focus is derived again from that stage by the <a href="#focus">focus rules</a>, so a batch stated <code>support</code> over a step that reaches a verdict reads as <code>minor</code>. A batch over a batch is read from the inside out: the inner batch read as one step stands for the pipe the outer batch batches, and the outer batch's hints are laid over it the same way.</p>
+<p>A batch written as a step or a branch carries no hints, so read as one step it reads as the pipe it batches.</p>
+<h2 id="the-role-of-an-input">The Role of an Input</h2>
+<p>Each method input with no effective <code>role</code>, neither its slot's own nor one its concept declares along its refinement chain, reads by position:</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>The input</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>role.first-file-input</code></td>
+<td>is the first file-valued input the main pipe declares</td>
+<td><code>subject</code></td>
+</tr>
+<tr>
+<td><code>role.other-file-input</code></td>
+<td>is another file-valued input</td>
+<td><code>reference</code></td>
+</tr>
+<tr>
+<td><code>role.non-file-input</code></td>
+<td>is not file-valued, and the main pipe declares a file-valued input</td>
+<td><code>context</code></td>
+</tr>
+<tr>
+<td><code>role.first-input</code></td>
+<td>is the first input the main pipe declares, and none is file-valued</td>
+<td><code>subject</code></td>
+</tr>
+<tr>
+<td><code>role.other-input</code></td>
+<td>is another input, and none is file-valued</td>
+<td><code>context</code></td>
+</tr>
+</tbody>
+</table>
+<p>The order is the order in which the main pipe declares its inputs, every input counted, those that state a role included: when the first file-valued input states <code>role = "reference"</code>, the next file-valued one is not the first, and reads as <code>reference</code> too.</p>
+<p><strong>File inputs read alike take one role.</strong> Two or more file-valued method inputs that state no effective role, declare the same concept with the same multiplicity, and are read by the same sites, a non-empty set of them, are <strong>read alike</strong>: nothing the method says tells them apart. Each of them after the first the main pipe declares takes the first one's role, by the rule <code>role.read-alike</code>, whatever the rules above gave it. A panel review's <code>pictures</code> and <code>pages</code>, both <code>Image[]</code> and both read by the same two reviewers, are two subjects rather than a subject and a reference. The rule reads file-valued inputs only: two <code>Text</code> inputs read by one step, such as a <code>topic</code> and a <code>tone</code>, keep the roles their positions give them.</p>
+<p>The <strong>sites that read</strong> a method input, for this rule, are the sites that read the input itself or a batch item taken from it, through any depth of batches, counting only these: a site whose pipe is an operator, a binding step, a batch site carrying a dotted <code>batch_over</code>, and a PipeCondition site, which counts only for the inputs it declares whose names its <code>expression</code> or <code>expression_template</code> uses as the root of a variable, a name inside a quoted string not counting. A PipeSequence, a PipeParallel, a PipeBatch and a batch site carrying a plain <code>batch_over</code> read nothing for this rule. Multiplicity is compared as single, open list (<code>X[]</code>) or a list of a fixed count, the count included, and <code>X[1]</code> is single.</p>
+<h2 id="the-standing-of-a-value">The Standing of a Value</h2>
+<p>A value's standing says what it is to a person reading the method: the deliverable they came for, a finding along the way, or working material.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>The value</th>
+<th>Standing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>standing.method-input</code></td>
+<td>is a method input</td>
+<td><code>working</code></td>
+</tr>
+<tr>
+<td><code>standing.main-output</code></td>
+<td>is the main output</td>
+<td><code>deliverable</code></td>
+</tr>
+<tr>
+<td><code>standing.taken</code></td>
+<td>is a batch item, the result of a binding step, or the list a dotted <code>batch_over</code> binds: material taken from a value the method already holds</td>
+<td><code>working</code></td>
+</tr>
+<tr>
+<td><code>standing.working-native</code></td>
+<td>has a concept that is <code>native.Page</code>, <code>native.TextAndImages</code>, <code>native.SearchResult</code>, <code>native.Html</code> or <code>native.JSON</code></td>
+<td><code>working</code></td>
+</tr>
+<tr>
+<td><code>standing.finding-field</code></td>
+<td>has a concept that holds the <code>part</code> <code>verdict</code>, <code>metric</code>, <code>evidence</code> or <code>summary</code></td>
+<td><code>finding</code></td>
+</tr>
+<tr>
+<td><code>standing.file</code></td>
+<td>is file-valued</td>
+<td><code>deliverable</code></td>
+</tr>
+<tr>
+<td><code>standing.other</code></td>
+<td>is any other value</td>
+<td><code>working</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-subjects-thread">The Subject's Thread</h2>
+<p>The <strong>subject's thread</strong> is the material the method works on, followed from step to step: every value derived from a subject input.</p>
+<ul>
+<li>A method input whose role is <code>subject</code>, stated or derived, is on the thread, by the rule <code>thread.subject-input</code>.</li>
+<li>A value derived from a value on the thread is on it, by the rule <code>thread.derived</code>.</li>
+<li>A site is on the thread when it reads a value on the thread, or when it runs a controller and a site below it is on the thread.</li>
+</ul>
+<p>A method none of whose inputs is a subject, such as one that takes no input, has an empty thread.</p>
+<h2 id="support-and-plumbing">Support and Plumbing</h2>
+<p>Two of the standard's ideas sound alike and answer different questions. A step in the <code>support</code> stage plays a supporting part in the method: it assembles what other steps need. A <strong>plumbing</strong> step is one a view of a run does not show, because a person following the run does not wait on it (<a href="../mthds-format/#what-a-run-shows">What a Run Shows</a>). Neither decides the other: a PipeExtract reading the company playbook is <code>support</code>, by <code>stage.reads-reference</code>, and a step a run shows, since a person waits on a slow extraction; a PipeFunc returning no file is plumbing in a run, and <code>analysis</code> here, since its code may compute the figure the method exists for.</p>
+<h2 id="versioning-of-the-rules">Versioning of the Rules</h2>
+<p>The rules on this page, their names and their order are pinned per standard version, as the <a href="../intent-hints/#vocabulary-growth-and-versioning">hint vocabularies</a> are: an implementation of standard version <code>V</code> reads a method by the rules of the greatest version less than or equal to <code>V</code> that pinned them. No rule changes what a document is or whether it is valid, so a change to a rule is a <strong>MINOR</strong> change of the standard (see <a href="../versioning/#what-bumps-the-standard-version">Versioning</a>), marked breaking in the changelog when it changes a reading a consumer presents. A rule name, once defined, is never reused with a different meaning.</p>
+<p>The rules were first pinned at <code>13.0.0</code>, and no later version has changed them.</p>
+        <div id="llms-copy-button" style="position: fixed; z-index: 1100; top: 80px; right: 20px;">
+            <button onclick="copyMarkdownToClipboard()" style="cursor: pointer; background: #007acc; color: white; border: none; padding: 8px 16px; border-radius: 4px; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">Copy Markdown</button>
+        </div>
+        <script>
+        async function copyMarkdownToClipboard() {
+            try {
+                const currentPath = window.location.pathname;
+                const mdPath = currentPath.endsWith('/') ? currentPath + 'index.md' : currentPath.replace(/\.html$/, '.md');
+
+                const response = await fetch(mdPath);
+                if (response.ok) {
+                    const markdown = await response.text();
+                    await navigator.clipboard.writeText(markdown);
+                    // Show feedback
+                    const button = document.querySelector('#llms-copy-button button');
+                    const originalText = button.textContent;
+                    button.textContent = 'Copied!';
+                    button.style.background = '#28a745';
+                    setTimeout(() => {
+                        button.textContent = originalText;
+                        button.style.background = '#007acc';
+                    }, 2000);
+                } else {
+                    throw new Error('Markdown file not found');
+                }
+            } catch (err) {
+                console.error('Failed to copy markdown:', err);
+                alert('Failed to copy markdown content');
+            }
+        }
+        </script>
+        
+
+
+
+
+
+
+
+  
+  
+
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer">
+        
+          
+          <a href="../intent-hints/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Intent Hints">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Intent Hints
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../manifest-format/" class="md-footer__link md-footer__link--next" aria-label="Next: METHODS.toml Format">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                METHODS.toml Format
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Reference runtime: <a href="https://github.com/Pipelex/pipelex" target="_blank" rel="noopener">Pipelex</a> (MIT)<br>© 2025-2026 Evotis S.A.S. · <a href="https://www.pipelex.com/privacy-policy" target="_blank" rel="noopener">Privacy policy</a> · <a href="#__consent">Cookie settings</a>
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/mthds-ai/mthds" target="_blank" rel="noopener" title="MTHDS on GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+      <div class="md-consent" data-md-component="consent" id="__consent" hidden>
+        <div class="md-consent__overlay"></div>
+        <aside class="md-consent__inner">
+          <form class="md-consent__form md-grid md-typeset" name="consent">
+            
+
+
+
+<h4>Cookie consent</h4>
+<p>With your consent, mthds.ai uses PostHog, hosted in the European Union, to count visits and see which pages are read, and loads the repository's star and fork counts from GitHub. Nothing is stored until you accept. See the <a href="https://www.pipelex.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a>.</p>
+<input class="md-toggle" type="checkbox" id="__settings">
+<div class="md-consent__settings">
+  <ul class="task-list">
+    
+    
+    
+      
+        
+  
+  
+    
+    
+  
+  <li class="task-list-item">
+    <label class="task-list-control">
+      <input type="checkbox" name="github" checked>
+      <span class="task-list-indicator"></span>
+      GitHub
+    </label>
+  </li>
+
+      
+    
+    
+      
+        
+  
+  
+    
+    
+  
+  <li class="task-list-item">
+    <label class="task-list-control">
+      <input type="checkbox" name="analytics" checked>
+      <span class="task-list-indicator"></span>
+      PostHog
+    </label>
+  </li>
+
+      
+    
+  </ul>
+</div>
+<div class="md-consent__controls">
+  
+    
+      <button class="md-button md-button--primary">Accept</button>
+    
+    
+    
+  
+    
+    
+      <button type="reset" class="md-button md-button--primary">Reject</button>
+    
+    
+  
+    
+    
+    
+      <label class="md-button" for="__settings">Manage settings</label>
+    
+  
+</div>
+          </form>
+        </aside>
+      </div>
+      <script>var consent=__md_get("__consent");if(consent)for(var input of document.forms.consent.elements)input.name&&(input.checked=consent[input.name]||!1);else"file:"!==location.protocol&&setTimeout((function(){document.querySelector("[data-md-component=consent]").hidden=!1}),250);var form=document.forms.consent;for(var action of["submit","reset"])form.addEventListener(action,(function(e){if(e.preventDefault(),"reset"===e.type)for(var n of document.forms.consent.elements)n.name&&(n.checked=!1);__md_set("__consent",Object.fromEntries(Array.from(new FormData(form).keys()).map((function(e){return[e,!0]})))),location.hash="",location.reload()}))</script>
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">document.querySelectorAll('.glightbox').forEach(function(element) {
+    try {
+        var img = element.querySelector('img');
+        if (img && img.src) {
+            element.setAttribute('href', img.src);
+        } else {
+            console.log('No img element with src attribute found');
+        }
+    } catch (error) {
+        console.log('Error:', error);
+    }
+});
+const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

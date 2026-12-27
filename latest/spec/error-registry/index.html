@@ -3,7 +3,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   
-    <meta name="description" content="The MTHDS error registry format — one entry per error code, declaring its title, domain, retry verdict, steps, typed parameters, templates and HTTP status — the core registry published with the standard, and the extension prefixes it lists.">
+    <meta name="description" content="The MTHDS error registry format — one entry per error code, declaring its title, domain, retry verdict, steps, typed parameters, templates, HTTP status and whether the output marker `??` tolerates it — the core registry published with the standard, and the extension prefixes it lists.">
   
   
   
@@ -24,7 +24,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
         
         <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -147,14 +147,14 @@
 <meta property="og:site_name" content="MTHDS">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Error Registry">
-<meta property="og:description" content="The MTHDS error registry format — one entry per error code, declaring its title, domain, retry verdict, steps, typed parameters, templates and HTTP status — the core registry published with the standard, and the extension prefixes it lists.">
+<meta property="og:description" content="The MTHDS error registry format — one entry per error code, declaring its title, domain, retry verdict, steps, typed parameters, templates, HTTP status and whether the output marker `??` tolerates it — the core registry published with the standard, and the extension prefixes it lists.">
 <meta property="og:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mthds.ai/latest/spec/error-registry/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Error Registry">
-<meta name="twitter:description" content="The MTHDS error registry format — one entry per error code, declaring its title, domain, retry verdict, steps, typed parameters, templates and HTTP status — the core registry published with the standard, and the extension prefixes it lists.">
+<meta name="twitter:description" content="The MTHDS error registry format — one entry per error code, declaring its title, domain, retry verdict, steps, typed parameters, templates, HTTP status and whether the output marker `??` tolerates it — the core registry published with the standard, and the extension prefixes it lists.">
 <meta name="twitter:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
 <script type="application/ld+json">
 {
@@ -173,7 +173,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Error Registry",
-  "description": "The MTHDS error registry format \u2014 one entry per error code, declaring its title, domain, retry verdict, steps, typed parameters, templates and HTTP status \u2014 the core registry published with the standard, and the extension prefixes it lists.",
+  "description": "The MTHDS error registry format \u2014 one entry per error code, declaring its title, domain, retry verdict, steps, typed parameters, templates, HTTP status and whether the output marker `??` tolerates it \u2014 the core registry published with the standard, and the extension prefixes it lists.",
   "url": "https://mthds.ai/latest/spec/error-registry/",
   "publisher": {
     "@type": "Organization",
@@ -1868,6 +1868,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../default-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Default Readings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../manifest-format/" class="md-nav__link">
         
   
@@ -2229,6 +2257,17 @@
     <span class="md-ellipsis">
       
         How a Code Reaches a Reader
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tolerable-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tolerable Codes
       
     </span>
   </a>
@@ -3211,6 +3250,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tolerable-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tolerable Codes
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3418,7 +3468,7 @@
 </table>
 <p>A code's family is the code without its last segment. A core code is exactly two segments, a family and a name, such as <code>input.missing</code>; an extension code is three, the prefix, a family and a name, such as <code>acme.billing.credit_exhausted</code>, and its family, <code>acme.billing</code>, starts with the prefix. Every code belongs to a declared family, and every declared family has at least one code.</p>
 <h2 id="an-entry">An Entry</h2>
-<p>Every entry declares every member below except <code>status</code>, which only some entries carry, and <code>see</code>, which is optional:</p>
+<p>Every entry declares every member below except <code>status</code>, which only some entries carry, <code>tolerable</code>, which is <code>false</code> when an entry does not state it, and <code>see</code>, which is optional:</p>
 <table>
 <thead>
 <tr>
@@ -3450,6 +3500,10 @@
 <tr>
 <td><code>status</code></td>
 <td>The HTTP status of a response the code is the body of. It is present exactly when <code>raised_as</code> is <code>problem</code>.</td>
+</tr>
+<tr>
+<td><code>tolerable</code></td>
+<td><code>true</code> when the output marker <code>??</code> tolerates a failure with this code, described <a href="#tolerable-codes">below</a>. Only an entry whose <code>raised_as</code> is <code>problem</code> may state it.</td>
 </tr>
 <tr>
 <td><code>detail</code></td>
@@ -3489,6 +3543,16 @@
 <li><code>client</code>: detected by a client itself, such as a runner it cannot reach, and never received as a response body, so the entry has no <code>status</code>. A client builds the problem for such an error itself, so that its own callers read every error alike.</li>
 </ul>
 <p>An entry raised as a problem may also be met as an <a href="../protocol/#itemized-errors">item</a> of another problem's <code>errors</code> or of a validate verdict, where it carries its code, its detail, its parameters and its location, and may carry suggestions and a suggested fix, but no member its code decides: no <code>type</code>, <code>title</code>, <code>status</code>, <code>domain</code>, <code>retry</code>, <code>retry_after</code> or <code>next_step</code>, which the problem or the verdict holding it carries.</p>
+<h3 id="tolerable-codes">Tolerable Codes</h3>
+<p>A pipe whose output is declared <code>??</code> turns its own failure into an absence that carries the problem, and the run goes on (<a href="../mthds-format/#tolerating-a-failure">Tolerating a Failure</a>). <code>tolerable</code> says which failures it does this for:</p>
+<ul>
+<li><code>tolerable: true</code>: the failure becomes an absence.</li>
+<li><code>tolerable: false</code>, or no <code>tolerable</code> member: the failure fails the run, whatever the pipe's output declares.</li>
+</ul>
+<p>A code is tolerable when its failure belongs to the content of this run, such as <code>model.content_refused</code>, or to a provider or another service that did not serve the request, such as <code>provider.unavailable</code>. It is not when the failure is a mistake in the method, a refusal made for security, a fault of the deployment's configuration or of the runtime itself, or the end of the run.</p>
+<p>Every failure of a provider is tolerable, whatever the provider's reason. This includes a spent quota and a refused credential, <code>provider.quota_exhausted</code> and <code>provider.credential_refused</code>, although the operator has to act on both: the request reached a provider that did not serve it, and the method meant to carry on without that result. A configuration fault that the runtime finds by itself, such as <code>runtime.misconfigured</code> or <code>model.unavailable</code>, is not tolerable.</p>
+<p>No other member can stand for it. <code>run.cancelled</code> and <code>model.content_refused</code> have the same domain, <code>input</code>, and only the second is tolerable. <code>pipe.function_raised</code> and <code>pipe.output_invalid</code> have the same domain and the same verdict, and only the first is: a function often raises an error to reject a malformed value, while an output of the wrong structure is a fault of the pipe that built it.</p>
+<p>The owner of an <a href="#extension-prefixes">extension prefix</a> decides it for its own codes, by the same rule. A code that says nothing is not tolerable, so a new code never lets a run go on past a failure that nobody considered.</p>
 <h2 id="parameters">Parameters</h2>
 <p>A parameter is a typed fact that the code's sentences are written from, so that a reader acts on data rather than on prose. Each declares a <code>type</code> and a <code>description</code>, and the types are these:</p>
 <table>
@@ -3577,12 +3641,12 @@
 </table>
 <p>A prefix is registered through the <a href="../../about/contributing/#register-an-error-code-prefix">contribution process</a>, by adding its entry to the core registry, and a registered prefix is never reassigned to another owner. Its owner publishes a registry of its own codes in this format, with <code>prefix</code> in place of <code>extension_prefixes</code>, which the <a href="../openapi/mthds-error-registry.schema.json">schema</a> checks like the core's, and publishes each code's page at its type URI.</p>
 <h2 id="the-type-uri-and-the-pages">The Type URI and the Pages</h2>
-<p>A code's <code>type</code> is its registry's base URL, a slash, then the whole code, so the core code <code>input.missing</code> has the type <code>https://mthds.ai/errors/input.missing</code>. That address resolves to the page of the code in the current standard, served under a directory for its family, <code>https://mthds.ai/latest/errors/&lt;family&gt;/&lt;name&gt;/</code>, such as <code>https://mthds.ai/latest/errors/input/missing/</code>, and each version the site serves keeps its own copy under its directory. A code's page gives every member of its entry: what it means, what to do, who acts, its verdict and status, its steps, its parameters and its templates.</p>
+<p>A code's <code>type</code> is its registry's base URL, a slash, then the whole code, so the core code <code>input.missing</code> has the type <code>https://mthds.ai/errors/input.missing</code>. That address resolves to the page of the code in the current standard, served under a directory for its family, <code>https://mthds.ai/latest/errors/&lt;family&gt;/&lt;name&gt;/</code>, such as <code>https://mthds.ai/latest/errors/input/missing/</code>, and each version the site serves keeps its own copy under its directory. A code's page gives every member of its entry: what it means, what to do, who acts, its verdict and status, its steps, its parameters, its templates, and whether <code>??</code> tolerates it.</p>
 <p>The pages are generated from the registry when the site is built, so they never differ from it. The <a href="../../errors/">Error Codes</a> page lists every core code by family.</p>
 <h2 id="checks">Checks</h2>
 <p>The standard's repository checks the core registry on every change. It refuses a registry that the schema refuses or that holds a key twice, a code given twice, a family that is undeclared or unused, a prefix given twice or named like a core family, a template naming a parameter its reader may not see, and a <code>see</code> reference to a page the documentation does not hold. It also refuses closed lists that differ from the OpenAPI document's, a parameter that <code>ProblemParams</code> types otherwise, a problem example in the documentation that uses a core code the registry does not declare or disagrees with its code's entry, in a member the code decides, a status its entry does not have, its step's kind, or a parameter undeclared, mistyped or missing, and a snapshot that is not the registry's.</p>
 <h2 id="versioning">Versioning</h2>
-<p>The core registry is part of the standard, and its <code>version</code> is the standard version it is published with. A new code, family or prefix is an addition; a changed domain, verdict, step kind, status or parameter type changes what a runtime emits, and a reworded title or template does not. <a href="../versioning/#the-core-error-registry">Versioning</a> says which change moves which part of the number.</p>
+<p>The core registry is part of the standard, and its <code>version</code> is the standard version it is published with. A new code, family or prefix is an addition; a changed domain, verdict, step kind, status, parameter type or <code>tolerable</code> changes what a runtime emits or does, and a reworded title or template does not. <a href="../versioning/#the-core-error-registry">Versioning</a> says which change moves which part of the number.</p>
         <div id="llms-copy-button" style="position: fixed; z-index: 1100; top: 80px; right: 20px;">
             <button onclick="copyMarkdownToClipboard()" style="cursor: pointer; background: #007acc; color: white; border: none; padding: 8px 16px; border-radius: 4px; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">Copy Markdown</button>
         </div>
@@ -3809,7 +3873,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   
