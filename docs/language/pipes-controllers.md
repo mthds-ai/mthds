@@ -236,7 +236,7 @@ output      = "Page[]"
 
 When its pipe declares a list, the batch joins the lists into one, never a list of lists, in the order of the batched list, and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`. The same holds for a batch written with `batch_over` on a sequence step or a parallel branch, where `nb_output` and `multiple_output` have no effect: to ask for a count per item, declare it on the batched pipe.
 
-An item whose pipe gave nothing, from a pipe declared `Page?`, is left out of the list. An item that failed never is: the failure fails the batch, and a batch over a pipe that [tolerates its failure](optionality.md#tolerating-a-failure), declared `Page??`, is rejected before any run, since the list could not show which item failed.
+An item whose pipe gave nothing, from a pipe declared `Page?`, is left out of the list. When an item fails, the batch fails, and a batch over a pipe that [tolerates its failure](optionality.md#tolerating-a-failure), declared `Page??`, is rejected before any run, since the list could not show which item failed.
 
 **To keep each item's results together, batch a small sequence that does the whole work for one item.** Here each summary needs all the pages of one document, so the sequence extracts the pages and summarizes them before the batch gathers anything:
 

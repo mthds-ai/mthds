@@ -141,7 +141,7 @@ A pipe whose output is declared `??` turns its failure, or that of a pipe it run
 
 Do none of this for a pipe asked for several items with `nb_output` or `multiple_output`: its output is a list in that run, and a list carries no marker.
 
-In a batch, do not drop a result whose absence comes from a failure tolerated during the run of that item: fail the batch with that failure's problem. Do the same for a list that such a failure left empty, because the pipe giving it was skipped. The list alone does not say so, so keep the absence that caused the skip beside it, and carry it to a list that a batch or a binding step makes from it (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
+In a batch, do not drop a result whose absence comes from a failure tolerated during the run of that item: fail the batch with that failure's problem. The absence's own chain says so, and nothing more has to be kept: a pipe giving an open list and skipped because of a tolerated failure gives an empty list, in a batch as elsewhere (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
 
 ## Model References
 
