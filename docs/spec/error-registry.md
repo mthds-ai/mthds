@@ -113,7 +113,9 @@ A pipe whose output is declared `??` turns its own failure into an absence that 
 - `tolerable: true`: the failure becomes an absence.
 - `tolerable: false`, or no `tolerable` member: the failure fails the run, whatever the pipe's output declares.
 
-A code is tolerable when its failure belongs to the content of this run, such as `model.content_refused`, or to a provider or another service that did not answer, such as `provider.unavailable`. It is not when the failure is a mistake in the method, a refusal made for security, a fault of the deployment's configuration or of the runtime itself, or the end of the run.
+A code is tolerable when its failure belongs to the content of this run, such as `model.content_refused`, or to a provider or another service that did not serve the request, such as `provider.unavailable`. It is not when the failure is a mistake in the method, a refusal made for security, a fault of the deployment's configuration or of the runtime itself, or the end of the run.
+
+Every failure of a provider is tolerable, whatever the provider's reason. This includes a spent quota and a refused credential, `provider.quota_exhausted` and `provider.credential_refused`, although the operator has to act on both: the request reached a provider that did not serve it, and the method meant to carry on without that result. A configuration fault that the runtime finds by itself, such as `runtime.misconfigured` or `model.unavailable`, is not tolerable.
 
 No other member can stand for it. `run.cancelled` and `model.content_refused` have the same domain, `input`, and only the second is tolerable. `pipe.function_raised` and `pipe.output_invalid` have the same domain and the same verdict, and only the first is: a function often raises an error to reject a malformed value, while an output of the wrong structure is a fault of the pipe that built it.
 

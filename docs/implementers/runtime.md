@@ -132,14 +132,16 @@ Validation libraries such as Pydantic (Python) or Zod (TypeScript) are natural f
 
 ## Tolerating Failures
 
-A pipe whose output is declared `??` turns its own failure into an absence (see [Tolerating a Failure](../spec/mthds-format.md#tolerating-a-failure)). Handle it in the one place every pipe's run goes through, so that single steps, the branches of a parallel, the outcomes of a condition and the last step of a sequence all behave alike:
+A pipe whose output is declared `??` turns its failure, or that of a pipe it runs which nothing nearer tolerated, into an absence (see [Tolerating a Failure](../spec/mthds-format.md#tolerating-a-failure)). Handle it in the one place every pipe's run goes through, so that single steps, the branches of a parallel, the outcomes of a condition and the last step of a sequence all behave alike:
 
 1. Let the pipe fail as it does without the marker, retries included, and build its problem as the run would report it, located at the pipe that failed.
 2. Look the problem's code up in the [error registry](../spec/error-registry.md) that declares it, the core's or an extension owner's, and tolerate the failure only when the entry says `tolerable: true`. Decide on the code alone, never on the domain, the retry verdict or the status: `run.cancelled` and `model.content_refused` share the domain `input`, and only the second is tolerable.
 3. Record the output as an absence of the kind `failed` whose `problem` is that problem in the caller's view, without its `status` and without any operator-only parameter, and whose `reason` is the problem's `detail`.
 4. Keep the pipe marked as failed in the run's trace, so that whoever reads the run finds where the reason comes from, and do not report the run as failed.
 
-In a batch, do not drop a result whose absence comes from a failure tolerated during the run of that item: fail the batch with that failure's problem (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
+Do none of this for a pipe asked for several items with `nb_output` or `multiple_output`: its output is a list in that run, and a list carries no marker.
+
+In a batch, do not drop a result whose absence comes from a failure tolerated during the run of that item: fail the batch with that failure's problem. Do the same for a list that such a failure left empty, because the pipe giving it was skipped. The list alone does not say so, so keep the absence that caused the skip beside it, and carry it to a list that a batch or a binding step makes from it (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
 
 ## Model References
 

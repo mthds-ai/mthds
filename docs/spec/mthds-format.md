@@ -664,6 +664,8 @@ A marker that breaks one of these rules MUST be rejected before any run, and a c
 - What the pipe produced before it failed MUST NOT be kept as its output. A controller that fails stops as it does without the marker.
 - The runtime makes the retries it would make without the marker, and tolerates the failure only once they are over.
 
+A marker belongs to a single value, so a pipe [asked for several items](#asking-a-pipe-for-another-multiplicity) tolerates no failure in that run, even when its output is declared `??`: the failure goes up as it does from a pipe without the marker.
+
 A failure whose code is not `tolerable`, one whose code the runtime does not find in a registry included, fails the run whatever the outputs declare, and so does a failure met before the first pipe starts, such as an input the request omits. [Tolerating a Failure](../language/optionality.md#tolerating-a-failure) shows the marker in a method.
 
 **Input slot declarations:**
@@ -857,6 +859,7 @@ When `extract_pages` declares `Page[]` and `keep_cover_page` declares `Page`, th
 - A single value that comes back where several items are asked for, by a count or with `multiple_output = true`, fails the run, and a compliant implementation SHOULD report the failure as `pipe.output_multiplicity`, with `declared` as `list` and `produced` as `single`.
 - A list that comes back where a single item is asked for fails the run too, and SHOULD be reported under the same code, with `declared` as `single` and `produced` as `list`. A pipe declaring a single `Anything` or `Dynamic` is not compared when it is asked for a single item, since its one value may itself be a list. When a PipeCondition declaring one is asked for a single item, the exemption holds through the controllers below it: an outcome that is itself a PipeSequence or a PipeCondition giving a list does not fail for that request. The request is still passed on, and a step below that makes a request of its own is compared as usual.
 - The comparison tells a list from a single value and nothing more: this rule says nothing of the number of items in a list. An absent result is not compared.
+- A pipe asked for several items, by a step or by a request a controller passes on, gives a list in that run, and a list as a whole is never absent because of a failure. Its `??` therefore [tolerates no failure](#tolerating-a-failure) in that run. Asked for a single item, it keeps the marker.
 
 The same rules hold when the pipe the step runs is a PipeCondition or a PipeSequence, whose result is compared with the request once the controller has wrapped what it has to:
 
@@ -2467,6 +2470,7 @@ A **batch** runs one pipe, the batched pipe, once per item of a list, and gather
 - A run of a pipe declaring an open list that returns an empty list adds nothing to the result, and an absent result is dropped, unless it is absent because of a failure, as the next rules state. The result itself is never absent: it is an empty list when the runs give nothing, or when the batched list is empty.
 - **A failed item never vanishes from the result.** This version of the standard gives a list no way to say that one of its items failed, so the batched pipe MUST NOT declare its output `??`. A batch over a pipe declaring `X??` is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.optional_unhandled` with the site `batch_result`. To repair such a method, declare the batched pipe `X` or `X?`, so that the failure of an item fails the run.
 - The same holds for a failure that a pipe further down tolerated. When a run's result is absent and the [chain of absences](./cli-io-contract.md#the-absence-document) it ends starts with a failure that happened during that run, a compliant runtime MUST NOT drop the result: the batch fails with the problem that failure carries.
+- It holds too when such a failure left the run an empty list, which would add nothing to the result. A list is empty because of a failure when the pipe giving it was skipped and the chain of the absence that caused the skip starts with the failure, or when a batch or a binding step made it from a list emptied that way. An empty list does not say why it is empty, so a runtime has to keep that beside it. An empty list given by a pipe that ran, such as one that reads the absent value through an input declared `?`, is that pipe's own answer, and adds nothing to the result.
 - As everywhere in the standard, `X[1]` is a single value, so it is accepted as a batch item and contributes one item as an output.
 
 A method that needs the results of each item kept together batches a PipeSequence that does the whole work for one item, or has the batched pipe return one value of a concept that holds the group.

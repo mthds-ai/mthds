@@ -93,9 +93,10 @@ The marker decides what each of the two cases gives:
 The rules:
 
 - **The output is an absence of the kind `failed`.** It carries the [problem](../spec/protocol.md#errors) the run would have failed with, and its reason is that problem's `detail` (see [The Absence Document](../spec/cli-io-contract.md#the-absence-document)). Nothing the pipe produced before it failed is kept.
-- **From there it is an absence like any other.** A pipe reading it through a plain input is skipped, one declaring it `?` runs and guards the read, and one declaring it `!` fails. When a pipe is skipped because of it, the skipped pipe's own absence points back to it, so the original reason is never lost.
+- **From there it is an absence like any other.** A pipe reading it through a plain input is skipped, one declaring it `?` runs and guards the read, and one declaring it `!` fails. When a pipe is skipped because of it, the skipped pipe's own absence points back to it, so the original reason is never lost. A skipped pipe that gives an open list is the exception: its output is an empty list, which does not say why it is empty. Declare the input `?` to handle the failure instead.
 - **A failure is tolerated by the nearest pipe that declares `??`.** It goes up from the pipe that failed through the controllers that run it, until it reaches a pipe whose output is declared `??`, and it fails the run when it meets none. Nothing is inherited: declaring a sequence `??` tolerates the failure of the sequence as a whole, and its remaining steps do not run.
 - **A failure is tolerated once the runtime has given up,** after any retries of its own. The marker adds no retry and removes none.
+- **A list has no marker.** A step that asks the pipe for several items, with `nb_output` or `multiple_output`, gets a list, and a failure of that run is not tolerated.
 - **Only a failure of the pipe's run is tolerated.** A request refused before the run starts, such as one that omits a required input, is refused as always, even when the main pipe declares `??`.
 - **The run succeeds.** When the method's main output is such an absence, the run is completed and its result is the absence document. The run's trace should still show that the pipe failed.
 
@@ -103,17 +104,17 @@ To tolerate the failure of a pipe you cannot change, such as another package's, 
 
 ### Which Failures Are Tolerated
 
-`??` accepts the failures that say something about this run's content or about a service that did not answer, and never those that say the method is wrong. Each code of the [error registry](../spec/error-registry.md) states which it is, in its `tolerable` member, so that a method behaves alike on every runtime. A code that does not state it is not tolerable. The [Error Codes](../errors/index.md) page shows the answer for every core code.
+`??` accepts the failures that say something about this run's content or about a service that did not serve it, and never those that say the method is wrong. Each code of the [error registry](../spec/error-registry.md) states which it is, in its `tolerable` member, so that a method behaves alike on every runtime. A code that does not state it is not tolerable. The [Error Codes](../errors/index.md) page shows the answer for every core code.
 
 | Tolerated: the output is an absence | Never tolerated: the run fails |
 |---|---|
 | The model on this content: it refused it, found nothing, or gave an answer that could not be used | A mistake in the method: an unknown model, a template that does not render, an output of the wrong structure |
-| The provider, once the runtime's own retries are over, or another service the runtime depends on when it is down | A deployment that is misconfigured, or that serves no backend for the model |
+| The provider, whatever its reason for not serving the request, once the runtime's own retries are over, or another service the runtime depends on when it is down | A deployment that is misconfigured before any provider is asked, or that serves no backend for the model |
 | A quota or a credit that ran out during the run | The end of the run: cancelled, stopped, or past its time limit |
 | A value the pipe cannot handle: an unreadable file, an empty prompt, a condition that refuses it | A refusal made for security |
 | An error raised by the method's own function, or its time limit | A fault of the runtime itself |
 
-An error raised by the author's function is tolerated because functions often reject a malformed value that way.
+An error raised by the author's function is tolerated because functions often reject a malformed value that way. Every refusal by a provider is tolerated, that of the deployment's credential included: the run then succeeds with an absence whose problem names the credential, so whoever operates the deployment should watch for that problem in the runs' results.
 
 ## Guarding Templates
 
@@ -177,7 +178,7 @@ The same rules hold in a nested construct, whose fields are those of the concept
 - `PipeCondition` with a `continue` outcome resolves its output as absent; such outputs must be declared `?` or `??`. A `fail` outcome is a failure, which `??` tolerates. A list cannot carry a marker, so a condition whose outcomes give lists cannot also `continue`, unless it declares `Anything?` or `Dynamic?`: declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
 - A single value that may be absent does not fulfil a list. A `PipeCondition` or a `PipeSequence` declaring `X[]` accepts a pipe giving one `X`, which becomes [a list of one item](multiplicity.md#one-item-where-a-list-is-declared), but refuses one whose single output is `X?` or `X??` or may be skipped, since an absent single value is never turned into an empty list. The refusal is `method.output_multiplicity_mismatch`. A pipe giving an open list fulfils `X[]` even when it may be skipped, since its output is then an empty list.
 - `PipeParallel` omits absent components from `Composite` outputs, absorbs absent branches into non-required structured fields, and rejects maybe-absent branches feeding required fields.
-- A batch leaves out of its list the items whose pipe gave nothing, and never an item that failed. A list cannot say yet that one of its items failed, so a batch over a pipe declared `X??` is refused before any run, as `method.optional_unhandled`. This holds for a `PipeBatch` and for `batch_over`. When the batched pipe is declared `X?` and its result is absent because of a failure tolerated further down, the batch fails with that failure's problem (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
+- A batch leaves out of its list the items whose pipe gave nothing, and never an item that failed. A list cannot say yet that one of its items failed, so a batch over a pipe declared `X??` is refused before any run, as `method.optional_unhandled`. This holds for a `PipeBatch` and for `batch_over`. When an item gives an absence, or an empty list, because of a failure tolerated further down, the batch fails with that failure's problem (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
 - A [binding step](pipes-controllers.md#binding-steps) in a `PipeSequence` lifts when its root is absent, and records an absence when its path reaches nothing, as described below.
 
 ## Absence Through a Binding Step
