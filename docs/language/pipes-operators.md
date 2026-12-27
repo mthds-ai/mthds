@@ -27,7 +27,7 @@ All concrete pipe types share these base fields. Contract-only signatures omit `
 
 **Pipe codes** are the keys in `[pipe.<pipe_code>]` tables. They must be `snake_case`, matching `[a-z][a-z0-9_]*`.
 
-**Concept references in inputs and output** support multiplicity suffixes, and pipe contracts also support presence markers (`?` / `!`):
+**Concept references in inputs and output** support multiplicity suffixes, and pipe contracts also support presence markers (`?`, `??` and `!`):
 
 | Syntax | Meaning |
 |--------|---------|
@@ -36,6 +36,7 @@ All concrete pipe types share these base fields. Contract-only signatures omit `
 | `ConceptName[N]` | A fixed-length list of exactly N items (N ≥ 2). |
 | `ConceptName[1]` | A single instance — the same as `ConceptName`, with the count written out. Not a one-item list. |
 | `ConceptName?` | Optional single value; the slot may resolve as absent. |
+| `ConceptName??` | Tolerant single output; the slot may resolve as absent, also when the pipe fails. Outputs only. |
 | `ConceptName!` | Forced single input; absence fails the run. Inputs only. |
 
 See [Multiplicity](multiplicity.md) for list forms and [Optionality](optionality.md) for presence markers.

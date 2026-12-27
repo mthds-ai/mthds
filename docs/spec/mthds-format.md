@@ -141,7 +141,7 @@ The `refines` field accepts:
 
 ### Concept Structure Fields
 
-When `structure` is a table, each key is a field name and each value is a field blueprint. Field names MUST NOT start with an underscore (`_`), as these are reserved for internal use. Field names MUST NOT collide with reserved field names (Pydantic model attributes and internal metadata fields).
+When `structure` is a table, each key is a field name and each value is a field blueprint. Field names MUST NOT start with an underscore (`_`), as these are reserved for internal use. The standard relies on this rule to tell an absence from a value on the wire: an [absence document](./cli-io-contract.md#the-absence-document) holds the key `_absent`, which no field can be named. Field names MUST NOT collide with reserved field names (Pydantic model attributes and internal metadata fields).
 
 A field's value is either a **field blueprint table** or a **bare string**, which is shorthand for a required text field: `summary = "A one-line summary"` declares exactly what `summary = { type = "text", required = true, description = "A one-line summary" }` declares. The shorthand carries a description and nothing else, so a field needing any other key is written as a table.
 
@@ -640,6 +640,7 @@ Concept references in `inputs` and `output` support an optional multiplicity suf
 | `ConceptName[N]` | A fixed-length list of exactly N items (N ≥ 2). |
 | `ConceptName[1]` | A single instance — the same slot as `ConceptName`, with the count written out. Not a one-item list. |
 | `ConceptName?` | Optional single value. The slot may resolve as a recorded absence. |
+| `ConceptName??` | Tolerant single output. The slot may resolve as a recorded absence, and when the pipe fails, the slot resolves as an absence that carries the failure instead of the run failing. Outputs only. |
 | `ConceptName!` | Forced single input. If the slot is absent at run time, the run fails loudly. Inputs only. |
 
 The **bracketed count** MUST be at least 1: `ConceptName[0]` is invalid, because a fixed count of zero declares a slot that can hold nothing. A count of exactly one is **single throughout the standard** — `ConceptName[1]` is a way of writing `ConceptName`, never a one-element list — so writing the count never wraps a value in an array, and a fixed count reported on any wire is always greater than one. A value declared `ConceptName[1]` is then treated as any single value is, which includes fulfilling an open list that a PipeCondition or a PipeSequence declares as its output (see [A Single Value for a Declared List](#a-single-value-for-a-declared-list)). Every artifact that carries multiplicity states the same rule: the [library crate](./library-crate.md#5-materialize-defaults-and-multiplicity) materializes it, and [pipe I/O contracts](./pipe-io-contracts.md#multiplicity-and-item-count), the [input-form descriptor](./input-form-descriptor.md#structured-multiplicity) and the [output-form descriptor](./output-form-descriptor.md#plurality-is-on-the-descriptor-never-on-the-concept) report it.
@@ -649,8 +650,23 @@ Concept references MAY be bare codes (`Text`), domain-qualified (`legal.Contract
 Presence markers have these constraints:
 
 - Markers apply only to pipe `inputs` and `output`, not concept definitions, `refines`, or structure fields.
-- Markers MUST NOT be combined with multiplicity. `Concept[]?`, `Concept[N]?`, `Concept[]!`, and `Concept[N]!` are invalid because plural slots use an empty list when no items are produced.
+- A concept reference carries at most one marker, written after the reference. `Concept?!` and `Concept???` are invalid.
+- Markers MUST NOT be combined with multiplicity, on either side of the brackets. `Concept[]?`, `Concept[N]?`, `Concept[]!`, `Concept[N]!`, `Concept[]??` and `Concept??[]` are invalid because plural slots use an empty list when no items are produced.
 - `!` MUST NOT appear on `output`. A force marker is an input-side assertion.
+- `??` MUST NOT appear on an input. The failure it tolerates is that of the pipe giving the value, so it is written on that pipe's `output`, and the pipe reading the value declares it `?`.
+
+A marker that breaks one of these rules MUST be rejected before any run, and a compliant implementation SHOULD report the refusal as `method.optional_marker_invalid`. The message refusing a `??` SHOULD name the remedy: on an input, write `?` there and `??` on the output of the pipe that gives the value, and beside brackets, write `??` on the output of a pipe that gives one value.
+
+**Tolerating a failure.** A pipe whose `output` is declared `??` turns its own failure into an absence. When the pipe, or a pipe it runs, fails with a problem whose code the [error registry](./error-registry.md#tolerable-codes) declares `tolerable`, and no pipe declared `??` nearer to the failure has tolerated it:
+{ #tolerating-a-failure }
+
+- The runtime MUST NOT fail the run. It MUST resolve the pipe's output as an absence of the kind `failed` that carries the problem, as [The Absence Document](./cli-io-contract.md#the-absence-document) defines, and the run goes on as it does after any other absence.
+- What the pipe produced before it failed MUST NOT be kept as its output. A controller that fails stops as it does without the marker.
+- The runtime makes the retries it would make without the marker, and tolerates the failure only once they are over.
+
+A marker belongs to a single value, so a pipe [asked for several items](#asking-a-pipe-for-another-multiplicity) tolerates no failure in that run, even when its output is declared `??`: the failure goes up as it does from a pipe without the marker.
+
+A failure whose code is not `tolerable`, one whose code the runtime does not find in a registry included, fails the run whatever the outputs declare, and so does a failure met before the first pipe starts, such as an input the request omits. [Tolerating a Failure](../language/optionality.md#tolerating-a-failure) shows the marker in a method.
 
 **Input slot declarations:**
 { #input-slot-declarations }
@@ -766,7 +782,7 @@ A `[pipe.<pipe_code>]` section with no `type` is a `PipeSignature` when it conta
 |-------|------|----------|-------------|
 | `description` | string | Yes | Human-readable description of the intended pipe. |
 | `inputs` | table | No | Input declarations, in either [input slot form](#input-slot-declarations) — the string form, or the expanded form with its `description`, `hints`, contract facts and `choices`. |
-| `output` | string | Yes | Output concept reference. Multiplicity and `?` are supported. |
+| `output` | string | Yes | Output concept reference. Multiplicity, `?` and `??` are supported. |
 | `signature_for` | string | No | Optional hint naming the concrete pipe type expected later, such as `"PipeLLM"`. |
 
 `PipeSignature` is not a pipe type value. Authors MUST NOT write `type = "PipeSignature"`. A typeless pipe section that contains implementation fields such as `prompt`, `steps`, `branches`, or `model` is invalid because concrete implementations must declare their `type`.
@@ -823,14 +839,14 @@ When `extract_pages` declares `Page[]` and `keep_cover_page` declares `Page`, th
 - Only an open list takes a single value. A controller declaring a fixed count of 2 or more, `X[N]`, refuses one. `X[1]` is a single value here as everywhere in the standard: it fulfils an open list as `X` does, and a controller declaring `X[1]` gives a single value, never a list.
 - A list never becomes a single value. A controller declaring a single output refuses a list, except a PipeCondition declaring a single `Anything` or `Dynamic`, which gives the list unchanged.
 - A single `Anything` or `Dynamic` does not fulfil a list, not even `Anything[]` or `Dynamic[]`. A pipe declaring one may return a list, which nothing knows before the run.
-- A single value that may be absent does not fulfil a list, whether the output carries `?`, the pipe may be skipped because a value it reads may be absent, or a binding step's path may reach nothing. An absent single value is never turned into an empty list. A pipe or a last step that gives an open list, `X[]`, is not concerned: when it is skipped, its output is an empty list, never an absence (see [Optionality](../language/optionality.md#runtime-behavior)), so it fulfils the declared list.
+- A single value that may be absent does not fulfil a list, whether the output carries `?` or `??`, the pipe may be skipped because a value it reads may be absent, or a binding step's path may reach nothing. An absent single value is never turned into an empty list. A pipe or a last step that gives an open list, `X[]`, is not concerned: when it is skipped, its output is an empty list, never an absence (see [Optionality](../language/optionality.md#runtime-behavior)), so it fulfils the declared list.
 
 | The condition or the sequence declares | The pipe or the last step gives | Verdict |
 |---|---|---|
 | `Page[]` | `Page` or `Page[1]` | accepted, and the result is a list of one page |
 | `Page[]` | `Page[]` or `Page[3]` | accepted, and the result is the list as given |
 | `Page[]` | `Page[]`, from a pipe that may be skipped | accepted, and the result is an empty list when the pipe is skipped |
-| `Page[]` | `Page?` | refused: an absence is not an empty list |
+| `Page[]` | `Page?` or `Page??` | refused: an absence is not an empty list |
 | `Anything[]` | `Anything` or `Dynamic` | refused: the value may itself be a list |
 | `Page[3]` | `Page` | refused: only an open list takes a single value |
 | `Page` | `Page[]` or `Page[3]` | refused: a list never becomes a single value |
@@ -843,6 +859,7 @@ When `extract_pages` declares `Page[]` and `keep_cover_page` declares `Page`, th
 - A single value that comes back where several items are asked for, by a count or with `multiple_output = true`, fails the run, and a compliant implementation SHOULD report the failure as `pipe.output_multiplicity`, with `declared` as `list` and `produced` as `single`.
 - A list that comes back where a single item is asked for fails the run too, and SHOULD be reported under the same code, with `declared` as `single` and `produced` as `list`. A pipe declaring a single `Anything` or `Dynamic` is not compared when it is asked for a single item, since its one value may itself be a list. When a PipeCondition declaring one is asked for a single item, the exemption holds through the controllers below it: an outcome that is itself a PipeSequence or a PipeCondition giving a list does not fail for that request. The request is still passed on, and a step below that makes a request of its own is compared as usual.
 - The comparison tells a list from a single value and nothing more: this rule says nothing of the number of items in a list. An absent result is not compared.
+- A pipe asked for several items, by a step or by a request a controller passes on, is asked for a list, which carries no marker. Its `??` therefore [tolerates no failure](#tolerating-a-failure) in that run. Asked for a single item, it keeps the marker.
 
 The same rules hold when the pipe the step runs is a PipeCondition or a PipeSequence, whose result is compared with the request once the controller has wrapped what it has to:
 
@@ -2203,7 +2220,7 @@ A binding step introduces no new kind of absence: like a pipe's output under the
 - **The path reaches nothing.** When the result is a single value and a segment holds nothing, at the leaf or at any segment before it (`invoice.scan.url` on an invoice with no `scan`), the result is a recorded absence whose provenance names the segment that held nothing. This is not an error. A stored value is not nothing: a path ending on the `inner_html` of an `Html` stored at `url` binds that markup. When the result is a list, the [list rule](#lists-map-and-flatten) applies instead.
 - **Statically,** a single result may be absent when its root may be absent, judged from the same latest value stored under the root's name that gives the root its concept (see [The Concept of the Result](#the-concept-of-the-result)), or when its path walks a field that may hold nothing, meaning one that is not `required` and has no `default_value`. Structure fields default to `required = false`, so most single-value bindings may be absent unless the concept marks the field required, which is correct, since the data may lack the field. The one exception is the inline value field of a native whose value may be [stored](./native-concepts.md#stored-values), `Html`'s `inner_html`: a compliant `Html` always holds its markup, inline or at `url`, so walking `inner_html` does not by itself make a result maybe-absent. A list result is never considered maybe-absent.
 
-What follows is the existing machinery: a step reading the result through a plain input lifts when it is absent, a step reading it through an optional (`?`) input runs and guards the read, and a sequence whose output can be absent MUST declare its output `?`.
+What follows is the existing machinery: a step reading the result through a plain input lifts when it is absent, a step reading it through an optional (`?`) input runs and guards the read, and a sequence whose output can be absent MUST declare its output `?` or `??`.
 
 #### The Value Is a Copy
 
@@ -2250,7 +2267,7 @@ A compliant implementation SHOULD report a binding step's own faults, and a stor
 | [`method.field_path_unresolved`](../errors/method/field_path_unresolved.md) | A path the declared structures cannot walk, under the refusals listed in [The Concept of the Result](#the-concept-of-the-result). | Validation of the bundle, which reads the concepts' structures, before any run. |
 | [`method.identifier_invalid`](../errors/method/identifier_invalid.md) | A pipe step's or a PipeParallel branch's `result` or `batch_as`, or a PipeBatch's `input_item_name`, that does not take the form of a plain [input name](#input-names), such as `Pages`, `a.b` or `_bound_pages`; a pipe step's or a branch's plain `batch_over` starting with the reserved prefix `_bound_` (see [Stored Names](#stored-names)). | The schema. |
 
-A binding step can also cause faults that are not its own, and an implementation reports each of them the way it reports the same fault caused by a pipe step: a root that is neither an input of the sequence nor stored by an earlier step, whose diagnostic asks for the concept whose structure holds the path; a step that reads the result through an input declaring a concept or multiplicity incompatible with the ones the binding derives; a binding step ending the sequence whose derived concept or multiplicity does not fit the sequence's declared `output`, under the validation rules of [PipeSequence](#controller-pipesequence); and a dotted `batch_over` whose walk derives a single value, which is reported as a `batch_over` naming a value that is not a list. A maybe-absent result escaping a sequence whose output is a single value not declared `?` is `method.optional_unhandled`, as [Optionality](../language/optionality.md#validation-surface) defines it, while one ending a sequence whose output is a list [does not fulfil that list](#a-single-value-for-a-declared-list) and is `method.output_multiplicity_mismatch`.
+A binding step can also cause faults that are not its own, and an implementation reports each of them the way it reports the same fault caused by a pipe step: a root that is neither an input of the sequence nor stored by an earlier step, whose diagnostic asks for the concept whose structure holds the path; a step that reads the result through an input declaring a concept or multiplicity incompatible with the ones the binding derives; a binding step ending the sequence whose derived concept or multiplicity does not fit the sequence's declared `output`, under the validation rules of [PipeSequence](#controller-pipesequence); and a dotted `batch_over` whose walk derives a single value, which is reported as a `batch_over` naming a value that is not a list. A maybe-absent result escaping a sequence whose output is a single value declared neither `?` nor `??` is `method.optional_unhandled`, as [Optionality](../language/optionality.md#validation-surface) defines it, while one ending a sequence whose output is a list [does not fulfil that list](#a-single-value-for-a-declared-list) and is `method.output_multiplicity_mismatch`.
 
 ## Controller: PipeParallel
 
@@ -2328,8 +2345,8 @@ Certain string values in `outcomes` values and `default_outcome` have special me
     | `X[N]` | a list of the same count `N` |
     | a single `Anything` or `Dynamic` | any output, single or list |
 
-- The special outcomes `"fail"` and `"continue"` run no pipe, so the rule above does not compare them. The presence marker `?` plays no part in the comparison, except that a single output that may be absent never fulfils a list.
-- A condition that can resolve to `"continue"` MUST declare its output optional (`?`), or is rejected as `method.optional_unhandled` (see [Optionality](../language/optionality.md#controllers-under-absence)). Since a list [cannot carry `?`](#concept-references-in-inputs-and-output), a condition whose pipes give lists cannot also resolve to `"continue"`, except under `Anything?` or `Dynamic?`. To repair such a condition, declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
+- The special outcomes `"fail"` and `"continue"` run no pipe, so the rule above does not compare them. The presence markers `?` and `??` play no part in the comparison, except that a single output that may be absent never fulfils a list.
+- A condition that can resolve to `"continue"` MUST declare its output `?` or `??`, or is rejected as `method.optional_unhandled` (see [Optionality](../language/optionality.md#controllers-under-absence)). Since a list [cannot carry a marker](#concept-references-in-inputs-and-output), a condition whose pipes give lists cannot also resolve to `"continue"`, except under a single `Anything` or `Dynamic` carrying one, such as `Anything?`. To repair such a condition, declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
 
 **Example:**
 
@@ -2450,7 +2467,10 @@ A **batch** runs one pipe, the batched pipe, once per item of a list, and gather
 - A run that returns a single value where the batched pipe declares a list fails: the value never becomes one item of the result. A compliant implementation SHOULD report the failure as `pipe.output_multiplicity`, located at the batched pipe, with `declared` as `list` and `produced` as `single`.
 - A run that returns a list where the batched pipe declares a single value fails too, unless the pipe declares `Anything` or `Dynamic`: the list is neither joined into the result nor kept as one item of it. A compliant implementation SHOULD report the failure as `pipe.output_multiplicity`, located at the batched pipe, with `declared` as `single` and `produced` as `list`.
 - A step's or a branch's `nb_output` and `multiple_output` have no effect beside `batch_over`: they are accepted, and each run gives what the batched pipe declares. To ask for a count per item, declare it on the batched pipe, as `Text[3]`.
-- A run of a pipe declaring an open list that returns an empty list adds nothing to the result, and an absent result is dropped. The result itself is never absent: it is an empty list when the runs give nothing, or when the batched list is empty.
+- A run of a pipe declaring an open list that returns an empty list adds nothing to the result, and an absent result is dropped, unless it is absent because of a failure, as the next rules state. The result itself is never absent: it is an empty list when the runs give nothing, or when the batched list is empty.
+- **An absence never hides a failed item.** This version of the standard gives a list no way to say that one of its items failed, so the batched pipe MUST NOT declare its output `??`. A batch over a pipe declaring `X??` is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.optional_unhandled` with the site `batch_result`. To repair such a method, declare the batched pipe `X` or `X?`, so that the failure of an item fails the run.
+- The same holds for a failure that a pipe further down tolerated. When a run's result is absent and the [chain of absences](./cli-io-contract.md#the-absence-document) it ends starts with a failure that happened during that run, a compliant runtime MUST NOT drop the result: the batch fails with the problem that failure carries.
+- The two rules above concern a batched pipe that gives a single value. A pipe giving an open list, `X[]`, and skipped because of a tolerated failure gives an empty list, in a batch as elsewhere, so that run adds nothing to the result. The reason stays in the run's trace. A method that has to handle the failure declares the input `?` on the pipe that reads the absent value.
 - As everywhere in the standard, `X[1]` is a single value, so it is accepted as a batch item and contributes one item as an output.
 
 A method that needs the results of each item kept together batches a PipeSequence that does the whole work for one item, or has the batched pipe return one value of a concept that holds the group.

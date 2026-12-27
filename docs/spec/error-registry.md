@@ -1,5 +1,5 @@
 ---
-description: "The MTHDS error registry format — one entry per error code, declaring its title, domain, retry verdict, steps, typed parameters, templates and HTTP status — the core registry published with the standard, and the extension prefixes it lists."
+description: "The MTHDS error registry format — one entry per error code, declaring its title, domain, retry verdict, steps, typed parameters, templates, HTTP status and whether the output marker `??` tolerates it — the core registry published with the standard, and the extension prefixes it lists."
 ---
 
 # Error Registry
@@ -70,7 +70,7 @@ A code's family is the code without its last segment. A core code is exactly two
 
 ## An Entry
 
-Every entry declares every member below except `status`, which only some entries carry, and `see`, which is optional:
+Every entry declares every member below except `status`, which only some entries carry, `tolerable`, which is `false` when an entry does not state it, and `see`, which is optional:
 
 | Member | Meaning |
 |---|---|
@@ -80,6 +80,7 @@ Every entry declares every member below except `status`, which only some entries
 | `retry` | Whether [repeating the operation](protocol.md#retry) can succeed: one of `no`, `yes` and `outcome_unknown`. |
 | `raised_as` | How the code reaches a reader, described [below](#how-a-code-reaches-a-reader). |
 | `status` | The HTTP status of a response the code is the body of. It is present exactly when `raised_as` is `problem`. |
+| `tolerable` | `true` when the output marker `??` tolerates a failure with this code, described [below](#tolerable-codes). Only an entry whose `raised_as` is `problem` may state it. |
 | `detail` | The template of the problem's `detail`, which describes this occurrence. |
 | `steps` | Two [next steps](protocol.md#next-steps), each a `kind` from the protocol's closed list and the template of its `detail` sentence: `actor`, for the domain's actor, and `other`, for any other reader. |
 | `params` | The code's [parameters](#parameters) by name, in the order its page lists them. It is empty for a code that declares none. |
@@ -104,6 +105,21 @@ A title is the same for every reader of a code, so it is written for any of them
 - `client`: detected by a client itself, such as a runner it cannot reach, and never received as a response body, so the entry has no `status`. A client builds the problem for such an error itself, so that its own callers read every error alike.
 
 An entry raised as a problem may also be met as an [item](protocol.md#itemized-errors) of another problem's `errors` or of a validate verdict, where it carries its code, its detail, its parameters and its location, and may carry suggestions and a suggested fix, but no member its code decides: no `type`, `title`, `status`, `domain`, `retry`, `retry_after` or `next_step`, which the problem or the verdict holding it carries.
+
+### Tolerable Codes
+
+A pipe whose output is declared `??` turns its own failure into an absence that carries the problem, and the run goes on ([Tolerating a Failure](mthds-format.md#tolerating-a-failure)). `tolerable` says which failures it does this for:
+
+- `tolerable: true`: the failure becomes an absence.
+- `tolerable: false`, or no `tolerable` member: the failure fails the run, whatever the pipe's output declares.
+
+A code is tolerable when its failure belongs to the content of this run, such as `model.content_refused`, or to a provider or another service that did not serve the request, such as `provider.unavailable`. It is not when the failure is a mistake in the method, a refusal made for security, a fault of the deployment's configuration or of the runtime itself, or the end of the run.
+
+Every failure of a provider is tolerable, whatever the provider's reason. This includes a spent quota and a refused credential, `provider.quota_exhausted` and `provider.credential_refused`, although the operator has to act on both: the request reached a provider that did not serve it, and the method meant to carry on without that result. A configuration fault that the runtime finds by itself, such as `runtime.misconfigured` or `model.unavailable`, is not tolerable.
+
+No other member can stand for it. `run.cancelled` and `model.content_refused` have the same domain, `input`, and only the second is tolerable. `pipe.function_raised` and `pipe.output_invalid` have the same domain and the same verdict, and only the first is: a function often raises an error to reject a malformed value, while an output of the wrong structure is a fault of the pipe that built it.
+
+The owner of an [extension prefix](#extension-prefixes) decides it for its own codes, by the same rule. A code that says nothing is not tolerable, so a new code never lets a run go on past a failure that nobody considered.
 
 ## Parameters
 
@@ -147,7 +163,7 @@ A prefix is registered through the [contribution process](../about/contributing.
 
 ## The Type URI and the Pages
 
-A code's `type` is its registry's base URL, a slash, then the whole code, so the core code `input.missing` has the type `https://mthds.ai/errors/input.missing`. That address resolves to the page of the code in the current standard, served under a directory for its family, `https://mthds.ai/latest/errors/<family>/<name>/`, such as `https://mthds.ai/latest/errors/input/missing/`, and each version the site serves keeps its own copy under its directory. A code's page gives every member of its entry: what it means, what to do, who acts, its verdict and status, its steps, its parameters and its templates.
+A code's `type` is its registry's base URL, a slash, then the whole code, so the core code `input.missing` has the type `https://mthds.ai/errors/input.missing`. That address resolves to the page of the code in the current standard, served under a directory for its family, `https://mthds.ai/latest/errors/<family>/<name>/`, such as `https://mthds.ai/latest/errors/input/missing/`, and each version the site serves keeps its own copy under its directory. A code's page gives every member of its entry: what it means, what to do, who acts, its verdict and status, its steps, its parameters, its templates, and whether `??` tolerates it.
 
 The pages are generated from the registry when the site is built, so they never differ from it. The [Error Codes](../errors/index.md) page lists every core code by family.
 
@@ -157,4 +173,4 @@ The standard's repository checks the core registry on every change. It refuses a
 
 ## Versioning
 
-The core registry is part of the standard, and its `version` is the standard version it is published with. A new code, family or prefix is an addition; a changed domain, verdict, step kind, status or parameter type changes what a runtime emits, and a reworded title or template does not. [Versioning](versioning.md#the-core-error-registry) says which change moves which part of the number.
+The core registry is part of the standard, and its `version` is the standard version it is published with. A new code, family or prefix is an addition; a changed domain, verdict, step kind, status, parameter type or `tolerable` changes what a runtime emits or does, and a reworded title or template does not. [Versioning](versioning.md#the-core-error-registry) says which change moves which part of the number.
