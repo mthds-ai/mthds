@@ -87,7 +87,7 @@ Validation checks that:
 
 - The alias `docproc` exists in `[dependencies]`.
 - The pipe `extract_text` exists in the `extraction` domain of the resolved dependency.
-- The pipe is exported by the dependency (listed in its `[exports]` or declared as `main_pipe`).
+- The pipe is exported by the dependency (listed in its `[exports]` or declared as the `main_pipe` of one of its bundles).
 
 ## Using Local Path Dependencies
 

@@ -141,7 +141,7 @@ The `refines` field accepts:
 
 ### Concept Structure Fields
 
-When `structure` is a table, each key is a field name and each value is a field blueprint. Field names MUST NOT start with an underscore (`_`), as these are reserved for internal use. Field names MUST NOT collide with reserved field names (Pydantic model attributes and internal metadata fields).
+When `structure` is a table, each key is a field name and each value is a field blueprint. Field names MUST NOT start with an underscore (`_`), as these are reserved for internal use. The standard relies on this rule to tell an absence from a value on the wire: an [absence document](./cli-io-contract.md#the-absence-document) holds the key `_absent`, which no field can be named. Field names MUST NOT collide with reserved field names (Pydantic model attributes and internal metadata fields).
 
 A field's value is either a **field blueprint table** or a **bare string**, which is shorthand for a required text field: `summary = "A one-line summary"` declares exactly what `summary = { type = "text", required = true, description = "A one-line summary" }` declares. The shorthand carries a description and nothing else, so a field needing any other key is written as a table.
 
@@ -640,17 +640,33 @@ Concept references in `inputs` and `output` support an optional multiplicity suf
 | `ConceptName[N]` | A fixed-length list of exactly N items (N ≥ 2). |
 | `ConceptName[1]` | A single instance — the same slot as `ConceptName`, with the count written out. Not a one-item list. |
 | `ConceptName?` | Optional single value. The slot may resolve as a recorded absence. |
+| `ConceptName??` | Tolerant single output. The slot may resolve as a recorded absence, and when the pipe fails, the slot resolves as an absence that carries the failure instead of the run failing. Outputs only. |
 | `ConceptName!` | Forced single input. If the slot is absent at run time, the run fails loudly. Inputs only. |
 
-The **bracketed count** MUST be at least 1: `ConceptName[0]` is invalid, because a fixed count of zero declares a slot that can hold nothing. A count of exactly one is **single throughout the standard** — `ConceptName[1]` is a way of writing `ConceptName`, never a one-element list — so nothing downstream wraps such a value in an array, and a fixed count reported on any wire is always greater than one. Every artifact that carries multiplicity states the same rule: the [library crate](./library-crate.md#5-materialize-defaults-and-multiplicity) materializes it, and [pipe I/O contracts](./pipe-io-contracts.md#multiplicity-and-item-count), the [input-form descriptor](./input-form-descriptor.md#structured-multiplicity) and the [output-form descriptor](./output-form-descriptor.md#plurality-is-on-the-descriptor-never-on-the-concept) report it.
+The **bracketed count** MUST be at least 1: `ConceptName[0]` is invalid, because a fixed count of zero declares a slot that can hold nothing. A count of exactly one is **single throughout the standard** — `ConceptName[1]` is a way of writing `ConceptName`, never a one-element list — so writing the count never wraps a value in an array, and a fixed count reported on any wire is always greater than one. A value declared `ConceptName[1]` is then treated as any single value is, which includes fulfilling an open list that a PipeCondition or a PipeSequence declares as its output (see [A Single Value for a Declared List](#a-single-value-for-a-declared-list)). Every artifact that carries multiplicity states the same rule: the [library crate](./library-crate.md#5-materialize-defaults-and-multiplicity) materializes it, and [pipe I/O contracts](./pipe-io-contracts.md#multiplicity-and-item-count), the [input-form descriptor](./input-form-descriptor.md#structured-multiplicity) and the [output-form descriptor](./output-form-descriptor.md#plurality-is-on-the-descriptor-never-on-the-concept) report it.
 
 Concept references MAY be bare codes (`Text`), domain-qualified (`legal.ContractClause`), or cross-package qualified (`alias->domain.ConceptCode`).
 
 Presence markers have these constraints:
 
 - Markers apply only to pipe `inputs` and `output`, not concept definitions, `refines`, or structure fields.
-- Markers MUST NOT be combined with multiplicity. `Concept[]?`, `Concept[N]?`, `Concept[]!`, and `Concept[N]!` are invalid because plural slots use an empty list when no items are produced.
+- A concept reference carries at most one marker, written after the reference. `Concept?!` and `Concept???` are invalid.
+- Markers MUST NOT be combined with multiplicity, on either side of the brackets. `Concept[]?`, `Concept[N]?`, `Concept[]!`, `Concept[N]!`, `Concept[]??` and `Concept??[]` are invalid because plural slots use an empty list when no items are produced.
 - `!` MUST NOT appear on `output`. A force marker is an input-side assertion.
+- `??` MUST NOT appear on an input. The failure it tolerates is that of the pipe giving the value, so it is written on that pipe's `output`, and the pipe reading the value declares it `?`.
+
+A marker that breaks one of these rules MUST be rejected before any run, and a compliant implementation SHOULD report the refusal as `method.optional_marker_invalid`. The message refusing a `??` SHOULD name the remedy: on an input, write `?` there and `??` on the output of the pipe that gives the value, and beside brackets, write `??` on the output of a pipe that gives one value.
+
+**Tolerating a failure.** A pipe whose `output` is declared `??` turns its own failure into an absence. When the pipe, or a pipe it runs, fails with a problem whose code the [error registry](./error-registry.md#tolerable-codes) declares `tolerable`, and no pipe declared `??` nearer to the failure has tolerated it:
+{ #tolerating-a-failure }
+
+- The runtime MUST NOT fail the run. It MUST resolve the pipe's output as an absence of the kind `failed` that carries the problem, as [The Absence Document](./cli-io-contract.md#the-absence-document) defines, and the run goes on as it does after any other absence.
+- What the pipe produced before it failed MUST NOT be kept as its output. A controller that fails stops as it does without the marker.
+- The runtime makes the retries it would make without the marker, and tolerates the failure only once they are over.
+
+A marker belongs to a single value, so a pipe [asked for several items](#asking-a-pipe-for-another-multiplicity) tolerates no failure in that run, even when its output is declared `??`: the failure goes up as it does from a pipe without the marker.
+
+A failure whose code is not `tolerable`, one whose code the runtime does not find in a registry included, fails the run whatever the outputs declare, and so does a failure met before the first pipe starts, such as an input the request omits. [Tolerating a Failure](../language/optionality.md#tolerating-a-failure) shows the marker in a method.
 
 **Input slot declarations:**
 { #input-slot-declarations }
@@ -766,7 +782,7 @@ A `[pipe.<pipe_code>]` section with no `type` is a `PipeSignature` when it conta
 |-------|------|----------|-------------|
 | `description` | string | Yes | Human-readable description of the intended pipe. |
 | `inputs` | table | No | Input declarations, in either [input slot form](#input-slot-declarations) — the string form, or the expanded form with its `description`, `hints`, contract facts and `choices`. |
-| `output` | string | Yes | Output concept reference. Multiplicity and `?` are supported. |
+| `output` | string | Yes | Output concept reference. Multiplicity, `?` and `??` are supported. |
 | `signature_for` | string | No | Optional hint naming the concrete pipe type expected later, such as `"PipeLLM"`. |
 
 `PipeSignature` is not a pipe type value. Authors MUST NOT write `type = "PipeSignature"`. A typeless pipe section that contains implementation fields such as `prompt`, `steps`, `branches`, or `model` is invalid because concrete implementations must declare their `type`.
@@ -793,8 +809,68 @@ A template variable is a dotted path whose first segment, its root, names an inp
 
 A variable's value and its concept are what its path reaches through the root's declared concept. Each segment after the root names a field of the concept reached so far, found in that concept's `structure`, or, for a native concept, in its [pinned definition](./native-concepts.md). An operator that handles a value according to its concept MUST handle a variable according to the concept its path reaches, never the root's concept: PipeLLM's attachment of images and documents to the model call, PipeImgGen's injection of reference images, and PipeJudge's presentation of images and documents with its evidence apply to the reached concept, whether the path reaches a single value or a list. With `page = "Page"`, `@page.page_view` reaches the `page_view` field of the pinned `Page` definition, an `Image`, so PipeLLM attaches it as an image, PipeImgGen injects it as a reference image, and a PipeJudge's `prompt` presents it as an image.
 
-**No model listens to audio through a template.** A variable whose path reaches an `Audio`, a single value or a list, MUST NOT be read by a template of PipeLLM, PipeImgGen, PipeSearch, PipeJudge or PipeSpeechGen, since none of them presents audio to its model in this version of the standard. A bundle in which one does is rejected, and the refusal SHOULD be reported as `method.schema_violation`, its `field_path` the key path of the template field and its `finding` naming the variable and pointing to [PipeTranscribe](#operator-pipetranscribe), which turns a recording into text that these operators read. It is not `method.input_concept_mismatch`: the root input's concept may be one the pipe accepts, as `Meeting` is when `$meeting.recording` is the variable, and what is refused is the path. A field of an `Audio` that holds text, such as `$recording.title`, is not audio and is read as text.
+**No model listens to audio through a template.** A variable whose path reaches an `Audio`, a single value or a list, MUST NOT be read by a template of PipeLLM, PipeImgGen, PipeSearch, PipeJudge or PipeSpeechGen, since none of them presents audio to its model in this version of the standard. A bundle in which one does is rejected, and the refusal SHOULD be reported as `method.schema_violation`, its `field_path` the key path of the template field and its `finding` naming the variable and pointing to [PipeTranscribe](#operator-pipetranscribe), which turns a recording into text that these operators read. It is not `method.input_concept_mismatch`: the root input's concept and multiplicity may be ones the pipe accepts, as `Meeting` is when `$meeting.recording` is the variable, and what is refused is the path. A field of an `Audio` that holds text, such as `$recording.title`, is not audio and is read as text.
 { #no-model-listens-to-audio }
+
+### A Single Value for a Declared List
+
+A PipeCondition and a PipeSequence run other pipes, and their result is what one of those pipes gives: the pipe of the outcome that ran, or the sequence's last step, which may also be a [binding step](#binding-steps). **When a PipeCondition or a PipeSequence declares its `output` as an open list, `X[]`, a pipe or a last step that gives one `X` fulfils it, and the result of the controller is then a list of one item.** The rule concerns multiplicity alone: the concepts are held to the same rules as when both sides are single.
+
+```toml
+[pipe.select_pages]
+type                = "PipeCondition"
+description         = "Select the pages of a contract to read"
+inputs              = { contract = "Document", cover_page = "Page", scope = "Text" }
+output              = "Page[]"
+expression_template = "{{ scope }}"
+default_outcome     = "fail"
+
+[pipe.select_pages.outcomes]
+whole = "extract_pages"
+cover = "keep_cover_page"
+```
+
+When `extract_pages` declares `Page[]` and `keep_cover_page` declares `Page`, the condition is accepted. A run taking the `whole` outcome gives the list `extract_pages` returned, and one taking the `cover` outcome gives a list holding the cover page.
+
+**The result is a real list.** When a single value fulfils a declared open list, a compliant runtime MUST deliver a list holding that value as its one item to everything that reads the controller's result: the output of the run when the controller is the main pipe, and otherwise the value stored under the `result` name of the step or branch that runs the controller, which a later step, a batch, a template or a PipeFunc then reads. The single value is never found in the place of the list. Inside a sequence, the last step still stores its own single value under its own `result`.
+
+**Which single values fulfil a list.** The rule has these limits, and a controller that oversteps one is rejected before any run. A compliant implementation SHOULD report the refusal as `method.output_multiplicity_mismatch`, whose `pipe` is the controller.
+
+- Only an open list takes a single value. A controller declaring a fixed count of 2 or more, `X[N]`, refuses one. `X[1]` is a single value here as everywhere in the standard: it fulfils an open list as `X` does, and a controller declaring `X[1]` gives a single value, never a list.
+- A list never becomes a single value. A controller declaring a single output refuses a list, except a PipeCondition declaring a single `Anything` or `Dynamic`, which gives the list unchanged.
+- A single `Anything` or `Dynamic` does not fulfil a list, not even `Anything[]` or `Dynamic[]`. A pipe declaring one may return a list, which nothing knows before the run.
+- A single value that may be absent does not fulfil a list, whether the output carries `?` or `??`, the pipe may be skipped because a value it reads may be absent, or a binding step's path may reach nothing. An absent single value is never turned into an empty list. A pipe or a last step that gives an open list, `X[]`, is not concerned: when it is skipped, its output is an empty list, never an absence (see [Optionality](../language/optionality.md#runtime-behavior)), so it fulfils the declared list.
+
+| The condition or the sequence declares | The pipe or the last step gives | Verdict |
+|---|---|---|
+| `Page[]` | `Page` or `Page[1]` | accepted, and the result is a list of one page |
+| `Page[]` | `Page[]` or `Page[3]` | accepted, and the result is the list as given |
+| `Page[]` | `Page[]`, from a pipe that may be skipped | accepted, and the result is an empty list when the pipe is skipped |
+| `Page[]` | `Page?` or `Page??` | refused: an absence is not an empty list |
+| `Anything[]` | `Anything` or `Dynamic` | refused: the value may itself be a list |
+| `Page[3]` | `Page` | refused: only an open list takes a single value |
+| `Page` | `Page[]` or `Page[3]` | refused: a list never becomes a single value |
+
+**Wrapping follows the declarations.** The value is wrapped into a list when the controller is declared as an open list and what gives the value is declared as single. The `nb_output` or `multiple_output` of a last step counts as part of the declaration of the pipe the step runs. A last step asking for several items, with `nb_output = 3` or `multiple_output = true`, gives a list, which MUST NOT be wrapped again, and one asking for a single item, with `nb_output = 1` or `multiple_output = false`, gives a single value, which is wrapped. A last step carrying `batch_over` gives an open list, so nothing is wrapped. A value that contradicts its declaration never changes this. A pipe declared as single that returns a list no step asked it for breaks its own declaration: the runtime MUST NOT wrap that list into a list of lists, and SHOULD report the failure as `pipe.output_multiplicity`, located at the pipe that returned it, with `declared` as `single` and `produced` as `list`. In the same way, a single value returned by a pipe that is declared as a list, or that the last step asks for several items, MUST NOT be wrapped.
+
+**A step may ask its pipe for another multiplicity.** The `nb_output` or `multiple_output` of a step or a branch that does not batch replaces, for that run, the multiplicity its pipe declares, whatever the type of the pipe: `nb_output = 3` asks for a count, `multiple_output = true` for a list of any length, and `nb_output = 1` or `multiple_output = false` for a single item. What the pipe gives MUST answer the request in being a list or a single value, or the run fails:
+{ #asking-a-pipe-for-another-multiplicity }
+
+- A single value that comes back where several items are asked for, by a count or with `multiple_output = true`, fails the run, and a compliant implementation SHOULD report the failure as `pipe.output_multiplicity`, with `declared` as `list` and `produced` as `single`.
+- A list that comes back where a single item is asked for fails the run too, and SHOULD be reported under the same code, with `declared` as `single` and `produced` as `list`. A pipe declaring a single `Anything` or `Dynamic` is not compared when it is asked for a single item, since its one value may itself be a list. When a PipeCondition declaring one is asked for a single item, the exemption holds through the controllers below it: an outcome that is itself a PipeSequence or a PipeCondition giving a list does not fail for that request. The request is still passed on, and a step below that makes a request of its own is compared as usual.
+- The comparison tells a list from a single value and nothing more: this rule says nothing of the number of items in a list. An absent result is not compared.
+- A pipe asked for several items, by a step or by a request a controller passes on, is asked for a list, which carries no marker. Its `??` therefore [tolerates no failure](#tolerating-a-failure) in that run. Asked for a single item, it keeps the marker.
+
+The same rules hold when the pipe the step runs is a PipeCondition or a PipeSequence, whose result is compared with the request once the controller has wrapped what it has to:
+
+- The controller passes the request on to the pipe that gives its result, except a `multiple_output = true` asked of a controller that already declares an open list. A PipeCondition passes it to the outcome's pipe, and a PipeSequence to its last step alone, never to the steps before it. A last step that binds, that batches or that carries an `nb_output` or a `multiple_output` of its own does not take the request. A list given in answer is the controller's result as it is, even when the pipe giving it declares a single output, and MUST NOT be wrapped again.
+- Asked for a single item, a controller declaring `Page[]` is single for that run and wraps nothing. When the step asking is the last one of a sequence that declares `Page[]`, the calling sequence wraps the value itself.
+- Asked for a list with `multiple_output = true`, a controller that already declares an open list, such as `Page[]`, is asked for nothing new: it does not pass the request on, and it wraps a single value by the declarations alone. Its result is still compared with the request, so a single value given by a pipe that declares a list, which is never wrapped, fails the run. A controller declaring a single `Page` passes the request on and wraps nothing, so a single value fails the run.
+- Asked for a count, such as `nb_output = 3`, a controller passes the request on and wraps nothing: a single value fails the run even when the controller declares `Page[]`, since a list of one item is not the count asked for.
+
+The failure is located at the pipe that gave the result, or at the controller itself when its last step binds, batches or carries a request of its own.
+
+**The rule covers no other place.** It applies to the declared output of a PipeCondition and of a PipeSequence. The inputs a step or a branch reads, the list a `batch_over` names and the inputs of a method are not covered: where one of them expects a list, this rule does not make a single value acceptable. A method that has to hand a single value to a pipe reading a list first runs a PipeSequence of one step that declares the open list, such as a sequence declaring `Page[]` whose step is `{ from = "page", result = "kept_page" }`.
 
 ### What a Run Shows
 
@@ -826,12 +902,13 @@ A person following a run sees its steps. A pipe's `description` is written for t
 - `activity` MAY be set on any concrete pipe. A [contract-only signature](#contract-only-pipe-signatures) does not carry it: the pipe that implements the signature does.
 - `activity` MUST be a non-empty string holding no line break. It is plain text, not a template: `$`, `@` and `{{` mean nothing in it. It SHOULD be a short phrase in the present tense, with no final full stop.
 
-**Which steps a run shows.** Some pipes do work a person is waiting for, and others only move data from one shape to another. The pipe type decides which, by this table:
+**Which steps a run shows.** Some pipes do work a person is waiting for, and others only move data from one shape to another. The pipe type decides which, by this table, except that a plumbing pipe asking for emphasis is shown, as the paragraph after it says:
 
 | Pipe | In a view of a run |
 |---|---|
 | PipeLLM, PipeStructure, PipeImgGen, PipeExtract, PipeSearch, PipeJudge, PipeTranscribe, PipeSpeechGen | **A step.** Each calls a model, reads a file, extracts or searches. |
 | PipeFunc whose output is [file-valued](#naming-produced-files) | **A step.** It produces a file. |
+| PipeDocGen, on an implementation that provides it (see [File Formats](#file-formats)) | **A step.** It lays a document out as a file. |
 | PipeFunc whose output is not file-valued | **Plumbing.** |
 | PipeCompose | **Plumbing.** It only reshapes data already in working memory. |
 | A [binding step](#binding-steps) of a sequence | **Plumbing.** |
@@ -839,12 +916,17 @@ A person following a run sees its steps. A pipe's `description` is written for t
 | PipeBatch | **A group.** It shows its branch pipe once, with how many items are done, and its `activity`, when it has one, words the whole. |
 | PipeCondition | **A group.** It shows the outcome it took, by the outcome's [label](#outcome-labels) when it has one, then what that outcome runs. |
 
-A consumer presenting a run SHOULD NOT present a plumbing step. The table is the whole rule: an `activity` on a plumbing pipe does not make it shown, and a validator MAY warn that such an `activity` is never displayed. This version of the standard has no way for one pipe to override its type's row. The table is presentation, and it never changes how a pipe runs, what a run produces or any verdict.
+**A plumbing step that asks for emphasis is shown.** A plumbing pipe whose own [hints](./intent-hints.md#the-pipe-vocabularies) state `focus = "key"` or `stakes = "high"` is shown in a run as a step: its author has said that a person should look at it, and a view of a run that hid it would leave that out. Only those two hints do it, and only when the pipe states them: a derived [default reading](./default-readings.md) never does, and neither does an `activity`.
+
+A consumer presenting a run SHOULD NOT present any other plumbing step. An `activity` on a plumbing pipe whose hints ask for no emphasis is never displayed, and a validator MAY warn about it. The rule is presentation, and it never changes how a pipe runs, what a run produces or any verdict.
+
+**A run and a drawing of the method may treat one step differently.** Plumbing answers whether a person following a run waits on the step. A drawing of the method asks something else: what part the step plays, its [stage](./default-readings.md#stage), and a step whose stage is `support` assembles what other steps need. The two are separate rules, and they disagree on purpose. A PipeExtract reading the company playbook is `support`, so a drawing may keep it small, yet a run shows it, since a person waits on a slow extraction. A PipeFunc returning a number is plumbing in a run, yet its stage is `analysis`, since its code may compute the figure the method exists for.
 
 | Declaration | Verdict |
 |---|---|
 | `activity = "Reading the NDA"` on a PipeExtract | accepted |
 | `activity = "Assembling the review"` on a PipeCompose | accepted, and never displayed; a validator may warn |
+| `activity = "Computing the margin"` on a PipeFunc returning a `Number`, with `hints = { focus = "key" }` | accepted, and displayed: the step is shown |
 | `activity = ""` | refused: an empty activity |
 | `activity = "Reading\nthe NDA"` | refused: an activity holds no line break |
 | `activity = 3` | refused: an activity is a string |
@@ -1992,8 +2074,8 @@ Each step is either a **pipe step**, which runs a pipe, or a **binding step**, w
 |-------|------|----------|-------------|
 | `pipe` | string | Yes | Pipe reference (bare, domain-qualified, or package-qualified). |
 | `result` | string | No | Name under which the step's output is stored in working memory. It MUST take the form of a plain [input name](#input-names), as every [stored name](#stored-names) does. |
-| `nb_output` | integer | No | Expected number of output items. Mutually exclusive with `multiple_output`. |
-| `multiple_output` | boolean | No | Whether to expect multiple output items. Mutually exclusive with `nb_output`. |
+| `nb_output` | integer | No | Expected number of output items. Mutually exclusive with `multiple_output`. What the pipe gives MUST be a list or a single value as the step asks (see [A Single Value for a Declared List](#asking-a-pipe-for-another-multiplicity)). It has no effect beside `batch_over` (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)). |
+| `multiple_output` | boolean | No | Whether to expect multiple output items. Mutually exclusive with `nb_output`. Set to `true`, it asks for nothing new of a PipeCondition or a PipeSequence that already declares an open list, whose result is still compared with it. What the pipe gives MUST be a list or a single value as the step asks (see [A Single Value for a Declared List](#asking-a-pipe-for-another-multiplicity)). It has no effect beside `batch_over` (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)). |
 | `batch_over` | string | No | Working memory variable to iterate over (inline batch). Requires `batch_as`. A dotted path such as `catalog.pages` is a binding followed by a batch: the path is bound by the rules of a binding step, and the step iterates over the bound list (see [Dotted `batch_over`](#dotted-batch_over)). A plain `batch_over` MUST NOT start with the [reserved prefix](#stored-names) `_bound_`. |
 | `batch_as` | string | No | Name under which each item is stored for the step's pipe during inline batch iteration. Requires `batch_over`. It MUST take the form of a plain [input name](#input-names), as every [stored name](#stored-names) does. |
 
@@ -2017,6 +2099,15 @@ Each step is either a **pipe step**, which runs a pipe, or a **binding step**, w
 - A binding step's `from` MUST follow the [path grammar](#path-grammar), or the step is rejected as `method.binding_step_invalid`, and its path MUST be walkable through the declared structures, or the step is rejected as `method.field_path_unresolved` (see [The Concept of the Result](#the-concept-of-the-result)).
 - A pipe step's `result` and `batch_as` MUST take the form of a plain [input name](#input-names), or the step is rejected as `method.identifier_invalid` (see [Stored Names](#stored-names)).
 - A pipe step's plain `batch_over` MUST NOT start with the reserved prefix `_bound_`, or the step is rejected as `method.identifier_invalid` (see [Stored Names](#stored-names)).
+- The multiplicity of `output` MUST fit the multiplicity of what the last step gives. A pipe step gives what its pipe declares as its output, with the multiplicity the step's `nb_output` or `multiple_output` asks for when it carries one, a pipe step carrying `batch_over` gives an open list, and a binding step gives the concept and multiplicity [its path derives](#the-concept-of-the-result). A sequence breaking the rule is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.output_multiplicity_mismatch`, whose `pipe` is the sequence. The table gives what fits, `X` standing for any concept, `Anything` and `Dynamic` included, since the rule compares multiplicities only:
+
+    | The sequence declares | The last step gives |
+    |---|---|
+    | a single `X` | a single value |
+    | `X[]` | a list, open or of a fixed count, or a single value, which becomes a list of one item within the limits of [A Single Value for a Declared List](#a-single-value-for-a-declared-list) |
+    | `X[N]` | a list of the same count `N` |
+
+- A pipe step carrying `batch_over` is a batch: its pipe MUST declare the input named by `batch_as` as one value, and the step's result is typed as one open list, `X[]` (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)).
 
 **Example:**
 
@@ -2101,7 +2192,7 @@ The walk reads only the concept references the structures declare. A field the t
 
 **A plain field stays a leaf even when its native has several fields.** A `boolean` field derives `native.YesNo` and a `date` field derives `native.Date`, both natives with several fields, yet the walk ends on the field itself. This makes the walk asymmetric, and the asymmetry is intended. Over an invoice declaring a boolean field `paid`, the one-step path `from = "invoice.paid.probability"` is rejected as `method.field_path_unresolved` before any run. Binding `invoice.paid` first, with `{ from = "invoice.paid", result = "paid" }`, stores a `YesNo` carrying only the field's value, and a later step's `from = "paid.probability"` then validates, because its walk starts from a `YesNo` and follows its pinned definition. A plain boolean carries no probability, so that later step records an absence at run time.
 
-When the walk crosses no list, the result is a single value of the concept the walk ends on. When it crosses at least one list, the result is a variable-length list of that concept, `X[]`. A bare name has no segment to walk, and its result takes the root's concept and multiplicity unchanged. A step that reads the result is checked against the derived concept and multiplicity exactly as it would be against a pipe's output, and a binding step that ends the sequence is checked against the sequence's `output` the same way.
+When the walk crosses no list, the result is a single value of the concept the walk ends on. When it crosses at least one list, the result is a variable-length list of that concept, `X[]`. A bare name has no segment to walk, and its result takes the root's concept and multiplicity unchanged. A step that reads the result is checked against the derived concept and multiplicity exactly as it would be against a pipe's output. A binding step that ends the sequence is checked against the sequence's `output` as a pipe step ending it is, so a single result fulfils an `output` declared as an open list, and the sequence then gives a list of one item (see [A Single Value for a Declared List](#a-single-value-for-a-declared-list)).
 
 The walk refuses the path, and the step is rejected as `method.field_path_unresolved`, when:
 
@@ -2115,7 +2206,7 @@ The diagnostic names the segment that failed and lists the fields that were avai
 
 #### Lists Map and Flatten
 
-When the walk crosses a list, whether the root is a list or a field along the path is one, the rest of the path is applied to every item. Every list crossed is flattened into one, so the result is always a single list, never a list of lists. Wherever a segment holds nothing, on one item or on a single value before the first list is reached, that part of the path contributes no items: such items are dropped, the way a PipeBatch drops absent branch results. An empty list is a valid result, and a list result is never absent.
+When the walk crosses a list, whether the root is a list or a field along the path is one, the rest of the path is applied to every item. Every list crossed is flattened into one, so the result is always a single list, never a list of lists. Wherever a segment holds nothing, on one item or on a single value before the first list is reached, that part of the path contributes no items: such items are dropped, the way a batch drops absent results (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)). An empty list is a valid result, and a list result is never absent.
 
 - `pages.page_view`, over `pages` holding `Page[]`, gives `Image[]`, one image per page that has a page view.
 - `order.lines.amount`, where `lines` is a list of `OrderLine` and each line declares a number field `amount`, gives `Number[]`.
@@ -2129,7 +2220,7 @@ A binding step introduces no new kind of absence: like a pipe's output under the
 - **The path reaches nothing.** When the result is a single value and a segment holds nothing, at the leaf or at any segment before it (`invoice.scan.url` on an invoice with no `scan`), the result is a recorded absence whose provenance names the segment that held nothing. This is not an error. A stored value is not nothing: a path ending on the `inner_html` of an `Html` stored at `url` binds that markup. When the result is a list, the [list rule](#lists-map-and-flatten) applies instead.
 - **Statically,** a single result may be absent when its root may be absent, judged from the same latest value stored under the root's name that gives the root its concept (see [The Concept of the Result](#the-concept-of-the-result)), or when its path walks a field that may hold nothing, meaning one that is not `required` and has no `default_value`. Structure fields default to `required = false`, so most single-value bindings may be absent unless the concept marks the field required, which is correct, since the data may lack the field. The one exception is the inline value field of a native whose value may be [stored](./native-concepts.md#stored-values), `Html`'s `inner_html`: a compliant `Html` always holds its markup, inline or at `url`, so walking `inner_html` does not by itself make a result maybe-absent. A list result is never considered maybe-absent.
 
-What follows is the existing machinery: a step reading the result through a plain input lifts when it is absent, a step reading it through an optional (`?`) input runs and guards the read, and a sequence whose output can be absent MUST declare its output `?`.
+What follows is the existing machinery: a step reading the result through a plain input lifts when it is absent, a step reading it through an optional (`?`) input runs and guards the read, and a sequence whose output can be absent MUST declare its output `?` or `??`.
 
 #### The Value Is a Copy
 
@@ -2176,7 +2267,7 @@ A compliant implementation SHOULD report a binding step's own faults, and a stor
 | [`method.field_path_unresolved`](../errors/method/field_path_unresolved.md) | A path the declared structures cannot walk, under the refusals listed in [The Concept of the Result](#the-concept-of-the-result). | Validation of the bundle, which reads the concepts' structures, before any run. |
 | [`method.identifier_invalid`](../errors/method/identifier_invalid.md) | A pipe step's or a PipeParallel branch's `result` or `batch_as`, or a PipeBatch's `input_item_name`, that does not take the form of a plain [input name](#input-names), such as `Pages`, `a.b` or `_bound_pages`; a pipe step's or a branch's plain `batch_over` starting with the reserved prefix `_bound_` (see [Stored Names](#stored-names)). | The schema. |
 
-A binding step can also cause faults that are not its own, and an implementation reports each of them the way it reports the same fault caused by a pipe step: a root that is neither an input of the sequence nor stored by an earlier step, whose diagnostic asks for the concept whose structure holds the path; a step that reads the result through an input declaring a concept or multiplicity incompatible with the ones the binding derives; a binding step ending the sequence whose derived concept or multiplicity does not match the sequence's declared `output`; and a dotted `batch_over` whose walk derives a single value, which is reported as a `batch_over` naming a value that is not a list. A maybe-absent result escaping a sequence whose output is not `?` is `method.optional_unhandled`, as [Optionality](../language/optionality.md#validation-surface) defines it.
+A binding step can also cause faults that are not its own, and an implementation reports each of them the way it reports the same fault caused by a pipe step: a root that is neither an input of the sequence nor stored by an earlier step, whose diagnostic asks for the concept whose structure holds the path; a step that reads the result through an input declaring a concept or multiplicity incompatible with the ones the binding derives; a binding step ending the sequence whose derived concept or multiplicity does not fit the sequence's declared `output`, under the validation rules of [PipeSequence](#controller-pipesequence); and a dotted `batch_over` whose walk derives a single value, which is reported as a `batch_over` naming a value that is not a list. A maybe-absent result escaping a sequence whose output is a single value declared neither `?` nor `??` is `method.optional_unhandled`, as [Optionality](../language/optionality.md#validation-surface) defines it, while one ending a sequence whose output is a list [does not fulfil that list](#a-single-value-for-a-declared-list) and is `method.output_multiplicity_mismatch`.
 
 ## Controller: PipeParallel
 
@@ -2201,6 +2292,7 @@ Executes multiple sub-pipes concurrently. Each branch operates independently, th
 - Each branch is a pipe step, in the format of a [PipeSequence](#controller-pipesequence) pipe step. A branch MUST NOT be a binding step: a branch carrying `from` is rejected as `method.binding_step_invalid`, and a value the branches need is bound by a sequence step before the parallel.
 - A branch MUST NOT carry a dotted `batch_over`, which is a binding followed by a batch (see [Dotted `batch_over`](#dotted-batch_over)): such a branch is rejected as `method.binding_step_invalid`, while a plain `batch_over` on a branch is unaffected.
 - A branch's `result` and `batch_as` MUST take the form of a plain [input name](#input-names), and its plain `batch_over` MUST NOT start with the reserved prefix `_bound_`, or the branch is rejected as `method.identifier_invalid`, as a sequence's pipe step is (see [Stored Names](#stored-names)).
+- A branch carrying `batch_over` is a batch, held to the same rules as a sequence's: its pipe MUST declare the input named by `batch_as` as one value, and the branch's result is typed as one open list, `X[]` (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)).
 
 **Example:**
 
@@ -2242,6 +2334,20 @@ Certain string values in `outcomes` values and `default_outcome` have special me
 | `"fail"` | Abort execution with an error. |
 | `"continue"` | Skip this branch and continue without executing a sub-pipe. |
 
+**Validation rules:**
+
+- The multiplicity of `output` MUST fit the multiplicity that each pipe the condition can run declares for its own output: the pipe of every `outcomes` value and the pipe of `default_outcome`, whether written as a string or as an [outcome table](#outcome-labels). A condition breaking the rule is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.output_multiplicity_mismatch`, whose `pipe` is the condition. The table gives what fits, `X` standing for any concept, since the rule compares multiplicities only, and `X[1]` being a single output as everywhere in the standard:
+
+    | The condition declares | Each pipe it can run declares |
+    |---|---|
+    | a single `X` | a single output |
+    | `X[]`, `Anything[]` and `Dynamic[]` included | a list, open or of a fixed count, or a single output, which becomes a list of one item within the limits of [A Single Value for a Declared List](#a-single-value-for-a-declared-list) |
+    | `X[N]` | a list of the same count `N` |
+    | a single `Anything` or `Dynamic` | any output, single or list |
+
+- The special outcomes `"fail"` and `"continue"` run no pipe, so the rule above does not compare them. The presence markers `?` and `??` play no part in the comparison, except that a single output that may be absent never fulfils a list.
+- A condition that can resolve to `"continue"` MUST declare its output `?` or `??`, or is rejected as `method.optional_unhandled` (see [Optionality](../language/optionality.md#controllers-under-absence)). Since a list [cannot carry a marker](#concept-references-in-inputs-and-output), a condition whose pipes give lists cannot also resolve to `"continue"`, except under a single `Anything` or `Dynamic` carrying one, such as `Anything?`. To repair such a condition, declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
+
 **Example:**
 
 ```toml
@@ -2249,7 +2355,7 @@ Certain string values in `outcomes` values and `default_outcome` have special me
 type                = "PipeCondition"
 description         = "Route processing based on document type"
 inputs              = { doc_request = "DocumentRequest" }
-output              = "Text"
+output              = "Text?"
 expression_template = "{{ doc_request.document_type }}"
 default_outcome     = "continue"
 
@@ -2311,7 +2417,7 @@ Maps a single pipe over each item in a list input, producing a list output.
 | `type` | `"PipeBatch"` | Yes | — |
 | `description` | string | Yes | — |
 | `inputs` | table | Yes | MUST include an entry whose name matches `input_list_name`. |
-| `output` | string | Yes | — |
+| `output` | string | Yes | An open list, `X[]`, of the concept the branch pipe gives. |
 | `branch_pipe_code` | string | Yes | The pipe reference to invoke for each item. |
 | `input_list_name` | string | Yes | The name of the input that contains the list to iterate over: a plain [input name](#input-names). |
 | `input_item_name` | string | Yes | The name under which each individual item is passed to the branch pipe. It MUST take the form of a plain [input name](#input-names), as every [stored name](#stored-names) does. |
@@ -2324,6 +2430,10 @@ Maps a single pipe over each item in a list input, producing a list output.
 - `input_item_name` MUST NOT equal `input_list_name`.
 - `input_item_name` MUST NOT equal any key in `inputs`.
 - `input_item_name` MUST take the form of a plain [input name](#input-names), or the pipe is rejected as `method.identifier_invalid` (see [Stored Names](#stored-names)).
+- The branch pipe MUST declare the input named by `input_item_name` as one value (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)).
+- The input named by `input_list_name` MUST be declared as a list, `X[]` or `X[N]`, whose concept the branch pipe accepts as its item: the concept it declares for `input_item_name`, or one that refines it. A PipeBatch whose list input is a single value, or holds another concept, is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.input_concept_mismatch`.
+- `output` MUST be an open list, `X[]`, where `X` is the concept the branch pipe declares as its output, or one that concept refines. A single value and a fixed count are rejected before any run, even when the list input has a fixed count, since the length of the result is known only once the batch has run, and a compliant implementation SHOULD report the refusal as `method.output_multiplicity_mismatch`. An open list of any other concept is rejected before any run too, and SHOULD be reported as `method.output_concept_mismatch`.
+- In the two rules above, an item or an `output` declared as `Anything` or `Dynamic` accepts any concept, and a list input or a branch pipe's output declared as `Dynamic` is accepted whatever concept is expected, since its own is known only when the batch runs. The rules on lists and counts hold for both.
 
 **Example:**
 
@@ -2337,6 +2447,33 @@ branch_pipe_code = "generate_joke"
 input_list_name  = "topics"
 input_item_name  = "topic"
 ```
+
+### What a Batch Takes and Returns
+
+A **batch** runs one pipe, the batched pipe, once per item of a list, and gathers the results into one list. It takes three forms, and the rules of this section hold for all of them: a PipeBatch, a [PipeSequence](#controller-pipesequence) step carrying `batch_over`, and a [PipeParallel](#controller-pipeparallel) branch carrying `batch_over`. The **batch item** is the input under which the batched pipe receives each item, named by `input_item_name` or `batch_as`.
+
+**The batch item is one value.** The batched pipe MUST declare the batch item as a single value, since each run receives one item of the list. A batched pipe declaring it as a list, `X[]` or `X[N]`, whatever the concept, is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.input_concept_mismatch`. To repair such a method, declare the item as one value, or batch a PipeSequence that takes one item and does the whole work for it. A batched pipe that does not declare the batch item among its `inputs` at all is rejected before any run too, and a compliant implementation SHOULD report the refusal as `method.wiring_invalid`.
+
+**The result is typed as one open list.** When the batched pipe declares a single output `X`, the batch returns an `X[]` holding one item per result, in the order of the batched list. When the batched pipe declares a list, `X[]` or `X[N]`, the batch joins the lists its runs return into one `X[]`, in the order of the batched list and, within each run's list, in the order the pipe gave. In that case the result is never a list of lists, as when a path [crosses a list](#lists-map-and-flatten), and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`.
+
+| The batched pipe declares | The batch returns |
+|---|---|
+| `Joke` | `Joke[]`, one joke per item |
+| `Page[]` | `Page[]`, the pages of every item, in order |
+| `Text[3]` | `Text[]`, the texts of every item, in order |
+
+- Whether the runs' results are joined follows from the output the batched pipe declares, never from the value a run returns. A pipe declaring a single `Anything` or `Dynamic` contributes one item per run, even when the value it returns is a list, which then stays one item of the result.
+- A batched PipeCondition or PipeSequence that declares an open list gives a list on every run, a single value that [fulfils its output](#a-single-value-for-a-declared-list) having become a list of one item, so the batch joins its lists like any others.
+- A run that returns a single value where the batched pipe declares a list fails: the value never becomes one item of the result. A compliant implementation SHOULD report the failure as `pipe.output_multiplicity`, located at the batched pipe, with `declared` as `list` and `produced` as `single`.
+- A run that returns a list where the batched pipe declares a single value fails too, unless the pipe declares `Anything` or `Dynamic`: the list is neither joined into the result nor kept as one item of it. A compliant implementation SHOULD report the failure as `pipe.output_multiplicity`, located at the batched pipe, with `declared` as `single` and `produced` as `list`.
+- A step's or a branch's `nb_output` and `multiple_output` have no effect beside `batch_over`: they are accepted, and each run gives what the batched pipe declares. To ask for a count per item, declare it on the batched pipe, as `Text[3]`.
+- A run of a pipe declaring an open list that returns an empty list adds nothing to the result, and an absent result is dropped, unless it is absent because of a failure, as the next rules state. The result itself is never absent: it is an empty list when the runs give nothing, or when the batched list is empty.
+- **An absence never hides a failed item.** This version of the standard gives a list no way to say that one of its items failed, so the batched pipe MUST NOT declare its output `??`. A batch over a pipe declaring `X??` is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.optional_unhandled` with the site `batch_result`. To repair such a method, declare the batched pipe `X` or `X?`, so that the failure of an item fails the run.
+- The same holds for a failure that a pipe further down tolerated. When a run's result is absent and the [chain of absences](./cli-io-contract.md#the-absence-document) it ends starts with a failure that happened during that run, a compliant runtime MUST NOT drop the result: the batch fails with the problem that failure carries.
+- The two rules above concern a batched pipe that gives a single value. A pipe giving an open list, `X[]`, and skipped because of a tolerated failure gives an empty list, in a batch as elsewhere, so that run adds nothing to the result. The reason stays in the run's trace. A method that has to handle the failure declares the input `?` on the pipe that reads the absent value.
+- As everywhere in the standard, `X[1]` is a single value, so it is accepted as a batch item and contributes one item as an output.
+
+A method that needs the results of each item kept together batches a PipeSequence that does the whole work for one item, or has the batched pipe return one value of a concept that holds the group.
 
 ## Pipe Reference Syntax
 

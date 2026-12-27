@@ -61,7 +61,7 @@ An output node carries **neither `presence` nor `gating`** — not at the top, a
 
 Both are facts of an *input slot*, and an output has none:
 
-- `presence` is the authored marker, and [`!` MUST NOT appear on an `output`](./mthds-format.md#concept-references-in-inputs-and-output): a force marker is a use-site assertion about an input. The one marker an output does take, `?`, is stated by the contract's [`optional`](./pipe-io-contracts.md#the-output-contract), which is where a consumer reads it.
+- `presence` is the authored marker, and [`!` MUST NOT appear on an `output`](./mthds-format.md#concept-references-in-inputs-and-output): a force marker is a use-site assertion about an input. The markers an output does take, `?` and `??`, are stated by the contract's [`presence`](./pipe-io-contracts.md#output-presence), which is where a consumer reads them.
 - `gating` asks whether the run may start. Nothing waits on a result.
 
 The absence is stated rather than left implicit because the node type is shared with the input side, where both slots are optional precisely so that a node belonging to no slot can exist at all — not so that a producer may fill them in with something plausible.
@@ -78,7 +78,7 @@ The output node therefore carries **no `title`** — there is nothing authored t
 
 The output node states `required: true`.
 
-On a top-level input field, `required` is derived as `presence != "optional"`; an output has no presence to derive it from, and the question that slot answers — must the caller supply this — has no output analogue. Whether a successful run may leave the output absent is the contract's `optional`, and a consumer reading absence off `required` is reading the wrong artifact.
+On a top-level input field, `required` is derived as `presence != "optional"`; an output node has no presence to derive it from, and the question that slot answers — must the caller supply this — has no output analogue. Whether a successful run may leave the output absent is the contract's `optional`, and a consumer reading absence off `required` is reading the wrong artifact.
 
 One consequence follows from the input page's rule that a descriptor never carries `required: true` beside a `default_value`: the output node carries no `default_value`. Nothing defaults a result.
 

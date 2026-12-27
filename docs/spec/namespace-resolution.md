@@ -107,7 +107,7 @@ When resolving `alias->domain_path.name`:
 
 **Visibility constraints for cross-package pipe references:**
 
-- The referenced pipe MUST be exported by the dependency package (listed in its `[exports]` section or auto-exported as a `main_pipe`).
+- The referenced pipe MUST be exported by the dependency package (listed in its `[exports]` section or auto-exported as the `main_pipe` of one of its bundles).
 - If the pipe is not exported, the reference is a visibility error. A compliant implementation MUST diagnose it at validation time, naming the dependency and its export surface — it MUST NOT silently omit the pipe at load time and let the reference fail later or resolve elsewhere.
 
 **Visibility for cross-package concept references:**
@@ -293,7 +293,7 @@ steps = [
 **If Package A tried `scoring_lib->scoring.internal_helper`:**
 
 1. Steps 1–4 as above — pipe `internal_helper` is found in Package B's `scoring` domain.
-2. Visibility check: `internal_helper` is NOT in `[exports.scoring]` and is NOT `main_pipe` — **visibility error**.
+2. Visibility check: `internal_helper` is NOT in `[exports.scoring]` and is NOT the `main_pipe` of a bundle in `scoring` — **visibility error**.
 
 **Cross-package concept reference:**
 

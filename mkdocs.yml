@@ -134,6 +134,7 @@ plugins:
         - spec/native-concepts.md: "Native Concept Definitions"
         - spec/anchor-concepts.md: "Anchor Concepts (Design Note)"
         - spec/intent-hints.md: "Intent Hints"
+        - spec/default-readings.md: "Default Readings"
         - spec/manifest-format.md: "METHODS.toml Format"
         - spec/lock-format.md: "methods.lock Format"
         - spec/library-crate.md: "Library Crate Format"
@@ -236,6 +237,7 @@ nav:
       - Native Concept Definitions: spec/native-concepts.md
       - "Anchor Concepts (Design Note)": spec/anchor-concepts.md
       - Intent Hints: spec/intent-hints.md
+      - Default Readings: spec/default-readings.md
       - METHODS.toml Format: spec/manifest-format.md
       - methods.lock Format: spec/lock-format.md
       - Library Crate Format: spec/library-crate.md

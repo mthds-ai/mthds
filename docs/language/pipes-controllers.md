@@ -33,16 +33,18 @@ A step is either a **pipe step**, which runs a pipe, or a [binding step](#bindin
 |-------|----------|-------------|
 | `pipe` | Yes | Pipe reference (bare, domain-qualified, or package-qualified). |
 | `result` | No | Name under which the step's output is stored in working memory. Must be a plain [input name](../spec/mthds-format.md#input-names), such as `pages`. |
-| `nb_output` | No | Expected number of output items. Mutually exclusive with `multiple_output`. |
-| `multiple_output` | No | Whether to expect multiple output items. Mutually exclusive with `nb_output`. |
+| `nb_output` | No | Expected number of output items. Mutually exclusive with `multiple_output`. Has no effect beside `batch_over`. |
+| `multiple_output` | No | Whether to expect multiple output items. Mutually exclusive with `nb_output`. Has no effect beside `batch_over`. |
 | `batch_over` | No | Working memory variable to iterate over (inline batch). Requires `batch_as`. A dotted path such as `catalog.pages` binds that field first, then iterates over it. A plain `batch_over` must not start with the [reserved prefix](../spec/mthds-format.md#stored-names) `_bound_`. |
 | `batch_as` | No | Name under which each item is handed to the step's pipe during inline batch iteration. Requires `batch_over`. Must be a plain [input name](../spec/mthds-format.md#input-names), such as `page`. |
 
 A sequence must contain at least one step.
 
+**The last step gives the sequence's output,** so the sequence's `output` must fit it in being one value or a list. A sequence declaring an open list, such as `Page[]`, also accepts a last step that gives one `Page`, a binding step included, and its result is then a list of one page (see [One Item Where a List Is Declared](multiplicity.md#one-item-where-a-list-is-declared)).
+
 Every name a step stores a value under, its `result` or its `batch_as`, must be a plain input name such as `pages`, never `Pages` or a dotted path such as `doc.pages`. A later pipe reads the value through an input, and an input name is always a plain name, so a value stored under any other name could never be read. A step that breaks this is rejected (see [Stored Names](../spec/mthds-format.md#stored-names)).
 
-Inline batching (`batch_over` / `batch_as`) allows iterating over a list within a sequence step, without needing a dedicated `PipeBatch`. Both must be provided together, and they must not have the same value. `batch_over` may be a dotted path, such as `catalog.pages`: that is a binding of the path followed by a batch over the bound list, so it follows every rule of the binding step described below.
+Inline batching (`batch_over` / `batch_as`) allows iterating over a list within a sequence step, without needing a dedicated `PipeBatch`. Both must be provided together, and they must not have the same value. `batch_over` may be a dotted path, such as `catalog.pages`: that is a binding of the path followed by a batch over the bound list, so it follows every rule of the binding step described below. The step's pipe receives one item at a time and the step stores one list of the results, as described under [PipeBatch](#batching-a-pipe-that-returns-a-list).
 
 ### Binding Steps
 
@@ -124,7 +126,7 @@ Routes execution to different pipes based on an evaluated condition.
 type                = "PipeCondition"
 description         = "Route processing based on document type"
 inputs              = { doc_request = "DocumentRequest" }
-output              = "Text"
+output              = "Text?"
 expression_template = "{{ doc_request.document_type }}"
 default_outcome     = "continue"
 
@@ -134,7 +136,7 @@ business  = "process_business"
 legal     = "process_legal"
 ```
 
-**What this does:** Evaluates `doc_request.document_type` and routes to the matching pipe. If the document type is `"technical"`, it runs `process_technical`. If no outcome matches, `"continue"` means execution proceeds without running a sub-pipe.
+**What this does:** Evaluates `doc_request.document_type` and routes to the matching pipe. If the document type is `"technical"`, it runs `process_technical`. If no outcome matches, `"continue"` means execution proceeds without running a sub-pipe. The condition then gives no value, which is why its output is optional, `Text?`.
 
 **Key fields:**
 
@@ -149,7 +151,20 @@ legal     = "process_legal"
 **Special outcomes:** Two string values have special meaning and are not treated as pipe references:
 
 - `"fail"` — abort execution with an error.
-- `"continue"` — skip this branch and continue without executing a sub-pipe.
+- `"continue"` — skip this branch and continue without executing a sub-pipe. A condition that can continue must declare its output [optional](optionality.md#controllers-under-absence), as `Text?` above.
+
+**The output's multiplicity fits every outcome.** The condition's `output` is compared with the output of each pipe it can run, `default_outcome` included, and a condition that does not fit one of them is rejected before any run:
+
+| The condition declares | Each pipe it can run must declare |
+|---|---|
+| `Clause` | a single output |
+| `Clause[]` | a list, such as `Clause[]` or `Clause[3]`, or one `Clause`, which becomes a list of one item |
+| `Clause[3]` | a list of three, `Clause[3]` |
+| `Anything` or `Dynamic` | anything, single or list |
+
+When one outcome gives `Clause[]` and another gives one `Clause`, declare the condition's output as `Clause[]`: what reads the result finds a list whichever outcome ran. An outcome giving `Clause?` or `Clause??`, or a single `Anything` or `Dynamic`, does not fulfil a list. [One Item Where a List Is Declared](multiplicity.md#one-item-where-a-list-is-declared) shows a complete example and the limits of the rule.
+
+A list cannot carry a marker, so a condition whose outcomes give lists cannot also `"continue"`, unless it declares a single `Anything` or `Dynamic` with one, such as `Anything?`. Instead, declare the condition's output as an open list, such as `Clause[]`, and route the no-op case to a pipe that returns an empty list. See the [specification](../spec/mthds-format.md#controller-pipecondition) for the full rules.
 
 **Outcome labels:** an outcome can be written as a table that gives it words for the people following the run, as a [choice option](concepts.md#choices-with-words) does:
 
@@ -192,8 +207,77 @@ input_item_name  = "topic"
 - `input_item_name` must not equal `input_list_name`.
 - `input_item_name` must not equal any key in `inputs`.
 - `input_item_name` must be a plain input name, since the branch pipe receives each item through an input of that name (see [Stored Names](../spec/mthds-format.md#stored-names)).
+- The branch pipe must declare that input as one value (`topic = "Topic"`), never as a list (`Topic[]` or `Topic[3]`), since each run receives one item.
+- The input named by `input_list_name` must be a list of what the branch pipe reads as its item: `Topic[]` here, or a list of a concept refining `Topic`.
+- `output` must be an open list (`Joke[]`) of the concept the branch pipe gives, never a single value or a fixed count.
 
 A naming tip: use the plural for the list and its singular form for the item (e.g., list `"topics"` → item `"topic"`).
+
+### Batching a Pipe That Returns a List
+
+```toml
+[pipe.extract_all_pages]
+type             = "PipeBatch"
+description      = "Extract the pages of every document"
+inputs           = { documents = "Document[]" }
+output           = "Page[]"
+branch_pipe_code = "extract_document_pages"
+input_list_name  = "documents"
+input_item_name  = "document"
+
+[pipe.extract_document_pages]
+type        = "PipeExtract"
+description = "Extract the pages of one document"
+inputs      = { document = "Document" }
+output      = "Page[]"
+```
+
+**What this does:** Runs `extract_document_pages` on each document and joins the pages it returns into one flat `Page[]`: the pages of the first document in order, then those of the second, and so on.
+
+When its pipe declares a list, the batch joins the lists into one, never a list of lists, in the order of the batched list, and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`. The same holds for a batch written with `batch_over` on a sequence step or a parallel branch, where `nb_output` and `multiple_output` have no effect: to ask for a count per item, declare it on the batched pipe.
+
+An item whose pipe gave nothing, from a pipe declared `Page?`, is left out of the list. When an item fails, the batch fails, and a batch over a pipe that [tolerates its failure](optionality.md#tolerating-a-failure), declared `Page??`, is rejected before any run, since the list could not show which item failed.
+
+**To keep each item's results together, batch a small sequence that does the whole work for one item.** Here each summary needs all the pages of one document, so the sequence extracts the pages and summarizes them before the batch gathers anything:
+
+```toml
+[concept]
+DocumentSummary = "A summary of one whole document"
+
+[pipe.summarize_documents]
+type             = "PipeBatch"
+description      = "Summarize each document"
+inputs           = { documents = "Document[]" }
+output           = "DocumentSummary[]"
+branch_pipe_code = "extract_and_summarize"
+input_list_name  = "documents"
+input_item_name  = "document"
+
+[pipe.extract_and_summarize]
+type        = "PipeSequence"
+description = "Extract the pages of one document and summarize them"
+inputs      = { document = "Document" }
+output      = "DocumentSummary"
+steps = [
+    { pipe = "extract_document_pages", result = "pages" },
+    { pipe = "summarize_pages", result = "summary" },
+]
+
+[pipe.summarize_pages]
+type        = "PipeLLM"
+description = "Summarize one document from its pages"
+inputs      = { pages = "Page[]" }
+output      = "DocumentSummary"
+prompt      = """
+Summarize the document made of these pages:
+
+@pages
+"""
+```
+
+**What this does:** Each run of `extract_and_summarize` takes one `Document` and holds the pages of that document alone, so `summarize_pages` reads them together and the batch returns one `DocumentSummary` per document.
+
+Batching `summarize_pages` directly over the pages would be rejected: it declares `pages` as a list, and a batch hands its pipe one item at a time. See [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns) for the full rules.
 
 ## Pipe Reference Syntax in Controllers
 

@@ -31,6 +31,7 @@ log = logging.getLogger("mkdocs.hooks.error_registry_pages")
 # The pages the generated ones link to, from the documentation's root.
 SPEC_PAGE = "spec/error-registry.md"
 PROTOCOL_PAGE = "spec/protocol.md"
+OPTIONALITY_PAGE = "language/optionality.md"
 SNAPSHOT = "spec/openapi/mthds-error-registry.json"
 
 # Who acts, per domain, after the protocol's domain table: the clause the Domain row states, and the
@@ -128,18 +129,35 @@ def status_cell(entry: dict) -> str:
     return f"none ({entry['raised_as']})"
 
 
+def tolerated_cell(entry: dict) -> str:
+    """Whether the output marker `??` tolerates the code, for the index. No pipe fails with a warning or a client's code."""
+    if entry["raised_as"] != "problem":
+        return "not applicable"
+    return "yes" if entry.get("tolerable", False) else "no"
+
+
+def tolerated_meaning(entry: dict) -> str:
+    """What the output marker `??` does with a failure of this code, for its page."""
+    if entry["raised_as"] != "problem":
+        return "not applicable, since no pipe fails with this code"
+    if entry.get("tolerable", False):
+        return "yes: a pipe whose output is declared `??` and that fails with this code gives an absence that carries the problem"
+    return "no: the run fails, whatever the pipe's output declares"
+
+
 def index_page(registry: dict) -> str:
     page = registry_module.INDEX_PAGE
     entries = registry["codes"]
     lines = [
         front_matter(
             "Error Codes",
-            "Every code of the MTHDS core error registry, with its title, domain, retry verdict and HTTP status, each linking to its page.",
+            "Every code of the MTHDS core error registry, with its title, domain, retry verdict, HTTP status and whether `??` tolerates it, each linking to its page.",
         ),
         "# Error Codes\n",
         "Every code of the MTHDS core error registry has a page here, at the URL a problem's `type` names: "
         f"`{registry['base_url']}/<code>`. Each page says what its code means, who must act and what to do, "
-        "and gives the code's steps, parameters and templates. "
+        "and gives the code's steps, parameters and templates. The last column says whether the output marker "
+        f"[`??`]({link(page, OPTIONALITY_PAGE)}#tolerating-a-failure) tolerates a failure with the code. "
         f"The [Error Registry]({link(page, SPEC_PAGE)}) page describes the registry itself, and the "
         f"[HTTP Runner Protocol]({link(page, PROTOCOL_PAGE)}#errors) how a problem document carries a code.\n",
         f"These pages are generated from the registry's data, which is published with every release of the standard as "
@@ -158,13 +176,13 @@ def index_page(registry: dict) -> str:
         members = [entry for entry in entries if registry_module.family_of(entry["code"]) == name]
         lines.append(f"## {name}\n")
         lines.append(f"{family['description']}\n")
-        lines.append("| Code | Title | Domain | Retry | Status |")
-        lines.append("|---|---|---|---|---|")
+        lines.append("| Code | Title | Domain | Retry | Status | Tolerated by `??` |")
+        lines.append("|---|---|---|---|---|---|")
         for entry in members:
             lines.append(
                 f"| [`{entry['code']}`]({link(page, registry_module.page_path(entry['code']))}) "
                 f"| {cell(entry['title'])} | `{entry['domain']}` "
-                f"| `{entry['retry']}` | {status_cell(entry)} |"
+                f"| `{entry['retry']}` | {status_cell(entry)} | {tolerated_cell(entry)} |"
             )
         lines.append("")
     return "\n".join(lines)
@@ -205,6 +223,7 @@ def code_page(registry: dict, entry: dict) -> str:
         f"| [Domain]({protocol}#domain-who-must-act) | `{domain}`: {DOMAIN_ACTIONS[domain]} |",
         f"| [Retry]({protocol}#retry) | `{entry['retry']}`: {RETRY_MEANINGS[entry['retry']]} |",
         f"| HTTP status | {status_cell(entry)} |",
+        f"| [Tolerated by `??`]({link(page, OPTIONALITY_PAGE)}#which-failures-are-tolerated) | {tolerated_meaning(entry)} |",
         f"| Raised as | {RAISED_AS[entry['raised_as']]} |",
         "",
         "## What it means\n",
