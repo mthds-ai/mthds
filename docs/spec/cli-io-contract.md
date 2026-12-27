@@ -45,7 +45,7 @@ A value that is [absent](../language/optionality.md) is written, wherever its co
     "retry": "no",
     "next_step": {
       "kind": "change_input",
-      "detail": "Pass this to the caller, whose inputs the provider refused."
+      "detail": "Change the inputs so that they meet the provider's content policy, then send the request again."
     },
     "params": { "model": "some-model" },
     "location": { "pipe": "read_group", "path": ["read_group"] }
