@@ -95,7 +95,7 @@ It is stated rather than left to a consumer to re-derive, because it is **not** 
 |---|---|---|---|
 | `Concept`, `Concept!` | `true` | `true` | The method demands a value. |
 | `Concept?` | `false` | `false` | The method states the slot may be omitted. |
-| `Concept[]` | `true` | `false` | The empty list is a legitimate value, and the language cannot declare "at least one item". |
+| `Concept[]`, `Concept?[]` | `true` | `false` | The empty list is a legitimate value, and the language cannot declare "at least one item". |
 | `Concept[N]`, N ≥ 2 | `true` | `true` | A list whose empty form the method has explicitly ruled out. |
 
 The rule is `presence != "optional"` and not (`kind == "list"` without `item_count`). The variable-list row is the one that makes the two facts distinct: such a slot is required — a caller must send the property — yet a renderer submitting `[]` for it has satisfied the method, so blocking the run there would demand something the method never asked for. Stating `gating` on the wire is what lets a later language-level minimum change the answer without touching a single renderer.
@@ -116,7 +116,7 @@ The rule is `presence != "optional"` and not (`kind == "list"` without `item_cou
 | `image` | an image, which a renderer may preview | `file_formats` (list of strings) — optional |
 | `audio` | an audio recording supplied as a file or a URL, which a renderer may play | `file_formats` (list of strings) — optional |
 | `object` | a structured concept | `fields` (list of field descriptors) — **required**; the concept's resolved payload fields, in declared order |
-| `list` | an array of one element type | `item` (field descriptor) — **required**; `item_count` (integer) — optional, present exactly on a fixed `[N]` slot, where `N` is always at least 2 |
+| `list` | an array of one element type | `item` (field descriptor) — **required**; `item_count` (integer) — optional, present exactly on a fixed `[N]` slot, where `N` is always at least 2; `optional_items` (boolean) — optional, present as `true` exactly on a slot or an output authored `Concept?[]` |
 | `unknown` | not honestly describable as any of the above | — |
 
 `document`, `image` and `audio` carry the site's [file formats](./mthds-format.md#file-formats) as their accept-list: `file_formats` lists the format tokens of the site's effective file formats, in declared order, and is absent when the site has none, in which case a file in any format is a valid value. A renderer maps each token to the media types the standard gives it, such as `pdf` to `application/pdf`, and may narrow what it offers to those, intersected with what it can take. The node carries no upload affordance: *what the value is* rides `concept_ref`, `refines` and `file_formats`, and how a renderer offers a file is the renderer's decision.
@@ -186,10 +186,11 @@ Plurality is a stated fact and is never re-derived from a schema's `type: "array
 
 - An input slot authored `Concept[]` is a `list` field whose `item` describes the concept, with **no** `item_count`.
 - An input slot authored `Concept[N]`, N ≥ 2, is a `list` field with `item_count: N` — the fixed count as a structured fact.
+- An input slot authored `Concept?[]` is the `list` field of `Concept[]` with `optional_items: true`: the pipe accepts a list in which some items are missing. Its `presence` is `"plain"`, since the slot itself is never absent. A form that offers no way to leave an item missing is complete, since a list of values is a valid value. A caller that passes on a list with gaps writes each as an [absence document](./cli-io-contract.md#a-gap-in-a-list).
 - A nested structure field of `list` type is likewise a `list` node, its `item` derived from `item_type` and, where that is `"concept"`, `item_concept_ref`. A field that declares no `item_type`, or whose element type the field blueprint cannot express (a list of lists, a list of dicts), is still a `list` node — the plurality is stated — carrying `item` with `kind: "unknown"`.
 - `Concept[1]` is **single** — one item, no list framing — exactly as in [pipe I/O contracts](./pipe-io-contracts.md#multiplicity-and-item-count), so a stated `item_count` is always greater than one.
 
-`item_count` is **absent** when it does not apply. The [contract](./pipe-io-contracts.md#multiplicity-and-item-count) makes the opposite choice and carries the slot as `null` off the fixed arm; the two artifacts differ deliberately, and each states its own rule so that neither is guessed from the other.
+`item_count` is **absent** when it does not apply, and so is `optional_items`, which a nested field never carries. The [contract](./pipe-io-contracts.md#multiplicity-and-item-count) makes the opposite choice and carries both on every slot, `item_count` as `null` off the fixed arm and `optional_items` as `false`; the two artifacts differ deliberately, and each states its own rule so that neither is guessed from the other.
 
 On a `list` node, `concept_ref` and `refines` name the **element** concept — the authored reference with its multiplicity suffix stripped, exactly as the contract reports it — and the `item` descriptor carries the same `concept_ref`. The list node is where a renderer reads the slot's identity; the item is what it renders once per entry.
 

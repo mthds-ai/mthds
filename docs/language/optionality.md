@@ -1,5 +1,5 @@
 ---
-description: "Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, and see how recorded absences, skipped pipes and validation checks work."
+description: "Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, keep the place of the missing items of a list with `X?[]`, and see how recorded absences, skipped pipes and validation checks work."
 ---
 
 # Optionality
@@ -18,13 +18,15 @@ A concept reference in a pipe's `inputs` or `output` can carry a presence marker
 | `note = "Note?"` | Optional. The pipe runs even when the value is absent and must handle that case. On an output, the pipe may produce a recorded absence instead of a value. |
 | `output = "Note??"` | Tolerant. Outputs only. The pipe may produce a recorded absence, as with `?`, and when it fails, its output is an absence that carries the failure, instead of the failure stopping the run. |
 | `note = "Note!"` | Force. Inputs only. The pipe asserts the value must be present; an absent value fails the run loudly. |
+| `notes = "Note?[]"` | A list whose items may be absent. Each missing item keeps its place, with the reason it is missing (see [Lists With Gaps](#lists-with-gaps)). |
 
 Markers apply only to pipe `inputs` and `output`. They do not apply to concept definitions, `refines`, or structure fields.
 
 ## Grammar Rules
 
 - Presence markers come after the concept reference: `Concept?`, `Concept??`, `domain.Concept!`. A reference carries one marker at most.
-- Markers never combine with multiplicity, on either side of the brackets. `Concept[]?`, `Concept[3]?`, `Concept[]!`, `Concept[]??` and `Concept??[]` are invalid: a list as a whole is never absent, and a plural slot uses an empty list when no items are produced.
+- A marker never follows the brackets. `Concept[]?`, `Concept[3]?`, `Concept[]!` and `Concept[]??` are invalid: a list as a whole is never absent, and is empty when there are no items.
+- Before the brackets, the marker speaks of the items, and `Concept?[]` is the only combination. `Concept?[3]` and `Concept![]` are invalid, and so is `Concept??[]`: write `??` on the pipe that the batch runs, and declare the list `Concept?[]`.
 - Outputs accept `?` and `??`. `Concept!` is invalid on `output` because a pipe cannot force its own result into existence.
 - Inputs accept `?` and `!`. `Concept??` is invalid on an input because the failure to tolerate is that of the pipe giving the value. The pipe that reads the value declares it `?`, whatever the reason it may be missing.
 
@@ -96,9 +98,11 @@ The rules:
 - **From there it is an absence like any other.** A pipe reading it through a plain input is skipped, one declaring it `?` runs and guards the read, and one declaring it `!` fails. When a pipe is skipped because of it, the skipped pipe's own absence points back to it, so the original reason is never lost. A skipped pipe that gives an open list is the exception, in a batch as elsewhere: its output is an empty list, and the reason stays in the run's trace. A method that has to handle the failure declares the input `?`.
 - **A failure is tolerated by the nearest pipe that declares `??`.** It goes up from the pipe that failed through the controllers that run it, until it reaches a pipe whose output is declared `??`, and it fails the run when it meets none. Nothing is inherited: declaring a sequence `??` tolerates the failure of the sequence as a whole, and its remaining steps do not run.
 - **A failure is tolerated once the runtime has given up,** after any retries of its own. The marker adds no retry and removes none.
-- **A list has no marker.** A step that asks the pipe for several items, with `nb_output` or `multiple_output`, gets a list, and a failure of that run is not tolerated.
+- **A list as a whole tolerates nothing.** `??` belongs to a pipe that gives one value. A step that asks the pipe for several items, with `nb_output` or `multiple_output`, gets a list, and a failure of that run is not tolerated.
 - **Only a failure of the pipe's run is tolerated.** A request refused before the run starts, such as one that omits a required input, is refused as always, even when the main pipe declares `??`.
 - **The run succeeds.** When the method's main output is such an absence, the run is completed and its result is the absence document. The run's trace should still show that the pipe failed.
+
+To keep the results of a batch when some of its items fail, declare `??` on the pipe that the batch runs (see [Lists With Gaps](#lists-with-gaps)).
 
 To tolerate the failure of a pipe you cannot change, such as another package's, run it from a `PipeSequence` of one step whose output is declared `??`.
 
@@ -127,6 +131,37 @@ Templates that reference optional inputs must guard those references. Valid guar
 Unguarded optional references are validation errors.
 
 Being optional does not exempt an input from being read: `PipeLLM`, `PipeImgGen`, `PipeSearch`, `PipeJudge`, `PipeSpeechGen` and `PipeCompose` reject a declared input they never read, whether it is optional or not. A guarded reference such as `@?note` counts as a read.
+
+### Lists With Gaps in Templates
+
+A template reading an input declared `X?[]` meets [gaps](#lists-with-gaps) among the items:
+
+```toml
+[pipe.write_catalogue]
+type        = "PipeLLM"
+description = "Write the catalogue from the visuals that could be made"
+inputs      = { visuals = "Image?[]" }
+output      = "Text"
+prompt      = """
+Write the catalogue that goes with these visuals.
+
+{% for visual in visuals %}
+{% if visual %}
+Visual {{ loop.index }}, {{ visual.caption }}: $visual
+{% else %}
+Visual {{ loop.index }} is missing: {{ visual }}
+{% endif %}
+{% endfor %}
+"""
+```
+
+- **A gap prints its reason.** Inserted whole, as `@visuals`, the list prints each value as usual and each gap's reason in its place. Inserted alone, as `{{ visual }}` in the `else` above, a gap prints its reason too. The reason is that of the first absence of the gap's chain, which says why the item is really missing.
+- **A gap counts as false.** `{% if visual %}` tells a value from a gap.
+- **A read of a field of an item must be guarded,** since a gap has no fields. The guards are `{% if visual %}`, an inline conditional, a loop that passes over the gaps, `{% for visual in visuals if visual %}`, and the filter `select`, which keeps the items that exist: `{% for visual in visuals | select %}`. The rule holds however the template reaches the field: `visuals[0].caption` needs a guard on `visuals[0]`, and `visuals | map(attribute="caption")` needs `visuals | select | map(attribute="caption")`. An unguarded read is refused as `method.optional_unhandled` with the site `template`.
+- **The list needs no guard,** since it is never absent. `visuals | length` counts the gaps, and `visuals | select | list | length` counts the items that exist.
+- **A read that validation could not see fails the run.** It never prints an empty text in the place of the field.
+
+A pipe that has no use for the reasons declares `Image[]`, and its template needs no guard.
 
 ## Absence in a Construct
 
@@ -169,16 +204,77 @@ The rules:
 - **An optional input cannot feed a required field.** Had `from_name` been `required`, the method would be refused when it is validated, even if every run supplied a sender. Remove `required` from the field (and give it a `default_value` if you want one), drop the `?` so that the pipe is skipped when the value is absent, or write the field as a template that guards the read.
 - **An optional input cannot be read under `list_to_dict_keyed_by`,** whatever field it feeds, since the transform needs a list to convert.
 - **A field's template guards its optional references,** like any other template.
+- **A `from` path cannot read a list with gaps,** an input declared `X?[]`, since a field cannot hold a gap. Declare the input `X[]` to feed the field with the items that exist.
 
 The same rules hold in a nested construct, whose fields are those of the concept its parent field names.
+
+## Lists With Gaps
+
+A batch runs one pipe per item. When the pipe gives nothing for an item, or fails on it, the list keeps the item's place, with the reason the item is missing. That place is a **gap**, and `X?[]` declares a list that may have some:
+
+```toml
+[pipe.illustrate_products]
+type        = "PipeSequence"
+description = "Make one visual per product, and a caption for each"
+inputs      = { products = "Product[]" }
+output      = "Text?[]"
+steps = [
+    { pipe = "draw_product", batch_over = "products", batch_as = "product", result = "drawings" },
+    { pipe = "write_caption", batch_over = "drawings", batch_as = "drawing", result = "captions" },
+]
+
+[pipe.draw_product]
+type        = "PipeImgGen"
+description = "Draw one product"
+inputs      = { product = "Product" }
+output      = "Image??"
+prompt      = "A line drawing of $product"
+
+[pipe.write_caption]
+type        = "PipeLLM"
+description = "Write the caption of one drawing"
+inputs      = { drawing = "Image" }
+output      = "Text"
+prompt      = "Write a caption for this drawing: $drawing"
+```
+
+If the provider refuses to draw the second of three products, `drawings` holds an image, a gap and an image. `write_caption` is skipped for the gap, and nothing is spent on it, so `captions` holds a text, a gap and a text. The third caption is still that of the third product, and the gap says that the provider refused the second.
+
+The marker is written on the pipe that does the work, `draw_product`, never on the batch. `??` there says that the failure of one drawing is acceptable, and `?[]` on the sequence says that its caller may find items missing.
+
+What a pipe reads of a list with gaps depends on what it declares:
+
+| The pipe declares | It reads |
+|---|---|
+| `drawings = "Image[]"` | The images that exist. The gaps are left out for this pipe, and stay in the list for the steps that come after. |
+| `drawings = "Image?[]"` | The images and the gaps, with their reasons. Its [template guards](#lists-with-gaps-in-templates) what it reads of an item. |
+| `drawing = "Image"`, as the item of a batch | One image. It is skipped for a gap, whose slot holds a gap in the new list too. |
+| `drawing = "Image?"`, as the item of a batch | One image, or an absent value that it must handle. |
+
+What a pipe gives follows two rules:
+
+- **A list that may hold failed items is declared `X?[]`** where it leaves a sequence, a `PipeBatch` or a condition. Validation knows it from the declarations: such a list comes from a batch over a pipe declared `X??`, from a pipe or an input declared `X?[]`, or from a batch that is skipped for the gaps of such a list. A `PipeParallel` cannot put one in a field of a structure.
+- **A list whose gaps mean that there was nothing to give may be declared either way.** A batch over a pipe declared `X?` that keeps some items and passes over others, given as `X[]`, holds the items it kept.
+
+A failure is never hidden behind `X[]`. When an item is missing because of a failure that a pipe further down tolerated, which the declarations cannot show, the sequence or the `PipeBatch` declaring `X[]` fails with that failure's problem. The same happens when every item was skipped because a value they all read is missing after a tolerated failure. Declare the output `X?[]` to give the list with its gaps, or read the value `?` and handle its absence.
+
+Three rules keep a batch from going on for nothing, or from passing for a success:
+
+- **A batch whose every item failed fails,** with the problem of the first one. An item with nothing to give is not a failure, and an item skipped because of an earlier gap is not counted.
+- **A batch stops when no later item can succeed,** as when a quota is spent. The items already running finish, and each item that was never started is a gap that says so.
+- **A failure that is not [tolerable](#which-failures-are-tolerated) still fails the run,** and so does any failure of a pipe that is not declared `??`.
+
+A batch over a pipe that gives a list joins the lists into one, so it has no slot per item. To keep part of such a batch, have the pipe return one structure that holds its list, and declare it `??`.
+
+`X?[]` can be declared on an input of the pipes that read their inputs through templates, of `PipeFunc` and of the controllers, and on the output of a sequence, a `PipeBatch` or a condition. The normative rules are in [Lists With Gaps](../spec/mthds-format.md#lists-with-gaps) and [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns).
 
 ## Controllers Under Absence
 
 - `PipeSequence` propagates the absence of a skipped step's single output through later steps, while a skipped step whose output is an open list, `X[]`, gives an empty list, which later steps read as any list. If the final output is a single value that can be absent, the sequence output must be declared `?` or `??`.
-- `PipeCondition` with a `continue` outcome resolves its output as absent; such outputs must be declared `?` or `??`. A `fail` outcome is a failure, which `??` tolerates. A list cannot carry a marker, so a condition whose outcomes give lists cannot also `continue`, unless it declares `Anything?` or `Dynamic?`: declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
+- `PipeCondition` with a `continue` outcome resolves its output as absent; such outputs must be declared `?` or `??`. A `fail` outcome is a failure, which `??` tolerates. A list is never absent, so a condition whose outcomes give lists cannot also `continue`, unless it declares `Anything?` or `Dynamic?`: declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
 - A single value that may be absent does not fulfil a list. A `PipeCondition` or a `PipeSequence` declaring `X[]` accepts a pipe giving one `X`, which becomes [a list of one item](multiplicity.md#one-item-where-a-list-is-declared), but refuses one whose single output is `X?` or `X??` or may be skipped, since an absent single value is never turned into an empty list. The refusal is `method.output_multiplicity_mismatch`. A pipe giving an open list fulfils `X[]` even when it may be skipped, since its output is then an empty list.
-- `PipeParallel` omits absent components from `Composite` outputs, absorbs absent branches into non-required structured fields, and rejects maybe-absent branches feeding required fields.
-- A batch leaves out of its list the items whose pipe gave nothing. A list cannot say yet that one of its items failed, so a batch over a pipe declared `X??` is refused before any run, as `method.optional_unhandled`. This holds for a `PipeBatch` and for `batch_over`. When the batched pipe is declared `X?` and an item's result is absent because of a failure tolerated further down, the batch fails with that failure's problem. An item whose pipe gives an open list and was skipped because of such a failure gives an empty list, which adds nothing (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
+- `PipeParallel` omits absent components from `Composite` outputs, absorbs absent branches into non-required structured fields, and rejects maybe-absent branches feeding required fields. A branch's list keeps its gaps in a `Composite`. Feeding a field, it loses the gaps that mean nothing to give, and is rejected when it may hold failed items.
+- A batch keeps a gap in the place of each item whose pipe gave no value, as [Lists With Gaps](#lists-with-gaps) describes. This holds for a `PipeBatch` and for `batch_over`.
 - A [binding step](pipes-controllers.md#binding-steps) in a `PipeSequence` lifts when its root is absent, and records an absence when its path reaches nothing, as described below.
 
 ## Absence Through a Binding Step
@@ -220,9 +316,9 @@ Write a one-paragraph briefing for a courier delivering to $address.
 
 The rules:
 
-- **An absent root lifts the step.** The root is read like a plain input. When it is absent, the binding step is skipped and a single result is recorded as a skipped absence, with provenance pointing to the root's absence. A list result is an empty list instead, since a plural slot is never absent.
+- **An absent root lifts the step.** The root is read like a plain input. When it is absent, the binding step is skipped and a single result is recorded as a skipped absence, with provenance pointing to the root's absence. A list result is an empty list instead, since a list is never absent.
 - **A path reaching nothing records an absence.** When the result is a single value and a segment holds nothing, at the leaf or at any segment before it, the result is a recorded absence whose provenance names that segment. This is not an error.
-- **A list result is never absent.** When the path crosses a list, an item that holds nothing contributes nothing, and the result is a shorter list, or an empty one.
+- **A list result is never absent.** When the path crosses a list, an item that holds nothing contributes nothing, nor does a gap, and the result is a shorter list, or an empty one.
 - **Statically,** a single result may be absent when its root may be, or when its path walks a field that is not `required` and has no `default_value`. Structure fields default to `required = false`, so most single-value bindings may be absent unless the concept marks the field required.
 
 From there the usual rules apply: a plain consumer lifts, an optional consumer runs and guards the read, and a maybe-absent result reaching the sequence's output requires the output to be declared `?` or `??`, which a list cannot be.
@@ -233,8 +329,8 @@ Compliant runtimes should surface optionality problems with these codes of the [
 
 | Code | Meaning |
 |------|---------|
-| [`method.optional_marker_invalid`](../errors/method/optional_marker_invalid.md) | Invalid marker grammar: a marker on a plural reference, `!` on an output, `??` on an input, or two markers on one reference. |
-| [`method.optional_unhandled`](../errors/method/optional_unhandled.md) | A maybe-absent value reaches a place that needs a value, and its `site` parameter says where: `sequence_step` or `condition` when the value escapes through a step, a sequence or a condition whose boundary is not optional, `condition_output` when a `PipeCondition` can continue without producing a value but its output is neither `?` nor `??`, `template` when a template reads an optional input without a guard, `parallel_branch` when a maybe-absent `PipeParallel` branch feeds a required structured field, `construct_field` when a `from` path of a `PipeCompose` construct reads an optional input into a required field or under `list_to_dict_keyed_by`, and `batch_result` when a batch runs a pipe whose output is declared `??`. |
+| [`method.optional_marker_invalid`](../errors/method/optional_marker_invalid.md) | Invalid marker grammar: a marker beside brackets in any form but `X?[]`, `X?[]` on a pipe that cannot use it, `!` on an output, `??` on an input, or two markers on one reference. |
+| [`method.optional_unhandled`](../errors/method/optional_unhandled.md) | A maybe-absent value reaches a place that needs a value, and its `site` parameter says where: `sequence_step` or `condition` when the value escapes through a step, a sequence or a condition whose boundary is not optional, `condition_output` when a `PipeCondition` can continue without producing a value but its output is neither `?` nor `??`, `template` when a template reads an optional input, or a field of an item that may be a gap, without a guard, `parallel_branch` when a maybe-absent `PipeParallel` branch feeds a required structured field, or a list that may hold failed items feeds any field, `construct_field` when a `from` path of a `PipeCompose` construct reads an optional input into a required field or under `list_to_dict_keyed_by`, or reads a list with gaps, and `batch_result` when the result of a `PipeBatch` may hold failed items but its output is not `X?[]`. A list that may hold failed items and leaves a sequence or a condition not declared `X?[]` has the site `sequence_step` or `condition`. |
 
 Valid reports may also include `liftable_pipes`, listing pipes that may be skipped at run time, and advisory `warnings`, such as [`method.optional_force_redundant`](../errors/method/optional_force_redundant.md) for a redundant force marker and [`method.input_presence_vacuous`](../errors/method/input_presence_vacuous.md) for a presence check that always holds.
 

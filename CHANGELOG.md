@@ -1,5 +1,24 @@
 # Changelog
 
+## [Unreleased]
+
+**Next release: v14.0.0 · MTHDS standard 14.0.0 · MTHDS Protocol 2.1.0**
+
+### Added
+
+- **Lists with gaps, `X?[]`** (`spec/mthds-format.md`, `language/optionality.md`, `language/pipes-controllers.md`, `language/pipes-operators.md`, `implementers/validation-rules.md`, `implementers/runtime.md`): a list whose items may be absent, each missing item keeping its place with the reason it is missing. A PipeSequence, a PipeBatch, a PipeCondition and a contract-only signature may declare it on their output, and every controller, PipeFunc, a signature and the operators that read their inputs through templates may declare it on an input. A pipe declaring `X[]` reads the items that exist, one declaring `X?[]` reads the gaps too, and a batch runs its pipe on a gap as on an absent value, so several batches in a row keep the same positions. `X[]?`, `X?[N]`, `X![]` and `X??[]` stay refused as `method.optional_marker_invalid`, the last with the advice to write `??` on the pipe the batch runs.
+- **A batch tolerates the failure of its items** (`spec/mthds-format.md`, `language/optionality.md`, `implementers/runtime.md`): a batch may run a pipe declared `X??`, which v13.0.0 refused, and gives an `X?[]`. It fails with the problem of the first failed item when at least one item failed and none succeeded.
+- **The error registry says which codes stop a batch** (`spec/error-registry.md`, `spec/openapi/mthds-error-registry.yaml`): an entry may state `stops_batch`, `false` unless stated and allowed to be `true` only on a `tolerable` code. `account.quota_exhausted` and `provider.quota_exhausted` state it. Once an item failed with such a code, a batch starts no other item and lets the running ones finish.
+- **The absence kind `not_attempted`, and gaps on the wire** (`spec/cli-io-contract.md`): a gap is written as an absence document in the slot of the missing item, and an item that a stopped batch never started has the kind `not_attempted`. A caller may send a list with gaps for an input declared `X?[]`.
+- **Guards for the items of a list** (`language/optionality.md`, `implementers/validation-rules.md`): in a template, a gap is false and prints its reason, and a read of a field of an item that may be a gap needs a guard, or is refused as `method.optional_unhandled` with the site `template`.
+
+### Changed
+
+- **A batch keeps the place of an item without a result (Breaking)** (`spec/mthds-format.md`, `language/optionality.md`, `implementers/runtime.md`): the list a batch stores has one slot per item, where an absent result was dropped. A pipe reading the list as `X[]`, and a sequence or a PipeBatch giving it as `X[]`, see the same items as before. A later batch over that list now runs its pipe on the gaps too: it is skipped when it declares its item without a marker, and it runs when it declares the item `?`.
+- **A tolerated failure behind a missing item fails the pipe that gives the list as `X[]`, not the batch (Breaking)** (`spec/mthds-format.md`, `implementers/runtime.md`): when an item is absent because of a failure that a pipe further down tolerated, the batch goes on and keeps a gap, and the failure is raised where the list leaves a PipeSequence or a PipeBatch declared `X[]`, or feeds a field of the structure a PipeParallel assembles. It is raised whenever the failure happened, so a batch whose items were all skipped, because a value they read is absent after a tolerated failure, no longer gives an empty list there. Declare the output `X?[]` to give the list with its gaps, or the value `?` on the batched pipe to handle its absence.
+- **A list that may hold failed items is declared `X?[]` where it leaves a pipe** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `spec/openapi/mthds-error-registry.yaml`): a PipeSequence, a PipeBatch or a PipeCondition that gives one under `X[]`, a PipeParallel that puts one in a field of its structure, and a construct field that reads an input declared `X?[]`, are refused as `method.optional_unhandled`. The site `batch_result` now names a PipeBatch whose result may hold failed items while its output is not `X?[]`.
+- **The pipe contracts and the form descriptors state `optional_items` (Breaking)** (`spec/pipe-io-contracts.md`, `spec/input-form-descriptor.md`, `spec/output-form-descriptor.md`): every input and output contract gains the required boolean `optional_items`, `true` exactly for `X?[]`, and the `items` of such an input's JSON Schema accept a value or an absence document. The `list` node of a form descriptor carries `optional_items: true` for the same declaration, and no such slot otherwise. These are closed shapes, so a consumer that refuses members it does not know has to follow.
+
 ## [v13.0.0] - 2026-12-27
 
 **MTHDS standard 13.0.0 · MTHDS Protocol 2.1.0**
