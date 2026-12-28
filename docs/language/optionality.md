@@ -290,7 +290,7 @@ steps = [
 ]
 ```
 
-Suppose there are five brands, drawn one after the other, and the credit is spent while the second is being drawn. The second brand keeps the drawings it has, with a gap for each of the others. For the third brand, nothing can be drawn: every item of its batch fails, so that batch fails, `illustrate_brand` fails with it, and so does `illustrate_catalog`. The drawings of the first two brands are lost with the run. The same happens to a brand whose every drawing fails for a reason of its own.
+Suppose there are five brands, drawn one after the other, and the credit is spent while the second is being drawn. The second brand keeps the drawings it has, with a gap for each of the others. For the third brand, the first drawing fails and no other is started, so its batch has nothing to give and fails, `illustrate_brand` fails with it, and so does `illustrate_catalog`. The drawings of the first two brands are lost with the run. The same happens to a brand whose every drawing fails for a reason of its own.
 
 `illustrate_brand` cannot be declared `??`, since a list as a whole is never absent. The way out is to **have the pipe of the outer batch give one structure, and declare it `??`**:
 
