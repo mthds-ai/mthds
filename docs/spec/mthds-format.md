@@ -934,7 +934,7 @@ A [binding step](#binding-steps) follows the same split. A bare name binds the l
 | A branch's list that a PipeParallel stores with `add_each_output` | as that list |
 | Any other list | has no gaps |
 
-A step's `nb_output` or `multiple_output` changes nothing here: the list a pipe declared `X?[]` gives may hold failed items whatever the step asks for.
+A step that asks a pipe declared `X?[]` for several items, with `nb_output` or `multiple_output`, changes nothing here: the list may hold failed items. A step that asks it for a single item gets no list, so this table does not apply.
 
 **A list that may hold failed items is declared `X?[]` where it leaves a pipe.** This is the rule a single value that may be absent already follows, and it holds in these places. A bundle that breaks it is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.optional_unhandled`, with the site the table gives:
 { #declaring-a-list-that-may-hold-failed-items }
@@ -2595,7 +2595,7 @@ The rules here concern a batched pipe that gives one value. An item **failed** w
 - It MUST let the items already running finish, and keep what they give.
 - It MUST fill the slot of each item it never started with a gap of the kind [`not_attempted`](./cli-io-contract.md#a-gap-in-a-list).
 
-The rule on a batch whose every item failed then applies, so a quota spent on the first item fails the batch with that problem. The rule reads the code alone, so it holds even when a later item would not have drawn on the same quota, as when the batched pipe is a PipeCondition that sends some items to another provider. No runtime can tell before it runs an item. A method that wants each provider's items to go on without the other's runs one batch per provider. An item that gave a value in spite of such a failure, tolerated further down, did not fail and stops nothing.
+The rule on a batch whose every item failed then applies, so a quota spent on the first item fails the batch with that problem, unless an item that was already running gives a value or ends with an ordinary gap of its own. The rule reads the code alone, so it holds even when a later item would not have drawn on the same quota, as when the batched pipe is a PipeCondition that sends some items to another provider. No runtime can tell before it runs an item. A method that wants each provider's items to go on without the other's runs one batch per provider. An item that gave a value in spite of such a failure, tolerated further down, did not fail and stops nothing.
 
 #### Keeping the Results of an Item Together
 
