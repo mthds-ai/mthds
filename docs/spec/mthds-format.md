@@ -2546,11 +2546,11 @@ A **batch** runs one pipe, the batched pipe, once per item of a list, and gather
 
 **The batch item is one value.** The batched pipe MUST declare the batch item as a single value, since each run receives one item of the list. A batched pipe declaring it as a list, `X[]` or `X[N]`, whatever the concept, is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.input_concept_mismatch`. To repair such a method, declare the item as one value, or batch a PipeSequence that takes one item and does the whole work for it. A batched pipe that does not declare the batch item among its `inputs` at all is rejected before any run too, and a compliant implementation SHOULD report the refusal as `method.wiring_invalid`.
 
-**The result is typed as one open list.** When the batched pipe declares a single output, `X`, `X?` or `X??`, the batch returns a list with one slot per item of the batched list, in its order. A slot holds the value the item's run gave, or a [gap](#lists-with-gaps) when the run gave none. When the batched pipe declares a list, `X[]`, `X?[]` or `X[N]`, the batch joins the lists its runs return into one `X[]`, in the order of the batched list and, within each run's list, in the order the pipe gave. In that case the result is never a list of lists, as when a path [crosses a list](#lists-map-and-flatten), and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`.
+**The result is typed as one open list.** When the batched pipe declares a single output, `X`, `X?` or `X??`, the batch returns a list with one slot per item of the batched list, in its order. A slot holds the value the item's run gave, or a [gap](#lists-with-gaps) when the run gave none. When the batched pipe declares a list, `X[]`, `X?[]` or `X[N]`, the batch joins the lists its runs return into one open list, `X?[]` when the pipe declares `X?[]` and `X[]` otherwise, in the order of the batched list and, within each run's list, in the order the pipe gave. In that case the result is never a list of lists, as when a path [crosses a list](#lists-map-and-flatten), and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`.
 
 | The batched pipe declares | The batch returns |
 |---|---|
-| `Joke` | `Joke[]`, one joke per item |
+| `Joke` | `Joke[]`, one joke per item, or a gap for an item whose run was skipped |
 | `Joke?` or `Joke??` | a list of one slot per item, which holds a joke or a gap |
 | `Page[]` | `Page[]`, the pages of every item, in order |
 | `Page?[]` | `Page?[]`, the pages and the gaps of every item, in order |
@@ -2589,13 +2589,13 @@ The rules here concern a batched pipe that gives one value. An item **failed** w
 | a failure, an item skipped because of an earlier gap | fails with the problem of the first |
 | an item skipped because of an earlier gap, another one | gives a list with two gaps, since no item failed |
 
-**A batch stops when no later item can succeed.** The [error registry](./error-registry.md#codes-that-stop-a-batch) marks with `stops_batch` the codes that would refuse every later item too, such as a quota that is spent. When an item failed with such a code:
+**A batch stops when what its items draw on is spent.** The [error registry](./error-registry.md#codes-that-stop-a-batch) marks with `stops_batch` the codes that say so, such as that of a spent quota, since a later item drawing on the same quota would be refused too. When an item failed with such a code:
 
 - The runtime MUST NOT start another item of that batch.
 - It MUST let the items already running finish, and keep what they give.
 - It MUST fill the slot of each item it never started with a gap of the kind [`not_attempted`](./cli-io-contract.md#a-gap-in-a-list).
 
-The rule on a batch whose every item failed then applies, so a quota spent on the first item fails the batch with that problem. An item that gave a value in spite of such a failure, tolerated further down, did not fail and stops nothing.
+The rule on a batch whose every item failed then applies, so a quota spent on the first item fails the batch with that problem. The rule reads the code alone, so it holds even when a later item would not have drawn on the same quota, as when the batched pipe is a PipeCondition that sends some items to another provider. No runtime can tell before it runs an item. A method that wants each provider's items to go on without the other's runs one batch per provider. An item that gave a value in spite of such a failure, tolerated further down, did not fail and stops nothing.
 
 A runtime MAY also stop starting items of a PipeBatch declaring `X[]` once one of them failed, since the batch can then only [fail](#where-gaps-are-left-out).
 

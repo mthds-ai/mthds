@@ -124,12 +124,12 @@ The owner of an [extension prefix](#extension-prefixes) decides it for its own c
 
 ### Codes That Stop a Batch
 
-A batch goes on after the failure of an item that `??` tolerated, and leaves a gap in the item's place. Some failures would come back on every item left, such as a quota that is spent. `stops_batch` says which:
+A batch goes on after the failure of an item that `??` tolerated, and leaves a gap in the item's place. Some failures say that a resource the items draw on is spent, so going on would only collect refusals. `stops_batch` says which:
 
 - `stops_batch: true`: once an item failed with the code, the batch starts no other item, and gives each one left a gap of the kind `not_attempted` ([Items That Fail](mthds-format.md#items-that-fail)).
 - `stops_batch: false`, or no `stops_batch` member: the batch goes on with its other items.
 
-A code stops a batch when what ran out is shared by every item and does not come back during a run: a credit or a quota that is spent. In the core registry these are `account.quota_exhausted` and `provider.quota_exhausted`. A rate limit and an outage are not in this case, since they may end while the batch runs. Neither is a failure that would come back on every item for a reason other than a spent quota, such as `provider.credential_refused`: each item then fails, and a batch whose every item failed fails.
+A code stops a batch when something that items share ran out and does not come back during a run: a credit or a quota that is spent. The batch reads the code alone, and does not look for an item that would have drawn on another quota. In the core registry these are `account.quota_exhausted` and `provider.quota_exhausted`. A rate limit and an outage are not in this case, since they may end while the batch runs. Neither is a failure that would come back on every item for a reason other than a spent quota, such as `provider.credential_refused`: each item then fails, and a batch whose every item failed fails.
 
 The owner of an [extension prefix](#extension-prefixes) decides it for its own codes, by the same rule.
 

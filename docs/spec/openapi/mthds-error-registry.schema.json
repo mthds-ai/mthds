@@ -260,7 +260,7 @@
           "type": "boolean"
         },
         "stops_batch": {
-          "description": "Whether a batch starts no other item once one of its items failed with this code, since every later item would fail the same way. False when the entry does not state it. Only a tolerable code may state it as true, since any other failure stops the run.",
+          "description": "Whether a batch starts no other item once one of its items failed with this code, since what the items draw on is spent. False when the entry does not state it. Only a tolerable code may state it as true, since any other failure stops the run.",
           "type": "boolean"
         },
         "detail": {

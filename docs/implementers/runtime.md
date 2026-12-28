@@ -150,7 +150,7 @@ A list keeps the place of each item that is missing, as [Lists With Gaps](../spe
 1. Keep one slot per item, and put the absence a run ends with in its slot. The failure of an item was already turned into an absence by the pipe that declares `??`, so the batch itself catches nothing: a failure that reaches it fails it.
 2. Hand a gap of the batched list to its run as the absent batch item. The run then does what it does with any absent input, so a plain input skips the pipe with no work done.
 3. As each run ends with an absence, find out whether the item failed: the first absence of the chain is of the kind `failed`, and is not the first absence of any absent value the run was given. The batch knows what it gave, its item and the values the batched pipe reads, so it compares and keeps nothing else.
-4. When an item failed with a code whose registry entry says `stops_batch: true`, start no other item, let the running ones finish, and fill the slots left with absences of the kind `not_attempted`.
+4. When an item failed with a code whose registry entry says `stops_batch: true`, start no other item, whatever it would have drawn on, let the running ones finish, and fill the slots left with absences of the kind `not_attempted`.
 5. At the end, fail with the problem of the first failed item when at least one item failed and none succeeded. An item succeeds when it gave a value, or ended with an ordinary gap whose first absence is not one it was given.
 
 When the batched pipe gives a list, join the lists with the gaps they hold, and apply none of steps 3 to 5.

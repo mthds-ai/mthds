@@ -120,7 +120,9 @@ The vocabulary is the [crate's materialized presence](./library-crate.md#5-mater
 `optional_items` says whether the list may have [gaps](./mthds-format.md#lists-with-gaps), items that are missing and keep their place. It is **always on the wire**, and `true` exactly when the slot is authored `Concept?[]`, so never beside a `multiplicity` other than `"variable"`:
 
 - On an **input**, `true` means that the pipe reads the gaps of the list it is given, and that a caller may send some. `false` on a list means that every item sent must be a value.
-- On an **output**, `true` means that a successful run may give a list with gaps, each written as an [absence document](./cli-io-contract.md#a-gap-in-a-list) in the slot of the missing item. A consumer tests every entry for one before it reads the entry as a value. `false` means that every entry is a value.
+- On an **output**, `true` means that a successful run may give a list with gaps, each written as an [absence document](./cli-io-contract.md#a-gap-in-a-list) in the slot of the missing item. A consumer tests every entry for one before it reads the entry as a value. `false` on a list means that every entry is a value.
+
+A slot whose `multiplicity` is `"single"` reports `false`, which says nothing of what its value holds. A single `Anything` or `Dynamic` may itself be a list, [gaps included](./mthds-format.md#what-a-reader-of-gaps-receives), so a consumer that opens one tests its entries as well.
 
 It is a member of its own because `presence` and `optional` ask whether the slot may be absent as a whole, which a list never is.
 
@@ -178,7 +180,7 @@ Stating the count as schema keywords rather than only as `item_count` is what le
 }
 ```
 
-That schema states the members every [absence document](./cli-io-contract.md#the-absence-document) has, and leaves the others to the page that defines them. An element schema that forbids no unknown member may accept an absence document too, so a consumer never decides from the branch that matched: it tests `_absent`. In any other slot, the schema makes no mention of absences.
+That schema states the members every [absence document](./cli-io-contract.md#the-absence-document) has, and leaves the others to the page that defines them. An element schema that forbids no unknown member may accept an absence document too, so a consumer never decides from the branch that matched: it tests `_absent`. In any other slot, the schema makes no mention of absences, so one whose element forbids no unknown member may let through an absence document that the runtime then refuses. A consumer checking a payload before sending it looks for `_absent` itself where `optional_items` is `false`.
 
 **Contract facts project into the schema.** Every [constraint](./mthds-format.md#contract-facts) a site declares, on a structure field the schema describes or on the input slot itself, appears in the schema as the keyword JSON Schema names for it, so that an unmodified validator enforces it, except `file_formats`, which has no such keyword and stays out of the schema, as stated below the table:
 
@@ -239,7 +241,7 @@ Growth happens through the standard: a new member is a minor version, and an imp
 
 ## Non-Goals
 
-- **Not a payload validator's replacement.** The contract *carries* the schema; it does not restate what the schema says. A machine consumer validates a payload with `json_schema` and an ordinary JSON Schema validator, which checks every constraint but a file's [`file_formats`](./mthds-format.md#file-formats): those are not in the schema, so a consumer that checks them before sending a file reads them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor), and the runtime checks them when it reads the file.
+- **Not a payload validator's replacement.** The contract *carries* the schema; it does not restate what the schema says. A machine consumer validates a payload with `json_schema` and an ordinary JSON Schema validator, which checks every constraint but two. An absence document sent where [no item may be absent](#the-input-schema) can pass it, and a file's [`file_formats`](./mthds-format.md#file-formats) are not in the schema, so a consumer that checks them before sending a file reads them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor), and the runtime checks them when it reads the file.
 - **No presentation.** Field order, labels, controls, and grouping are not here. That is the job of the [input-form descriptor](./input-form-descriptor.md) on the input side and of the [output-form descriptor](./output-form-descriptor.md) on the output side, and they exist so that this artifact stays byte-stable whatever a renderer needs.
 - **No execution semantics.** What a pipe *does* with an absent optional input, how a controller behaves under absence, and what a run costs are outside this artifact.
 - **No run state.** A contract describes a pipe, not an invocation.

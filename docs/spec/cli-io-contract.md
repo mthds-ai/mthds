@@ -67,9 +67,9 @@ A value that is [absent](../language/optionality.md) is written, wherever its co
 |---|---|
 | `declared_absent` | A pipe whose output may be absent gave nothing, as a `PipeCondition` does when it continues, or a binding step's path reached nothing. |
 | `skipped` | The pipe or the binding step that gives the value was skipped, since a value it needs was absent. |
-| `not_provided` | The caller left out an optional input. |
+| `not_provided` | The caller left out an optional input, or an item of a list it sent for an input declared `X?[]`. |
 | `failed` | The pipe failed, and an output declared [`??`](../language/optionality.md#tolerating-a-failure) tolerated the failure. |
-| `not_attempted` | The item of a batch was never started, because an earlier item failed in a way that would [refuse every later one](./mthds-format.md#items-that-fail). Only a [gap in a list](#a-gap-in-a-list) has this kind. |
+| `not_attempted` | The item of a batch was never started, because another item failed with a code that [stops the batch](./mthds-format.md#items-that-fail), such as that of a spent quota. Only a [gap in a list](#a-gap-in-a-list) has this kind. |
 
 - **An object is an absence document exactly when it holds `_absent` with the value `true`.** A concept may declare a field named `absent`, `kind` or `reason`, so none of these identifies an absence. No value holds the key `_absent`, because a [field name](./mthds-format.md#concept-structure-fields) and a [stored name](./mthds-format.md#stored-names) never start with an underscore. A reader therefore decides from the object alone, and needs neither the output's concept nor its declaration. An implementation MUST NOT write `_absent` in anything but an absence. One value has keys that no method chooses: the object of a `native.JSON`. In the [wire form](#stuffs-on-the-wire) it sits under `json_obj`, so its keys never stand where `_absent` does. A CLI that prints that object bare, as its compact output, can print one whose data holds the key, and a reader that must be certain reads the full output.
 - **`problem` is written for the caller.** It is the problem the run would have failed with, in the view of whoever reads the run's result, under every rule of the protocol: it carries no operator-only parameter and no content of the run's inputs or outputs. Its `location.pipe` names the pipe that failed, which may be further down than `producing_pipe`, the pipe whose output tolerated the failure.
@@ -135,9 +135,9 @@ A list whose items may be absent, declared [`X?[]`](./mthds-format.md#lists-with
 
 - **The slot is the item's position.** The array has one entry per slot, so a consumer reads which item is missing from the index. No member of the document repeats it.
 - **Every rule of the absence document holds for a gap,** and the test is the same: an entry is a gap exactly when it is an object holding `_absent` with the value `true`. A consumer applies it to every entry of a list that may have gaps before it reads the entry as a value.
-- **`variable_name` is the name the batch stored its list under,** and `producing_pipe` is the pipe the batch ran for the item. Neither changes when the list is bound to another name or handed to another pipe.
+- **In a gap that a batch left,** `variable_name` is the name the batch stored its list under, and `producing_pipe` is the pipe the batch ran for the item. Neither changes when the list is bound to another name or handed to another pipe.
 - **A gap of the kind `not_attempted`** carries neither `problem` nor `upstream`. Its `reason` says what ran out, and the problem itself is that of the item that failed with it, in the same list.
-- **A list with gaps can be sent as an input.** For an input declared `X?[]`, a caller may write an absence document in the slot of an item it does not have, as when it passes on the output of an earlier run. A runtime MUST refuse one in the list sent for an input declared `X[]` or `X[N]`, and SHOULD report the refusal as `input.invalid`. An absence document never stands in place of the list itself.
+- **A list with gaps can be sent as an input.** For an input declared `X?[]`, a caller may send an absence document in the slot of an item it does not have. A gap of an earlier run's output is passed on as it was received. A gap the caller writes itself has the kind `not_provided`, the input's name as its `variable_name`, a `reason`, and no `producing_pipe`. A runtime MUST refuse one in the list sent for an input declared `X[]` or `X[N]`, and SHOULD report the refusal as `input.invalid`. An absence document never stands in place of the list itself.
 
 ## Output Modes
 

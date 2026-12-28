@@ -261,7 +261,7 @@ A failure is never hidden behind `X[]`. When an item is missing because of a fai
 Three rules keep a batch from going on for nothing, or from passing for a success:
 
 - **A batch whose every item failed fails,** with the problem of the first one. An item with nothing to give is not a failure, and an item skipped because of an earlier gap is not counted.
-- **A batch stops when no later item can succeed,** as when a quota is spent. The items already running finish, and each item that was never started is a gap that says so.
+- **A batch stops when a quota or a credit is spent,** since the items left would be refused too. The items already running finish, and each item that was never started is a gap that says so.
 - **A failure that is not [tolerable](#which-failures-are-tolerated) still fails the run,** and so does any failure of a pipe that is not declared `??`.
 
 A batch over a pipe that gives a list joins the lists into one, so it has no slot per item. To keep part of such a batch, have the pipe return one structure that holds its list, and declare it `??`.
