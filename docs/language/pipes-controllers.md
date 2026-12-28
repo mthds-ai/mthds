@@ -234,7 +234,7 @@ output      = "Page[]"
 
 **What this does:** Runs `extract_document_pages` on each document and joins the pages it returns into one flat `Page[]`: the pages of the first document in order, then those of the second, and so on.
 
-When its pipe declares a list, the batch joins the lists into one, never a list of lists, in the order of the batched list, and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`. The same holds for a batch written with `batch_over` on a sequence step or a parallel branch, where `nb_output` and `multiple_output` have no effect: to ask for a count per item, declare it on the batched pipe.
+When its pipe declares a list, the batch joins the lists into one, never a list of lists, in the order of the batched list, and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`. The same holds for a batch written with `batch_over` on a sequence step or a parallel branch, where `nb_output` and `multiple_output` have no effect: to ask for a count per item, declare it on the batched pipe. Such a batch keeps no place for an item, so the failure of one item fails it, even when that item is itself a batch that tolerates failures: see [Batches Inside Batches](optionality.md#batches-inside-batches).
 
 When its pipe gives one value, the batch keeps one place per item. An item whose pipe gave nothing, from a pipe declared `Page?`, leaves a **gap** in its place, and so does an item that failed, when the pipe [tolerates its failure](optionality.md#tolerating-a-failure), declared `Page??`. The failure of any other pipe fails the batch. A batch over a pipe declared `Page??` gives a `Page?[]`, a list whose items may be missing, each with its reason:
 

@@ -264,9 +264,68 @@ Three rules keep a batch from going on for nothing, or from passing for a succes
 - **A batch stops when a quota or a credit is spent,** since the items left would be refused too. The items already running finish, and each item that was never started is a gap that says so.
 - **A failure that is not [tolerable](#which-failures-are-tolerated) still fails the run,** and so does any failure of a pipe that is not declared `??`.
 
-A batch over a pipe that gives a list joins the lists into one, so it has no slot per item. To keep part of such a batch, have the pipe return one structure that holds its list, and declare it `??`.
-
 `X?[]` can be declared on an input of the pipes that read their inputs through templates, of `PipeFunc` and of the controllers, and on the output of a sequence, a `PipeBatch` or a condition. The normative rules are in [Lists With Gaps](../spec/mthds-format.md#lists-with-gaps) and [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns).
+
+### Batches Inside Batches
+
+A batch over a pipe that gives a list joins the lists into one, so it has no place to keep for an item whose pipe failed. **That failure fails the whole batch,** even when the pipe runs a batch of its own that tolerates failures:
+
+```toml
+[pipe.illustrate_catalog]
+type             = "PipeBatch"
+description      = "Draw the products of every brand"
+inputs           = { brands = "Brand[]" }
+output           = "Image?[]"
+branch_pipe_code = "illustrate_brand"
+input_list_name  = "brands"
+input_item_name  = "brand"
+
+[pipe.illustrate_brand]
+type        = "PipeSequence"
+description = "Draw the products of one brand"
+inputs      = { brand = "Brand" }
+output      = "Image?[]"
+steps = [
+    { pipe = "draw_product", batch_over = "brand.products", batch_as = "product", result = "drawings" },
+]
+```
+
+Suppose there are five brands, drawn one after the other, and the credit is spent while the second is being drawn. The second brand keeps the drawings it has, with a gap for each of the others. For the third brand, nothing can be drawn: every item of its batch fails, so that batch fails, `illustrate_brand` fails with it, and so does `illustrate_catalog`. The drawings of the first two brands are lost with the run. The same happens to a brand whose every drawing fails for a reason of its own.
+
+`illustrate_brand` cannot be declared `??`, since a list as a whole is never absent. The way out is to **have the pipe of the outer batch give one structure, and declare it `??`**:
+
+```toml
+[pipe.illustrate_catalog]
+type             = "PipeBatch"
+description      = "Make a lookbook for every brand"
+inputs           = { brands = "Brand[]" }
+output           = "Lookbook?[]"
+branch_pipe_code = "make_lookbook"
+input_list_name  = "brands"
+input_item_name  = "brand"
+
+[pipe.make_lookbook]
+type        = "PipeSequence"
+description = "Draw the products of one brand and gather them in a lookbook"
+inputs      = { brand = "Brand" }
+output      = "Lookbook??"
+steps = [
+    { pipe = "draw_product", batch_over = "brand.products", batch_as = "product", result = "drawings" },
+    { pipe = "assemble_lookbook", result = "lookbook" },
+]
+
+[pipe.assemble_lookbook]
+type        = "PipeCompose"
+description = "Gather the drawings of one brand"
+inputs      = { brand = "Brand", drawings = "Image[]" }
+output      = "Lookbook"
+
+[pipe.assemble_lookbook.construct]
+title    = { from = "brand.name" }
+drawings = { from = "drawings" }
+```
+
+The run now gives the lookbooks of the first two brands, a gap for the third that says the credit was spent, and a gap for each of the last two, which the batch never starts.
 
 ## Controllers Under Absence
 

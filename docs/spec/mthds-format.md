@@ -2577,7 +2577,7 @@ A batch over a list with gaps runs its pipe for the gaps as well, so that severa
 
 #### Items That Fail
 
-The rules here concern a batched pipe that gives one value. An item **failed** when its slot holds a gap due to a failure of its own: the failure happened during the item's run, and is not one the run was given, as the absence of its item or of another value it reads. A failure that no pipe tolerated is not an item's gap: it fails the batch, as it does everywhere else.
+The rules here concern a batched pipe that gives one value. An item **failed** when its slot holds a gap due to a failure of its own: the failure happened during the item's run, and is not one the run was given, as the absence of its item or of another value it reads. A failure that no pipe tolerated is not an item's gap: it fails the batch, as it does everywhere else. A batched pipe that gives a list is always in that case, since a list cannot be declared `??`. So in a batch whose pipe runs a batch of its own and gives its list, an item whose inner batch fails, as it does when a quota is spent before any of its items succeeded, fails the outer batch too, and nothing of it is kept. To keep the other items, have the batched pipe give one structure declared `??` (see [Batches Inside Batches](../language/optionality.md#batches-inside-batches)).
 
 **A batch whose every item failed fails.** When at least one item failed, and no other item gave a value or ended with an ordinary gap of its own, the batch MUST fail with the problem of the first failed item, in the order of the list. A slot that holds a gap because of an absence its run was given counts neither way, and so does a slot the batch never started. An empty list still gives an empty list.
 

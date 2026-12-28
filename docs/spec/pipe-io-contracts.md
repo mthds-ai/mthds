@@ -15,7 +15,6 @@ A **pipe I/O contract** states, for one pipe, exactly what a caller must supply 
         "presence": "plain",
         "multiplicity": "single",
         "item_count": null,
-        "optional_items": false,
         "json_schema": { "type": "object", "properties": { "url": { "type": "string" }, "mime_type": { "type": "string" } }, "required": ["url"] }
       },
       "instructions": {
@@ -23,7 +22,6 @@ A **pipe I/O contract** states, for one pipe, exactly what a caller must supply 
         "presence": "optional",
         "multiplicity": "single",
         "item_count": null,
-        "optional_items": false,
         "json_schema": {
           "type": "object",
           "properties": {
@@ -41,7 +39,6 @@ A **pipe I/O contract** states, for one pipe, exactly what a caller must supply 
       "presence": "plain",
       "multiplicity": "single",
       "item_count": null,
-      "optional_items": false,
       "optional": false
     }
   }
@@ -78,7 +75,7 @@ One entry per declared input slot, keyed by the authored [input name](./mthds-fo
 | `presence` | `"plain"` \| `"optional"` \| `"force"` | Yes | The authored [presence marker](#presence), verbatim. |
 | `multiplicity` | `"single"` \| `"variable"` \| `"fixed"` | Yes | How many items the slot takes (see [Multiplicity and item count](#multiplicity-and-item-count)). |
 | `item_count` | integer or `null` | Yes | The exact item count, non-`null` exactly when `multiplicity` is `"fixed"`. |
-| `optional_items` | boolean | Yes | Whether an item of the list may be absent: `true` exactly when the slot is authored `Concept?[]` (see [Items that may be absent](#items-that-may-be-absent)). |
+| `optional_items` | `true` | No | Present, as `true`, exactly when the slot is authored `Concept?[]`: an item of the list may be absent (see [Items that may be absent](#items-that-may-be-absent)). |
 | `json_schema` | object | Yes | The JSON Schema the slot's content must satisfy (see [The input schema](#the-input-schema)). |
 
 ### Presence
@@ -117,14 +114,14 @@ The vocabulary is the [crate's materialized presence](./library-crate.md#5-mater
 
 ### Items that may be absent
 
-`optional_items` says whether the list may have [gaps](./mthds-format.md#lists-with-gaps), items that are missing and keep their place. It is **always on the wire**, and `true` exactly when the slot is authored `Concept?[]`, so never beside a `multiplicity` other than `"variable"`:
+`optional_items` says whether the list may have [gaps](./mthds-format.md#lists-with-gaps), items that are missing and keep their place. It is `true` exactly when the slot is authored `Concept?[]`, so never beside a `multiplicity` other than `"variable"`, and it is **written only then**. A producer MUST leave the member out of every other slot, never writing it as `false`, and a consumer MUST read a contract without it as `false`:
 
-- On an **input**, `true` means that the pipe reads the gaps of the list it is given, and that a caller may send some. `false` on a list means that every item sent must be a value.
-- On an **output**, `true` means that a successful run may give a list with gaps, each written as an [absence document](./cli-io-contract.md#a-gap-in-a-list) in the slot of the missing item. A consumer tests every entry for one before it reads the entry as a value. `false` on a list means that every entry is a value.
+- On an **input**, `true` means that the pipe reads the gaps of the list it is given, and that a caller may send some. A list without the member takes a value for every item.
+- On an **output**, `true` means that a successful run may give a list with gaps, each written as an [absence document](./cli-io-contract.md#a-gap-in-a-list) in the slot of the missing item. A consumer tests every entry for one before it reads the entry as a value. In a list without the member, every entry is a value.
 
-A slot whose `multiplicity` is `"single"` reports `false`, which says nothing of what its value holds. A single `Anything` or `Dynamic` may itself be a list, [gaps included](./mthds-format.md#what-a-reader-of-gaps-receives), so a consumer that opens one tests its entries as well.
+A slot whose `multiplicity` is `"single"` never carries the member, which says nothing of what its value holds. A single `Anything` or `Dynamic` may itself be a list, [gaps included](./mthds-format.md#what-a-reader-of-gaps-receives), so a consumer that opens one tests its entries as well.
 
-It is a member of its own because `presence` and `optional` ask whether the slot may be absent as a whole, which a list never is.
+It is a member of its own because `presence` and `optional` ask whether the slot may be absent as a whole, which a list never is. It also differs from `item_count`, which every contract carries, `null` when it does not apply. `optional_items` joined a format already in use, and these are [closed shapes](#strictness): as a required member, it would make every contract generated before it invalid, and every contract generated after it unreadable to a consumer that does not know it, for methods whose lists have no gap. Left out, it changes nothing for them, and only a slot authored `Concept?[]` asks for a producer and a consumer that know it. The form descriptors write [their own `optional_items`](./input-form-descriptor.md#structured-multiplicity) by the same rule.
 
 ### The input schema
 
@@ -138,7 +135,6 @@ It is a member of its own because `presence` and `optional` ask whether the slot
   "presence": "plain",
   "multiplicity": "fixed",
   "item_count": 3,
-  "optional_items": false,
   "json_schema": {
     "type": "array",
     "items": { "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] },
@@ -180,7 +176,7 @@ Stating the count as schema keywords rather than only as `item_count` is what le
 }
 ```
 
-That schema states the members every [absence document](./cli-io-contract.md#the-absence-document) has, and leaves the others to the page that defines them. An element schema that forbids no unknown member may accept an absence document too, so a consumer never decides from the branch that matched: it tests `_absent`. In any other slot, the schema makes no mention of absences, so one whose element forbids no unknown member may let through an absence document that the runtime then refuses. A consumer checking a payload before sending it looks for `_absent` itself where `optional_items` is `false`.
+That schema states the members every [absence document](./cli-io-contract.md#the-absence-document) has, and leaves the others to the page that defines them. An element schema that forbids no unknown member may accept an absence document too, so a consumer never decides from the branch that matched: it tests `_absent`. In any other slot, the schema makes no mention of absences, so one whose element forbids no unknown member may let through an absence document that the runtime then refuses. A consumer checking a payload before sending it looks for `_absent` itself in a list whose contract carries no `optional_items`.
 
 **Contract facts project into the schema.** Every [constraint](./mthds-format.md#contract-facts) a site declares, on a structure field the schema describes or on the input slot itself, appears in the schema as the keyword JSON Schema names for it, so that an unmodified validator enforces it, except `file_formats`, which has no such keyword and stays out of the schema, as stated below the table:
 
@@ -208,7 +204,7 @@ One object per pipe, describing what the pipe resolves to.
 | `multiplicity` | `"single"` \| `"variable"` \| `"fixed"` | Yes | How many items the pipe resolves to; the same three values and the same `[1]`-is-single rule as an input. |
 | `item_count` | integer or `null` | Yes | The exact item count, non-`null` exactly when `multiplicity` is `"fixed"`. |
 | `presence` | `"plain"` \| `"optional"` \| `"tolerant"` | Yes | The authored [presence marker](#output-presence), verbatim. |
-| `optional_items` | boolean | Yes | Whether an item of the list may be absent: `true` exactly when the slot is authored `Concept?[]` (see [Items that may be absent](#items-that-may-be-absent)). |
+| `optional_items` | `true` | No | Present, as `true`, exactly when the slot is authored `Concept?[]`: an item of the list may be absent (see [Items that may be absent](#items-that-may-be-absent)). |
 | `optional` | boolean | Yes | Whether a successful run may leave the output absent, a recorded absence standing in place of a value: `true` exactly when `presence` is not `"plain"`. |
 
 ### Output presence
