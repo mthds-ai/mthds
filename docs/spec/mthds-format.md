@@ -917,7 +917,7 @@ A [binding step](#binding-steps) follows the same split. A bare name binds the l
 { #where-gaps-are-left-out }
 
 - A compliant runtime MUST leave the ordinary gaps out.
-- When a gap is due to a failure, the runtime MUST NOT leave it out: the pipe fails with the problem of the first such gap, in the order of the list. It does so whichever step of the run tolerated the failure. An output declared `??` further up tolerates this failure as it does any other.
+- When a gap is due to a failure, the runtime MUST NOT leave it out: the pipe fails with the problem of the first such gap, in the order of the list. It does so whichever step of the run tolerated the failure. A gap that came in with the run's inputs is never due to a failure, since the runtime [records it](./cli-io-contract.md#a-gap-in-a-list) as an item the caller left out. An output declared `??` further up tolerates this failure as it does any other.
 
 **Which lists may have gaps.** Validation reads the declarations alone, and never what a run would give. It tells apart a list that has no gaps, one that may have ordinary gaps, and one that **may hold failed items**. For a batch over a pipe that gives one value, the first row that applies decides:
 { #which-lists-may-have-gaps }
@@ -2596,8 +2596,6 @@ The rules here concern a batched pipe that gives one value. An item **failed** w
 - It MUST fill the slot of each item it never started with a gap of the kind [`not_attempted`](./cli-io-contract.md#a-gap-in-a-list).
 
 The rule on a batch whose every item failed then applies, so a quota spent on the first item fails the batch with that problem. The rule reads the code alone, so it holds even when a later item would not have drawn on the same quota, as when the batched pipe is a PipeCondition that sends some items to another provider. No runtime can tell before it runs an item. A method that wants each provider's items to go on without the other's runs one batch per provider. An item that gave a value in spite of such a failure, tolerated further down, did not fail and stops nothing.
-
-A runtime MAY also stop starting items of a PipeBatch declaring `X[]` once one of them failed, since the batch can then only [fail](#where-gaps-are-left-out).
 
 #### Keeping the Results of an Item Together
 

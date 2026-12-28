@@ -143,7 +143,7 @@ Do none of this for a pipe asked for several items with `nb_output` or `multiple
 
 ## Lists With Gaps
 
-A list keeps the place of each item that is missing, as [Lists With Gaps](../spec/mthds-format.md#lists-with-gaps) defines. A gap is the absence your runtime already records for a single value, held in a slot of the list, and its chain of absences is all the rules below need. No list has to remember how it was made.
+A list keeps the place of each item that is missing, as [Lists With Gaps](../spec/mthds-format.md#lists-with-gaps) defines. A gap is the absence your runtime already records for a single value, held in a slot of the list, and its chain of absences is all the rules below need. No list has to remember how it was made. Record a gap that a caller sends in an input as an absence of the kind `not_provided`, which keeps its reason and none of its other members, so that no problem written outside the run can become the run's own.
 
 **In a batch** whose pipe gives one value:
 
@@ -157,7 +157,7 @@ When the batched pipe gives a list, join the lists with the gaps they hold, and 
 
 **Where a list enters a pipe** through an input declared `X[]`, hand over a list without the gaps and leave the stored one as it is. Through an input declared `X?[]`, hand over the list with its gaps.
 
-**Where a list leaves a pipe** declared `X[]`, or feeds a field of the structure a parallel assembles, look at each gap. Fail with the problem of the first one whose chain starts with a `failed` absence, and leave the others out. Decide on the chain alone, whenever the failure happened. This is what catches a failure that the declarations could not show, such as one tolerated inside a pipe declared `X?`.
+**Where a list leaves a pipe** declared `X[]`, or feeds a field of the structure a parallel assembles, look at each gap. Fail with the problem of the first one whose chain starts with a `failed` absence, and leave the others out. Decide on the chain alone, whenever in the run the failure happened. This is what catches a failure that the declarations could not show, such as one tolerated inside a pipe declared `X?`.
 
 **In a template,** a gap is false, prints the reason of the first absence of its chain, and fails the rendering when a field of it is read. Validation refuses such reads where it can see them.
 

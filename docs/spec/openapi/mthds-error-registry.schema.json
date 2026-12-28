@@ -300,7 +300,7 @@
       },
       "if": { "properties": { "raised_as": { "const": "problem" } } },
       "then": { "required": ["status"] },
-      "else": { "properties": { "status": false, "tolerable": false, "stops_batch": false } },
+      "else": { "properties": { "status": false, "tolerable": false } },
       "allOf": [
         {
           "if": { "properties": { "stops_batch": { "const": true } }, "required": ["stops_batch"] },
