@@ -3112,9 +3112,9 @@
 </tbody>
 </table>
 <h2 id="what-it-means">What it means</h2>
-<p>A presence marker sits where the language does not allow one: any marker beside brackets, such as <code>Page[]?</code>, <code>Page[]??</code> or <code>Page??[]</code>, a <code>!</code> on an output, a <code>??</code> on an input, or two markers on one reference.</p>
+<p>A presence marker sits where the language does not allow one: a marker beside brackets in any form but <code>Page?[]</code>, such as <code>Page[]?</code>, <code>Page?[3]</code> or <code>Page??[]</code>, a <code>Page?[]</code> on a pipe that cannot use it, a <code>!</code> on an output, a <code>??</code> on an input, or two markers on one reference.</p>
 <h2 id="what-to-do">What to do</h2>
-<p>Read where <code>?</code>, <code>??</code> and <code>!</code> may appear, and move or remove the marker. To carry on when a pipe fails, write <code>??</code> on the output of that pipe, which gives one value, and not on its inputs, nor on the input of the pipe that reads the result, which declares <code>?</code>. A list carries no marker: a pipe that must give several values and tolerate a failure returns one structure that holds them.</p>
+<p>Read where <code>?</code>, <code>??</code> and <code>!</code> may appear, and move or remove the marker. To carry on when a pipe fails, write <code>??</code> on the output of that pipe, which gives one value, and not on its inputs, nor on the input of the pipe that reads the result, which declares <code>?</code>. A list as a whole tolerates no failure: write <code>??</code> on the pipe that the batch runs and declare the list <code>Page?[]</code>, or have the pipe return one structure that holds its values. On an input of a pipe that cannot read a list with gaps, declare <code>Page[]</code>, under which the pipe reads the items that exist.</p>
 <h2 id="next-steps">Next steps</h2>
 <p>A problem carries the <a href="../../../spec/protocol/#next-steps">step</a> aimed at whoever reads it: the first when its reader is the domain's actor, the method's author, and the second for any other reader.</p>
 <table>
@@ -3169,6 +3169,7 @@
 <h2 id="see-also">See also</h2>
 <ul>
 <li><a href="../../../language/optionality/#grammar-rules">Optionality</a></li>
+<li><a href="../../../spec/mthds-format/#lists-with-gaps">Lists With Gaps</a></li>
 <li><a href="../../../spec/error-registry/">Error Registry</a>, which describes the members of this page</li>
 <li><a href="../../">Error Codes</a>, every code of the core registry</li>
 </ul>

@@ -2274,6 +2274,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#codes-that-stop-a-batch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Codes That Stop a Batch
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3261,6 +3272,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#codes-that-stop-a-batch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Codes That Stop a Batch
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3468,7 +3490,7 @@
 </table>
 <p>A code's family is the code without its last segment. A core code is exactly two segments, a family and a name, such as <code>input.missing</code>; an extension code is three, the prefix, a family and a name, such as <code>acme.billing.credit_exhausted</code>, and its family, <code>acme.billing</code>, starts with the prefix. Every code belongs to a declared family, and every declared family has at least one code.</p>
 <h2 id="an-entry">An Entry</h2>
-<p>Every entry declares every member below except <code>status</code>, which only some entries carry, <code>tolerable</code>, which is <code>false</code> when an entry does not state it, and <code>see</code>, which is optional:</p>
+<p>Every entry declares every member below except <code>status</code>, which only some entries carry, <code>tolerable</code> and <code>stops_batch</code>, which are <code>false</code> when an entry does not state them, and <code>see</code>, which is optional:</p>
 <table>
 <thead>
 <tr>
@@ -3504,6 +3526,10 @@
 <tr>
 <td><code>tolerable</code></td>
 <td><code>true</code> when the output marker <code>??</code> tolerates a failure with this code, described <a href="#tolerable-codes">below</a>. Only an entry whose <code>raised_as</code> is <code>problem</code> may state it.</td>
+</tr>
+<tr>
+<td><code>stops_batch</code></td>
+<td><code>true</code> when a batch starts no other item after one of its items failed with this code, described <a href="#codes-that-stop-a-batch">below</a>. Only an entry whose <code>tolerable</code> is <code>true</code> may state it as <code>true</code>.</td>
 </tr>
 <tr>
 <td><code>detail</code></td>
@@ -3553,6 +3579,14 @@
 <p>Every failure of a provider is tolerable, whatever the provider's reason. This includes a spent quota and a refused credential, <code>provider.quota_exhausted</code> and <code>provider.credential_refused</code>, although the operator has to act on both: the request reached a provider that did not serve it, and the method meant to carry on without that result. A configuration fault that the runtime finds by itself, such as <code>runtime.misconfigured</code> or <code>model.unavailable</code>, is not tolerable.</p>
 <p>No other member can stand for it. <code>run.cancelled</code> and <code>model.content_refused</code> have the same domain, <code>input</code>, and only the second is tolerable. <code>pipe.function_raised</code> and <code>pipe.output_invalid</code> have the same domain and the same verdict, and only the first is: a function often raises an error to reject a malformed value, while an output of the wrong structure is a fault of the pipe that built it.</p>
 <p>The owner of an <a href="#extension-prefixes">extension prefix</a> decides it for its own codes, by the same rule. A code that says nothing is not tolerable, so a new code never lets a run go on past a failure that nobody considered.</p>
+<h3 id="codes-that-stop-a-batch">Codes That Stop a Batch</h3>
+<p>A batch goes on after the failure of an item that <code>??</code> tolerated, and leaves a gap in the item's place. Some failures say that a resource the items draw on is spent, so going on would only collect refusals. <code>stops_batch</code> says which:</p>
+<ul>
+<li><code>stops_batch: true</code>: once an item failed with the code, the batch starts no other item, and gives each one left a gap of the kind <code>not_attempted</code> (<a href="../mthds-format/#items-that-fail">Items That Fail</a>).</li>
+<li><code>stops_batch: false</code>, or no <code>stops_batch</code> member: the batch goes on with its other items.</li>
+</ul>
+<p>A code stops a batch when something that items share ran out and does not come back during a run: a credit or a quota that is spent. The batch reads the code alone, and does not look for an item that would have drawn on another quota. In the core registry these are <code>account.quota_exhausted</code> and <code>provider.quota_exhausted</code>. A rate limit and an outage are not in this case, since they may end while the batch runs. Neither is a failure that would come back on every item for a reason other than a spent quota, such as <code>provider.credential_refused</code>: each item then fails, and a batch whose every item failed fails.</p>
+<p>The owner of an <a href="#extension-prefixes">extension prefix</a> decides it for its own codes, by the same rule.</p>
 <h2 id="parameters">Parameters</h2>
 <p>A parameter is a typed fact that the code's sentences are written from, so that a reader acts on data rather than on prose. Each declares a <code>type</code> and a <code>description</code>, and the types are these:</p>
 <table>
@@ -3646,7 +3680,7 @@
 <h2 id="checks">Checks</h2>
 <p>The standard's repository checks the core registry on every change. It refuses a registry that the schema refuses or that holds a key twice, a code given twice, a family that is undeclared or unused, a prefix given twice or named like a core family, a template naming a parameter its reader may not see, and a <code>see</code> reference to a page the documentation does not hold. It also refuses closed lists that differ from the OpenAPI document's, a parameter that <code>ProblemParams</code> types otherwise, a problem example in the documentation that uses a core code the registry does not declare or disagrees with its code's entry, in a member the code decides, a status its entry does not have, its step's kind, or a parameter undeclared, mistyped or missing, and a snapshot that is not the registry's.</p>
 <h2 id="versioning">Versioning</h2>
-<p>The core registry is part of the standard, and its <code>version</code> is the standard version it is published with. A new code, family or prefix is an addition; a changed domain, verdict, step kind, status, parameter type or <code>tolerable</code> changes what a runtime emits or does, and a reworded title or template does not. <a href="../versioning/#the-core-error-registry">Versioning</a> says which change moves which part of the number.</p>
+<p>The core registry is part of the standard, and its <code>version</code> is the standard version it is published with. A new code, family or prefix is an addition; a changed domain, verdict, step kind, status, parameter type, <code>tolerable</code> or <code>stops_batch</code> changes what a runtime emits or does, and a reworded title or template does not. <a href="../versioning/#the-core-error-registry">Versioning</a> says which change moves which part of the number.</p>
         <div id="llms-copy-button" style="position: fixed; z-index: 1100; top: 80px; right: 20px;">
             <button onclick="copyMarkdownToClipboard()" style="cursor: pointer; background: #007acc; color: white; border: none; padding: 8px 16px; border-radius: 4px; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">Copy Markdown</button>
         </div>

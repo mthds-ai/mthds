@@ -3359,7 +3359,7 @@
 
 <h1 id="error-codes">Error Codes</h1>
 <p>Every code of the MTHDS core error registry has a page here, at the URL a problem's <code>type</code> names: <code>https://mthds.ai/errors/&lt;code&gt;</code>. Each page says what its code means, who must act and what to do, and gives the code's steps, parameters and templates. The last column says whether the output marker <a href="../language/optionality/#tolerating-a-failure"><code>??</code></a> tolerates a failure with the code. The <a href="../spec/error-registry/">Error Registry</a> page describes the registry itself, and the <a href="../spec/protocol/#errors">HTTP Runner Protocol</a> how a problem document carries a code.</p>
-<p>These pages are generated from the registry's data, which is published with every release of the standard as <a href="../spec/openapi/mthds-error-registry.json"><code>mthds-error-registry.json</code></a>. This is version <code>13.0.0</code> of the registry.</p>
+<p>These pages are generated from the registry's data, which is published with every release of the standard as <a href="../spec/openapi/mthds-error-registry.json"><code>mthds-error-registry.json</code></a>. This is version <code>14.0.0</code> of the registry.</p>
 <h2 id="extension-prefixes">Extension prefixes</h2>
 <p>A code that is not a core code starts with a registered prefix, and its page is published by the prefix's owner, under the base URL the prefix is registered with.</p>
 <table>
@@ -3574,7 +3574,7 @@
 <td><code>account</code></td>
 <td><code>no</code></td>
 <td><code>429</code></td>
-<td>yes</td>
+<td>yes, and it stops a batch</td>
 </tr>
 </tbody>
 </table>
@@ -4318,7 +4318,7 @@
 <td><code>operator</code></td>
 <td><code>no</code></td>
 <td><code>502</code></td>
-<td>yes</td>
+<td>yes, and it stops a batch</td>
 </tr>
 <tr>
 <td><a href="provider/outcome_unknown/"><code>provider.outcome_unknown</code></a></td>

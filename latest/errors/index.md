@@ -2,7 +2,7 @@
 
 Every code of the MTHDS core error registry has a page here, at the URL a problem's `type` names: `https://mthds.ai/errors/<code>`. Each page says what its code means, who must act and what to do, and gives the code's steps, parameters and templates. The last column says whether the output marker [`??`](../language/optionality.md#tolerating-a-failure) tolerates a failure with the code. The [Error Registry](../spec/error-registry.md) page describes the registry itself, and the [HTTP Runner Protocol](../spec/protocol.md#errors) how a problem document carries a code.
 
-These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `13.0.0` of the registry.
+These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `14.0.0` of the registry.
 
 ## Extension prefixes
 
@@ -50,7 +50,7 @@ The account's limits.
 | Code | Title | Domain | Retry | Status | Tolerated by `??` |
 |---|---|---|---|---|---|
 | [`account.rate_limited`](account/rate_limited.md) | The account is over its request rate | `account` | `yes` | `429` | no |
-| [`account.quota_exhausted`](account/quota_exhausted.md) | The account's quota is used up | `account` | `no` | `429` | yes |
+| [`account.quota_exhausted`](account/quota_exhausted.md) | The account's quota is used up | `account` | `no` | `429` | yes, and it stops a batch |
 
 ## input
 
@@ -168,7 +168,7 @@ The inference provider behind a model.
 | [`provider.failed`](provider/failed.md) | The provider failed | `runtime` | `yes` | `502` | yes |
 | [`provider.response_invalid`](provider/response_invalid.md) | The provider's answer could not be used | `runtime` | `yes` | `502` | yes |
 | [`provider.credential_refused`](provider/credential_refused.md) | The provider refused this deployment's credential | `operator` | `no` | `502` | yes |
-| [`provider.quota_exhausted`](provider/quota_exhausted.md) | This deployment's provider account is out of quota | `operator` | `no` | `502` | yes |
+| [`provider.quota_exhausted`](provider/quota_exhausted.md) | This deployment's provider account is out of quota | `operator` | `no` | `502` | yes, and it stops a batch |
 | [`provider.outcome_unknown`](provider/outcome_unknown.md) | The provider call may have taken effect | `runtime` | `yes` | `502` | yes |
 
 ## run

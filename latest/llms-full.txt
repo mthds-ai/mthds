@@ -915,6 +915,7 @@ All concrete pipe types share these base fields. Contract-only signatures omit `
 | `ConceptName?` | Optional single value; the slot may resolve as absent. |
 | `ConceptName??` | Tolerant single output; the slot may resolve as absent, also when the pipe fails. Outputs only. |
 | `ConceptName!` | Forced single input; absence fails the run. Inputs only. |
+| `ConceptName?[]` | A variable-length list whose items may be absent, each keeping its place. An input of an operator that reads its inputs through templates or of PipeFunc, never the output of an operator. |
 
 See [Multiplicity](multiplicity.md) for list forms and [Optionality](optionality.md) for presence markers.
 
@@ -1337,7 +1338,7 @@ function_name = "funcs.text_utils.capitalize"
 |-------|----------|-------------|
 | `function_name` | Yes | The import path of the Python function to call, from the root of the method's folder: the module path, a dot, and the function's name. |
 
-PipeFunc bridges MTHDS with custom code, and that code is ordinary Python kept beside the bundle. `function_name` is read the way Python reads an import: the method's root folder is the import root, so `funcs.text_utils.capitalize` names the function `capitalize` of `funcs/text_utils.py`, and that module can import its own helpers from the same folder. A name with no dot names no module and is rejected. The name is read in NFC, so an accented name finds its module however an editor encoded the accent, and a segment that Python would read as another name, such as one holding the ligature `ﬁ` or a fullwidth letter, is rejected (see [PipeFunc](../spec/mthds-format.md#operator-pipefunc)). The Python travels with the method as part of its [method tree](../spec/method-tree.md), and the third-party packages it imports are declared in a [`requirements.txt`](../spec/method-tree.md#python-dependencies-requirementstxt) at the root. What the function must look like, and how it is called, is the runtime's to define.
+PipeFunc bridges MTHDS with custom code, and that code is ordinary Python kept beside the bundle. `function_name` is read the way Python reads an import: the method's root folder is the import root, so `funcs.text_utils.capitalize` names the function `capitalize` of `funcs/text_utils.py`, and that module can import its own helpers from the same folder. A name with no dot names no module and is rejected. The name is read in NFC, so an accented name finds its module however an editor encoded the accent, and a segment that Python would read as another name, such as one holding the ligature `ﬁ` or a fullwidth letter, is rejected (see [PipeFunc](../spec/mthds-format.md#operator-pipefunc)). The Python travels with the method as part of its [method tree](../spec/method-tree.md), and the third-party packages it imports are declared in a [`requirements.txt`](../spec/method-tree.md#python-dependencies-requirementstxt) at the root. What the function must look like, and how it is called, is the runtime's to define. An input declared `X?[]` gives the function the [gaps](optionality.md#lists-with-gaps) of the list as well, which it can tell from values and whose reasons it can read.
 
 ## PipeImgGen
 
@@ -1866,7 +1867,7 @@ Each field in the `construct` table defines how a field of the output concept is
 
 The root of every `from` path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by [`output_filename`](../spec/mthds-format.md#naming-produced-files) when the output is an `Image`, a `Document` or an `Audio`. Unused inputs are rejected.
 
-A field that reads an absent optional input (`?`) through `from` takes its default or holds no value, so an optional input cannot feed a required field, nor be read under `list_to_dict_keyed_by`, and a field template guards its optional references. See [Absence in a Construct](optionality.md#absence-in-a-construct).
+A field that reads an absent optional input (`?`) through `from` takes its default or holds no value, so an optional input cannot feed a required field, nor be read under `list_to_dict_keyed_by`, and a field template guards its optional references. A list with gaps, `X?[]`, cannot be read through `from`: declare it `X[]` to get the items that exist. See [Absence in a Construct](optionality.md#absence-in-a-construct).
 
 **Constraint:** PipeCompose output must be a single concept — multiplicity (`[]` or `[N]`) is not allowed.
 
@@ -2040,7 +2041,7 @@ legal     = "process_legal"
 
 When one outcome gives `Clause[]` and another gives one `Clause`, declare the condition's output as `Clause[]`: what reads the result finds a list whichever outcome ran. An outcome giving `Clause?` or `Clause??`, or a single `Anything` or `Dynamic`, does not fulfil a list. [One Item Where a List Is Declared](multiplicity.md#one-item-where-a-list-is-declared) shows a complete example and the limits of the rule.
 
-A list cannot carry a marker, so a condition whose outcomes give lists cannot also `"continue"`, unless it declares a single `Anything` or `Dynamic` with one, such as `Anything?`. Instead, declare the condition's output as an open list, such as `Clause[]`, and route the no-op case to a pipe that returns an empty list. See the [specification](../spec/mthds-format.md#controller-pipecondition) for the full rules.
+A list is never absent, so a condition whose outcomes give lists cannot also `"continue"`, unless it declares a single `Anything` or `Dynamic` with one, such as `Anything?`. Instead, declare the condition's output as an open list, such as `Clause[]`, and route the no-op case to a pipe that returns an empty list. See the [specification](../spec/mthds-format.md#controller-pipecondition) for the full rules.
 
 **Outcome labels:** an outcome can be written as a table that gives it words for the people following the run, as a [choice option](concepts.md#choices-with-words) does:
 
@@ -2110,9 +2111,29 @@ output      = "Page[]"
 
 **What this does:** Runs `extract_document_pages` on each document and joins the pages it returns into one flat `Page[]`: the pages of the first document in order, then those of the second, and so on.
 
-When its pipe declares a list, the batch joins the lists into one, never a list of lists, in the order of the batched list, and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`. The same holds for a batch written with `batch_over` on a sequence step or a parallel branch, where `nb_output` and `multiple_output` have no effect: to ask for a count per item, declare it on the batched pipe.
+When its pipe declares a list, the batch joins the lists into one, never a list of lists, in the order of the batched list, and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`. The same holds for a batch written with `batch_over` on a sequence step or a parallel branch, where `nb_output` and `multiple_output` have no effect: to ask for a count per item, declare it on the batched pipe. Such a batch keeps no place for an item, so the failure of one item fails it, even when that item is itself a batch that tolerates failures: see [Batches Inside Batches](optionality.md#batches-inside-batches).
 
-An item whose pipe gave nothing, from a pipe declared `Page?`, is left out of the list. When an item fails, the batch fails, and a batch over a pipe that [tolerates its failure](optionality.md#tolerating-a-failure), declared `Page??`, is rejected before any run, since the list could not show which item failed.
+When its pipe gives one value, the batch keeps one place per item. An item whose pipe gave nothing, from a pipe declared `Page?`, leaves a **gap** in its place, and so does an item that failed, when the pipe [tolerates its failure](optionality.md#tolerating-a-failure), declared `Page??`. The failure of any other pipe fails the batch. A batch over a pipe declared `Page??` gives a `Page?[]`, a list whose items may be missing, each with its reason:
+
+```toml
+[pipe.illustrate_all]
+type             = "PipeBatch"
+description      = "Make one picture per product"
+inputs           = { products = "Product[]" }
+output           = "Image?[]"
+branch_pipe_code = "make_picture"
+input_list_name  = "products"
+input_item_name  = "product"
+
+[pipe.make_picture]
+type        = "PipeImgGen"
+description = "Make the picture of one product"
+inputs      = { product = "Product" }
+output      = "Image??"
+prompt      = "A studio photograph of $product"
+```
+
+The batch fails when every item failed, and stops starting items once a quota is spent. See [Lists With Gaps](optionality.md#lists-with-gaps).
 
 **To keep each item's results together, batch a small sequence that does the whole work for one item.** Here each summary needs all the pages of one document, so the sequence extracts the pages and summarizes them before the batch gathers anything:
 
@@ -2199,13 +2220,15 @@ A concept reference in a pipe's `inputs` or `output` can carry a presence marker
 | `note = "Note?"` | Optional. The pipe runs even when the value is absent and must handle that case. On an output, the pipe may produce a recorded absence instead of a value. |
 | `output = "Note??"` | Tolerant. Outputs only. The pipe may produce a recorded absence, as with `?`, and when it fails, its output is an absence that carries the failure, instead of the failure stopping the run. |
 | `note = "Note!"` | Force. Inputs only. The pipe asserts the value must be present; an absent value fails the run loudly. |
+| `notes = "Note?[]"` | A list whose items may be absent. Each missing item keeps its place, with the reason it is missing (see [Lists With Gaps](#lists-with-gaps)). |
 
 Markers apply only to pipe `inputs` and `output`. They do not apply to concept definitions, `refines`, or structure fields.
 
 ## Grammar Rules
 
 - Presence markers come after the concept reference: `Concept?`, `Concept??`, `domain.Concept!`. A reference carries one marker at most.
-- Markers never combine with multiplicity, on either side of the brackets. `Concept[]?`, `Concept[3]?`, `Concept[]!`, `Concept[]??` and `Concept??[]` are invalid: a list as a whole is never absent, and a plural slot uses an empty list when no items are produced.
+- A marker never follows the brackets. `Concept[]?`, `Concept[3]?`, `Concept[]!` and `Concept[]??` are invalid: a list as a whole is never absent, and is empty when there are no items.
+- Before the brackets, the marker speaks of the items, and `Concept?[]` is the only combination. `Concept?[3]` and `Concept![]` are invalid, and so is `Concept??[]`: write `??` on the pipe that the batch runs, and declare the list `Concept?[]`.
 - Outputs accept `?` and `??`. `Concept!` is invalid on `output` because a pipe cannot force its own result into existence.
 - Inputs accept `?` and `!`. `Concept??` is invalid on an input because the failure to tolerate is that of the pipe giving the value. The pipe that reads the value declares it `?`, whatever the reason it may be missing.
 
@@ -2277,9 +2300,11 @@ The rules:
 - **From there it is an absence like any other.** A pipe reading it through a plain input is skipped, one declaring it `?` runs and guards the read, and one declaring it `!` fails. When a pipe is skipped because of it, the skipped pipe's own absence points back to it, so the original reason is never lost. A skipped pipe that gives an open list is the exception, in a batch as elsewhere: its output is an empty list, and the reason stays in the run's trace. A method that has to handle the failure declares the input `?`.
 - **A failure is tolerated by the nearest pipe that declares `??`.** It goes up from the pipe that failed through the controllers that run it, until it reaches a pipe whose output is declared `??`, and it fails the run when it meets none. Nothing is inherited: declaring a sequence `??` tolerates the failure of the sequence as a whole, and its remaining steps do not run.
 - **A failure is tolerated once the runtime has given up,** after any retries of its own. The marker adds no retry and removes none.
-- **A list has no marker.** A step that asks the pipe for several items, with `nb_output` or `multiple_output`, gets a list, and a failure of that run is not tolerated.
+- **A list as a whole tolerates nothing.** `??` belongs to a pipe that gives one value. A step that asks the pipe for several items, with `nb_output` or `multiple_output`, gets a list, and a failure of that run is not tolerated.
 - **Only a failure of the pipe's run is tolerated.** A request refused before the run starts, such as one that omits a required input, is refused as always, even when the main pipe declares `??`.
 - **The run succeeds.** When the method's main output is such an absence, the run is completed and its result is the absence document. The run's trace should still show that the pipe failed.
+
+To keep the results of a batch when some of its items fail, declare `??` on the pipe that the batch runs (see [Lists With Gaps](#lists-with-gaps)).
 
 To tolerate the failure of a pipe you cannot change, such as another package's, run it from a `PipeSequence` of one step whose output is declared `??`.
 
@@ -2308,6 +2333,37 @@ Templates that reference optional inputs must guard those references. Valid guar
 Unguarded optional references are validation errors.
 
 Being optional does not exempt an input from being read: `PipeLLM`, `PipeImgGen`, `PipeSearch`, `PipeJudge`, `PipeSpeechGen` and `PipeCompose` reject a declared input they never read, whether it is optional or not. A guarded reference such as `@?note` counts as a read.
+
+### Lists With Gaps in Templates
+
+A template reading an input declared `X?[]` meets [gaps](#lists-with-gaps) among the items:
+
+```toml
+[pipe.write_catalogue]
+type        = "PipeLLM"
+description = "Write the catalogue from the visuals that could be made"
+inputs      = { visuals = "Image?[]" }
+output      = "Text"
+prompt      = """
+Write the catalogue that goes with these visuals.
+
+{% for visual in visuals %}
+{% if visual %}
+Visual {{ loop.index }}, {{ visual.caption }}: $visual
+{% else %}
+Visual {{ loop.index }} is missing: {{ visual }}
+{% endif %}
+{% endfor %}
+"""
+```
+
+- **A gap prints its reason.** Inserted whole, as `@visuals`, the list prints each value as usual and each gap's reason in its place. Inserted alone, as `{{ visual }}` in the `else` above, a gap prints its reason too. The reason is that of the first absence of the gap's chain, which says why the item is really missing.
+- **A gap counts as false.** `{% if visual %}` tells a value from a gap.
+- **A read of a field of an item must be guarded,** since a gap has no fields. The guards are `{% if visual %}`, an inline conditional, a loop that passes over the gaps, `{% for visual in visuals if visual %}`, and the filter `select`, which keeps the items that exist: `{% for visual in visuals | select %}`. The rule holds however the template reaches the field: `visuals[0].caption` needs a guard on `visuals[0]`, and `visuals | map(attribute="caption")` needs `visuals | select | map(attribute="caption")`. An unguarded read is refused as `method.optional_unhandled` with the site `template`.
+- **The list needs no guard,** since it is never absent. `visuals | length` counts the gaps, and `visuals | select | list | length` counts the items that exist.
+- **A read that validation could not see fails the run.** It never prints an empty text in the place of the field.
+
+A pipe that has no use for the reasons declares `Image[]`, and its template needs no guard.
 
 ## Absence in a Construct
 
@@ -2350,16 +2406,136 @@ The rules:
 - **An optional input cannot feed a required field.** Had `from_name` been `required`, the method would be refused when it is validated, even if every run supplied a sender. Remove `required` from the field (and give it a `default_value` if you want one), drop the `?` so that the pipe is skipped when the value is absent, or write the field as a template that guards the read.
 - **An optional input cannot be read under `list_to_dict_keyed_by`,** whatever field it feeds, since the transform needs a list to convert.
 - **A field's template guards its optional references,** like any other template.
+- **A `from` path cannot read a list with gaps,** an input declared `X?[]`, since a field cannot hold a gap. Declare the input `X[]` to feed the field with the items that exist.
 
 The same rules hold in a nested construct, whose fields are those of the concept its parent field names.
+
+## Lists With Gaps
+
+A batch runs one pipe per item. When the pipe gives nothing for an item, or fails on it, the list keeps the item's place, with the reason the item is missing. That place is a **gap**, and `X?[]` declares a list that may have some:
+
+```toml
+[pipe.illustrate_products]
+type        = "PipeSequence"
+description = "Make one visual per product, and a caption for each"
+inputs      = { products = "Product[]" }
+output      = "Text?[]"
+steps = [
+    { pipe = "draw_product", batch_over = "products", batch_as = "product", result = "drawings" },
+    { pipe = "write_caption", batch_over = "drawings", batch_as = "drawing", result = "captions" },
+]
+
+[pipe.draw_product]
+type        = "PipeImgGen"
+description = "Draw one product"
+inputs      = { product = "Product" }
+output      = "Image??"
+prompt      = "A line drawing of $product"
+
+[pipe.write_caption]
+type        = "PipeLLM"
+description = "Write the caption of one drawing"
+inputs      = { drawing = "Image" }
+output      = "Text"
+prompt      = "Write a caption for this drawing: $drawing"
+```
+
+If the provider refuses to draw the second of three products, `drawings` holds an image, a gap and an image. `write_caption` is skipped for the gap, and nothing is spent on it, so `captions` holds a text, a gap and a text. The third caption is still that of the third product, and the gap says that the provider refused the second.
+
+The marker is written on the pipe that does the work, `draw_product`, never on the batch. `??` there says that the failure of one drawing is acceptable, and `?[]` on the sequence says that its caller may find items missing.
+
+What a pipe reads of a list with gaps depends on what it declares:
+
+| The pipe declares | It reads |
+|---|---|
+| `drawings = "Image[]"` | The images that exist. The gaps are left out for this pipe, and stay in the list for the steps that come after. |
+| `drawings = "Image?[]"` | The images and the gaps, with their reasons. Its [template guards](#lists-with-gaps-in-templates) what it reads of an item. |
+| `drawing = "Image"`, as the item of a batch | One image. It is skipped for a gap, whose slot holds a gap in the new list too. |
+| `drawing = "Image?"`, as the item of a batch | One image, or an absent value that it must handle. |
+
+What a pipe gives follows two rules:
+
+- **A list that may hold failed items is declared `X?[]`** where it leaves a sequence, a `PipeBatch` or a condition. Validation knows it from the declarations: such a list comes from a batch over a pipe declared `X??`, from a pipe or an input declared `X?[]`, or from a batch that is skipped for the gaps of such a list. A `PipeParallel` cannot put one in a field of a structure.
+- **A list whose gaps mean that there was nothing to give may be declared either way.** A batch over a pipe declared `X?` that keeps some items and passes over others, given as `X[]`, holds the items it kept.
+
+A failure is never hidden behind `X[]`. When an item is missing because of a failure that a pipe further down tolerated, which the declarations cannot show, the sequence or the `PipeBatch` declaring `X[]` fails with that failure's problem. The same happens when every item was skipped because a value they all read is missing after a tolerated failure. Declare the output `X?[]` to give the list with its gaps, or read the value `?` and handle its absence.
+
+Three rules keep a batch from going on for nothing, or from passing for a success:
+
+- **A batch whose every item failed fails,** with the problem of the first one. An item with nothing to give is not a failure, and an item skipped because of an earlier gap is not counted.
+- **A batch stops when a quota or a credit is spent,** since the items left would be refused too. The items already running finish, and each item that was never started is a gap that says so.
+- **A failure that is not [tolerable](#which-failures-are-tolerated) still fails the run,** and so does any failure of a pipe that is not declared `??`.
+
+`X?[]` can be declared on an input of the pipes that read their inputs through templates, of `PipeFunc` and of the controllers, and on the output of a sequence, a `PipeBatch` or a condition. The normative rules are in [Lists With Gaps](../spec/mthds-format.md#lists-with-gaps) and [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns).
+
+### Batches Inside Batches
+
+A batch over a pipe that gives a list joins the lists into one, so it has no place to keep for an item whose pipe failed. **That failure fails the whole batch,** even when the pipe runs a batch of its own that tolerates failures:
+
+```toml
+[pipe.illustrate_catalog]
+type             = "PipeBatch"
+description      = "Draw the products of every brand"
+inputs           = { brands = "Brand[]" }
+output           = "Image?[]"
+branch_pipe_code = "illustrate_brand"
+input_list_name  = "brands"
+input_item_name  = "brand"
+
+[pipe.illustrate_brand]
+type        = "PipeSequence"
+description = "Draw the products of one brand"
+inputs      = { brand = "Brand" }
+output      = "Image?[]"
+steps = [
+    { pipe = "draw_product", batch_over = "brand.products", batch_as = "product", result = "drawings" },
+]
+```
+
+Suppose there are five brands, drawn one after the other, and the credit is spent while the second is being drawn. The second brand keeps the drawings it has, with a gap for each of the others. For the third brand, the first drawing fails and no other is started, so its batch has nothing to give and fails, `illustrate_brand` fails with it, and so does `illustrate_catalog`. The drawings of the first two brands are lost with the run. The same happens to a brand whose every drawing fails for a reason of its own.
+
+`illustrate_brand` cannot be declared `??`, since a list as a whole is never absent. The way out is to **have the pipe of the outer batch give one structure, and declare it `??`**:
+
+```toml
+[pipe.illustrate_catalog]
+type             = "PipeBatch"
+description      = "Make a lookbook for every brand"
+inputs           = { brands = "Brand[]" }
+output           = "Lookbook?[]"
+branch_pipe_code = "make_lookbook"
+input_list_name  = "brands"
+input_item_name  = "brand"
+
+[pipe.make_lookbook]
+type        = "PipeSequence"
+description = "Draw the products of one brand and gather them in a lookbook"
+inputs      = { brand = "Brand" }
+output      = "Lookbook??"
+steps = [
+    { pipe = "draw_product", batch_over = "brand.products", batch_as = "product", result = "drawings" },
+    { pipe = "assemble_lookbook", result = "lookbook" },
+]
+
+[pipe.assemble_lookbook]
+type        = "PipeCompose"
+description = "Gather the drawings of one brand"
+inputs      = { brand = "Brand", drawings = "Image[]" }
+output      = "Lookbook"
+
+[pipe.assemble_lookbook.construct]
+title    = { from = "brand.name" }
+drawings = { from = "drawings" }
+```
+
+The run now gives the lookbooks of the first two brands, a gap for the third that says the credit was spent, and a gap for each of the last two, which the batch never starts.
 
 ## Controllers Under Absence
 
 - `PipeSequence` propagates the absence of a skipped step's single output through later steps, while a skipped step whose output is an open list, `X[]`, gives an empty list, which later steps read as any list. If the final output is a single value that can be absent, the sequence output must be declared `?` or `??`.
-- `PipeCondition` with a `continue` outcome resolves its output as absent; such outputs must be declared `?` or `??`. A `fail` outcome is a failure, which `??` tolerates. A list cannot carry a marker, so a condition whose outcomes give lists cannot also `continue`, unless it declares `Anything?` or `Dynamic?`: declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
+- `PipeCondition` with a `continue` outcome resolves its output as absent; such outputs must be declared `?` or `??`. A `fail` outcome is a failure, which `??` tolerates. A list is never absent, so a condition whose outcomes give lists cannot also `continue`, unless it declares `Anything?` or `Dynamic?`: declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
 - A single value that may be absent does not fulfil a list. A `PipeCondition` or a `PipeSequence` declaring `X[]` accepts a pipe giving one `X`, which becomes [a list of one item](multiplicity.md#one-item-where-a-list-is-declared), but refuses one whose single output is `X?` or `X??` or may be skipped, since an absent single value is never turned into an empty list. The refusal is `method.output_multiplicity_mismatch`. A pipe giving an open list fulfils `X[]` even when it may be skipped, since its output is then an empty list.
-- `PipeParallel` omits absent components from `Composite` outputs, absorbs absent branches into non-required structured fields, and rejects maybe-absent branches feeding required fields.
-- A batch leaves out of its list the items whose pipe gave nothing. A list cannot say yet that one of its items failed, so a batch over a pipe declared `X??` is refused before any run, as `method.optional_unhandled`. This holds for a `PipeBatch` and for `batch_over`. When the batched pipe is declared `X?` and an item's result is absent because of a failure tolerated further down, the batch fails with that failure's problem. An item whose pipe gives an open list and was skipped because of such a failure gives an empty list, which adds nothing (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
+- `PipeParallel` omits absent components from `Composite` outputs, absorbs absent branches into non-required structured fields, and rejects maybe-absent branches feeding required fields. A branch's list keeps its gaps in a `Composite`. Feeding a field, it loses the gaps that mean nothing to give, and is rejected when it may hold failed items.
+- A batch keeps a gap in the place of each item whose pipe gave no value, as [Lists With Gaps](#lists-with-gaps) describes. This holds for a `PipeBatch` and for `batch_over`.
 - A [binding step](pipes-controllers.md#binding-steps) in a `PipeSequence` lifts when its root is absent, and records an absence when its path reaches nothing, as described below.
 
 ## Absence Through a Binding Step
@@ -2401,9 +2577,9 @@ Write a one-paragraph briefing for a courier delivering to $address.
 
 The rules:
 
-- **An absent root lifts the step.** The root is read like a plain input. When it is absent, the binding step is skipped and a single result is recorded as a skipped absence, with provenance pointing to the root's absence. A list result is an empty list instead, since a plural slot is never absent.
+- **An absent root lifts the step.** The root is read like a plain input. When it is absent, the binding step is skipped and a single result is recorded as a skipped absence, with provenance pointing to the root's absence. A list result is an empty list instead, since a list is never absent.
 - **A path reaching nothing records an absence.** When the result is a single value and a segment holds nothing, at the leaf or at any segment before it, the result is a recorded absence whose provenance names that segment. This is not an error.
-- **A list result is never absent.** When the path crosses a list, an item that holds nothing contributes nothing, and the result is a shorter list, or an empty one.
+- **A list result is never absent.** When the path crosses a list, an item that holds nothing contributes nothing, nor does a gap, and the result is a shorter list, or an empty one.
 - **Statically,** a single result may be absent when its root may be, or when its path walks a field that is not `required` and has no `default_value`. Structure fields default to `required = false`, so most single-value bindings may be absent unless the concept marks the field required.
 
 From there the usual rules apply: a plain consumer lifts, an optional consumer runs and guards the read, and a maybe-absent result reaching the sequence's output requires the output to be declared `?` or `??`, which a list cannot be.
@@ -2414,8 +2590,8 @@ Compliant runtimes should surface optionality problems with these codes of the [
 
 | Code | Meaning |
 |------|---------|
-| [`method.optional_marker_invalid`](../errors/method/optional_marker_invalid.md) | Invalid marker grammar: a marker on a plural reference, `!` on an output, `??` on an input, or two markers on one reference. |
-| [`method.optional_unhandled`](../errors/method/optional_unhandled.md) | A maybe-absent value reaches a place that needs a value, and its `site` parameter says where: `sequence_step` or `condition` when the value escapes through a step, a sequence or a condition whose boundary is not optional, `condition_output` when a `PipeCondition` can continue without producing a value but its output is neither `?` nor `??`, `template` when a template reads an optional input without a guard, `parallel_branch` when a maybe-absent `PipeParallel` branch feeds a required structured field, `construct_field` when a `from` path of a `PipeCompose` construct reads an optional input into a required field or under `list_to_dict_keyed_by`, and `batch_result` when a batch runs a pipe whose output is declared `??`. |
+| [`method.optional_marker_invalid`](../errors/method/optional_marker_invalid.md) | Invalid marker grammar: a marker beside brackets in any form but `X?[]`, `X?[]` on a pipe that cannot use it, `!` on an output, `??` on an input, or two markers on one reference. |
+| [`method.optional_unhandled`](../errors/method/optional_unhandled.md) | A maybe-absent value reaches a place that needs a value, and its `site` parameter says where: `sequence_step` or `condition` when the value escapes through a step, a sequence or a condition whose boundary is not optional, `condition_output` when a `PipeCondition` can continue without producing a value but its output is neither `?` nor `??`, `template` when a template reads an optional input, or a field of an item that may be a gap, without a guard, `parallel_branch` when a maybe-absent `PipeParallel` branch feeds a required structured field, or a list that may hold failed items feeds any field, `construct_field` when a `from` path of a `PipeCompose` construct reads an optional input into a required field or under `list_to_dict_keyed_by`, or reads a list with gaps, and `batch_result` when the result of a `PipeBatch` may hold failed items but its output is not `X?[]`. A list that may hold failed items and leaves a sequence or a condition not declared `X?[]` has the site `sequence_step` or `condition`. |
 
 Valid reports may also include `liftable_pipes`, listing pipes that may be skipped at run time, and advisory `warnings`, such as [`method.optional_force_redundant`](../errors/method/optional_force_redundant.md) for a redundant force marker and [`method.input_presence_vacuous`](../errors/method/input_presence_vacuous.md) for a presence check that always holds.
 
@@ -3467,7 +3643,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=13.0.0"
+mthds_version = ">=14.0.0"
 main_pipe     = "analyze_nda"
 
 [exports.legal]
@@ -3495,7 +3671,7 @@ The `[package]` section defines the package's identity:
 | `description` | Yes | Human-readable summary of the package's purpose. Must not be empty. |
 | `authors` | No | List of author identifiers (e.g., `"Name <email>"`). Default: empty list. |
 | `license` | No | [SPDX license identifier](https://spdx.org/licenses/) (e.g., `"MIT"`, `"Apache-2.0"`). |
-| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `13.0.0`. |
+| `mthds_version` | No | MTHDS standard version constraint. The current standard version is `14.0.0`. |
 | `main_pipe` | No | The package's entry-point pipe. Must be listed under a domain in `[exports]`. See [Main Pipe](#main-pipe) below. |
 | `exclude` | No | Patterns, in `.gitignore` syntax, naming files to keep out of the package's method tree. See [Exclude](#exclude) below. |
 | `categories` | No | The categories the method belongs to, as lowercase slugs (e.g., `["legal", "customer-support"]`). See [Categories](#categories) below. |
@@ -4665,7 +4841,7 @@ MTHDS carries **two version numbers**, and they move independently:
 
 | Number | Governs | Current |
 |---|---|---|
-| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff and of an absence, the core error registry | `13.0.0` |
+| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff and of an absence, the core error registry | `14.0.0` |
 | **Protocol version** | The HTTP runner contract — its routes, their request and response shapes, and the problem document every error is | `2.1.0` |
 
 Both are [Semantic Versioning 2.0.0](https://semver.org/) numbers. Everything else that carries a version — a package's own `version`, a runner's `runner_version`, an implementation's release number — belongs to that package, runner, or implementation and is governed by whoever publishes it.
@@ -4704,7 +4880,7 @@ An implementation implementing standard version `V` materializes **the pinned se
 
 The [core error registry](./error-registry.md) declares the standard version it is published with as its own `version`, and it moves under the classes above. No change to it makes an authored document invalid, so it never moves the major number:
 
-- **MINOR** — a new code, family or extension prefix, a new parameter, or a change to what a runtime emits or a client acts on: a code removed or renamed, a parameter removed, or a code's domain, retry verdict, step kind, HTTP status, parameter type or [`tolerable`](./error-registry.md#tolerable-codes) changed. Each of the latter is marked breaking in the changelog, because a runtime or a client following the previous registry may have to change.
+- **MINOR** — a new code, family or extension prefix, a new parameter, or a change to what a runtime emits or a client acts on: a code removed or renamed, a parameter removed, or a code's domain, retry verdict, step kind, HTTP status, parameter type, [`tolerable`](./error-registry.md#tolerable-codes) or [`stops_batch`](./error-registry.md#codes-that-stop-a-batch) changed. Each of the latter is marked breaking in the changelog, because a runtime or a client following the previous registry may have to change.
 - **PATCH** — a reworded title, template, meaning, what to do or description, or a corrected reference. These are written for a person, and no reader parses them.
 
 ### `mthds_version` and the Crate Stamp
@@ -5424,6 +5600,7 @@ Concept references in `inputs` and `output` support an optional multiplicity suf
 | `ConceptName?` | Optional single value. The slot may resolve as a recorded absence. |
 | `ConceptName??` | Tolerant single output. The slot may resolve as a recorded absence, and when the pipe fails, the slot resolves as an absence that carries the failure instead of the run failing. Outputs only. |
 | `ConceptName!` | Forced single input. If the slot is absent at run time, the run fails loudly. Inputs only. |
+| `ConceptName?[]` | A variable-length list whose items may be absent: each absent item keeps its place, with the reason it is missing. See [Lists With Gaps](#lists-with-gaps). |
 
 The **bracketed count** MUST be at least 1: `ConceptName[0]` is invalid, because a fixed count of zero declares a slot that can hold nothing. A count of exactly one is **single throughout the standard** — `ConceptName[1]` is a way of writing `ConceptName`, never a one-element list — so writing the count never wraps a value in an array, and a fixed count reported on any wire is always greater than one. A value declared `ConceptName[1]` is then treated as any single value is, which includes fulfilling an open list that a PipeCondition or a PipeSequence declares as its output (see [A Single Value for a Declared List](#a-single-value-for-a-declared-list)). Every artifact that carries multiplicity states the same rule: the [library crate](./library-crate.md#5-materialize-defaults-and-multiplicity) materializes it, and [pipe I/O contracts](./pipe-io-contracts.md#multiplicity-and-item-count), the [input-form descriptor](./input-form-descriptor.md#structured-multiplicity) and the [output-form descriptor](./output-form-descriptor.md#plurality-is-on-the-descriptor-never-on-the-concept) report it.
 
@@ -5433,11 +5610,13 @@ Presence markers have these constraints:
 
 - Markers apply only to pipe `inputs` and `output`, not concept definitions, `refines`, or structure fields.
 - A concept reference carries at most one marker, written after the reference. `Concept?!` and `Concept???` are invalid.
-- Markers MUST NOT be combined with multiplicity, on either side of the brackets. `Concept[]?`, `Concept[N]?`, `Concept[]!`, `Concept[N]!`, `Concept[]??` and `Concept??[]` are invalid because plural slots use an empty list when no items are produced.
+- A marker MUST NOT follow the brackets: `Concept[]?`, `Concept[N]?`, `Concept[]!`, `Concept[N]!` and `Concept[]??` are invalid, because a list as a whole is never absent, and is empty when there are no items.
+- Before the brackets, the marker speaks of the items, and `Concept?[]` is the only combination allowed. `Concept?[N]`, `Concept![]`, `Concept![N]`, `Concept??[]` and `Concept??[N]` are invalid.
+- `Concept?[]` MUST NOT appear on a pipe other than those that [Where `X?[]` may be declared](#where-gaps-may-be-declared) lists.
 - `!` MUST NOT appear on `output`. A force marker is an input-side assertion.
 - `??` MUST NOT appear on an input. The failure it tolerates is that of the pipe giving the value, so it is written on that pipe's `output`, and the pipe reading the value declares it `?`.
 
-A marker that breaks one of these rules MUST be rejected before any run, and a compliant implementation SHOULD report the refusal as `method.optional_marker_invalid`. The message refusing a `??` SHOULD name the remedy: on an input, write `?` there and `??` on the output of the pipe that gives the value, and beside brackets, write `??` on the output of a pipe that gives one value.
+A marker that breaks one of these rules MUST be rejected before any run, and a compliant implementation SHOULD report the refusal as `method.optional_marker_invalid`. The message refusing a `??` SHOULD name the remedy: on an input, write `?` there and `??` on the output of the pipe that gives the value, and beside brackets, write `??` on the output of the pipe that the batch runs, which gives one value per item, and declare the list `X?[]`.
 
 **Tolerating a failure.** A pipe whose `output` is declared `??` turns its own failure into an absence. When the pipe, or a pipe it runs, fails with a problem whose code the [error registry](./error-registry.md#tolerable-codes) declares `tolerable`, and no pipe declared `??` nearer to the failure has tolerated it:
 { #tolerating-a-failure }
@@ -5446,7 +5625,7 @@ A marker that breaks one of these rules MUST be rejected before any run, and a c
 - What the pipe produced before it failed MUST NOT be kept as its output. A controller that fails stops as it does without the marker.
 - The runtime makes the retries it would make without the marker, and tolerates the failure only once they are over.
 
-A marker belongs to a single value, so a pipe [asked for several items](#asking-a-pipe-for-another-multiplicity) tolerates no failure in that run, even when its output is declared `??`: the failure goes up as it does from a pipe without the marker.
+The marker `??` belongs to a single value, so a pipe [asked for several items](#asking-a-pipe-for-another-multiplicity) tolerates no failure in that run, even when its output is declared `??`: the failure goes up as it does from a pipe without the marker.
 
 A failure whose code is not `tolerable`, one whose code the runtime does not find in a registry included, fails the run whatever the outputs declare, and so does a failure met before the first pipe starts, such as an input the request omits. [Tolerating a Failure](../language/optionality.md#tolerating-a-failure) shows the marker in a method.
 
@@ -5564,7 +5743,7 @@ A `[pipe.<pipe_code>]` section with no `type` is a `PipeSignature` when it conta
 |-------|------|----------|-------------|
 | `description` | string | Yes | Human-readable description of the intended pipe. |
 | `inputs` | table | No | Input declarations, in either [input slot form](#input-slot-declarations) — the string form, or the expanded form with its `description`, `hints`, contract facts and `choices`. |
-| `output` | string | Yes | Output concept reference. Multiplicity, `?` and `??` are supported. |
+| `output` | string | Yes | Output concept reference. Multiplicity, `?`, `??` and `X?[]` are supported. |
 | `signature_for` | string | No | Optional hint naming the concrete pipe type expected later, such as `"PipeLLM"`. |
 
 `PipeSignature` is not a pipe type value. Authors MUST NOT write `type = "PipeSignature"`. A typeless pipe section that contains implementation fields such as `prompt`, `steps`, `branches`, or `model` is invalid because concrete implementations must declare their `type`.
@@ -5641,7 +5820,7 @@ When `extract_pages` declares `Page[]` and `keep_cover_page` declares `Page`, th
 - A single value that comes back where several items are asked for, by a count or with `multiple_output = true`, fails the run, and a compliant implementation SHOULD report the failure as `pipe.output_multiplicity`, with `declared` as `list` and `produced` as `single`.
 - A list that comes back where a single item is asked for fails the run too, and SHOULD be reported under the same code, with `declared` as `single` and `produced` as `list`. A pipe declaring a single `Anything` or `Dynamic` is not compared when it is asked for a single item, since its one value may itself be a list. When a PipeCondition declaring one is asked for a single item, the exemption holds through the controllers below it: an outcome that is itself a PipeSequence or a PipeCondition giving a list does not fail for that request. The request is still passed on, and a step below that makes a request of its own is compared as usual.
 - The comparison tells a list from a single value and nothing more: this rule says nothing of the number of items in a list. An absent result is not compared.
-- A pipe asked for several items, by a step or by a request a controller passes on, is asked for a list, which carries no marker. Its `??` therefore [tolerates no failure](#tolerating-a-failure) in that run. Asked for a single item, it keeps the marker.
+- A pipe asked for several items, by a step or by a request a controller passes on, is asked for a list, and `??` belongs to a single value. It therefore [tolerates no failure](#tolerating-a-failure) in that run. Asked for a single item, it keeps the marker.
 
 The same rules hold when the pipe the step runs is a PipeCondition or a PipeSequence, whose result is compared with the request once the controller has wrapped what it has to:
 
@@ -5653,6 +5832,87 @@ The same rules hold when the pipe the step runs is a PipeCondition or a PipeSequ
 The failure is located at the pipe that gave the result, or at the controller itself when its last step binds, batches or carries a request of its own.
 
 **The rule covers no other place.** It applies to the declared output of a PipeCondition and of a PipeSequence. The inputs a step or a branch reads, the list a `batch_over` names and the inputs of a method are not covered: where one of them expects a list, this rule does not make a single value acceptable. A method that has to hand a single value to a pipe reading a list first runs a PipeSequence of one step that declares the open list, such as a sequence declaring `Page[]` whose step is `{ from = "page", result = "kept_page" }`.
+
+### Lists With Gaps
+
+A batch runs one pipe per item, and an item may end without a result: its pipe had nothing to give, was skipped, or failed. The list then has a **gap** in that item's place, and the reason with it. A declaration `X?[]` says that a list may have gaps:
+
+```toml
+[pipe.make_visual]
+type        = "PipeImgGen"
+description = "Make the visual of one product"
+inputs      = { product = "Product" }
+output      = "Image??"
+prompt      = "A studio photograph of $product"
+
+[pipe.make_catalogue]
+type        = "PipeSequence"
+description = "Make one visual per product"
+inputs      = { products = "Product[]" }
+output      = "Image?[]"
+steps = [
+    { pipe = "make_visual", batch_over = "products", batch_as = "product", result = "visuals" },
+]
+```
+
+When the provider refuses the third product, the catalogue holds an image for every other product and a gap in third place, which says why the image is missing.
+
+- A **gap** is the absence of one item, in the item's place in the list. On the wire it is an [absence document](./cli-io-contract.md#a-gap-in-a-list).
+- A gap is **due to a failure** when the first absence of its [chain](./cli-io-contract.md#the-absence-document) is of the kind `failed`. Every other gap is an **ordinary gap**: it says that there was nothing to give.
+- A list with gaps is a list like any other, and it is never absent as a whole. In every rule of the standard that compares multiplicities, `X?[]` is an open list. A single value that may be absent does not [fulfil](#a-single-value-for-a-declared-list) `X?[]`, any more than it fulfils `X[]`.
+
+**What a reader receives.** The list stored in the run's memory keeps its gaps. What a pipe reads of it depends on the input it declares:
+{ #what-a-reader-of-gaps-receives }
+
+- **`X[]`: the items that exist.** The runtime MUST leave every gap out of the list the pipe reads, whatever its reason. The stored list does not change, so the pipes that run later still find its gaps. When the pipe is a controller, the pipes it runs read the list without gaps too. A list holding nothing but gaps is read as an empty list, and the pipe runs.
+- **`X?[]`: the list with its gaps.** A template reads it as [Lists With Gaps in Templates](../language/optionality.md#lists-with-gaps-in-templates) defines. A [PipeFunc](#operator-pipefunc) receives a gap in its place, in a form the function can tell from a value and whose reason it can read. A controller hands the list on to the pipes it runs.
+- **One item, in a batch.** The run of a gap reads an absent value (see [Batching a List With Gaps](#batching-a-list-with-gaps)).
+- **A single `Anything` or `Dynamic`,** where one takes a list, takes it unchanged, gaps included.
+
+A [binding step](#binding-steps) follows the same split. A bare name binds the list with its gaps, and a path that goes on past the list, such as `visuals.caption`, leaves them out, as it leaves out an item whose field holds nothing.
+
+**Where gaps are left out.** Where a list is given as `X[]`, whoever receives it can no longer see that an item is missing. When a list leaves a pipe whose output is declared `X[]`, or feeds a field of the structure a [PipeParallel](#controller-pipeparallel) assembles:
+{ #where-gaps-are-left-out }
+
+- A compliant runtime MUST leave the ordinary gaps out.
+- When a gap is due to a failure, the runtime MUST NOT leave it out: the pipe fails with the problem of the first such gap, in the order of the list. It does so whichever step of the run tolerated the failure. A gap that came in with the run's inputs is never due to a failure, since the runtime [records it](./cli-io-contract.md#a-gap-in-a-list) as an item the caller left out. An output declared `??` further up tolerates this failure as it does any other.
+
+**Which lists may have gaps.** Validation reads the declarations alone, and never what a run would give. It tells apart a list that has no gaps, one that may have ordinary gaps, and one that **may hold failed items**. For a batch over a pipe that gives one value, the first row that applies decides:
+{ #which-lists-may-have-gaps }
+
+| The list | Is taken as |
+|---|---|
+| An input or a pipe's output declared `X?[]` | may hold failed items, since the declaration does not say why an item is missing |
+| A batch over a pipe declaring one value, `X??` | may hold failed items |
+| A batch over a list that may hold failed items, when the batched pipe reads its item through a plain input | may hold failed items, since each such item is skipped and its gap keeps the reason |
+| A batch over a pipe declaring one value, `X?`, or one that may be skipped because a value it reads through a plain input, its item included, may be absent | may have ordinary gaps |
+| A batch over any other pipe declaring one value | has no gaps |
+| A batch over a pipe declaring a list | as that pipe's output: may hold failed items for `X?[]`, no gaps otherwise |
+| A binding step whose path is a bare name | as the list it binds |
+| A branch's list that a PipeParallel stores with `add_each_output` | as that list |
+| Any other list | has no gaps |
+
+A step that asks a pipe declared `X?[]` for several items, with `nb_output` or `multiple_output`, changes nothing here: the list may hold failed items. A step that asks it for a single item gets no list, so this table does not apply.
+
+**A list that may hold failed items is declared `X?[]` where it leaves a pipe.** This is the rule a single value that may be absent already follows, and it holds in these places. A bundle that breaks it is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.optional_unhandled`, with the site the table gives:
+{ #declaring-a-list-that-may-hold-failed-items }
+
+| Where the list goes | It must be declared | Site |
+|---|---|---|
+| The output of a PipeSequence whose last step gives it | `X?[]` | `sequence_step` |
+| The output of a PipeBatch whose result it is | `X?[]` | `batch_result` |
+| The output of a PipeCondition that can run a pipe declaring `X?[]` | `X?[]`, or a single `Anything` or `Dynamic` | `condition` |
+| A field of the structure a PipeParallel assembles | refused, since a field cannot hold a gap | `parallel_branch` |
+
+A list that may have ordinary gaps, or that has none, MAY be given as `X[]` or as `X?[]`. As `X[]` it loses its gaps, so a batch that keeps some items and passes over others gives the items it kept.
+
+**Where `X?[]` may be declared.** A pipe MUST NOT declare `X?[]` where nothing would come of it:
+{ #where-gaps-may-be-declared }
+
+- **As an output,** `X?[]` MAY be declared by a PipeSequence, a PipeBatch, a PipeCondition and a [contract-only pipe signature](#contract-only-pipe-signatures). An operator gives its whole list from one run, so a failure leaves no item to keep: to keep what succeeded, run in a batch an operator that gives one value and declares it `X??`.
+- **As an input,** `X?[]` MAY be declared by PipeLLM, PipeImgGen, PipeSearch, PipeJudge, PipeSpeechGen, PipeCompose, PipeFunc, every controller and a contract-only pipe signature.
+
+A declaration of `X?[]` on any other pipe is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.optional_marker_invalid`. On an input, the message SHOULD say to declare `X[]`, under which the pipe reads the items that exist.
 
 ### What a Run Shows
 
@@ -6129,7 +6389,7 @@ function_name = "funcs.text_utils.capitalize"
 - Every dot-separated segment of `function_name`, once the name is in NFC, MUST be a Python identifier that is not a Python keyword and that NFKC normalization leaves unchanged. Python reads identifiers in NFKC, so a segment NFKC would change would make Python import another file than the one the tree holds under that name: `function_name = "ﬁles.load"`, whose first letters are the ligature `ﬁ`, would be imported as `files` while the tree's lookup names `ﬁles.py`. Such a segment, holding a ligature or a fullwidth letter, is rejected as an invalid `function_name`, never mapped to its NFKC form.
 - The module path MUST name a module of the tree: the tree holds the file `<module path>.py` or the file `<module path>/__init__.py`. A tree holding both is rejected as ambiguous, naming both files. A validator given the tree checks this without running any Python, and names the pipe whose module is missing.
 
-A method declares the third-party Python packages its functions import in its [`requirements.txt`](./method-tree.md#python-dependencies-requirementstxt). The standard specifies how a step locates its function and nothing about what the function must look like: how a runtime marks a function as callable from a method, the convention by which it is called, and how the runtime imports a tree's modules without letting them collide with another tree's or with its own are the runtime's to define and check.
+A method declares the third-party Python packages its functions import in its [`requirements.txt`](./method-tree.md#python-dependencies-requirementstxt). The standard specifies how a step locates its function, and that a function reading an input declared `X?[]` can tell a [gap](#lists-with-gaps) from a value and read its reason. It specifies nothing else about what the function must look like: how a runtime marks a function as callable from a method, the convention by which it is called, and how the runtime imports a tree's modules without letting them collide with another tree's or with its own are the runtime's to define and check.
 
 ## Operator: PipeImgGen
 
@@ -6804,6 +7064,7 @@ The `construct` table defines how each field of the output concept is composed. 
 - A `from` path whose root is an optional (`?`) input MUST NOT feed a field that is `required`, since an absent input would leave that field without a value. A construct that breaks this rule MUST be rejected, and the refusal SHOULD be reported as `method.optional_unhandled` with the site `construct_field`.
 - A `from` path whose root is an optional input MUST NOT carry `list_to_dict_keyed_by`, whatever field it feeds, since the transform needs a list to convert. A construct that breaks this rule MUST be rejected, and the refusal SHOULD be reported as `method.optional_unhandled` with the site `construct_field`.
 - A field template MUST guard each reference to an optional input, as every template does, with the `@?` shorthand, a `{% if %}` block or an inline conditional (see [Guarding Templates](../language/optionality.md#guarding-templates)). An unguarded reference MUST be rejected, and SHOULD be reported as `method.optional_unhandled` with the site `template`.
+- A `from` path whose root is an input declared `X?[]` MUST NOT appear in a construct, whatever field it feeds, since a field cannot hold a [gap](#lists-with-gaps). A construct that breaks this rule MUST be rejected, and the refusal SHOULD be reported as `method.optional_unhandled` with the site `construct_field`. To feed the items that exist, declare the input `X[]`. A field template may read the input, under the [guards](../language/optionality.md#lists-with-gaps-in-templates) every template needs.
 - The rules on optional inputs read the input's declaration: an input declared `?` is refused under them even when every run happens to supply it. They apply in a nested construct as they do at the top level, a nested field being judged against the structure of the concept its parent field names.
 
 **A `from` path over an absent input.** An optional input lets the pipe run when its value is absent, so a `from` path may start from an input that is absent. When it does, whether the path stops at its root or goes further, the runtime MUST give the field nothing, and this is not an error: the field takes its `default_value` when it declares one, and holds no value otherwise.
@@ -6881,7 +7142,7 @@ Each step is either a **pipe step**, which runs a pipe, or a **binding step**, w
 - A binding step's `from` MUST follow the [path grammar](#path-grammar), or the step is rejected as `method.binding_step_invalid`, and its path MUST be walkable through the declared structures, or the step is rejected as `method.field_path_unresolved` (see [The Concept of the Result](#the-concept-of-the-result)).
 - A pipe step's `result` and `batch_as` MUST take the form of a plain [input name](#input-names), or the step is rejected as `method.identifier_invalid` (see [Stored Names](#stored-names)).
 - A pipe step's plain `batch_over` MUST NOT start with the reserved prefix `_bound_`, or the step is rejected as `method.identifier_invalid` (see [Stored Names](#stored-names)).
-- The multiplicity of `output` MUST fit the multiplicity of what the last step gives. A pipe step gives what its pipe declares as its output, with the multiplicity the step's `nb_output` or `multiple_output` asks for when it carries one, a pipe step carrying `batch_over` gives an open list, and a binding step gives the concept and multiplicity [its path derives](#the-concept-of-the-result). A sequence breaking the rule is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.output_multiplicity_mismatch`, whose `pipe` is the sequence. The table gives what fits, `X` standing for any concept, `Anything` and `Dynamic` included, since the rule compares multiplicities only:
+- The multiplicity of `output` MUST fit the multiplicity of what the last step gives. A pipe step gives what its pipe declares as its output, with the multiplicity the step's `nb_output` or `multiple_output` asks for when it carries one, a pipe step carrying `batch_over` gives an open list, a pipe declaring `X?[]` gives an open list too, and a binding step gives the concept and multiplicity [its path derives](#the-concept-of-the-result). A sequence breaking the rule is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.output_multiplicity_mismatch`, whose `pipe` is the sequence. The table gives what fits, `X` standing for any concept, `Anything` and `Dynamic` included, since the rule compares multiplicities only:
 
     | The sequence declares | The last step gives |
     |---|---|
@@ -6889,7 +7150,8 @@ Each step is either a **pipe step**, which runs a pipe, or a **binding step**, w
     | `X[]` | a list, open or of a fixed count, or a single value, which becomes a list of one item within the limits of [A Single Value for a Declared List](#a-single-value-for-a-declared-list) |
     | `X[N]` | a list of the same count `N` |
 
-- A pipe step carrying `batch_over` is a batch: its pipe MUST declare the input named by `batch_as` as one value, and the step's result is typed as one open list, `X[]` (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)).
+- A sequence declaring `X?[]` takes what one declaring `X[]` takes. When its last step gives a list that may hold failed items, the sequence MUST declare `X?[]`, or is rejected as `method.optional_unhandled` with the site `sequence_step` (see [Lists With Gaps](#declaring-a-list-that-may-hold-failed-items)).
+- A pipe step carrying `batch_over` is a batch: its pipe MUST declare the input named by `batch_as` as one value, and the step's result is typed as one open list, which may have gaps (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)).
 
 **Example:**
 
@@ -6988,10 +7250,11 @@ The diagnostic names the segment that failed and lists the fields that were avai
 
 #### Lists Map and Flatten
 
-When the walk crosses a list, whether the root is a list or a field along the path is one, the rest of the path is applied to every item. Every list crossed is flattened into one, so the result is always a single list, never a list of lists. Wherever a segment holds nothing, on one item or on a single value before the first list is reached, that part of the path contributes no items: such items are dropped, the way a batch drops absent results (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)). An empty list is a valid result, and a list result is never absent.
+When the walk crosses a list, whether the root is a list or a field along the path is one, the rest of the path is applied to every item. Every list crossed is flattened into one, so the result is always a single list, never a list of lists. Wherever a segment holds nothing, on one item or on a single value before the first list is reached, that part of the path contributes no items: such items are left out, and so are the [gaps](#lists-with-gaps) of every list the walk crosses, whatever their reason, so the result never has gaps. An empty list is a valid result, and a list result is never absent.
 
 - `pages.page_view`, over `pages` holding `Page[]`, gives `Image[]`, one image per page that has a page view.
 - `order.lines.amount`, where `lines` is a list of `OrderLine` and each line declares a number field `amount`, gives `Number[]`.
+- `visuals.caption`, over `visuals` holding `Image?[]`, gives `Text[]`, one caption per image that exists and has one.
 - `shipments.parcels`, over `shipments` holding `Shipment[]` whose `parcels` field is a list of `Parcel`, gives one flat `Parcel[]`.
 
 #### Absence
@@ -7012,7 +7275,7 @@ A leaf holding a plain value is stored as its derived native concept, with the v
 
 #### A Bare Name Binds a Renamed Copy
 
-A path with no field segment binds a deep copy of the whole value under a new name, with the same concept and multiplicity:
+A path with no field segment binds a deep copy of the whole value under a new name, with the same concept and multiplicity. A list keeps its [gaps](#lists-with-gaps):
 
 ```toml
 steps = [
@@ -7025,7 +7288,7 @@ Working memory matches a pipe's inputs by name, so this is how a sequence hands 
 
 #### Dotted `batch_over`
 
-A pipe step whose `batch_over` is a dotted path is a binding followed by a batch. `{ pipe = "describe_view", batch_over = "pages.page_view", batch_as = "page_view" }` behaves exactly as a binding step of `pages.page_view` under a private name starting with the [reserved prefix](#stored-names) `_bound_`, which no other step can read, followed by the same pipe step with `batch_over` naming that private name. The path follows every rule of a binding step. Its root takes the concept and multiplicity of the latest value stored under its name before the step, in step order, and those the sequence's `inputs` declare only when no earlier step stored that name (see [The Concept of the Result](#the-concept-of-the-result)). Its concept is derived by the same walk, it maps and flattens across lists, so a dotted path over a list of catalogs iterates over the pages of all of them, and it lifts and records absences the same way.
+A pipe step whose `batch_over` is a dotted path is a binding followed by a batch. `{ pipe = "describe_view", batch_over = "pages.page_view", batch_as = "page_view" }` behaves exactly as a binding step of `pages.page_view` under a private name starting with the [reserved prefix](#stored-names) `_bound_`, which no other step can read, followed by the same pipe step with `batch_over` naming that private name. The path follows every rule of a binding step. Its root takes the concept and multiplicity of the latest value stored under its name before the step, in step order, and those the sequence's `inputs` declare only when no earlier step stored that name (see [The Concept of the Result](#the-concept-of-the-result)). Its concept is derived by the same walk, it maps and flattens across lists, so a dotted path over a list of catalogs iterates over the pages of all of them, and it lifts and records absences the same way. The path leaves out the gaps of the lists it crosses, so the batch has a slot for each item bound, not for each item of the root.
 
 A dotted `batch_over` MUST bind a list: its walk MUST cross at least one list, whether the root is a list, a field along the path is one, or the path ends on a list field. A dotted `batch_over` whose walk derives a single value, such as `batch_over = "invoice.supplier_name"` over the invoice above, is rejected before any run, and an implementation reports it the way it reports a `batch_over` naming a value that is not a list. A dotted `batch_over` that breaks the [path grammar](#path-grammar), such as `a..b` or `pages[0].x`, is rejected as `method.binding_step_invalid`, as a binding step's `from` would be.
 
@@ -7070,11 +7333,13 @@ Executes multiple sub-pipes concurrently. Each branch operates independently, th
 - `output` MUST be `Composite` or a structured concept.
 - `output` MUST NOT use multiplicity brackets (`[]` or `[N]`).
 - For structured output, required fields MUST be produced by matching branch `result` names and branch output concepts MUST be compatible with the corresponding fields.
-- `add_each_output` controls only whether branch results are also exposed individually in working memory. It does not control the main output.
+- For structured output, a branch whose list [may hold failed items](#which-lists-may-have-gaps) MUST NOT feed a field, required or not, or the pipe is rejected as `method.optional_unhandled` with the site `parallel_branch`: a field cannot hold a gap, and leaving the item out would hide its failure. To repair such a method, declare the output `Composite` and set `add_each_output`, and assemble the structure in a later step, such as a PipeCompose that declares the list `X[]` and so reads the items that exist. A list that may have ordinary gaps feeds the field without them, as [Lists With Gaps](#where-gaps-are-left-out) defines.
+- For `Composite` output, a branch's list keeps its gaps, whatever their reason.
+- `add_each_output` controls only whether branch results are also exposed individually in working memory. It does not control the main output. A list stored this way keeps its gaps.
 - Each branch is a pipe step, in the format of a [PipeSequence](#controller-pipesequence) pipe step. A branch MUST NOT be a binding step: a branch carrying `from` is rejected as `method.binding_step_invalid`, and a value the branches need is bound by a sequence step before the parallel.
 - A branch MUST NOT carry a dotted `batch_over`, which is a binding followed by a batch (see [Dotted `batch_over`](#dotted-batch_over)): such a branch is rejected as `method.binding_step_invalid`, while a plain `batch_over` on a branch is unaffected.
 - A branch's `result` and `batch_as` MUST take the form of a plain [input name](#input-names), and its plain `batch_over` MUST NOT start with the reserved prefix `_bound_`, or the branch is rejected as `method.identifier_invalid`, as a sequence's pipe step is (see [Stored Names](#stored-names)).
-- A branch carrying `batch_over` is a batch, held to the same rules as a sequence's: its pipe MUST declare the input named by `batch_as` as one value, and the branch's result is typed as one open list, `X[]` (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)).
+- A branch carrying `batch_over` is a batch, held to the same rules as a sequence's: its pipe MUST declare the input named by `batch_as` as one value, and the branch's result is typed as one open list, which may have gaps (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)).
 
 **Example:**
 
@@ -7127,8 +7392,10 @@ Certain string values in `outcomes` values and `default_outcome` have special me
     | `X[N]` | a list of the same count `N` |
     | a single `Anything` or `Dynamic` | any output, single or list |
 
+- A condition declaring `X?[]` takes what one declaring `X[]` takes. A condition that can run a pipe declaring `X?[]` MUST declare `X?[]` itself, or a single `Anything` or `Dynamic`, or is rejected as `method.optional_unhandled` with the site `condition` (see [Lists With Gaps](#declaring-a-list-that-may-hold-failed-items)).
+
 - The special outcomes `"fail"` and `"continue"` run no pipe, so the rule above does not compare them. The presence markers `?` and `??` play no part in the comparison, except that a single output that may be absent never fulfils a list.
-- A condition that can resolve to `"continue"` MUST declare its output `?` or `??`, or is rejected as `method.optional_unhandled` (see [Optionality](../language/optionality.md#controllers-under-absence)). Since a list [cannot carry a marker](#concept-references-in-inputs-and-output), a condition whose pipes give lists cannot also resolve to `"continue"`, except under a single `Anything` or `Dynamic` carrying one, such as `Anything?`. To repair such a condition, declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
+- A condition that can resolve to `"continue"` MUST declare its output `?` or `??`, or is rejected as `method.optional_unhandled` (see [Optionality](../language/optionality.md#controllers-under-absence)). Since a list [is never absent](#concept-references-in-inputs-and-output), a condition whose pipes give lists cannot also resolve to `"continue"`, except under a single `Anything` or `Dynamic` carrying one, such as `Anything?`. To repair such a condition, declare its output as an open list, `X[]`, and route the no-op case to a pipe that returns an empty list.
 
 **Example:**
 
@@ -7199,7 +7466,7 @@ Maps a single pipe over each item in a list input, producing a list output.
 | `type` | `"PipeBatch"` | Yes | — |
 | `description` | string | Yes | — |
 | `inputs` | table | Yes | MUST include an entry whose name matches `input_list_name`. |
-| `output` | string | Yes | An open list, `X[]`, of the concept the branch pipe gives. |
+| `output` | string | Yes | An open list, `X[]` or `X?[]`, of the concept the branch pipe gives. |
 | `branch_pipe_code` | string | Yes | The pipe reference to invoke for each item. |
 | `input_list_name` | string | Yes | The name of the input that contains the list to iterate over: a plain [input name](#input-names). |
 | `input_item_name` | string | Yes | The name under which each individual item is passed to the branch pipe. It MUST take the form of a plain [input name](#input-names), as every [stored name](#stored-names) does. |
@@ -7213,9 +7480,10 @@ Maps a single pipe over each item in a list input, producing a list output.
 - `input_item_name` MUST NOT equal any key in `inputs`.
 - `input_item_name` MUST take the form of a plain [input name](#input-names), or the pipe is rejected as `method.identifier_invalid` (see [Stored Names](#stored-names)).
 - The branch pipe MUST declare the input named by `input_item_name` as one value (see [What a Batch Takes and Returns](#what-a-batch-takes-and-returns)).
-- The input named by `input_list_name` MUST be declared as a list, `X[]` or `X[N]`, whose concept the branch pipe accepts as its item: the concept it declares for `input_item_name`, or one that refines it. A PipeBatch whose list input is a single value, or holds another concept, is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.input_concept_mismatch`.
-- `output` MUST be an open list, `X[]`, where `X` is the concept the branch pipe declares as its output, or one that concept refines. A single value and a fixed count are rejected before any run, even when the list input has a fixed count, since the length of the result is known only once the batch has run, and a compliant implementation SHOULD report the refusal as `method.output_multiplicity_mismatch`. An open list of any other concept is rejected before any run too, and SHOULD be reported as `method.output_concept_mismatch`.
-- In the two rules above, an item or an `output` declared as `Anything` or `Dynamic` accepts any concept, and a list input or a branch pipe's output declared as `Dynamic` is accepted whatever concept is expected, since its own is known only when the batch runs. The rules on lists and counts hold for both.
+- The input named by `input_list_name` MUST be declared as a list, `X[]`, `X?[]` or `X[N]`, whose concept the branch pipe accepts as its item: the concept it declares for `input_item_name`, or one that refines it. A PipeBatch whose list input is a single value, or holds another concept, is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.input_concept_mismatch`.
+- `output` MUST be an open list, `X[]` or `X?[]`, where `X` is the concept the branch pipe declares as its output, or one that concept refines. A single value and a fixed count are rejected before any run, even when the list input has a fixed count, since the length of the result is known only once the batch has run, and a compliant implementation SHOULD report the refusal as `method.output_multiplicity_mismatch`. An open list of any other concept is rejected before any run too, and SHOULD be reported as `method.output_concept_mismatch`.
+- When the result of the batch [may hold failed items](#which-lists-may-have-gaps), as it does when the branch pipe declares `X??`, `output` MUST be `X?[]`, or the pipe is rejected as `method.optional_unhandled` with the site `batch_result`.
+- In the rules above on concepts, an item or an `output` declared as `Anything` or `Dynamic` accepts any concept, and a list input or a branch pipe's output declared as `Dynamic` is accepted whatever concept is expected, since its own is known only when the batch runs. The rules on lists and counts hold for both.
 
 **Example:**
 
@@ -7236,24 +7504,58 @@ A **batch** runs one pipe, the batched pipe, once per item of a list, and gather
 
 **The batch item is one value.** The batched pipe MUST declare the batch item as a single value, since each run receives one item of the list. A batched pipe declaring it as a list, `X[]` or `X[N]`, whatever the concept, is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.input_concept_mismatch`. To repair such a method, declare the item as one value, or batch a PipeSequence that takes one item and does the whole work for it. A batched pipe that does not declare the batch item among its `inputs` at all is rejected before any run too, and a compliant implementation SHOULD report the refusal as `method.wiring_invalid`.
 
-**The result is typed as one open list.** When the batched pipe declares a single output `X`, the batch returns an `X[]` holding one item per result, in the order of the batched list. When the batched pipe declares a list, `X[]` or `X[N]`, the batch joins the lists its runs return into one `X[]`, in the order of the batched list and, within each run's list, in the order the pipe gave. In that case the result is never a list of lists, as when a path [crosses a list](#lists-map-and-flatten), and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`.
+**The result is typed as one open list.** When the batched pipe declares a single output, `X`, `X?` or `X??`, the batch returns a list with one slot per item of the batched list, in its order. A slot holds the value the item's run gave, or a [gap](#lists-with-gaps) when the run gave none. When the batched pipe declares a list, `X[]`, `X?[]` or `X[N]`, the batch joins the lists its runs return into one open list, `X?[]` when the pipe declares `X?[]` and `X[]` otherwise, in the order of the batched list and, within each run's list, in the order the pipe gave. In that case the result is never a list of lists, as when a path [crosses a list](#lists-map-and-flatten), and a fixed count does not survive: a batch over a pipe declaring `Text[3]` returns a `Text[]`.
 
 | The batched pipe declares | The batch returns |
 |---|---|
-| `Joke` | `Joke[]`, one joke per item |
+| `Joke` | `Joke[]`, one joke per item, or a gap for an item whose run was skipped |
+| `Joke?` or `Joke??` | a list of one slot per item, which holds a joke or a gap |
 | `Page[]` | `Page[]`, the pages of every item, in order |
+| `Page?[]` | `Page?[]`, the pages and the gaps of every item, in order |
 | `Text[3]` | `Text[]`, the texts of every item, in order |
+
+[Which lists may have gaps](#which-lists-may-have-gaps) states when validation takes a batch's result for a list with gaps.
 
 - Whether the runs' results are joined follows from the output the batched pipe declares, never from the value a run returns. A pipe declaring a single `Anything` or `Dynamic` contributes one item per run, even when the value it returns is a list, which then stays one item of the result.
 - A batched PipeCondition or PipeSequence that declares an open list gives a list on every run, a single value that [fulfils its output](#a-single-value-for-a-declared-list) having become a list of one item, so the batch joins its lists like any others.
 - A run that returns a single value where the batched pipe declares a list fails: the value never becomes one item of the result. A compliant implementation SHOULD report the failure as `pipe.output_multiplicity`, located at the batched pipe, with `declared` as `list` and `produced` as `single`.
 - A run that returns a list where the batched pipe declares a single value fails too, unless the pipe declares `Anything` or `Dynamic`: the list is neither joined into the result nor kept as one item of it. A compliant implementation SHOULD report the failure as `pipe.output_multiplicity`, located at the batched pipe, with `declared` as `single` and `produced` as `list`.
 - A step's or a branch's `nb_output` and `multiple_output` have no effect beside `batch_over`: they are accepted, and each run gives what the batched pipe declares. To ask for a count per item, declare it on the batched pipe, as `Text[3]`.
-- A run of a pipe declaring an open list that returns an empty list adds nothing to the result, and an absent result is dropped, unless it is absent because of a failure, as the next rules state. The result itself is never absent: it is an empty list when the runs give nothing, or when the batched list is empty.
-- **An absence never hides a failed item.** This version of the standard gives a list no way to say that one of its items failed, so the batched pipe MUST NOT declare its output `??`. A batch over a pipe declaring `X??` is rejected before any run, and a compliant implementation SHOULD report the refusal as `method.optional_unhandled` with the site `batch_result`. To repair such a method, declare the batched pipe `X` or `X?`, so that the failure of an item fails the run.
-- The same holds for a failure that a pipe further down tolerated. When a run's result is absent and the [chain of absences](./cli-io-contract.md#the-absence-document) it ends starts with a failure that happened during that run, a compliant runtime MUST NOT drop the result: the batch fails with the problem that failure carries.
-- The two rules above concern a batched pipe that gives a single value. A pipe giving an open list, `X[]`, and skipped because of a tolerated failure gives an empty list, in a batch as elsewhere, so that run adds nothing to the result. The reason stays in the run's trace. A method that has to handle the failure declares the input `?` on the pipe that reads the absent value.
+- A run of a pipe declaring a list that returns an empty list adds nothing to the result. A skipped run of such a pipe gives an empty list too, so it leaves no gap, even when a tolerated failure is why it was skipped: the reason stays in the run's trace. To keep one slot per item, have the batched pipe return one value of a concept that holds the list.
+- The result itself is never absent: it is an empty list when the batched list is empty.
 - As everywhere in the standard, `X[1]` is a single value, so it is accepted as a batch item and contributes one item as an output.
+
+#### Batching a List With Gaps
+
+A batch over a list with gaps runs its pipe for the gaps as well, so that several batches in a row keep the same positions from the first list to the last. The run of a gap reads its batch item as an absent value, whose absence is the gap, and the input's marker decides, as it does for [any absent value](../language/optionality.md#runtime-behavior):
+
+- A plain input skips the pipe. When the pipe gives one value, its slot holds a gap of the kind `skipped` whose `upstream` is the earlier gap. When it gives a list, the run adds nothing to the result.
+- An optional input, `?`, lets the pipe run, and it gives what it can without the item.
+- A force input, `!`, fails the run of that item.
+
+#### Items That Fail
+
+The rules here concern a batched pipe that gives one value. An item **failed** when its slot holds a gap due to a failure of its own: the failure happened during the item's run, and is not one the run was given, as the absence of its item or of another value it reads. A failure that no pipe tolerated is not an item's gap: it fails the batch, as it does everywhere else. A batched pipe that gives a list is always in that case, since a list cannot be declared `??`. So in a batch whose pipe runs a batch of its own and gives its list, an item whose inner batch fails, as it does when a quota is spent before any of its items succeeded, fails the outer batch too, and nothing of it is kept. To keep the other items, have the batched pipe give one structure declared `??` (see [Batches Inside Batches](../language/optionality.md#batches-inside-batches)).
+
+**A batch whose every item failed fails.** When at least one item failed, and no other item gave a value or ended with an ordinary gap of its own, the batch MUST fail with the problem of the first failed item, in the order of the list. A slot that holds a gap because of an absence its run was given counts neither way, and so does a slot the batch never started. An empty list still gives an empty list.
+
+| The slots of a batch | The batch |
+|---|---|
+| a value, a failure | gives a list with a gap |
+| a failure, nothing to give | gives a list with two gaps |
+| a failure, a failure | fails with the problem of the first |
+| a failure, an item skipped because of an earlier gap | fails with the problem of the first |
+| an item skipped because of an earlier gap, another one | gives a list with two gaps, since no item failed |
+
+**A batch stops when what its items draw on is spent.** The [error registry](./error-registry.md#codes-that-stop-a-batch) marks with `stops_batch` the codes that say so, such as that of a spent quota, since a later item drawing on the same quota would be refused too. When an item failed with such a code:
+
+- The runtime MUST NOT start another item of that batch.
+- It MUST let the items already running finish, and keep what they give.
+- It MUST fill the slot of each item it never started with a gap of the kind [`not_attempted`](./cli-io-contract.md#a-gap-in-a-list).
+
+The rule on a batch whose every item failed then applies, so a quota spent on the first item fails the batch with that problem, unless an item that was already running gives a value or ends with an ordinary gap of its own. The rule reads the code alone, so it holds even when a later item would not have drawn on the same quota, as when the batched pipe is a PipeCondition that sends some items to another provider. No runtime can tell before it runs an item. A method that wants each provider's items to go on without the other's runs one batch per provider. An item that gave a value in spite of such a failure, tolerated further down, did not fail and stops nothing.
+
+#### Keeping the Results of an Item Together
 
 A method that needs the results of each item kept together batches a PipeSequence that does the whole work for one item, or has the batched pipe return one value of a concept that holds the group.
 
@@ -8880,7 +9182,7 @@ MAJOR.MINOR.PATCH[-pre-release][+build-metadata]
 
 The `mthds_version` field, if present, declares which versions of the MTHDS standard this package is compatible with. It uses version constraint syntax (see [Version Constraint Syntax](#version-constraint-syntax)).
 
-The current MTHDS standard version is `13.0.0`. See [Versioning](./versioning.md) for what moves it.
+The current MTHDS standard version is `14.0.0`. See [Versioning](./versioning.md) for what moves it.
 
 ### Main Pipe
 
@@ -8999,7 +9301,7 @@ A finished run is often shown in one line: a row of a run history, a notificatio
 
 - `result_line` requires the manifest's own `main_pipe`, whose output it reads. A manifest declaring `result_line` without `main_pipe` MUST be refused, and SHOULD be reported as `method.package_invalid` with the reason `result_line_without_main_pipe`.
 - `result_line` MUST be a non-empty string that parses as a Jinja2 template. The `$` and `@` shorthands of a pipe's templates are not expanded in it. A template that does not parse MUST be refused, with the reason `result_line_invalid`.
-- The template reads one variable, `output`: the content of the main pipe's output as a stuff carries it on the wire (see [Stuffs on the Wire](./cli-io-contract.md#stuffs-on-the-wire)) — an object for a single value, an array of contents for a plural one. A free variable whose root is not `output` MUST be refused, with the reason `result_line_invalid`. A free variable is one the template does not bind itself: a name a `for` loop or a `set` statement binds, and the `loop` variable inside a `for` loop, are not free, so `{% for c in output.clauses %}{{ c.heading }}{% endfor %}` reads only `output`. A validator SHOULD warn when an attribute path from `output` names no field of the output concept's structure.
+- The template reads one variable, `output`: the content of the main pipe's output as a stuff carries it on the wire (see [Stuffs on the Wire](./cli-io-contract.md#stuffs-on-the-wire)) — an object for a single value, an array of contents for a plural one. In a list whose items may be absent, a [gap](./cli-io-contract.md#a-gap-in-a-list) is its absence document, and `output | rejectattr("_absent", "defined")` passes over it. A free variable whose root is not `output` MUST be refused, with the reason `result_line_invalid`. A free variable is one the template does not bind itself: a name a `for` loop or a `set` statement binds, and the `loop` variable inside a `for` loop, are not free, so `{% for c in output.clauses %}{{ c.heading }}{% endfor %}` reads only `output`. A validator SHOULD warn when an attribute path from `output` names no field of the output concept's structure.
 - So that every engine renders a line alike, a template SHOULD keep to the statements `if`, `elif`, `else`, `for` and `set`, the filters `abs`, `capitalize`, `count`, `default`, `first`, `float`, `int`, `join`, `last`, `length`, `list`, `lower`, `map`, `max`, `min`, `rejectattr`, `round`, `selectattr`, `sum`, `trim`, `truncate` and `upper`, and the tests `defined`, `undefined`, `none`, `equalto`, `eq`, `ne`, `gt`, `ge`, `lt`, `le` and `in`, each with its Jinja2 meaning. A validator SHOULD warn about a template that uses anything else.
 
 **Evaluation:**
@@ -9016,7 +9318,7 @@ A finished run is often shown in one line: a row of a run history, a notificatio
 2. When the output is a list of such records, the line counts the records by option, in the order the options are declared, each count written as the number, a space and the option's label or value, the counts joined by a space, a middle dot (`·`, U+00B7) and a space, and options no record chose left out: `3 Accept · 3 Negotiate`.
 3. When the output is a single record holding no such field itself, but exactly one `list` field whose items are such records, the line counts that list's items as in the second case.
 
-A record whose verdict is absent is not counted. Otherwise the run has no derived line: an empty list, a verdict that is a boolean, a number or a verdict native, and an output with no verdict at all each leave it without one, since this standard holds no words for them and a consumer may word them itself.
+A record whose verdict is absent is not counted, and neither is a [gap](./cli-io-contract.md#a-gap-in-a-list) in a list. Otherwise the run has no derived line: an empty list, a verdict that is a boolean, a number or a verdict native, and an output with no verdict at all each leave it without one, since this standard holds no words for them and a consumer may word them itself.
 
 | Manifest | Verdict |
 |---|---|
@@ -9262,7 +9564,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=13.0.0"
+mthds_version = ">=14.0.0"
 main_pipe     = "analyze_nda"
 exclude       = ["drafts/"]
 categories    = ["legal", "compliance"]
@@ -9505,7 +9807,7 @@ Both halves of that rule are load-bearing. Omitting a transitively-referenced na
 Elided authoring conveniences are made explicit:
 
 - field default values become explicit on each structure field;
-- multiplicity — list markers (`Concept[]`) and presence markers (optional `?`, tolerant `??`, required `!`) — becomes explicit on each field and on each pipe input/output, rather than implied by shorthand. A fixed count of exactly one materializes as **single**, per the language's [`[1]`-is-single rule](./mthds-format.md#concept-references-in-inputs-and-output), so a materialized fixed count is always greater than one;
+- multiplicity — list markers (`Concept[]`) and presence markers (optional `?`, tolerant `??`, required `!`), and the marker of a list whose items may be absent (`Concept?[]`) — becomes explicit on each field and on each pipe input/output, rather than implied by shorthand. A fixed count of exactly one materializes as **single**, per the language's [`[1]`-is-single rule](./mthds-format.md#concept-references-in-inputs-and-output), so a materialized fixed count is always greater than one;
 - empty `hints` tables are removed, absent hints are an absent member (never `null`, never an empty table), and an input slot carrying no hints, `description`, contract fact or `choices` normalizes exactly as the string form does, whichever form authored it — so a slot, field, or concept carrying no hints normalizes exactly as it did before hints existed, and a library that authors no hints keeps its [fingerprint](#fingerprint). A hinted slot is carried in the expanded form, `hints` beside the slot's concept reference, its multiplicity and presence materialized exactly as a string-form slot's are; a field's or slot's `hints` are carried as authored, the site-over-concept merge being the consumer's (see [Intent Hints: Hints in the Library Crate](./intent-hints.md#hints-in-the-library-crate)). (A concept's effective hints are assembled earlier, in [step 3](#3-flatten-refinement), where the refinement chain is walked.)
 - an input slot carrying a `description`, a [contract fact](./mthds-format.md#contract-facts) or `choices` is carried in the expanded form, those members beside its concept reference as authored, while a slot carrying none of them nor any hint normalizes to the string form, as before;
 - a [choice option](./mthds-format.md#choice-options) written as a table carrying `value` alone normalizes to the bare string of its value, and a condition's [outcome table](./mthds-format.md#outcome-labels) carrying `pipe` alone normalizes to the bare string of its pipe reference, so a library that writes no words for its options and outcomes keeps its [fingerprint](#fingerprint) whichever form it uses. Option and outcome tables carrying words are carried as authored, with an outcome's `pipe` rewritten to its crate key by [step 2](#2-fully-qualify-every-reference) like any other pipe reference;
@@ -9676,6 +9978,7 @@ One entry per declared input slot, keyed by the authored [input name](./mthds-fo
 | `presence` | `"plain"` \| `"optional"` \| `"force"` | Yes | The authored [presence marker](#presence), verbatim. |
 | `multiplicity` | `"single"` \| `"variable"` \| `"fixed"` | Yes | How many items the slot takes (see [Multiplicity and item count](#multiplicity-and-item-count)). |
 | `item_count` | integer or `null` | Yes | The exact item count, non-`null` exactly when `multiplicity` is `"fixed"`. |
+| `optional_items` | `true` | No | Present, as `true`, exactly when the slot is authored `Concept?[]`: an item of the list may be absent (see [Items that may be absent](#items-that-may-be-absent)). |
 | `json_schema` | object | Yes | The JSON Schema the slot's content must satisfy (see [The input schema](#the-input-schema)). |
 
 ### Presence
@@ -9694,7 +9997,7 @@ The marker `??` MUST NOT appear on an input, so its word, `"tolerant"`, is repor
 
 The vocabulary is the [crate's materialized presence](./library-crate.md#5-materialize-defaults-and-multiplicity): normalization makes each slot's marker explicit, and this artifact reports it.
 
-Because [markers may not be combined with multiplicity](./mthds-format.md#concept-references-in-inputs-and-output), a slot whose `multiplicity` is `"variable"` or `"fixed"` always reports `presence: "plain"`.
+`presence` speaks of the slot as a whole. Because [a list as a whole is never absent](./mthds-format.md#concept-references-in-inputs-and-output), a slot whose `multiplicity` is `"variable"` or `"fixed"` always reports `presence: "plain"`, one authored `Concept?[]` included: the marker before the brackets speaks of the items, and `optional_items` reports it.
 
 ### Multiplicity and item count
 
@@ -9704,6 +10007,7 @@ Because [markers may not be combined with multiplicity](./mthds-format.md#concep
 |----------|----------------|--------------|
 | `Concept` | `"single"` | `null` |
 | `Concept[]` | `"variable"` | `null` |
+| `Concept?[]` | `"variable"` | `null` |
 | `Concept[N]`, N ≥ 2 | `"fixed"` | `N` |
 | `Concept[1]` | `"single"` | `null` |
 
@@ -9711,9 +10015,20 @@ Because [markers may not be combined with multiplicity](./mthds-format.md#concep
 
 `item_count` is **always on the wire**, `null` off the fixed arm. Both form descriptors — the [input-form](./input-form-descriptor.md#structured-multiplicity) and the [output-form](./output-form-descriptor.md#plurality-is-on-the-descriptor-never-on-the-concept) — make the opposite choice and omit the slot entirely when it does not apply; the two artifacts differ deliberately, and each states its own rule so that neither is guessed from the other.
 
+### Items that may be absent
+
+`optional_items` says whether the list may have [gaps](./mthds-format.md#lists-with-gaps), items that are missing and keep their place. It is `true` exactly when the slot is authored `Concept?[]`, so never beside a `multiplicity` other than `"variable"`, and it is **written only then**. A producer MUST leave the member out of every other slot, never writing it as `false`, and a consumer MUST read a contract without it as `false`:
+
+- On an **input**, `true` means that the pipe reads the gaps of the list it is given, and that a caller may send some. A list without the member takes a value for every item.
+- On an **output**, `true` means that a successful run may give a list with gaps, each written as an [absence document](./cli-io-contract.md#a-gap-in-a-list) in the slot of the missing item. A consumer tests every entry for one before it reads the entry as a value. In a list without the member, every entry is a value.
+
+A slot whose `multiplicity` is `"single"` never carries the member, which says nothing of what its value holds. A single `Anything` or `Dynamic` may itself be a list, [gaps included](./mthds-format.md#what-a-reader-of-gaps-receives), so a consumer that opens one tests its entries as well.
+
+It is a member of its own because `presence` and `optional` ask whether the slot may be absent as a whole, which a list never is. It also differs from `item_count`, which every contract carries, `null` when it does not apply. `optional_items` joined a format already in use, and these are [closed shapes](#strictness): as a required member, it would make every contract generated before it invalid, and every contract generated after it unreadable to a consumer that does not know it, for methods whose lists have no gap. Left out, it changes nothing for them, and only a slot authored `Concept?[]` asks for a producer and a consumer that know it. The form descriptors write [their own `optional_items`](./input-form-descriptor.md#structured-multiplicity) by the same rule.
+
 ### The input schema
 
-`json_schema` is a JSON Schema document describing the slot's **content** — what the caller puts in the slot, not the slot's envelope. Three rules bind it; everything else about the projection follows the concept model and the producer's chosen schema dialect.
+`json_schema` is a JSON Schema document describing the slot's **content** — what the caller puts in the slot, not the slot's envelope. The rules below bind it; everything else about the projection follows the concept model and the producer's chosen schema dialect.
 
 **A plural slot's schema is an array wrapper.** When `multiplicity` is `"variable"` or `"fixed"`, the schema is `{"type": "array", "items": <the element schema>}` — the element schema being exactly what the same concept would carry at `"single"`. On the **fixed** arm, and only there, the wrapper additionally carries `minItems` and `maxItems`, both equal to `item_count`:
 
@@ -9734,6 +10049,38 @@ Because [markers may not be combined with multiplicity](./mthds-format.md#concep
 
 Stating the count as schema keywords rather than only as `item_count` is what lets an unmodified JSON Schema validator enforce it: a consumer checking a payload runs the schema and gets the count checked for free, without restating a number the contract already carries. A `"variable"` slot carries neither keyword — the language cannot declare a minimum on a variable list, so an empty array is a conforming value.
 
+**The items of a list with gaps are a value or an absence document.** When `optional_items` is `true`, `items` accepts either: it is `{"anyOf": [<the element schema>, <the schema of an absence document>]}`, in that order, the second being the one below.
+
+```json
+{
+  "concept_ref": "legal.Clause",
+  "presence": "plain",
+  "multiplicity": "variable",
+  "item_count": null,
+  "optional_items": true,
+  "json_schema": {
+    "type": "array",
+    "items": {
+      "anyOf": [
+        { "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] },
+        {
+          "type": "object",
+          "properties": {
+            "_absent": { "const": true },
+            "variable_name": { "type": "string" },
+            "kind": { "type": "string" },
+            "reason": { "type": "string" }
+          },
+          "required": ["_absent", "variable_name", "kind", "reason"]
+        }
+      ]
+    }
+  }
+}
+```
+
+That schema states the members every [absence document](./cli-io-contract.md#the-absence-document) has, and leaves the others to the page that defines them. An element schema that forbids no unknown member may accept an absence document too, so a consumer never decides from the branch that matched: it tests `_absent`. In any other slot, the schema makes no mention of absences, so one whose element forbids no unknown member may let through an absence document that the runtime then refuses. A consumer checking a payload before sending it looks for `_absent` itself in a list whose contract carries no `optional_items`.
+
 **Contract facts project into the schema.** Every [constraint](./mthds-format.md#contract-facts) a site declares, on a structure field the schema describes or on the input slot itself, appears in the schema as the keyword JSON Schema names for it, so that an unmodified validator enforces it, except `file_formats`, which has no such keyword and stays out of the schema, as stated below the table:
 
 | Contract fact | JSON Schema keyword |
@@ -9746,7 +10093,7 @@ Stating the count as schema keywords rather than only as `item_count` is what le
 | the option values of `choices` | `enum`, holding the values only |
 | `examples` | `examples` |
 
-A slot's facts constrain the value its concept carries, so they project onto that value's property — the `text` of a `Text`, the `number` of a `Number` — and, on a plural slot, onto each item. `examples` are the exception: on a slot whose concept is date-valued, such as `native.Date`, each example, a TOML date or date-time, projects onto the concept's object as its content, `{ "date": "2026-07-07" }` for a date and `{ "date": "2026-07-07", "time": "09:30:00+02:00" }` for a date-time, the `time` member present only for a date-time, its offset as authored. `format` is an annotation to a validator that is not told to assert formats, so a consumer validating a payload with this schema turns format assertion on, as a compliant runtime always does. `file_formats` is a constraint without a JSON Schema keyword: a file value may carry no `mime_type`, and a media type is compared ignoring case and parameters, so a schema could neither state nor check it faithfully. It does not project into the schema; a runtime checks it as [File Formats](./mthds-format.md#file-formats) states, and a consumer reads it from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor). `unit`, `aggregate`, and an option's `label`, `description` and `tone` constrain nothing: a producer MAY carry them as annotations, such as an option's label as the `title` of a `const`, provided the values the schema accepts are exactly the option values, and a consumer MUST NOT depend on an annotation for them, reading them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor) instead.
+A slot's facts constrain the value its concept carries, so they project onto that value's property — the `text` of a `Text`, the `number` of a `Number` — and, on a plural slot, onto each item, which in a list with gaps means the element schema and never the absence document. `examples` are the exception: on a slot whose concept is date-valued, such as `native.Date`, each example, a TOML date or date-time, projects onto the concept's object as its content, `{ "date": "2026-07-07" }` for a date and `{ "date": "2026-07-07", "time": "09:30:00+02:00" }` for a date-time, the `time` member present only for a date-time, its offset as authored. `format` is an annotation to a validator that is not told to assert formats, so a consumer validating a payload with this schema turns format assertion on, as a compliant runtime always does. `file_formats` is a constraint without a JSON Schema keyword: a file value may carry no `mime_type`, and a media type is compared ignoring case and parameters, so a schema could neither state nor check it faithfully. It does not project into the schema; a runtime checks it as [File Formats](./mthds-format.md#file-formats) states, and a consumer reads it from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor). `unit`, `aggregate`, and an option's `label`, `description` and `tone` constrain nothing: a producer MAY carry them as annotations, such as an option's label as the `title` of a `const`, provided the values the schema accepts are exactly the option values, and a consumer MUST NOT depend on an annotation for them, reading them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor) instead.
 
 **Concept identity is read from `concept_ref`, never from the schema.** A producer MAY carry the concept's identity or description inside the schema document (as `title`, `description`, or a dialect-specific annotation), and consumers MUST NOT depend on it: `concept_ref` is the authoritative statement, and a consumer sniffing identity out of schema shape or annotations is doing exactly what this artifact exists to make unnecessary.
 
@@ -9760,6 +10107,7 @@ One object per pipe, describing what the pipe resolves to.
 | `multiplicity` | `"single"` \| `"variable"` \| `"fixed"` | Yes | How many items the pipe resolves to; the same three values and the same `[1]`-is-single rule as an input. |
 | `item_count` | integer or `null` | Yes | The exact item count, non-`null` exactly when `multiplicity` is `"fixed"`. |
 | `presence` | `"plain"` \| `"optional"` \| `"tolerant"` | Yes | The authored [presence marker](#output-presence), verbatim. |
+| `optional_items` | `true` | No | Present, as `true`, exactly when the slot is authored `Concept?[]`: an item of the list may be absent (see [Items that may be absent](#items-that-may-be-absent)). |
 | `optional` | boolean | Yes | Whether a successful run may leave the output absent, a recorded absence standing in place of a value: `true` exactly when `presence` is not `"plain"`. |
 
 ### Output presence
@@ -9770,7 +10118,7 @@ One object per pipe, describing what the pipe resolves to.
 | `"optional"` | `?` | A successful run may leave the output absent. |
 | `"tolerant"` | `??` | A successful run may leave the output absent, and does so when the pipe fails with a failure that [`??` tolerates](./mthds-format.md#tolerating-a-failure). |
 
-**The two sides share the word `presence` and not its values, and this is the one thing to know about the output contract.** That is the language: [`!` MUST NOT appear on `output`](./mthds-format.md#concept-references-in-inputs-and-output), because a force marker is a use-site assertion about an input, and `??` MUST NOT appear on an input, because the failure it tolerates is that of the pipe giving the value. An output is therefore never `"force"`, and an input never `"tolerant"`. As on an input, a slot whose `multiplicity` is `"variable"` or `"fixed"` always reports `"plain"`.
+**The two sides share the word `presence` and not its values, and this is the one thing to know about the output contract.** That is the language: [`!` MUST NOT appear on `output`](./mthds-format.md#concept-references-in-inputs-and-output), because a force marker is a use-site assertion about an input, and `??` MUST NOT appear on an input, because the failure it tolerates is that of the pipe giving the value. An output is therefore never `"force"`, and an input never `"tolerant"`. As on an input, a slot whose `multiplicity` is `"variable"` or `"fixed"` always reports `"plain"`, and `optional` is then `false`: whether its items may be absent is [`optional_items`](#items-that-may-be-absent).
 
 `optional` answers the question most consumers have, whether they must expect an absence, so that each of them need not list the markers that allow one. A producer derives it from `presence` and never states the two apart. `optional: true` means a **successful** run may leave the output absent — a recorded absence, per [Optionality](../language/optionality.md#runtime-behavior), which a run's result carries as an [absence document](./cli-io-contract.md#the-absence-document) — not that the run may fail. No output member carries a schema: an output contract states identity and shape-of-plurality, and the payload a run actually produces is the run's own result.
 
@@ -9792,7 +10140,7 @@ Growth happens through the standard: a new member is a minor version, and an imp
 
 ## Non-Goals
 
-- **Not a payload validator's replacement.** The contract *carries* the schema; it does not restate what the schema says. A machine consumer validates a payload with `json_schema` and an ordinary JSON Schema validator, which checks every constraint but a file's [`file_formats`](./mthds-format.md#file-formats): those are not in the schema, so a consumer that checks them before sending a file reads them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor), and the runtime checks them when it reads the file.
+- **Not a payload validator's replacement.** The contract *carries* the schema; it does not restate what the schema says. A machine consumer validates a payload with `json_schema` and an ordinary JSON Schema validator, which checks every constraint but two. An absence document can pass it where [no item may be absent](#the-input-schema), or with a member missing, and a file's [`file_formats`](./mthds-format.md#file-formats) are not in the schema, so a consumer that checks them before sending a file reads them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor), and the runtime checks them when it reads the file.
 - **No presentation.** Field order, labels, controls, and grouping are not here. That is the job of the [input-form descriptor](./input-form-descriptor.md) on the input side and of the [output-form descriptor](./output-form-descriptor.md) on the output side, and they exist so that this artifact stays byte-stable whatever a renderer needs.
 - **No execution semantics.** What a pipe *does* with an absent optional input, how a controller behaves under absence, and what a run costs are outside this artifact.
 - **No run state.** A contract describes a pipe, not an invocation.
@@ -9902,7 +10250,7 @@ It is stated rather than left to a consumer to re-derive, because it is **not** 
 |---|---|---|---|
 | `Concept`, `Concept!` | `true` | `true` | The method demands a value. |
 | `Concept?` | `false` | `false` | The method states the slot may be omitted. |
-| `Concept[]` | `true` | `false` | The empty list is a legitimate value, and the language cannot declare "at least one item". |
+| `Concept[]`, `Concept?[]` | `true` | `false` | The empty list is a legitimate value, and the language cannot declare "at least one item". |
 | `Concept[N]`, N ≥ 2 | `true` | `true` | A list whose empty form the method has explicitly ruled out. |
 
 The rule is `presence != "optional"` and not (`kind == "list"` without `item_count`). The variable-list row is the one that makes the two facts distinct: such a slot is required — a caller must send the property — yet a renderer submitting `[]` for it has satisfied the method, so blocking the run there would demand something the method never asked for. Stating `gating` on the wire is what lets a later language-level minimum change the answer without touching a single renderer.
@@ -9923,7 +10271,7 @@ The rule is `presence != "optional"` and not (`kind == "list"` without `item_cou
 | `image` | an image, which a renderer may preview | `file_formats` (list of strings) — optional |
 | `audio` | an audio recording supplied as a file or a URL, which a renderer may play | `file_formats` (list of strings) — optional |
 | `object` | a structured concept | `fields` (list of field descriptors) — **required**; the concept's resolved payload fields, in declared order |
-| `list` | an array of one element type | `item` (field descriptor) — **required**; `item_count` (integer) — optional, present exactly on a fixed `[N]` slot, where `N` is always at least 2 |
+| `list` | an array of one element type | `item` (field descriptor) — **required**; `item_count` (integer) — optional, present exactly on a fixed `[N]` slot, where `N` is always at least 2; `optional_items` (boolean) — optional, present as `true` exactly on a slot or an output authored `Concept?[]` |
 | `unknown` | not honestly describable as any of the above | — |
 
 `document`, `image` and `audio` carry the site's [file formats](./mthds-format.md#file-formats) as their accept-list: `file_formats` lists the format tokens of the site's effective file formats, in declared order, and is absent when the site has none, in which case a file in any format is a valid value. A renderer maps each token to the media types the standard gives it, such as `pdf` to `application/pdf`, and may narrow what it offers to those, intersected with what it can take. The node carries no upload affordance: *what the value is* rides `concept_ref`, `refines` and `file_formats`, and how a renderer offers a file is the renderer's decision.
@@ -9993,10 +10341,11 @@ Plurality is a stated fact and is never re-derived from a schema's `type: "array
 
 - An input slot authored `Concept[]` is a `list` field whose `item` describes the concept, with **no** `item_count`.
 - An input slot authored `Concept[N]`, N ≥ 2, is a `list` field with `item_count: N` — the fixed count as a structured fact.
+- An input slot authored `Concept?[]` is the `list` field of `Concept[]` with `optional_items: true`: the pipe accepts a list in which some items are missing. Its `presence` is `"plain"`, since the slot itself is never absent. A form that offers no way to leave an item missing is complete, since a list of values is a valid value. A caller that passes on a list with gaps writes each as an [absence document](./cli-io-contract.md#a-gap-in-a-list).
 - A nested structure field of `list` type is likewise a `list` node, its `item` derived from `item_type` and, where that is `"concept"`, `item_concept_ref`. A field that declares no `item_type`, or whose element type the field blueprint cannot express (a list of lists, a list of dicts), is still a `list` node — the plurality is stated — carrying `item` with `kind: "unknown"`.
 - `Concept[1]` is **single** — one item, no list framing — exactly as in [pipe I/O contracts](./pipe-io-contracts.md#multiplicity-and-item-count), so a stated `item_count` is always greater than one.
 
-`item_count` is **absent** when it does not apply. The [contract](./pipe-io-contracts.md#multiplicity-and-item-count) makes the opposite choice and carries the slot as `null` off the fixed arm; the two artifacts differ deliberately, and each states its own rule so that neither is guessed from the other.
+`item_count` is **absent** when it does not apply, and so is `optional_items`, which a nested field never carries. The [contract](./pipe-io-contracts.md#multiplicity-and-item-count) makes the opposite choice for `item_count`, which it carries on every slot, `null` off the fixed arm; the two artifacts differ there deliberately, and each states its own rule so that neither is guessed from the other. It writes [`optional_items`](./pipe-io-contracts.md#items-that-may-be-absent) as this descriptor does, only as `true`.
 
 On a `list` node, `concept_ref` and `refines` name the **element** concept — the authored reference with its multiplicity suffix stripped, exactly as the contract reports it — and the `item` descriptor carries the same `concept_ref`. The list node is where a renderer reads the slot's identity; the item is what it renders once per entry.
 
@@ -10180,7 +10529,7 @@ An output node carries **neither `presence` nor `gating`** — not at the top, a
 
 Both are facts of an *input slot*, and an output has none:
 
-- `presence` is the authored marker, and [`!` MUST NOT appear on an `output`](./mthds-format.md#concept-references-in-inputs-and-output): a force marker is a use-site assertion about an input. The markers an output does take, `?` and `??`, are stated by the contract's [`presence`](./pipe-io-contracts.md#output-presence), which is where a consumer reads them.
+- `presence` is the authored marker, and [`!` MUST NOT appear on an `output`](./mthds-format.md#concept-references-in-inputs-and-output): a force marker is a use-site assertion about an input. The markers an output does take, `?` and `??`, are stated by the contract's [`presence`](./pipe-io-contracts.md#output-presence), which is where a consumer reads them. The `?` of `Concept?[]` speaks of the items and not of the output, and the `list` node states it as [`optional_items`](#plurality-is-on-the-descriptor-never-on-the-concept).
 - `gating` asks whether the run may start. Nothing waits on a result.
 
 The absence is stated rather than left implicit because the node type is shared with the input side, where both slots are optional precisely so that a node belonging to no slot can exist at all — not so that a producer may fill them in with something plausible.
@@ -10216,6 +10565,7 @@ The input side keeps `boolean`, and both readings are facts of position. A calle
 - A **single** output is the element node directly. `Concept[1]` is single, [as the language reads it](./mthds-format.md#concept-references-in-inputs-and-output), so it too is described with no list framing.
 - A **plural** output is a `list` node whose `item` is the element node. On that list node, `concept_ref`, `refines`, `description` and `hints` are the element's, and the `item` carries the same `concept_ref` — the same duplication the [input side states](./input-form-descriptor.md#structured-multiplicity), for the same reason: the list node is where a consumer reads the output's identity, and the item is what it renders once per entry.
 - A **fixed-count** output additionally carries `item_count: N`, always at least 2, and equal to the [contract's `item_count`](./pipe-io-contracts.md#multiplicity-and-item-count) for the same pipe. Off the fixed arm the slot is **absent**, where the contract carries `null` instead; the two artifacts differ deliberately, and each states its own rule so that neither is guessed from the other.
+- A list **whose items may be absent**, authored `Concept?[]`, additionally carries `optional_items: true`, as the [input side does](./input-form-descriptor.md#structured-multiplicity). An entry of the result is then a value the `item` node describes, or an [absence document](./cli-io-contract.md#a-gap-in-a-list) that holds the reason it is missing, and a renderer shows that reason in the entry's place. On any other list the slot is absent, and every entry is a value.
 
 ```json
 {
@@ -10703,14 +11053,77 @@ A value that is [absent](../language/optionality.md) is written, wherever its co
 |---|---|
 | `declared_absent` | A pipe whose output may be absent gave nothing, as a `PipeCondition` does when it continues, or a binding step's path reached nothing. |
 | `skipped` | The pipe or the binding step that gives the value was skipped, since a value it needs was absent. |
-| `not_provided` | The caller left out an optional input. |
+| `not_provided` | The caller left out an optional input, or an item of a list it sent for an input declared `X?[]`. |
 | `failed` | The pipe failed, and an output declared [`??`](../language/optionality.md#tolerating-a-failure) tolerated the failure. |
+| `not_attempted` | The item of a batch was never started, because another item failed with a code that [stops the batch](./mthds-format.md#items-that-fail), such as that of a spent quota. Only a [gap in a list](#a-gap-in-a-list) has this kind. |
 
 - **An object is an absence document exactly when it holds `_absent` with the value `true`.** A concept may declare a field named `absent`, `kind` or `reason`, so none of these identifies an absence. No value holds the key `_absent`, because a [field name](./mthds-format.md#concept-structure-fields) and a [stored name](./mthds-format.md#stored-names) never start with an underscore. A reader therefore decides from the object alone, and needs neither the output's concept nor its declaration. An implementation MUST NOT write `_absent` in anything but an absence. One value has keys that no method chooses: the object of a `native.JSON`. In the [wire form](#stuffs-on-the-wire) it sits under `json_obj`, so its keys never stand where `_absent` does. A CLI that prints that object bare, as its compact output, can print one whose data holds the key, and a reader that must be certain reads the full output.
 - **`problem` is written for the caller.** It is the problem the run would have failed with, in the view of whoever reads the run's result, under every rule of the protocol: it carries no operator-only parameter and no content of the run's inputs or outputs. Its `location.pipe` names the pipe that failed, which may be further down than `producing_pipe`, the pipe whose output tolerated the failure.
-- **The first absence of a chain holds the reason.** Following `upstream` from a `skipped` absence ends at one of another kind, which says why the value is really missing. A consumer telling a person why a value is absent shows the `reason` of that one, not that a step was skipped.
+- **The first absence of a chain holds the reason.** Following `upstream` from a `skipped` absence ends at one of another kind, the first absence of the chain, which says why the value is really missing. A consumer telling a person why a value is absent shows the `reason` of that one, not that a step was skipped.
 - **A member with no value is left out**, never written as `null`.
 - **The kinds can grow.** An implementation MUST NOT write a kind that this page does not define. A reader that meets one it does not know still reads the document as an absence, and shows its `reason`.
+
+### A Gap in a List
+
+A list whose items may be absent, declared [`X?[]`](./mthds-format.md#lists-with-gaps), is written as an array like any list, and each **gap** is an absence document in the slot of the missing item. This is the content of a `GroupReading?[]` whose second item was refused and whose fourth was never started, because the provider's quota ran out on the third:
+
+```json
+[
+  { "readings": ["The meter reads 1204."] },
+  {
+    "_absent": true,
+    "variable_name": "readings",
+    "kind": "failed",
+    "reason": "The model 'some-model' or its provider refused the request's content on policy grounds.",
+    "producing_pipe": "read_group",
+    "problem": {
+      "type": "https://mthds.ai/errors/model.content_refused",
+      "title": "The provider refused the content",
+      "detail": "The model 'some-model' or its provider refused the request's content on policy grounds.",
+      "code": "model.content_refused",
+      "domain": "input",
+      "retry": "no",
+      "next_step": {
+        "kind": "change_input",
+        "detail": "Change the inputs so that they meet the provider's content policy, then send the request again."
+      },
+      "params": { "model": "some-model" },
+      "location": { "pipe": "read_group", "path": ["read_all_groups", "read_group"] }
+    }
+  },
+  {
+    "_absent": true,
+    "variable_name": "readings",
+    "kind": "failed",
+    "reason": "This deployment's account with the provider 'some-provider' is out of quota.",
+    "producing_pipe": "read_group",
+    "problem": {
+      "type": "https://mthds.ai/errors/provider.quota_exhausted",
+      "title": "This deployment's provider account is out of quota",
+      "detail": "This deployment's account with the provider 'some-provider' is out of quota.",
+      "code": "provider.quota_exhausted",
+      "domain": "operator",
+      "retry": "no",
+      "next_step": { "kind": "report", "detail": "Report this to whoever runs the runtime." },
+      "params": { "provider": "some-provider" },
+      "location": { "pipe": "read_group", "path": ["read_all_groups", "read_group"] }
+    }
+  },
+  {
+    "_absent": true,
+    "variable_name": "readings",
+    "kind": "not_attempted",
+    "reason": "This item was not started, because the provider's quota ran out on an earlier item.",
+    "producing_pipe": "read_group"
+  }
+]
+```
+
+- **The slot is the item's position.** The array has one entry per slot, so a consumer reads which item is missing from the index. No member of the document repeats it.
+- **Every rule of the absence document holds for a gap,** and the test is the same: an entry is a gap exactly when it is an object holding `_absent` with the value `true`. A consumer applies it to every entry of a list that may have gaps before it reads the entry as a value.
+- **In a gap that a batch left,** `variable_name` is the name the batch stored its list under, and `producing_pipe` is the pipe the batch ran for the item. Neither changes when the list is bound to another name or handed to another pipe.
+- **A gap of the kind `not_attempted`** carries neither `problem` nor `upstream`. Its `reason` says what ran out, and the problem itself is that of the item that failed with it, in the same list.
+- **A list with gaps can be sent as an input.** For an input declared `X?[]`, a caller may send an absence document in the slot of an item it does not have. It passes on a gap of an earlier run's output as it received it, and one it writes itself has the kind `not_provided`, the input's name as its `variable_name`, and a `reason`. Whatever the document says, to this run the caller left an item out: the runtime MUST record it as an absence of the kind `not_provided`, whose `variable_name` is the input's name and whose `reason` is that of the first absence of the chain the caller sent, and MUST NOT keep any other member. A `problem` in a run's result is therefore always one that this run met. A runtime MUST refuse one in the list sent for an input declared `X[]` or `X[N]`, and SHOULD report the refusal as `input.invalid`. An absence document never stands in place of the list itself.
 
 ## Output Modes
 
@@ -10739,7 +11152,7 @@ mthds-agent pipelex run method extract-terms | jq '.clauses[] | select(.risk_lev
 extract-terms | jq '.clauses[] | select(.risk_level == "high")'
 ```
 
-A completed method always has a main output. If the declared output resolves as absent, for example because an optional `?` output produced no value or because a tolerant `??` output's pipe failed, the CLI emits an explicit [absence document](#the-absence-document) rather than an empty or missing result.
+A completed method always has a main output. If the output is a list declared `X?[]`, its missing items are [gaps](#a-gap-in-a-list) in the array, and the run is completed all the same. If the declared output resolves as absent, for example because an optional `?` output produced no value or because a tolerant `??` output's pipe failed, the CLI emits an explicit [absence document](#the-absence-document) rather than an empty or missing result.
 
 ### Full Output (`--with-memory`)
 
@@ -14163,7 +14576,7 @@ A code's family is the code without its last segment. A core code is exactly two
 
 ## An Entry
 
-Every entry declares every member below except `status`, which only some entries carry, `tolerable`, which is `false` when an entry does not state it, and `see`, which is optional:
+Every entry declares every member below except `status`, which only some entries carry, `tolerable` and `stops_batch`, which are `false` when an entry does not state them, and `see`, which is optional:
 
 | Member | Meaning |
 |---|---|
@@ -14174,6 +14587,7 @@ Every entry declares every member below except `status`, which only some entries
 | `raised_as` | How the code reaches a reader, described [below](#how-a-code-reaches-a-reader). |
 | `status` | The HTTP status of a response the code is the body of. It is present exactly when `raised_as` is `problem`. |
 | `tolerable` | `true` when the output marker `??` tolerates a failure with this code, described [below](#tolerable-codes). Only an entry whose `raised_as` is `problem` may state it. |
+| `stops_batch` | `true` when a batch starts no other item after one of its items failed with this code, described [below](#codes-that-stop-a-batch). Only an entry whose `tolerable` is `true` may state it as `true`. |
 | `detail` | The template of the problem's `detail`, which describes this occurrence. |
 | `steps` | Two [next steps](protocol.md#next-steps), each a `kind` from the protocol's closed list and the template of its `detail` sentence: `actor`, for the domain's actor, and `other`, for any other reader. |
 | `params` | The code's [parameters](#parameters) by name, in the order its page lists them. It is empty for a code that declares none. |
@@ -14213,6 +14627,17 @@ Every failure of a provider is tolerable, whatever the provider's reason. This i
 No other member can stand for it. `run.cancelled` and `model.content_refused` have the same domain, `input`, and only the second is tolerable. `pipe.function_raised` and `pipe.output_invalid` have the same domain and the same verdict, and only the first is: a function often raises an error to reject a malformed value, while an output of the wrong structure is a fault of the pipe that built it.
 
 The owner of an [extension prefix](#extension-prefixes) decides it for its own codes, by the same rule. A code that says nothing is not tolerable, so a new code never lets a run go on past a failure that nobody considered.
+
+### Codes That Stop a Batch
+
+A batch goes on after the failure of an item that `??` tolerated, and leaves a gap in the item's place. Some failures say that a resource the items draw on is spent, so going on would only collect refusals. `stops_batch` says which:
+
+- `stops_batch: true`: once an item failed with the code, the batch starts no other item, and gives each one left a gap of the kind `not_attempted` ([Items That Fail](mthds-format.md#items-that-fail)).
+- `stops_batch: false`, or no `stops_batch` member: the batch goes on with its other items.
+
+A code stops a batch when something that items share ran out and does not come back during a run: a credit or a quota that is spent. The batch reads the code alone, and does not look for an item that would have drawn on another quota. In the core registry these are `account.quota_exhausted` and `provider.quota_exhausted`. A rate limit and an outage are not in this case, since they may end while the batch runs. Neither is a failure that would come back on every item for a reason other than a spent quota, such as `provider.credential_refused`: each item then fails, and a batch whose every item failed fails.
+
+The owner of an [extension prefix](#extension-prefixes) decides it for its own codes, by the same rule.
 
 ## Parameters
 
@@ -14266,7 +14691,7 @@ The standard's repository checks the core registry on every change. It refuses a
 
 ## Versioning
 
-The core registry is part of the standard, and its `version` is the standard version it is published with. A new code, family or prefix is an addition; a changed domain, verdict, step kind, status, parameter type or `tolerable` changes what a runtime emits or does, and a reworded title or template does not. [Versioning](versioning.md#the-core-error-registry) says which change moves which part of the number.
+The core registry is part of the standard, and its `version` is the standard version it is published with. A new code, family or prefix is an addition; a changed domain, verdict, step kind, status, parameter type, `tolerable` or `stops_batch` changes what a runtime emits or does, and a reworded title or template does not. [Versioning](versioning.md#the-core-error-registry) says which change moves which part of the number.
 
 
 ## Error Codes
@@ -14275,7 +14700,7 @@ The core registry is part of the standard, and its `version` is the standard ver
 
 Every code of the MTHDS core error registry has a page here, at the URL a problem's `type` names: `https://mthds.ai/errors/<code>`. Each page says what its code means, who must act and what to do, and gives the code's steps, parameters and templates. The last column says whether the output marker [`??`](../language/optionality.md#tolerating-a-failure) tolerates a failure with the code. The [Error Registry](../spec/error-registry.md) page describes the registry itself, and the [HTTP Runner Protocol](../spec/protocol.md#errors) how a problem document carries a code.
 
-These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `13.0.0` of the registry.
+These pages are generated from the registry's data, which is published with every release of the standard as [`mthds-error-registry.json`](../spec/openapi/mthds-error-registry.json). This is version `14.0.0` of the registry.
 
 ## Extension prefixes
 
@@ -14323,7 +14748,7 @@ The account's limits.
 | Code | Title | Domain | Retry | Status | Tolerated by `??` |
 |---|---|---|---|---|---|
 | [`account.rate_limited`](account/rate_limited.md) | The account is over its request rate | `account` | `yes` | `429` | no |
-| [`account.quota_exhausted`](account/quota_exhausted.md) | The account's quota is used up | `account` | `no` | `429` | yes |
+| [`account.quota_exhausted`](account/quota_exhausted.md) | The account's quota is used up | `account` | `no` | `429` | yes, and it stops a batch |
 
 ## input
 
@@ -14441,7 +14866,7 @@ The inference provider behind a model.
 | [`provider.failed`](provider/failed.md) | The provider failed | `runtime` | `yes` | `502` | yes |
 | [`provider.response_invalid`](provider/response_invalid.md) | The provider's answer could not be used | `runtime` | `yes` | `502` | yes |
 | [`provider.credential_refused`](provider/credential_refused.md) | The provider refused this deployment's credential | `operator` | `no` | `502` | yes |
-| [`provider.quota_exhausted`](provider/quota_exhausted.md) | This deployment's provider account is out of quota | `operator` | `no` | `502` | yes |
+| [`provider.quota_exhausted`](provider/quota_exhausted.md) | This deployment's provider account is out of quota | `operator` | `no` | `502` | yes, and it stops a batch |
 | [`provider.outcome_unknown`](provider/outcome_unknown.md) | The provider call may have taken effect | `runtime` | `yes` | `502` | yes |
 
 ## run
@@ -15171,7 +15596,7 @@ version       = "0.1.0"
 description   = "Text summarization and document classification methods"
 authors       = ["Your Name <you@example.com>"]
 license       = "MIT"
-mthds_version = ">=13.0.0"
+mthds_version = ">=14.0.0"
 ```
 
 ## Step 5: Validate
@@ -15536,9 +15961,29 @@ A pipe whose output is declared `??` turns its failure, or that of a pipe it run
 3. Record the output as an absence of the kind `failed` whose `problem` is that problem in the caller's view, without its `status` and without any operator-only parameter, and whose `reason` is the problem's `detail`.
 4. Keep the pipe marked as failed in the run's trace, so that whoever reads the run finds where the reason comes from, and do not report the run as failed.
 
-Do none of this for a pipe asked for several items with `nb_output` or `multiple_output`: its output is a list in that run, and a list carries no marker.
+Do none of this for a pipe asked for several items with `nb_output` or `multiple_output`: its output is a list in that run, and `??` belongs to a single value.
 
-In a batch, do not drop a result whose absence comes from a failure tolerated during the run of that item: fail the batch with that failure's problem. The absence's own chain says so, and nothing more has to be kept: a pipe giving an open list and skipped because of a tolerated failure gives an empty list, in a batch as elsewhere (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
+## Lists With Gaps
+
+A list keeps the place of each item that is missing, as [Lists With Gaps](../spec/mthds-format.md#lists-with-gaps) defines. A gap is the absence your runtime already records for a single value, held in a slot of the list, and its chain of absences is all the rules below need. No list has to remember how it was made. Record a gap that a caller sends in an input as an absence of the kind `not_provided`, which keeps its reason and none of its other members, so that no problem written outside the run can become the run's own.
+
+**In a batch** whose pipe gives one value:
+
+1. Keep one slot per item, and put the absence a run ends with in its slot. The failure of an item was already turned into an absence by the pipe that declares `??`, so the batch itself catches nothing: a failure that reaches it fails it.
+2. Hand a gap of the batched list to its run as the absent batch item. The run then does what it does with any absent input, so a plain input skips the pipe with no work done.
+3. As each run ends with an absence, find out whether the item failed: the first absence of the chain is of the kind `failed`, and is not the first absence of any absent value the run was given. The batch knows what it gave, its item and the values the batched pipe reads, so it compares and keeps nothing else.
+4. When an item failed with a code whose registry entry says `stops_batch: true`, start no other item, whatever it would have drawn on, let the running ones finish, and fill the slots left with absences of the kind `not_attempted`.
+5. At the end, fail with the problem of the first failed item when at least one item failed and none succeeded. An item succeeds when it gave a value, or ended with an ordinary gap whose first absence is not one it was given.
+
+When the batched pipe gives a list, join the lists with the gaps they hold, and apply none of steps 3 to 5.
+
+**Where a list enters a pipe** through an input declared `X[]`, hand over a list without the gaps and leave the stored one as it is. Through an input declared `X?[]`, hand over the list with its gaps.
+
+**Where a list leaves a pipe** declared `X[]`, or feeds a field of the structure a parallel assembles, look at each gap. Fail with the problem of the first one whose chain starts with a `failed` absence, and leave the others out. Decide on the chain alone, whenever in the run the failure happened. This is what catches a failure that the declarations could not show, such as one tolerated inside a pipe declared `X?`.
+
+**In a template,** a gap is false, prints the reason of the first absence of its chain, and fails the rendering when a field of it is read. Validation refuses such reads where it can see them.
+
+Code that opens a list directly has to expect gaps wherever the declaration is `X?[]`: the form of a list on the wire, which writes each gap as an [absence document](../spec/cli-io-contract.md#a-gap-in-a-list), the reloading of a stored list, and the validation of an output, which checks each value against its concept and passes over the gaps.
 
 ## Model References
 
@@ -15750,6 +16195,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - All inputs MUST be referenced in the template, or in construct mode by a `from` path or a field template, nested constructs included, or in `output_filename` when the output is file-valued.
 - A construct's `from` path whose root is an optional (`?`) input MUST NOT feed a `required` field, and MUST NOT carry `list_to_dict_keyed_by` whatever field it feeds, or be rejected as `method.optional_unhandled` with the site `construct_field`. The check reads the input's declaration, and covers nested constructs, each nested field being judged against the structure of the concept its parent field names (see [Construct Mode](../spec/mthds-format.md#construct-mode)).
 - A construct's field templates, nested constructs included, MUST guard each reference to an optional input, or be rejected as `method.optional_unhandled` with the site `template`.
+- A construct's `from` path whose root is an input declared `X?[]` MUST NOT appear, whatever field it feeds, or be rejected as `method.optional_unhandled` with the site `construct_field`.
 
 **PipeSequence:**
 
@@ -15764,9 +16210,9 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - A pipe step's `result` and `batch_as` are stored names, and each MUST take the form of a plain input name ([Stage 2](#stage-2-bundle-structural-validation), rule 7), as a binding step's `result` does. The schema rejects a name in any other form, such as `Pages` or `a.b`, and the refusal SHOULD be reported as `method.identifier_invalid` (see [Stored Names](../spec/mthds-format.md#stored-names)).
 - A pipe step's plain `batch_over` MUST NOT start with `_bound_`, a prefix reserved for the private names under which an implementation binds a dotted `batch_over`. The schema rejects such a name, and the refusal SHOULD be reported as `method.identifier_invalid`.
 - The pipe of a step carrying `batch_over` MUST declare the input named by `batch_as` as one value. One declaring it as a list, `X[]` or `X[N]`, whatever the concept, is rejected before any run, and the refusal SHOULD be reported as `method.input_concept_mismatch`. A pipe that does not declare that input at all is rejected before any run too, and the refusal SHOULD be reported as `method.wiring_invalid` (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
-- The multiplicity of `output` MUST fit what the last step gives: a single output fits only a single value, `X[]` fits `X[]`, `X[N]` and, within the limits of the next rule, a single value, and `X[N]` fits only the same `N`. A pipe step gives the output its pipe declares, with the multiplicity its `nb_output` or `multiple_output` asks for when it carries one, a step carrying `batch_over` gives `X[]`, and a binding step gives what its path derives. A sequence breaking the rule is rejected before any run, and the refusal SHOULD be reported as `method.output_multiplicity_mismatch`, whose `pipe` is the sequence. The rule applies once the last step's reference resolves (see [PipeSequence](../spec/mthds-format.md#controller-pipesequence)).
+- The multiplicity of `output` MUST fit what the last step gives: a single output fits only a single value, `X[]` fits `X[]`, `X[N]` and, within the limits of the next rule, a single value, and `X[N]` fits only the same `N`. A pipe step gives the output its pipe declares, with the multiplicity its `nb_output` or `multiple_output` asks for when it carries one, a step carrying `batch_over` gives an open list, and a binding step gives what its path derives. A sequence breaking the rule is rejected before any run, and the refusal SHOULD be reported as `method.output_multiplicity_mismatch`, whose `pipe` is the sequence. The rule applies once the last step's reference resolves (see [PipeSequence](../spec/mthds-format.md#controller-pipesequence)).
 - A single value fulfils an `output` declared as an open list, `X[]`, and the run then gives a list of one item. It MUST be refused when it is a single `Anything` or `Dynamic`, or when it may be absent, because it carries `?` or `??`, because its step may be skipped, or because its binding may reach nothing. The refusal SHOULD be reported as `method.output_multiplicity_mismatch`. A step that gives an open list, `X[]`, fits even when it may be skipped, since its output is then an empty list (see [A Single Value for a Declared List](../spec/mthds-format.md#a-single-value-for-a-declared-list)).
-- The result of a step carrying `batch_over` is typed `X[]`, `X` being the concept its pipe declares as its output, whether that pipe declares `X`, `X[]` or `X[N]`.
+- The result of a step carrying `batch_over` is typed as an open list of the concept its pipe declares as its output, whether that pipe gives one value or a list, and [the rules on lists with gaps](#lists-with-gaps) say whether it may have gaps.
 
 **PipeParallel:**
 
@@ -15774,21 +16220,32 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - Every branch MUST be a pipe step. A binding step in `branches` is rejected as `method.binding_step_invalid`.
 - A branch MUST NOT carry a dotted `batch_over`, which is a binding followed by a batch, and one that does is rejected as `method.binding_step_invalid`. A plain `batch_over` on a branch is allowed (see [Dotted `batch_over`](../spec/mthds-format.md#dotted-batch_over)).
 - A branch's `result` and `batch_as` MUST take the form of a plain input name, and its plain `batch_over` MUST NOT start with the reserved prefix `_bound_`. A branch that breaks either rule is rejected as `method.identifier_invalid`, as on a sequence step.
-- A branch carrying `batch_over` follows the same two rules as a sequence step carrying it: its pipe MUST declare the input named by `batch_as` as one value, and its result is typed `X[]`.
+- A branch carrying `batch_over` follows the same two rules as a sequence step carrying it: its pipe MUST declare the input named by `batch_as` as one value, and its result is typed as an open list, which may have gaps.
 - `output` MUST be `Composite` or a structured concept.
 - `output` MUST NOT use multiplicity brackets (`[]` or `[N]`).
 - For structured output, required fields MUST be produced by matching branch `result` names and branch output concepts MUST be compatible with the corresponding fields.
 
 **Optionality:**
 
-- Presence markers (`?`, `??` and `!`) MAY appear only on pipe `inputs` and `output`, at most one on each reference. A marker that breaks this rule or one of the next three SHOULD be reported as `method.optional_marker_invalid`.
-- Presence markers MUST NOT be combined with multiplicity brackets, on either side of them.
+- Presence markers (`?`, `??` and `!`) MAY appear only on pipe `inputs` and `output`, at most one on each reference. A marker that breaks this rule or one of the next three, `X?[]` on a pipe that cannot use it included, SHOULD be reported as `method.optional_marker_invalid`.
+- Presence markers MUST NOT be combined with multiplicity brackets, on either side of them, except as `X?[]`, on the pipes that can use it (see [Where `X?[]` May Be Declared](../spec/mthds-format.md#where-gaps-may-be-declared)).
 - `!` MUST NOT appear on `output`.
 - `??` MUST NOT appear on an input.
-- A `PipeCondition` that can resolve to `continue` MUST declare its output `?` or `??`. A list output cannot carry a marker, so it cannot be declared by such a condition.
-- A pipe that a batch runs, whether by a `PipeBatch` or by `batch_over`, MUST NOT declare its output `??`. The refusal SHOULD be reported as `method.optional_unhandled` with the site `batch_result` (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
+- A `PipeCondition` that can resolve to `continue` MUST declare its output `?` or `??`. A list is never absent, so a list output cannot be declared by such a condition.
 - A template-rendering pipe MUST guard references to declared-optional inputs.
 - A maybe-absent `PipeParallel` branch MUST NOT feed a required structured output field.
+
+**Lists with gaps:**
+{ #lists-with-gaps }
+
+These rules follow the declarations through a method, and never look at what a run would give (see [Lists With Gaps](../spec/mthds-format.md#lists-with-gaps)):
+
+- Each list a step, a branch or a batch gives is taken to have no gaps, to have ordinary gaps, or to **hold failed items**, by the table of [which lists may have gaps](../spec/mthds-format.md#which-lists-may-have-gaps). Carry that as one more property of the type of a stored value, beside its concept and its multiplicity.
+- A list that may hold failed items MUST NOT be given by a `PipeSequence`, a `PipeBatch` or a `PipeCondition` that does not declare it `X?[]`, except by a `PipeCondition` declaring a single `Anything` or `Dynamic`, and MUST NOT feed a field of the structure a `PipeParallel` assembles. The refusal SHOULD be reported as `method.optional_unhandled`, with the site `sequence_step`, `batch_result`, `condition` or `parallel_branch`.
+- A list that has no gaps or ordinary ones MAY be given under either declaration.
+- Any open list MAY be handed to an input declared `X[]` or `X?[]`, whatever gaps it has.
+- A batch MAY run over a list with gaps, whatever marker the batched pipe puts on its item.
+- A template reading an input declared `X?[]` MUST guard each read of a field of an item, by whatever route it reaches the item, or be rejected as `method.optional_unhandled` with the site `template` (see [Lists With Gaps in Templates](../language/optionality.md#lists-with-gaps-in-templates)).
 
 **PipeCondition:**
 
@@ -15816,9 +16273,10 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - `input_item_name` MUST NOT equal any key in `inputs`.
 - `input_item_name` MUST take the form of a plain input name, and one that does not is rejected as `method.identifier_invalid`, which the schema catches (see [Stored Names](../spec/mthds-format.md#stored-names)).
 - The branch pipe MUST declare the input named by `input_item_name` as one value. One declaring it as a list, `X[]` or `X[N]`, whatever the concept, is rejected, and the refusal SHOULD be reported as `method.input_concept_mismatch`. A branch pipe that does not declare that input at all is rejected too, and the refusal SHOULD be reported as `method.wiring_invalid` (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
-- The input named by `input_list_name` MUST be a list, `X[]` or `X[N]`, of a concept the branch pipe accepts as its item. A single value or another concept is rejected, and the refusal SHOULD be reported as `method.input_concept_mismatch`.
-- `output` MUST be an open list, `X[]`, where `X` is the concept the branch pipe declares as its output or one that concept refines. A single value or a fixed count is rejected and SHOULD be reported as `method.output_multiplicity_mismatch`, and another concept as `method.output_concept_mismatch`.
-- In the two rules above, an item or an `output` declared as `Anything` or `Dynamic` accepts any concept, and a list input or a branch pipe's output declared as `Dynamic` is accepted whatever concept is expected. The rules on lists and counts hold for both (see [PipeBatch](../spec/mthds-format.md#controller-pipebatch)).
+- The input named by `input_list_name` MUST be a list, `X[]`, `X?[]` or `X[N]`, of a concept the branch pipe accepts as its item. A single value or another concept is rejected, and the refusal SHOULD be reported as `method.input_concept_mismatch`.
+- `output` MUST be an open list, `X[]` or `X?[]`, where `X` is the concept the branch pipe declares as its output or one that concept refines. A single value or a fixed count is rejected and SHOULD be reported as `method.output_multiplicity_mismatch`, and another concept as `method.output_concept_mismatch`.
+- `output` MUST be `X?[]` when the result may hold failed items, as when the branch pipe declares `X??` (see [the rules on lists with gaps](#lists-with-gaps)).
+- In the rules above on concepts, an item or an `output` declared as `Anything` or `Dynamic` accepts any concept, and a list input or a branch pipe's output declared as `Dynamic` is accepted whatever concept is expected. The rules on lists and counts hold for both (see [PipeBatch](../spec/mthds-format.md#controller-pipebatch)).
 
 The rules of a batch read the declarations of the batched pipe, so they apply once the pipe reference resolves.
 
@@ -16141,7 +16599,7 @@ The following integration points describe the full scope of MTHDS-aware language
 
 # Roadmap
 
-The MTHDS standard is at version `13.0.0`. This page outlines planned and potential directions for future development.
+The MTHDS standard is at version `14.0.0`. This page outlines planned and potential directions for future development.
 
 ## Near-Term
 

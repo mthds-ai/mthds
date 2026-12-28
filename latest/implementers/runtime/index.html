@@ -2755,6 +2755,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#lists-with-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists With Gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#model-references" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3256,6 +3267,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#lists-with-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists With Gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#model-references" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3413,8 +3435,22 @@
 <li>Record the output as an absence of the kind <code>failed</code> whose <code>problem</code> is that problem in the caller's view, without its <code>status</code> and without any operator-only parameter, and whose <code>reason</code> is the problem's <code>detail</code>.</li>
 <li>Keep the pipe marked as failed in the run's trace, so that whoever reads the run finds where the reason comes from, and do not report the run as failed.</li>
 </ol>
-<p>Do none of this for a pipe asked for several items with <code>nb_output</code> or <code>multiple_output</code>: its output is a list in that run, and a list carries no marker.</p>
-<p>In a batch, do not drop a result whose absence comes from a failure tolerated during the run of that item: fail the batch with that failure's problem. The absence's own chain says so, and nothing more has to be kept: a pipe giving an open list and skipped because of a tolerated failure gives an empty list, in a batch as elsewhere (see <a href="../../spec/mthds-format/#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</p>
+<p>Do none of this for a pipe asked for several items with <code>nb_output</code> or <code>multiple_output</code>: its output is a list in that run, and <code>??</code> belongs to a single value.</p>
+<h2 id="lists-with-gaps">Lists With Gaps</h2>
+<p>A list keeps the place of each item that is missing, as <a href="../../spec/mthds-format/#lists-with-gaps">Lists With Gaps</a> defines. A gap is the absence your runtime already records for a single value, held in a slot of the list, and its chain of absences is all the rules below need. No list has to remember how it was made. Record a gap that a caller sends in an input as an absence of the kind <code>not_provided</code>, which keeps its reason and none of its other members, so that no problem written outside the run can become the run's own.</p>
+<p><strong>In a batch</strong> whose pipe gives one value:</p>
+<ol>
+<li>Keep one slot per item, and put the absence a run ends with in its slot. The failure of an item was already turned into an absence by the pipe that declares <code>??</code>, so the batch itself catches nothing: a failure that reaches it fails it.</li>
+<li>Hand a gap of the batched list to its run as the absent batch item. The run then does what it does with any absent input, so a plain input skips the pipe with no work done.</li>
+<li>As each run ends with an absence, find out whether the item failed: the first absence of the chain is of the kind <code>failed</code>, and is not the first absence of any absent value the run was given. The batch knows what it gave, its item and the values the batched pipe reads, so it compares and keeps nothing else.</li>
+<li>When an item failed with a code whose registry entry says <code>stops_batch: true</code>, start no other item, whatever it would have drawn on, let the running ones finish, and fill the slots left with absences of the kind <code>not_attempted</code>.</li>
+<li>At the end, fail with the problem of the first failed item when at least one item failed and none succeeded. An item succeeds when it gave a value, or ended with an ordinary gap whose first absence is not one it was given.</li>
+</ol>
+<p>When the batched pipe gives a list, join the lists with the gaps they hold, and apply none of steps 3 to 5.</p>
+<p><strong>Where a list enters a pipe</strong> through an input declared <code>X[]</code>, hand over a list without the gaps and leave the stored one as it is. Through an input declared <code>X?[]</code>, hand over the list with its gaps.</p>
+<p><strong>Where a list leaves a pipe</strong> declared <code>X[]</code>, or feeds a field of the structure a parallel assembles, look at each gap. Fail with the problem of the first one whose chain starts with a <code>failed</code> absence, and leave the others out. Decide on the chain alone, whenever in the run the failure happened. This is what catches a failure that the declarations could not show, such as one tolerated inside a pipe declared <code>X?</code>.</p>
+<p><strong>In a template,</strong> a gap is false, prints the reason of the first absence of its chain, and fails the rendering when a field of it is read. Validation refuses such reads where it can see them.</p>
+<p>Code that opens a list directly has to expect gaps wherever the declaration is <code>X?[]</code>: the form of a list on the wire, which writes each gap as an <a href="../../spec/cli-io-contract/#a-gap-in-a-list">absence document</a>, the reloading of a stored list, and the validation of an output, which checks each value against its concept and passes over the gaps.</p>
 <h2 id="model-references">Model References</h2>
 <p>MTHDS defines several forms of model reference (<code>$</code> preset, <code>@</code> alias, <code>~</code> waterfall, and bare handle) that method authors use in the <code>model</code> field of <code>PipeLLM</code>, <code>PipeStructure</code>, <code>PipeImgGen</code>, <code>PipeExtract</code>, <code>PipeSearch</code>, <code>PipeJudge</code>, <code>PipeTranscribe</code>, and <code>PipeSpeechGen</code>. See <a href="../../language/model-references/">Model References</a> for the full description and examples.</p>
 <p>A runtime must resolve each form to a concrete model configuration. The recommended approach:</p>

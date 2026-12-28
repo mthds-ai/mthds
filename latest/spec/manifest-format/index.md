@@ -116,7 +116,7 @@ MAJOR.MINOR.PATCH[-pre-release][+build-metadata]
 
 The `mthds_version` field, if present, declares which versions of the MTHDS standard this package is compatible with. It uses version constraint syntax (see [Version Constraint Syntax](#version-constraint-syntax)).
 
-The current MTHDS standard version is `13.0.0`. See [Versioning](./versioning.md) for what moves it.
+The current MTHDS standard version is `14.0.0`. See [Versioning](./versioning.md) for what moves it.
 
 ### Main Pipe
 
@@ -235,7 +235,7 @@ A finished run is often shown in one line: a row of a run history, a notificatio
 
 - `result_line` requires the manifest's own `main_pipe`, whose output it reads. A manifest declaring `result_line` without `main_pipe` MUST be refused, and SHOULD be reported as `method.package_invalid` with the reason `result_line_without_main_pipe`.
 - `result_line` MUST be a non-empty string that parses as a Jinja2 template. The `$` and `@` shorthands of a pipe's templates are not expanded in it. A template that does not parse MUST be refused, with the reason `result_line_invalid`.
-- The template reads one variable, `output`: the content of the main pipe's output as a stuff carries it on the wire (see [Stuffs on the Wire](./cli-io-contract.md#stuffs-on-the-wire)) — an object for a single value, an array of contents for a plural one. A free variable whose root is not `output` MUST be refused, with the reason `result_line_invalid`. A free variable is one the template does not bind itself: a name a `for` loop or a `set` statement binds, and the `loop` variable inside a `for` loop, are not free, so `{% for c in output.clauses %}{{ c.heading }}{% endfor %}` reads only `output`. A validator SHOULD warn when an attribute path from `output` names no field of the output concept's structure.
+- The template reads one variable, `output`: the content of the main pipe's output as a stuff carries it on the wire (see [Stuffs on the Wire](./cli-io-contract.md#stuffs-on-the-wire)) — an object for a single value, an array of contents for a plural one. In a list whose items may be absent, a [gap](./cli-io-contract.md#a-gap-in-a-list) is its absence document, and `output | rejectattr("_absent", "defined")` passes over it. A free variable whose root is not `output` MUST be refused, with the reason `result_line_invalid`. A free variable is one the template does not bind itself: a name a `for` loop or a `set` statement binds, and the `loop` variable inside a `for` loop, are not free, so `{% for c in output.clauses %}{{ c.heading }}{% endfor %}` reads only `output`. A validator SHOULD warn when an attribute path from `output` names no field of the output concept's structure.
 - So that every engine renders a line alike, a template SHOULD keep to the statements `if`, `elif`, `else`, `for` and `set`, the filters `abs`, `capitalize`, `count`, `default`, `first`, `float`, `int`, `join`, `last`, `length`, `list`, `lower`, `map`, `max`, `min`, `rejectattr`, `round`, `selectattr`, `sum`, `trim`, `truncate` and `upper`, and the tests `defined`, `undefined`, `none`, `equalto`, `eq`, `ne`, `gt`, `ge`, `lt`, `le` and `in`, each with its Jinja2 meaning. A validator SHOULD warn about a template that uses anything else.
 
 **Evaluation:**
@@ -252,7 +252,7 @@ A finished run is often shown in one line: a row of a run history, a notificatio
 2. When the output is a list of such records, the line counts the records by option, in the order the options are declared, each count written as the number, a space and the option's label or value, the counts joined by a space, a middle dot (`·`, U+00B7) and a space, and options no record chose left out: `3 Accept · 3 Negotiate`.
 3. When the output is a single record holding no such field itself, but exactly one `list` field whose items are such records, the line counts that list's items as in the second case.
 
-A record whose verdict is absent is not counted. Otherwise the run has no derived line: an empty list, a verdict that is a boolean, a number or a verdict native, and an output with no verdict at all each leave it without one, since this standard holds no words for them and a consumer may word them itself.
+A record whose verdict is absent is not counted, and neither is a [gap](./cli-io-contract.md#a-gap-in-a-list) in a list. Otherwise the run has no derived line: an empty list, a verdict that is a boolean, a number or a verdict native, and an output with no verdict at all each leave it without one, since this standard holds no words for them and a consumer may word them itself.
 
 | Manifest | Verdict |
 |---|---|
@@ -498,7 +498,7 @@ version       = "0.3.0"
 description   = "Legal document analysis and contract review methods."
 authors       = ["ACME Legal Tech <legal@acme.com>"]
 license       = "MIT"
-mthds_version = ">=13.0.0"
+mthds_version = ">=14.0.0"
 main_pipe     = "analyze_nda"
 exclude       = ["drafts/"]
 categories    = ["legal", "compliance"]

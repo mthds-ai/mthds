@@ -57,7 +57,7 @@ An output node carries **neither `presence` nor `gating`** — not at the top, a
 
 Both are facts of an *input slot*, and an output has none:
 
-- `presence` is the authored marker, and [`!` MUST NOT appear on an `output`](./mthds-format.md#concept-references-in-inputs-and-output): a force marker is a use-site assertion about an input. The markers an output does take, `?` and `??`, are stated by the contract's [`presence`](./pipe-io-contracts.md#output-presence), which is where a consumer reads them.
+- `presence` is the authored marker, and [`!` MUST NOT appear on an `output`](./mthds-format.md#concept-references-in-inputs-and-output): a force marker is a use-site assertion about an input. The markers an output does take, `?` and `??`, are stated by the contract's [`presence`](./pipe-io-contracts.md#output-presence), which is where a consumer reads them. The `?` of `Concept?[]` speaks of the items and not of the output, and the `list` node states it as [`optional_items`](#plurality-is-on-the-descriptor-never-on-the-concept).
 - `gating` asks whether the run may start. Nothing waits on a result.
 
 The absence is stated rather than left implicit because the node type is shared with the input side, where both slots are optional precisely so that a node belonging to no slot can exist at all — not so that a producer may fill them in with something plausible.
@@ -93,6 +93,7 @@ The input side keeps `boolean`, and both readings are facts of position. A calle
 - A **single** output is the element node directly. `Concept[1]` is single, [as the language reads it](./mthds-format.md#concept-references-in-inputs-and-output), so it too is described with no list framing.
 - A **plural** output is a `list` node whose `item` is the element node. On that list node, `concept_ref`, `refines`, `description` and `hints` are the element's, and the `item` carries the same `concept_ref` — the same duplication the [input side states](./input-form-descriptor.md#structured-multiplicity), for the same reason: the list node is where a consumer reads the output's identity, and the item is what it renders once per entry.
 - A **fixed-count** output additionally carries `item_count: N`, always at least 2, and equal to the [contract's `item_count`](./pipe-io-contracts.md#multiplicity-and-item-count) for the same pipe. Off the fixed arm the slot is **absent**, where the contract carries `null` instead; the two artifacts differ deliberately, and each states its own rule so that neither is guessed from the other.
+- A list **whose items may be absent**, authored `Concept?[]`, additionally carries `optional_items: true`, as the [input side does](./input-form-descriptor.md#structured-multiplicity). An entry of the result is then a value the `item` node describes, or an [absence document](./cli-io-contract.md#a-gap-in-a-list) that holds the reason it is missing, and a renderer shows that reason in the entry's place. On any other list the slot is absent, and every entry is a value.
 
 ```json
 {

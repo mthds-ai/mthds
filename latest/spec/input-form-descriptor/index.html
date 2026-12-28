@@ -3620,7 +3620,7 @@
 <td>The method states the slot may be omitted.</td>
 </tr>
 <tr>
-<td><code>Concept[]</code></td>
+<td><code>Concept[]</code>, <code>Concept?[]</code></td>
 <td><code>true</code></td>
 <td><code>false</code></td>
 <td>The empty list is a legitimate value, and the language cannot declare "at least one item".</td>
@@ -3698,7 +3698,7 @@
 <tr>
 <td><code>list</code></td>
 <td>an array of one element type</td>
-<td><code>item</code> (field descriptor) — <strong>required</strong>; <code>item_count</code> (integer) — optional, present exactly on a fixed <code>[N]</code> slot, where <code>N</code> is always at least 2</td>
+<td><code>item</code> (field descriptor) — <strong>required</strong>; <code>item_count</code> (integer) — optional, present exactly on a fixed <code>[N]</code> slot, where <code>N</code> is always at least 2; <code>optional_items</code> (boolean) — optional, present as <code>true</code> exactly on a slot or an output authored <code>Concept?[]</code></td>
 </tr>
 <tr>
 <td><code>unknown</code></td>
@@ -3882,10 +3882,11 @@
 <ul>
 <li>An input slot authored <code>Concept[]</code> is a <code>list</code> field whose <code>item</code> describes the concept, with <strong>no</strong> <code>item_count</code>.</li>
 <li>An input slot authored <code>Concept[N]</code>, N ≥ 2, is a <code>list</code> field with <code>item_count: N</code> — the fixed count as a structured fact.</li>
+<li>An input slot authored <code>Concept?[]</code> is the <code>list</code> field of <code>Concept[]</code> with <code>optional_items: true</code>: the pipe accepts a list in which some items are missing. Its <code>presence</code> is <code>"plain"</code>, since the slot itself is never absent. A form that offers no way to leave an item missing is complete, since a list of values is a valid value. A caller that passes on a list with gaps writes each as an <a href="../cli-io-contract/#a-gap-in-a-list">absence document</a>.</li>
 <li>A nested structure field of <code>list</code> type is likewise a <code>list</code> node, its <code>item</code> derived from <code>item_type</code> and, where that is <code>"concept"</code>, <code>item_concept_ref</code>. A field that declares no <code>item_type</code>, or whose element type the field blueprint cannot express (a list of lists, a list of dicts), is still a <code>list</code> node — the plurality is stated — carrying <code>item</code> with <code>kind: "unknown"</code>.</li>
 <li><code>Concept[1]</code> is <strong>single</strong> — one item, no list framing — exactly as in <a href="../pipe-io-contracts/#multiplicity-and-item-count">pipe I/O contracts</a>, so a stated <code>item_count</code> is always greater than one.</li>
 </ul>
-<p><code>item_count</code> is <strong>absent</strong> when it does not apply. The <a href="../pipe-io-contracts/#multiplicity-and-item-count">contract</a> makes the opposite choice and carries the slot as <code>null</code> off the fixed arm; the two artifacts differ deliberately, and each states its own rule so that neither is guessed from the other.</p>
+<p><code>item_count</code> is <strong>absent</strong> when it does not apply, and so is <code>optional_items</code>, which a nested field never carries. The <a href="../pipe-io-contracts/#multiplicity-and-item-count">contract</a> makes the opposite choice for <code>item_count</code>, which it carries on every slot, <code>null</code> off the fixed arm; the two artifacts differ there deliberately, and each states its own rule so that neither is guessed from the other. It writes <a href="../pipe-io-contracts/#items-that-may-be-absent"><code>optional_items</code></a> as this descriptor does, only as <code>true</code>.</p>
 <p>On a <code>list</code> node, <code>concept_ref</code> and <code>refines</code> name the <strong>element</strong> concept — the authored reference with its multiplicity suffix stripped, exactly as the contract reports it — and the <code>item</code> descriptor carries the same <code>concept_ref</code>. The list node is where a renderer reads the slot's identity; the item is what it renders once per entry.</p>
 <h2 id="intent-hints-on-a-descriptor">Intent Hints on a Descriptor</h2>
 <p>Every field descriptor carries an optional <code>hints</code> object: the node's <strong>effective</strong> <a href="../intent-hints/">intent hints</a>, a flat map of string to string.</p>

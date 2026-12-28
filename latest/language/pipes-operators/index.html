@@ -3869,6 +3869,10 @@
 <td><code>ConceptName!</code></td>
 <td>Forced single input; absence fails the run. Inputs only.</td>
 </tr>
+<tr>
+<td><code>ConceptName?[]</code></td>
+<td>A variable-length list whose items may be absent, each keeping its place. An input of an operator that reads its inputs through templates or of PipeFunc, never the output of an operator.</td>
+</tr>
 </tbody>
 </table>
 <p>See <a href="../multiplicity/">Multiplicity</a> for list forms and <a href="../optionality/">Optionality</a> for presence markers.</p>
@@ -4267,7 +4271,7 @@
 </tr>
 </tbody>
 </table>
-<p>PipeFunc bridges MTHDS with custom code, and that code is ordinary Python kept beside the bundle. <code>function_name</code> is read the way Python reads an import: the method's root folder is the import root, so <code>funcs.text_utils.capitalize</code> names the function <code>capitalize</code> of <code>funcs/text_utils.py</code>, and that module can import its own helpers from the same folder. A name with no dot names no module and is rejected. The name is read in NFC, so an accented name finds its module however an editor encoded the accent, and a segment that Python would read as another name, such as one holding the ligature <code>ﬁ</code> or a fullwidth letter, is rejected (see <a href="../../spec/mthds-format/#operator-pipefunc">PipeFunc</a>). The Python travels with the method as part of its <a href="../../spec/method-tree/">method tree</a>, and the third-party packages it imports are declared in a <a href="../../spec/method-tree/#python-dependencies-requirementstxt"><code>requirements.txt</code></a> at the root. What the function must look like, and how it is called, is the runtime's to define.</p>
+<p>PipeFunc bridges MTHDS with custom code, and that code is ordinary Python kept beside the bundle. <code>function_name</code> is read the way Python reads an import: the method's root folder is the import root, so <code>funcs.text_utils.capitalize</code> names the function <code>capitalize</code> of <code>funcs/text_utils.py</code>, and that module can import its own helpers from the same folder. A name with no dot names no module and is rejected. The name is read in NFC, so an accented name finds its module however an editor encoded the accent, and a segment that Python would read as another name, such as one holding the ligature <code>ﬁ</code> or a fullwidth letter, is rejected (see <a href="../../spec/mthds-format/#operator-pipefunc">PipeFunc</a>). The Python travels with the method as part of its <a href="../../spec/method-tree/">method tree</a>, and the third-party packages it imports are declared in a <a href="../../spec/method-tree/#python-dependencies-requirementstxt"><code>requirements.txt</code></a> at the root. What the function must look like, and how it is called, is the runtime's to define. An input declared <code>X?[]</code> gives the function the <a href="../optionality/#lists-with-gaps">gaps</a> of the list as well, which it can tell from values and whose reasons it can read.</p>
 <h2 id="pipeimggen">PipeImgGen</h2>
 <p>Generates images using an image generation model.</p>
 <div class="highlight"><pre><span></span><code><span class="k">[pipe.generate_portrait]</span>
@@ -5015,7 +5019,7 @@
 </tbody>
 </table>
 <p>The root of every <code>from</code> path and of every variable in a field template must be a declared input, and every declared input must be read by at least one of them, nested constructs included, or by <a href="../../spec/mthds-format/#naming-produced-files"><code>output_filename</code></a> when the output is an <code>Image</code>, a <code>Document</code> or an <code>Audio</code>. Unused inputs are rejected.</p>
-<p>A field that reads an absent optional input (<code>?</code>) through <code>from</code> takes its default or holds no value, so an optional input cannot feed a required field, nor be read under <code>list_to_dict_keyed_by</code>, and a field template guards its optional references. See <a href="../optionality/#absence-in-a-construct">Absence in a Construct</a>.</p>
+<p>A field that reads an absent optional input (<code>?</code>) through <code>from</code> takes its default or holds no value, so an optional input cannot feed a required field, nor be read under <code>list_to_dict_keyed_by</code>, and a field template guards its optional references. A list with gaps, <code>X?[]</code>, cannot be read through <code>from</code>: declare it <code>X[]</code> to get the items that exist. See <a href="../optionality/#absence-in-a-construct">Absence in a Construct</a>.</p>
 <p><strong>Constraint:</strong> PipeCompose output must be a single concept — multiplicity (<code>[]</code> or <code>[N]</code>) is not allowed.</p>
 <h2 id="see-also">See Also</h2>
 <ul>

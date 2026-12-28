@@ -148,6 +148,7 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - All inputs MUST be referenced in the template, or in construct mode by a `from` path or a field template, nested constructs included, or in `output_filename` when the output is file-valued.
 - A construct's `from` path whose root is an optional (`?`) input MUST NOT feed a `required` field, and MUST NOT carry `list_to_dict_keyed_by` whatever field it feeds, or be rejected as `method.optional_unhandled` with the site `construct_field`. The check reads the input's declaration, and covers nested constructs, each nested field being judged against the structure of the concept its parent field names (see [Construct Mode](../spec/mthds-format.md#construct-mode)).
 - A construct's field templates, nested constructs included, MUST guard each reference to an optional input, or be rejected as `method.optional_unhandled` with the site `template`.
+- A construct's `from` path whose root is an input declared `X?[]` MUST NOT appear, whatever field it feeds, or be rejected as `method.optional_unhandled` with the site `construct_field`.
 
 **PipeSequence:**
 
@@ -162,9 +163,9 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - A pipe step's `result` and `batch_as` are stored names, and each MUST take the form of a plain input name ([Stage 2](#stage-2-bundle-structural-validation), rule 7), as a binding step's `result` does. The schema rejects a name in any other form, such as `Pages` or `a.b`, and the refusal SHOULD be reported as `method.identifier_invalid` (see [Stored Names](../spec/mthds-format.md#stored-names)).
 - A pipe step's plain `batch_over` MUST NOT start with `_bound_`, a prefix reserved for the private names under which an implementation binds a dotted `batch_over`. The schema rejects such a name, and the refusal SHOULD be reported as `method.identifier_invalid`.
 - The pipe of a step carrying `batch_over` MUST declare the input named by `batch_as` as one value. One declaring it as a list, `X[]` or `X[N]`, whatever the concept, is rejected before any run, and the refusal SHOULD be reported as `method.input_concept_mismatch`. A pipe that does not declare that input at all is rejected before any run too, and the refusal SHOULD be reported as `method.wiring_invalid` (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
-- The multiplicity of `output` MUST fit what the last step gives: a single output fits only a single value, `X[]` fits `X[]`, `X[N]` and, within the limits of the next rule, a single value, and `X[N]` fits only the same `N`. A pipe step gives the output its pipe declares, with the multiplicity its `nb_output` or `multiple_output` asks for when it carries one, a step carrying `batch_over` gives `X[]`, and a binding step gives what its path derives. A sequence breaking the rule is rejected before any run, and the refusal SHOULD be reported as `method.output_multiplicity_mismatch`, whose `pipe` is the sequence. The rule applies once the last step's reference resolves (see [PipeSequence](../spec/mthds-format.md#controller-pipesequence)).
+- The multiplicity of `output` MUST fit what the last step gives: a single output fits only a single value, `X[]` fits `X[]`, `X[N]` and, within the limits of the next rule, a single value, and `X[N]` fits only the same `N`. A pipe step gives the output its pipe declares, with the multiplicity its `nb_output` or `multiple_output` asks for when it carries one, a step carrying `batch_over` gives an open list, and a binding step gives what its path derives. A sequence breaking the rule is rejected before any run, and the refusal SHOULD be reported as `method.output_multiplicity_mismatch`, whose `pipe` is the sequence. The rule applies once the last step's reference resolves (see [PipeSequence](../spec/mthds-format.md#controller-pipesequence)).
 - A single value fulfils an `output` declared as an open list, `X[]`, and the run then gives a list of one item. It MUST be refused when it is a single `Anything` or `Dynamic`, or when it may be absent, because it carries `?` or `??`, because its step may be skipped, or because its binding may reach nothing. The refusal SHOULD be reported as `method.output_multiplicity_mismatch`. A step that gives an open list, `X[]`, fits even when it may be skipped, since its output is then an empty list (see [A Single Value for a Declared List](../spec/mthds-format.md#a-single-value-for-a-declared-list)).
-- The result of a step carrying `batch_over` is typed `X[]`, `X` being the concept its pipe declares as its output, whether that pipe declares `X`, `X[]` or `X[N]`.
+- The result of a step carrying `batch_over` is typed as an open list of the concept its pipe declares as its output, whether that pipe gives one value or a list, and [the rules on lists with gaps](#lists-with-gaps) say whether it may have gaps.
 
 **PipeParallel:**
 
@@ -172,21 +173,32 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - Every branch MUST be a pipe step. A binding step in `branches` is rejected as `method.binding_step_invalid`.
 - A branch MUST NOT carry a dotted `batch_over`, which is a binding followed by a batch, and one that does is rejected as `method.binding_step_invalid`. A plain `batch_over` on a branch is allowed (see [Dotted `batch_over`](../spec/mthds-format.md#dotted-batch_over)).
 - A branch's `result` and `batch_as` MUST take the form of a plain input name, and its plain `batch_over` MUST NOT start with the reserved prefix `_bound_`. A branch that breaks either rule is rejected as `method.identifier_invalid`, as on a sequence step.
-- A branch carrying `batch_over` follows the same two rules as a sequence step carrying it: its pipe MUST declare the input named by `batch_as` as one value, and its result is typed `X[]`.
+- A branch carrying `batch_over` follows the same two rules as a sequence step carrying it: its pipe MUST declare the input named by `batch_as` as one value, and its result is typed as an open list, which may have gaps.
 - `output` MUST be `Composite` or a structured concept.
 - `output` MUST NOT use multiplicity brackets (`[]` or `[N]`).
 - For structured output, required fields MUST be produced by matching branch `result` names and branch output concepts MUST be compatible with the corresponding fields.
 
 **Optionality:**
 
-- Presence markers (`?`, `??` and `!`) MAY appear only on pipe `inputs` and `output`, at most one on each reference. A marker that breaks this rule or one of the next three SHOULD be reported as `method.optional_marker_invalid`.
-- Presence markers MUST NOT be combined with multiplicity brackets, on either side of them.
+- Presence markers (`?`, `??` and `!`) MAY appear only on pipe `inputs` and `output`, at most one on each reference. A marker that breaks this rule or one of the next three, `X?[]` on a pipe that cannot use it included, SHOULD be reported as `method.optional_marker_invalid`.
+- Presence markers MUST NOT be combined with multiplicity brackets, on either side of them, except as `X?[]`, on the pipes that can use it (see [Where `X?[]` May Be Declared](../spec/mthds-format.md#where-gaps-may-be-declared)).
 - `!` MUST NOT appear on `output`.
 - `??` MUST NOT appear on an input.
-- A `PipeCondition` that can resolve to `continue` MUST declare its output `?` or `??`. A list output cannot carry a marker, so it cannot be declared by such a condition.
-- A pipe that a batch runs, whether by a `PipeBatch` or by `batch_over`, MUST NOT declare its output `??`. The refusal SHOULD be reported as `method.optional_unhandled` with the site `batch_result` (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
+- A `PipeCondition` that can resolve to `continue` MUST declare its output `?` or `??`. A list is never absent, so a list output cannot be declared by such a condition.
 - A template-rendering pipe MUST guard references to declared-optional inputs.
 - A maybe-absent `PipeParallel` branch MUST NOT feed a required structured output field.
+
+**Lists with gaps:**
+{ #lists-with-gaps }
+
+These rules follow the declarations through a method, and never look at what a run would give (see [Lists With Gaps](../spec/mthds-format.md#lists-with-gaps)):
+
+- Each list a step, a branch or a batch gives is taken to have no gaps, to have ordinary gaps, or to **hold failed items**, by the table of [which lists may have gaps](../spec/mthds-format.md#which-lists-may-have-gaps). Carry that as one more property of the type of a stored value, beside its concept and its multiplicity.
+- A list that may hold failed items MUST NOT be given by a `PipeSequence`, a `PipeBatch` or a `PipeCondition` that does not declare it `X?[]`, except by a `PipeCondition` declaring a single `Anything` or `Dynamic`, and MUST NOT feed a field of the structure a `PipeParallel` assembles. The refusal SHOULD be reported as `method.optional_unhandled`, with the site `sequence_step`, `batch_result`, `condition` or `parallel_branch`.
+- A list that has no gaps or ordinary ones MAY be given under either declaration.
+- Any open list MAY be handed to an input declared `X[]` or `X?[]`, whatever gaps it has.
+- A batch MAY run over a list with gaps, whatever marker the batched pipe puts on its item.
+- A template reading an input declared `X?[]` MUST guard each read of a field of an item, by whatever route it reaches the item, or be rejected as `method.optional_unhandled` with the site `template` (see [Lists With Gaps in Templates](../language/optionality.md#lists-with-gaps-in-templates)).
 
 **PipeCondition:**
 
@@ -214,9 +226,10 @@ Each concrete pipe type has specific rules. A typeless `[pipe.<code>]` section i
 - `input_item_name` MUST NOT equal any key in `inputs`.
 - `input_item_name` MUST take the form of a plain input name, and one that does not is rejected as `method.identifier_invalid`, which the schema catches (see [Stored Names](../spec/mthds-format.md#stored-names)).
 - The branch pipe MUST declare the input named by `input_item_name` as one value. One declaring it as a list, `X[]` or `X[N]`, whatever the concept, is rejected, and the refusal SHOULD be reported as `method.input_concept_mismatch`. A branch pipe that does not declare that input at all is rejected too, and the refusal SHOULD be reported as `method.wiring_invalid` (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
-- The input named by `input_list_name` MUST be a list, `X[]` or `X[N]`, of a concept the branch pipe accepts as its item. A single value or another concept is rejected, and the refusal SHOULD be reported as `method.input_concept_mismatch`.
-- `output` MUST be an open list, `X[]`, where `X` is the concept the branch pipe declares as its output or one that concept refines. A single value or a fixed count is rejected and SHOULD be reported as `method.output_multiplicity_mismatch`, and another concept as `method.output_concept_mismatch`.
-- In the two rules above, an item or an `output` declared as `Anything` or `Dynamic` accepts any concept, and a list input or a branch pipe's output declared as `Dynamic` is accepted whatever concept is expected. The rules on lists and counts hold for both (see [PipeBatch](../spec/mthds-format.md#controller-pipebatch)).
+- The input named by `input_list_name` MUST be a list, `X[]`, `X?[]` or `X[N]`, of a concept the branch pipe accepts as its item. A single value or another concept is rejected, and the refusal SHOULD be reported as `method.input_concept_mismatch`.
+- `output` MUST be an open list, `X[]` or `X?[]`, where `X` is the concept the branch pipe declares as its output or one that concept refines. A single value or a fixed count is rejected and SHOULD be reported as `method.output_multiplicity_mismatch`, and another concept as `method.output_concept_mismatch`.
+- `output` MUST be `X?[]` when the result may hold failed items, as when the branch pipe declares `X??` (see [the rules on lists with gaps](#lists-with-gaps)).
+- In the rules above on concepts, an item or an `output` declared as `Anything` or `Dynamic` accepts any concept, and a list input or a branch pipe's output declared as `Dynamic` is accepted whatever concept is expected. The rules on lists and counts hold for both (see [PipeBatch](../spec/mthds-format.md#controller-pipebatch)).
 
 The rules of a batch read the declarations of the batched pipe, so they apply once the pipe reference resolves.
 

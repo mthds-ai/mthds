@@ -3,7 +3,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   
-    <meta name="description" content="Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, and see how recorded absences, skipped pipes and validation checks work.">
+    <meta name="description" content="Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, keep the place of the missing items of a list with `X?[]`, and see how recorded absences, skipped pipes and validation checks work.">
   
   
   
@@ -147,14 +147,14 @@
 <meta property="og:site_name" content="MTHDS">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Optionality">
-<meta property="og:description" content="Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, and see how recorded absences, skipped pipes and validation checks work.">
+<meta property="og:description" content="Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, keep the place of the missing items of a list with `X?[]`, and see how recorded absences, skipped pipes and validation checks work.">
 <meta property="og:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://mthds.ai/latest/language/optionality/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Optionality">
-<meta name="twitter:description" content="Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, and see how recorded absences, skipped pipes and validation checks work.">
+<meta name="twitter:description" content="Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, keep the place of the missing items of a list with `X?[]`, and see how recorded absences, skipped pipes and validation checks work.">
 <meta name="twitter:image" content="https://mthds.ai/latest/images/og-banner.jpeg">
 <script type="application/ld+json">
 {
@@ -173,7 +173,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Optionality",
-  "description": "Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, and see how recorded absences, skipped pipes and validation checks work.",
+  "description": "Declare values that may legitimately be absent with MTHDS presence markers, tolerate the failure of a pipe with `??`, keep the place of the missing items of a list with `X?[]`, and see how recorded absences, skipped pipes and validation checks work.",
   "url": "https://mthds.ai/latest/language/optionality/",
   "publisher": {
     "@type": "Organization",
@@ -1088,6 +1088,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Guarding Templates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lists-with-gaps-in-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists With Gaps in Templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1098,6 +1115,34 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lists-with-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists With Gaps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Lists With Gaps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#batches-inside-batches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Batches Inside Batches
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3232,6 +3277,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Guarding Templates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lists-with-gaps-in-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists With Gaps in Templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3242,6 +3304,34 @@
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lists-with-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists With Gaps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Lists With Gaps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#batches-inside-batches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Batches Inside Batches
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3327,13 +3417,18 @@
 <td><code>note = "Note!"</code></td>
 <td>Force. Inputs only. The pipe asserts the value must be present; an absent value fails the run loudly.</td>
 </tr>
+<tr>
+<td><code>notes = "Note?[]"</code></td>
+<td>A list whose items may be absent. Each missing item keeps its place, with the reason it is missing (see <a href="#lists-with-gaps">Lists With Gaps</a>).</td>
+</tr>
 </tbody>
 </table>
 <p>Markers apply only to pipe <code>inputs</code> and <code>output</code>. They do not apply to concept definitions, <code>refines</code>, or structure fields.</p>
 <h2 id="grammar-rules">Grammar Rules</h2>
 <ul>
 <li>Presence markers come after the concept reference: <code>Concept?</code>, <code>Concept??</code>, <code>domain.Concept!</code>. A reference carries one marker at most.</li>
-<li>Markers never combine with multiplicity, on either side of the brackets. <code>Concept[]?</code>, <code>Concept[3]?</code>, <code>Concept[]!</code>, <code>Concept[]??</code> and <code>Concept??[]</code> are invalid: a list as a whole is never absent, and a plural slot uses an empty list when no items are produced.</li>
+<li>A marker never follows the brackets. <code>Concept[]?</code>, <code>Concept[3]?</code>, <code>Concept[]!</code> and <code>Concept[]??</code> are invalid: a list as a whole is never absent, and is empty when there are no items.</li>
+<li>Before the brackets, the marker speaks of the items, and <code>Concept?[]</code> is the only combination. <code>Concept?[3]</code> and <code>Concept![]</code> are invalid, and so is <code>Concept??[]</code>: write <code>??</code> on the pipe that the batch runs, and declare the list <code>Concept?[]</code>.</li>
 <li>Outputs accept <code>?</code> and <code>??</code>. <code>Concept!</code> is invalid on <code>output</code> because a pipe cannot force its own result into existence.</li>
 <li>Inputs accept <code>?</code> and <code>!</code>. <code>Concept??</code> is invalid on an input because the failure to tolerate is that of the pipe giving the value. The pipe that reads the value declares it <code>?</code>, whatever the reason it may be missing.</li>
 </ul>
@@ -3415,10 +3510,11 @@
 <li><strong>From there it is an absence like any other.</strong> A pipe reading it through a plain input is skipped, one declaring it <code>?</code> runs and guards the read, and one declaring it <code>!</code> fails. When a pipe is skipped because of it, the skipped pipe's own absence points back to it, so the original reason is never lost. A skipped pipe that gives an open list is the exception, in a batch as elsewhere: its output is an empty list, and the reason stays in the run's trace. A method that has to handle the failure declares the input <code>?</code>.</li>
 <li><strong>A failure is tolerated by the nearest pipe that declares <code>??</code>.</strong> It goes up from the pipe that failed through the controllers that run it, until it reaches a pipe whose output is declared <code>??</code>, and it fails the run when it meets none. Nothing is inherited: declaring a sequence <code>??</code> tolerates the failure of the sequence as a whole, and its remaining steps do not run.</li>
 <li><strong>A failure is tolerated once the runtime has given up,</strong> after any retries of its own. The marker adds no retry and removes none.</li>
-<li><strong>A list has no marker.</strong> A step that asks the pipe for several items, with <code>nb_output</code> or <code>multiple_output</code>, gets a list, and a failure of that run is not tolerated.</li>
+<li><strong>A list as a whole tolerates nothing.</strong> <code>??</code> belongs to a pipe that gives one value. A step that asks the pipe for several items, with <code>nb_output</code> or <code>multiple_output</code>, gets a list, and a failure of that run is not tolerated.</li>
 <li><strong>Only a failure of the pipe's run is tolerated.</strong> A request refused before the run starts, such as one that omits a required input, is refused as always, even when the main pipe declares <code>??</code>.</li>
 <li><strong>The run succeeds.</strong> When the method's main output is such an absence, the run is completed and its result is the absence document. The run's trace should still show that the pipe failed.</li>
 </ul>
+<p>To keep the results of a batch when some of its items fail, declare <code>??</code> on the pipe that the batch runs (see <a href="#lists-with-gaps">Lists With Gaps</a>).</p>
 <p>To tolerate the failure of a pipe you cannot change, such as another package's, run it from a <code>PipeSequence</code> of one step whose output is declared <code>??</code>.</p>
 <h3 id="which-failures-are-tolerated">Which Failures Are Tolerated</h3>
 <p><code>??</code> accepts the failures that say something about this run's content or about a service that did not serve it, and never those that say the method is wrong. Each code of the <a href="../../spec/error-registry/">error registry</a> states which it is, in its <code>tolerable</code> member, so that a method behaves alike on every runtime. A code that does not state it is not tolerable. The <a href="../../errors/">Error Codes</a> page shows the answer for every core code.</p>
@@ -3462,6 +3558,33 @@
 </ul>
 <p>Unguarded optional references are validation errors.</p>
 <p>Being optional does not exempt an input from being read: <code>PipeLLM</code>, <code>PipeImgGen</code>, <code>PipeSearch</code>, <code>PipeJudge</code>, <code>PipeSpeechGen</code> and <code>PipeCompose</code> reject a declared input they never read, whether it is optional or not. A guarded reference such as <code>@?note</code> counts as a read.</p>
+<h3 id="lists-with-gaps-in-templates">Lists With Gaps in Templates</h3>
+<p>A template reading an input declared <code>X?[]</code> meets <a href="#lists-with-gaps">gaps</a> among the items:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.write_catalogue]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Write the catalogue from the visuals that could be made"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">visuals</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Image?[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"""</span>
+<span class="s2">Write the catalogue that goes with these visuals.</span>
+
+<span class="s2">{% for visual in visuals %}</span>
+<span class="s2">{% if visual %}</span>
+<span class="s2">Visual {{ loop.index }}, {{ visual.caption }}: $visual</span>
+<span class="s2">{% else %}</span>
+<span class="s2">Visual {{ loop.index }} is missing: {{ visual }}</span>
+<span class="s2">{% endif %}</span>
+<span class="s2">{% endfor %}</span>
+<span class="s2">"""</span>
+</code></pre></div>
+<ul>
+<li><strong>A gap prints its reason.</strong> Inserted whole, as <code>@visuals</code>, the list prints each value as usual and each gap's reason in its place. Inserted alone, as <code>{{ visual }}</code> in the <code>else</code> above, a gap prints its reason too. The reason is that of the first absence of the gap's chain, which says why the item is really missing.</li>
+<li><strong>A gap counts as false.</strong> <code>{% if visual %}</code> tells a value from a gap.</li>
+<li><strong>A read of a field of an item must be guarded,</strong> since a gap has no fields. The guards are <code>{% if visual %}</code>, an inline conditional, a loop that passes over the gaps, <code>{% for visual in visuals if visual %}</code>, and the filter <code>select</code>, which keeps the items that exist: <code>{% for visual in visuals | select %}</code>. The rule holds however the template reaches the field: <code>visuals[0].caption</code> needs a guard on <code>visuals[0]</code>, and <code>visuals | map(attribute="caption")</code> needs <code>visuals | select | map(attribute="caption")</code>. An unguarded read is refused as <code>method.optional_unhandled</code> with the site <code>template</code>.</li>
+<li><strong>The list needs no guard,</strong> since it is never absent. <code>visuals | length</code> counts the gaps, and <code>visuals | select | list | length</code> counts the items that exist.</li>
+<li><strong>A read that validation could not see fails the run.</strong> It never prints an empty text in the place of the field.</li>
+</ul>
+<p>A pipe that has no use for the reasons declares <code>Image[]</code>, and its template needs no guard.</p>
 <h2 id="absence-in-a-construct">Absence in a Construct</h2>
 <p>A <a href="../pipes-operators/#construct-mode">construct</a> handles an absent input field by field, so a PipeCompose can assemble a result from values that may be missing:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[concept.Sender]</span>
@@ -3498,15 +3621,136 @@
 <li><strong>An optional input cannot feed a required field.</strong> Had <code>from_name</code> been <code>required</code>, the method would be refused when it is validated, even if every run supplied a sender. Remove <code>required</code> from the field (and give it a <code>default_value</code> if you want one), drop the <code>?</code> so that the pipe is skipped when the value is absent, or write the field as a template that guards the read.</li>
 <li><strong>An optional input cannot be read under <code>list_to_dict_keyed_by</code>,</strong> whatever field it feeds, since the transform needs a list to convert.</li>
 <li><strong>A field's template guards its optional references,</strong> like any other template.</li>
+<li><strong>A <code>from</code> path cannot read a list with gaps,</strong> an input declared <code>X?[]</code>, since a field cannot hold a gap. Declare the input <code>X[]</code> to feed the field with the items that exist.</li>
 </ul>
 <p>The same rules hold in a nested construct, whose fields are those of the concept its parent field names.</p>
+<h2 id="lists-with-gaps">Lists With Gaps</h2>
+<p>A batch runs one pipe per item. When the pipe gives nothing for an item, or fails on it, the list keeps the item's place, with the reason the item is missing. That place is a <strong>gap</strong>, and <code>X?[]</code> declares a list that may have some:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.illustrate_products]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeSequence"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Make one visual per product, and a caption for each"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Product[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text?[]"</span>
+<span class="n">steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"draw_product"</span><span class="p">,</span><span class="w"> </span><span class="n">batch_over</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"products"</span><span class="p">,</span><span class="w"> </span><span class="n">batch_as</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"product"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"drawings"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"write_caption"</span><span class="p">,</span><span class="w"> </span><span class="n">batch_over</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"drawings"</span><span class="p">,</span><span class="w"> </span><span class="n">batch_as</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"drawing"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"captions"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">]</span>
+
+<span class="k">[pipe.draw_product]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeImgGen"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Draw one product"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">product</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Product"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Image??"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"A line drawing of $product"</span>
+
+<span class="k">[pipe.write_caption]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeLLM"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Write the caption of one drawing"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">drawing</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Image"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Text"</span>
+<span class="n">prompt</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Write a caption for this drawing: $drawing"</span>
+</code></pre></div>
+<p>If the provider refuses to draw the second of three products, <code>drawings</code> holds an image, a gap and an image. <code>write_caption</code> is skipped for the gap, and nothing is spent on it, so <code>captions</code> holds a text, a gap and a text. The third caption is still that of the third product, and the gap says that the provider refused the second.</p>
+<p>The marker is written on the pipe that does the work, <code>draw_product</code>, never on the batch. <code>??</code> there says that the failure of one drawing is acceptable, and <code>?[]</code> on the sequence says that its caller may find items missing.</p>
+<p>What a pipe reads of a list with gaps depends on what it declares:</p>
+<table>
+<thead>
+<tr>
+<th>The pipe declares</th>
+<th>It reads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>drawings = "Image[]"</code></td>
+<td>The images that exist. The gaps are left out for this pipe, and stay in the list for the steps that come after.</td>
+</tr>
+<tr>
+<td><code>drawings = "Image?[]"</code></td>
+<td>The images and the gaps, with their reasons. Its <a href="#lists-with-gaps-in-templates">template guards</a> what it reads of an item.</td>
+</tr>
+<tr>
+<td><code>drawing = "Image"</code>, as the item of a batch</td>
+<td>One image. It is skipped for a gap, whose slot holds a gap in the new list too.</td>
+</tr>
+<tr>
+<td><code>drawing = "Image?"</code>, as the item of a batch</td>
+<td>One image, or an absent value that it must handle.</td>
+</tr>
+</tbody>
+</table>
+<p>What a pipe gives follows two rules:</p>
+<ul>
+<li><strong>A list that may hold failed items is declared <code>X?[]</code></strong> where it leaves a sequence, a <code>PipeBatch</code> or a condition. Validation knows it from the declarations: such a list comes from a batch over a pipe declared <code>X??</code>, from a pipe or an input declared <code>X?[]</code>, or from a batch that is skipped for the gaps of such a list. A <code>PipeParallel</code> cannot put one in a field of a structure.</li>
+<li><strong>A list whose gaps mean that there was nothing to give may be declared either way.</strong> A batch over a pipe declared <code>X?</code> that keeps some items and passes over others, given as <code>X[]</code>, holds the items it kept.</li>
+</ul>
+<p>A failure is never hidden behind <code>X[]</code>. When an item is missing because of a failure that a pipe further down tolerated, which the declarations cannot show, the sequence or the <code>PipeBatch</code> declaring <code>X[]</code> fails with that failure's problem. The same happens when every item was skipped because a value they all read is missing after a tolerated failure. Declare the output <code>X?[]</code> to give the list with its gaps, or read the value <code>?</code> and handle its absence.</p>
+<p>Three rules keep a batch from going on for nothing, or from passing for a success:</p>
+<ul>
+<li><strong>A batch whose every item failed fails,</strong> with the problem of the first one. An item with nothing to give is not a failure, and an item skipped because of an earlier gap is not counted.</li>
+<li><strong>A batch stops when a quota or a credit is spent,</strong> since the items left would be refused too. The items already running finish, and each item that was never started is a gap that says so.</li>
+<li><strong>A failure that is not <a href="#which-failures-are-tolerated">tolerable</a> still fails the run,</strong> and so does any failure of a pipe that is not declared <code>??</code>.</li>
+</ul>
+<p><code>X?[]</code> can be declared on an input of the pipes that read their inputs through templates, of <code>PipeFunc</code> and of the controllers, and on the output of a sequence, a <code>PipeBatch</code> or a condition. The normative rules are in <a href="../../spec/mthds-format/#lists-with-gaps">Lists With Gaps</a> and <a href="../../spec/mthds-format/#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>.</p>
+<h3 id="batches-inside-batches">Batches Inside Batches</h3>
+<p>A batch over a pipe that gives a list joins the lists into one, so it has no place to keep for an item whose pipe failed. <strong>That failure fails the whole batch,</strong> even when the pipe runs a batch of its own that tolerates failures:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.illustrate_catalog]</span>
+<span class="n">type</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeBatch"</span>
+<span class="n">description</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Draw the products of every brand"</span>
+<span class="n">inputs</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">brands</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Brand[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="s2">"Image?[]"</span>
+<span class="n">branch_pipe_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"illustrate_brand"</span>
+<span class="n">input_list_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"brands"</span>
+<span class="n">input_item_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"brand"</span>
+
+<span class="k">[pipe.illustrate_brand]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeSequence"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Draw the products of one brand"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">brand</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Brand"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Image?[]"</span>
+<span class="n">steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"draw_product"</span><span class="p">,</span><span class="w"> </span><span class="n">batch_over</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"brand.products"</span><span class="p">,</span><span class="w"> </span><span class="n">batch_as</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"product"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"drawings"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">]</span>
+</code></pre></div>
+<p>Suppose there are five brands, drawn one after the other, and the credit is spent while the second is being drawn. The second brand keeps the drawings it has, with a gap for each of the others. For the third brand, the first drawing fails and no other is started, so its batch has nothing to give and fails, <code>illustrate_brand</code> fails with it, and so does <code>illustrate_catalog</code>. The drawings of the first two brands are lost with the run. The same happens to a brand whose every drawing fails for a reason of its own.</p>
+<p><code>illustrate_brand</code> cannot be declared <code>??</code>, since a list as a whole is never absent. The way out is to <strong>have the pipe of the outer batch give one structure, and declare it <code>??</code></strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[pipe.illustrate_catalog]</span>
+<span class="n">type</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeBatch"</span>
+<span class="n">description</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Make a lookbook for every brand"</span>
+<span class="n">inputs</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">brands</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Brand[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="s2">"Lookbook?[]"</span>
+<span class="n">branch_pipe_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"make_lookbook"</span>
+<span class="n">input_list_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"brands"</span>
+<span class="n">input_item_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"brand"</span>
+
+<span class="k">[pipe.make_lookbook]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeSequence"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Draw the products of one brand and gather them in a lookbook"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">brand</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Brand"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Lookbook??"</span>
+<span class="n">steps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"draw_product"</span><span class="p">,</span><span class="w"> </span><span class="n">batch_over</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"brand.products"</span><span class="p">,</span><span class="w"> </span><span class="n">batch_as</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"product"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"drawings"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">pipe</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"assemble_lookbook"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"lookbook"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">]</span>
+
+<span class="k">[pipe.assemble_lookbook]</span>
+<span class="n">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"PipeCompose"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Gather the drawings of one brand"</span>
+<span class="n">inputs</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">brand</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Brand"</span><span class="p">,</span><span class="w"> </span><span class="n">drawings</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Image[]"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">output</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"Lookbook"</span>
+
+<span class="k">[pipe.assemble_lookbook.construct]</span>
+<span class="n">title</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"brand.name"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">drawings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"drawings"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>The run now gives the lookbooks of the first two brands, a gap for the third that says the credit was spent, and a gap for each of the last two, which the batch never starts.</p>
 <h2 id="controllers-under-absence">Controllers Under Absence</h2>
 <ul>
 <li><code>PipeSequence</code> propagates the absence of a skipped step's single output through later steps, while a skipped step whose output is an open list, <code>X[]</code>, gives an empty list, which later steps read as any list. If the final output is a single value that can be absent, the sequence output must be declared <code>?</code> or <code>??</code>.</li>
-<li><code>PipeCondition</code> with a <code>continue</code> outcome resolves its output as absent; such outputs must be declared <code>?</code> or <code>??</code>. A <code>fail</code> outcome is a failure, which <code>??</code> tolerates. A list cannot carry a marker, so a condition whose outcomes give lists cannot also <code>continue</code>, unless it declares <code>Anything?</code> or <code>Dynamic?</code>: declare its output as an open list, <code>X[]</code>, and route the no-op case to a pipe that returns an empty list.</li>
+<li><code>PipeCondition</code> with a <code>continue</code> outcome resolves its output as absent; such outputs must be declared <code>?</code> or <code>??</code>. A <code>fail</code> outcome is a failure, which <code>??</code> tolerates. A list is never absent, so a condition whose outcomes give lists cannot also <code>continue</code>, unless it declares <code>Anything?</code> or <code>Dynamic?</code>: declare its output as an open list, <code>X[]</code>, and route the no-op case to a pipe that returns an empty list.</li>
 <li>A single value that may be absent does not fulfil a list. A <code>PipeCondition</code> or a <code>PipeSequence</code> declaring <code>X[]</code> accepts a pipe giving one <code>X</code>, which becomes <a href="../multiplicity/#one-item-where-a-list-is-declared">a list of one item</a>, but refuses one whose single output is <code>X?</code> or <code>X??</code> or may be skipped, since an absent single value is never turned into an empty list. The refusal is <code>method.output_multiplicity_mismatch</code>. A pipe giving an open list fulfils <code>X[]</code> even when it may be skipped, since its output is then an empty list.</li>
-<li><code>PipeParallel</code> omits absent components from <code>Composite</code> outputs, absorbs absent branches into non-required structured fields, and rejects maybe-absent branches feeding required fields.</li>
-<li>A batch leaves out of its list the items whose pipe gave nothing. A list cannot say yet that one of its items failed, so a batch over a pipe declared <code>X??</code> is refused before any run, as <code>method.optional_unhandled</code>. This holds for a <code>PipeBatch</code> and for <code>batch_over</code>. When the batched pipe is declared <code>X?</code> and an item's result is absent because of a failure tolerated further down, the batch fails with that failure's problem. An item whose pipe gives an open list and was skipped because of such a failure gives an empty list, which adds nothing (see <a href="../../spec/mthds-format/#what-a-batch-takes-and-returns">What a Batch Takes and Returns</a>).</li>
+<li><code>PipeParallel</code> omits absent components from <code>Composite</code> outputs, absorbs absent branches into non-required structured fields, and rejects maybe-absent branches feeding required fields. A branch's list keeps its gaps in a <code>Composite</code>. Feeding a field, it loses the gaps that mean nothing to give, and is rejected when it may hold failed items.</li>
+<li>A batch keeps a gap in the place of each item whose pipe gave no value, as <a href="#lists-with-gaps">Lists With Gaps</a> describes. This holds for a <code>PipeBatch</code> and for <code>batch_over</code>.</li>
 <li>A <a href="../pipes-controllers/#binding-steps">binding step</a> in a <code>PipeSequence</code> lifts when its root is absent, and records an absence when its path reaches nothing, as described below.</li>
 </ul>
 <h2 id="absence-through-a-binding-step">Absence Through a Binding Step</h2>
@@ -3543,9 +3787,9 @@
 <p><code>note</code> is not required, so <code>courier_note</code> may be absent: for a delivery with no note, the binding records an absence whose provenance names <code>note</code> as the segment that held nothing. <code>write_briefing</code> declares the input optional and guards the read with <code>@?</code>, so it runs either way. Had it declared <code>courier_note = "Text"</code>, it would be skipped when the note is missing, and the sequence, whose output it produces, would have to declare its output <code>Text?</code> or <code>Text??</code>. <code>address</code> is required, so its binding is never absent.</p>
 <p>The rules:</p>
 <ul>
-<li><strong>An absent root lifts the step.</strong> The root is read like a plain input. When it is absent, the binding step is skipped and a single result is recorded as a skipped absence, with provenance pointing to the root's absence. A list result is an empty list instead, since a plural slot is never absent.</li>
+<li><strong>An absent root lifts the step.</strong> The root is read like a plain input. When it is absent, the binding step is skipped and a single result is recorded as a skipped absence, with provenance pointing to the root's absence. A list result is an empty list instead, since a list is never absent.</li>
 <li><strong>A path reaching nothing records an absence.</strong> When the result is a single value and a segment holds nothing, at the leaf or at any segment before it, the result is a recorded absence whose provenance names that segment. This is not an error.</li>
-<li><strong>A list result is never absent.</strong> When the path crosses a list, an item that holds nothing contributes nothing, and the result is a shorter list, or an empty one.</li>
+<li><strong>A list result is never absent.</strong> When the path crosses a list, an item that holds nothing contributes nothing, nor does a gap, and the result is a shorter list, or an empty one.</li>
 <li><strong>Statically,</strong> a single result may be absent when its root may be, or when its path walks a field that is not <code>required</code> and has no <code>default_value</code>. Structure fields default to <code>required = false</code>, so most single-value bindings may be absent unless the concept marks the field required.</li>
 </ul>
 <p>From there the usual rules apply: a plain consumer lifts, an optional consumer runs and guards the read, and a maybe-absent result reaching the sequence's output requires the output to be declared <code>?</code> or <code>??</code>, which a list cannot be.</p>
@@ -3561,11 +3805,11 @@
 <tbody>
 <tr>
 <td><a href="../../errors/method/optional_marker_invalid/"><code>method.optional_marker_invalid</code></a></td>
-<td>Invalid marker grammar: a marker on a plural reference, <code>!</code> on an output, <code>??</code> on an input, or two markers on one reference.</td>
+<td>Invalid marker grammar: a marker beside brackets in any form but <code>X?[]</code>, <code>X?[]</code> on a pipe that cannot use it, <code>!</code> on an output, <code>??</code> on an input, or two markers on one reference.</td>
 </tr>
 <tr>
 <td><a href="../../errors/method/optional_unhandled/"><code>method.optional_unhandled</code></a></td>
-<td>A maybe-absent value reaches a place that needs a value, and its <code>site</code> parameter says where: <code>sequence_step</code> or <code>condition</code> when the value escapes through a step, a sequence or a condition whose boundary is not optional, <code>condition_output</code> when a <code>PipeCondition</code> can continue without producing a value but its output is neither <code>?</code> nor <code>??</code>, <code>template</code> when a template reads an optional input without a guard, <code>parallel_branch</code> when a maybe-absent <code>PipeParallel</code> branch feeds a required structured field, <code>construct_field</code> when a <code>from</code> path of a <code>PipeCompose</code> construct reads an optional input into a required field or under <code>list_to_dict_keyed_by</code>, and <code>batch_result</code> when a batch runs a pipe whose output is declared <code>??</code>.</td>
+<td>A maybe-absent value reaches a place that needs a value, and its <code>site</code> parameter says where: <code>sequence_step</code> or <code>condition</code> when the value escapes through a step, a sequence or a condition whose boundary is not optional, <code>condition_output</code> when a <code>PipeCondition</code> can continue without producing a value but its output is neither <code>?</code> nor <code>??</code>, <code>template</code> when a template reads an optional input, or a field of an item that may be a gap, without a guard, <code>parallel_branch</code> when a maybe-absent <code>PipeParallel</code> branch feeds a required structured field, or a list that may hold failed items feeds any field, <code>construct_field</code> when a <code>from</code> path of a <code>PipeCompose</code> construct reads an optional input into a required field or under <code>list_to_dict_keyed_by</code>, or reads a list with gaps, and <code>batch_result</code> when the result of a <code>PipeBatch</code> may hold failed items but its output is not <code>X?[]</code>. A list that may hold failed items and leaves a sequence or a condition not declared <code>X?[]</code> has the site <code>sequence_step</code> or <code>condition</code>.</td>
 </tr>
 </tbody>
 </table>

@@ -2171,6 +2171,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The Absence Document">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-gap-in-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Gap in a List
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3298,6 +3315,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The Absence Document">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-gap-in-a-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Gap in a List
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3621,20 +3655,83 @@
 </tr>
 <tr>
 <td><code>not_provided</code></td>
-<td>The caller left out an optional input.</td>
+<td>The caller left out an optional input, or an item of a list it sent for an input declared <code>X?[]</code>.</td>
 </tr>
 <tr>
 <td><code>failed</code></td>
 <td>The pipe failed, and an output declared <a href="../../language/optionality/#tolerating-a-failure"><code>??</code></a> tolerated the failure.</td>
+</tr>
+<tr>
+<td><code>not_attempted</code></td>
+<td>The item of a batch was never started, because another item failed with a code that <a href="../mthds-format/#items-that-fail">stops the batch</a>, such as that of a spent quota. Only a <a href="#a-gap-in-a-list">gap in a list</a> has this kind.</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li><strong>An object is an absence document exactly when it holds <code>_absent</code> with the value <code>true</code>.</strong> A concept may declare a field named <code>absent</code>, <code>kind</code> or <code>reason</code>, so none of these identifies an absence. No value holds the key <code>_absent</code>, because a <a href="../mthds-format/#concept-structure-fields">field name</a> and a <a href="../mthds-format/#stored-names">stored name</a> never start with an underscore. A reader therefore decides from the object alone, and needs neither the output's concept nor its declaration. An implementation MUST NOT write <code>_absent</code> in anything but an absence. One value has keys that no method chooses: the object of a <code>native.JSON</code>. In the <a href="#stuffs-on-the-wire">wire form</a> it sits under <code>json_obj</code>, so its keys never stand where <code>_absent</code> does. A CLI that prints that object bare, as its compact output, can print one whose data holds the key, and a reader that must be certain reads the full output.</li>
 <li><strong><code>problem</code> is written for the caller.</strong> It is the problem the run would have failed with, in the view of whoever reads the run's result, under every rule of the protocol: it carries no operator-only parameter and no content of the run's inputs or outputs. Its <code>location.pipe</code> names the pipe that failed, which may be further down than <code>producing_pipe</code>, the pipe whose output tolerated the failure.</li>
-<li><strong>The first absence of a chain holds the reason.</strong> Following <code>upstream</code> from a <code>skipped</code> absence ends at one of another kind, which says why the value is really missing. A consumer telling a person why a value is absent shows the <code>reason</code> of that one, not that a step was skipped.</li>
+<li><strong>The first absence of a chain holds the reason.</strong> Following <code>upstream</code> from a <code>skipped</code> absence ends at one of another kind, the first absence of the chain, which says why the value is really missing. A consumer telling a person why a value is absent shows the <code>reason</code> of that one, not that a step was skipped.</li>
 <li><strong>A member with no value is left out</strong>, never written as <code>null</code>.</li>
 <li><strong>The kinds can grow.</strong> An implementation MUST NOT write a kind that this page does not define. A reader that meets one it does not know still reads the document as an absence, and shows its <code>reason</code>.</li>
+</ul>
+<h3 id="a-gap-in-a-list">A Gap in a List</h3>
+<p>A list whose items may be absent, declared <a href="../mthds-format/#lists-with-gaps"><code>X?[]</code></a>, is written as an array like any list, and each <strong>gap</strong> is an absence document in the slot of the missing item. This is the content of a <code>GroupReading?[]</code> whose second item was refused and whose fourth was never started, because the provider's quota ran out on the third:</p>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"readings"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"The meter reads 1204."</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"_absent"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"variable_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"readings"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"failed"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The model 'some-model' or its provider refused the request's content on policy grounds."</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"producing_pipe"</span><span class="p">:</span><span class="w"> </span><span class="s2">"read_group"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"problem"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://mthds.ai/errors/model.content_refused"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The provider refused the content"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"The model 'some-model' or its provider refused the request's content on policy grounds."</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"model.content_refused"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"domain"</span><span class="p">:</span><span class="w"> </span><span class="s2">"input"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"retry"</span><span class="p">:</span><span class="w"> </span><span class="s2">"no"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"next_step"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"change_input"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Change the inputs so that they meet the provider's content policy, then send the request again."</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"some-model"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"location"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"pipe"</span><span class="p">:</span><span class="w"> </span><span class="s2">"read_group"</span><span class="p">,</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"read_all_groups"</span><span class="p">,</span><span class="w"> </span><span class="s2">"read_group"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"_absent"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"variable_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"readings"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"failed"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"This deployment's account with the provider 'some-provider' is out of quota."</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"producing_pipe"</span><span class="p">:</span><span class="w"> </span><span class="s2">"read_group"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"problem"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://mthds.ai/errors/provider.quota_exhausted"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"This deployment's provider account is out of quota"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"This deployment's account with the provider 'some-provider' is out of quota."</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"provider.quota_exhausted"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"domain"</span><span class="p">:</span><span class="w"> </span><span class="s2">"operator"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"retry"</span><span class="p">:</span><span class="w"> </span><span class="s2">"no"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"next_step"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"report"</span><span class="p">,</span><span class="w"> </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Report this to whoever runs the runtime."</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"some-provider"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"location"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"pipe"</span><span class="p">:</span><span class="w"> </span><span class="s2">"read_group"</span><span class="p">,</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"read_all_groups"</span><span class="p">,</span><span class="w"> </span><span class="s2">"read_group"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"_absent"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"variable_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"readings"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"not_attempted"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"This item was not started, because the provider's quota ran out on an earlier item."</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"producing_pipe"</span><span class="p">:</span><span class="w"> </span><span class="s2">"read_group"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+<ul>
+<li><strong>The slot is the item's position.</strong> The array has one entry per slot, so a consumer reads which item is missing from the index. No member of the document repeats it.</li>
+<li><strong>Every rule of the absence document holds for a gap,</strong> and the test is the same: an entry is a gap exactly when it is an object holding <code>_absent</code> with the value <code>true</code>. A consumer applies it to every entry of a list that may have gaps before it reads the entry as a value.</li>
+<li><strong>In a gap that a batch left,</strong> <code>variable_name</code> is the name the batch stored its list under, and <code>producing_pipe</code> is the pipe the batch ran for the item. Neither changes when the list is bound to another name or handed to another pipe.</li>
+<li><strong>A gap of the kind <code>not_attempted</code></strong> carries neither <code>problem</code> nor <code>upstream</code>. Its <code>reason</code> says what ran out, and the problem itself is that of the item that failed with it, in the same list.</li>
+<li><strong>A list with gaps can be sent as an input.</strong> For an input declared <code>X?[]</code>, a caller may send an absence document in the slot of an item it does not have. It passes on a gap of an earlier run's output as it received it, and one it writes itself has the kind <code>not_provided</code>, the input's name as its <code>variable_name</code>, and a <code>reason</code>. Whatever the document says, to this run the caller left an item out: the runtime MUST record it as an absence of the kind <code>not_provided</code>, whose <code>variable_name</code> is the input's name and whose <code>reason</code> is that of the first absence of the chain the caller sent, and MUST NOT keep any other member. A <code>problem</code> in a run's result is therefore always one that this run met. A runtime MUST refuse one in the list sent for an input declared <code>X[]</code> or <code>X[N]</code>, and SHOULD report the refusal as <code>input.invalid</code>. An absence document never stands in place of the list itself.</li>
 </ul>
 <h2 id="output-modes">Output Modes</h2>
 <p>A method's CLI produces structured JSON on stdout. Two output modes are defined: <strong>compact</strong> (default) and <strong>full</strong> (opt-in via <code>--with-memory</code>).</p>
@@ -3654,7 +3751,7 @@
 <span class="c1"># Or using the installed CLI shim:</span>
 extract-terms<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.clauses[] | select(.risk_level == "high")'</span>
 </code></pre></div>
-<p>A completed method always has a main output. If the declared output resolves as absent, for example because an optional <code>?</code> output produced no value or because a tolerant <code>??</code> output's pipe failed, the CLI emits an explicit <a href="#the-absence-document">absence document</a> rather than an empty or missing result.</p>
+<p>A completed method always has a main output. If the output is a list declared <code>X?[]</code>, its missing items are <a href="#a-gap-in-a-list">gaps</a> in the array, and the run is completed all the same. If the declared output resolves as absent, for example because an optional <code>?</code> output produced no value or because a tolerant <code>??</code> output's pipe failed, the CLI emits an explicit <a href="#the-absence-document">absence document</a> rather than an empty or missing result.</p>
 <h3 id="full-output-with-memory">Full Output (<code>--with-memory</code>)</h3>
 <p>When <code>--with-memory</code> is passed, the output includes the main stuff renderings and the full working memory:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>

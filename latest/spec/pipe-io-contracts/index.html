@@ -2096,6 +2096,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#items-that-may-be-absent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Items that may be absent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-input-schema" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3257,6 +3268,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#items-that-may-be-absent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Items that may be absent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-input-schema" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3453,6 +3475,12 @@
 <td>The exact item count, non-<code>null</code> exactly when <code>multiplicity</code> is <code>"fixed"</code>.</td>
 </tr>
 <tr>
+<td><code>optional_items</code></td>
+<td><code>true</code></td>
+<td>No</td>
+<td>Present, as <code>true</code>, exactly when the slot is authored <code>Concept?[]</code>: an item of the list may be absent (see <a href="#items-that-may-be-absent">Items that may be absent</a>).</td>
+</tr>
+<tr>
 <td><code>json_schema</code></td>
 <td>object</td>
 <td>Yes</td>
@@ -3491,7 +3519,7 @@
 <p>The marker <code>??</code> MUST NOT appear on an input, so its word, <code>"tolerant"</code>, is reported only by an <a href="#output-presence">output</a>.</p>
 <p><code>plain</code> and <code>force</code> are the same requirement on the caller and differ only in what the author asserted. The distinction is kept on the wire because it is a fact lint and graph surfaces read, and a producer flattening it to a boolean destroys it for every consumer at once. A consumer that only needs "may this be absent?" answers it as <code>presence == "optional"</code>, and is well advised to answer it in exactly one place: that is what keeps a marker a later version of the standard adds from meaning one thing on one of its surfaces and something else on another.</p>
 <p>The vocabulary is the <a href="../library-crate/#5-materialize-defaults-and-multiplicity">crate's materialized presence</a>: normalization makes each slot's marker explicit, and this artifact reports it.</p>
-<p>Because <a href="../mthds-format/#concept-references-in-inputs-and-output">markers may not be combined with multiplicity</a>, a slot whose <code>multiplicity</code> is <code>"variable"</code> or <code>"fixed"</code> always reports <code>presence: "plain"</code>.</p>
+<p><code>presence</code> speaks of the slot as a whole. Because <a href="../mthds-format/#concept-references-in-inputs-and-output">a list as a whole is never absent</a>, a slot whose <code>multiplicity</code> is <code>"variable"</code> or <code>"fixed"</code> always reports <code>presence: "plain"</code>, one authored <code>Concept?[]</code> included: the marker before the brackets speaks of the items, and <code>optional_items</code> reports it.</p>
 <h3 id="multiplicity-and-item-count">Multiplicity and item count</h3>
 <p><code>multiplicity</code> and <code>item_count</code> are a <strong>pair</strong>, and they are read together:</p>
 <table>
@@ -3514,6 +3542,11 @@
 <td><code>null</code></td>
 </tr>
 <tr>
+<td><code>Concept?[]</code></td>
+<td><code>"variable"</code></td>
+<td><code>null</code></td>
+</tr>
+<tr>
 <td><code>Concept[N]</code>, N ≥ 2</td>
 <td><code>"fixed"</code></td>
 <td><code>N</code></td>
@@ -3527,8 +3560,16 @@
 </table>
 <p><code>Concept[1]</code> is <strong>single</strong> — one item, no list framing — because <a href="../mthds-format/#concept-references-in-inputs-and-output">the language says so</a>, not because this artifact chose to collapse it: a count of one is a way of writing <code>Concept</code>, so a <code>"fixed"</code> count on this wire is always greater than one and a <code>[1]</code> slot's <code>json_schema</code> is the element schema with no array wrapper. The crate's <a href="../library-crate/#5-materialize-defaults-and-multiplicity">normalization step 5</a> materializes the same rule; this artifact reports it rather than re-deriving it.</p>
 <p><code>item_count</code> is <strong>always on the wire</strong>, <code>null</code> off the fixed arm. Both form descriptors — the <a href="../input-form-descriptor/#structured-multiplicity">input-form</a> and the <a href="../output-form-descriptor/#plurality-is-on-the-descriptor-never-on-the-concept">output-form</a> — make the opposite choice and omit the slot entirely when it does not apply; the two artifacts differ deliberately, and each states its own rule so that neither is guessed from the other.</p>
+<h3 id="items-that-may-be-absent">Items that may be absent</h3>
+<p><code>optional_items</code> says whether the list may have <a href="../mthds-format/#lists-with-gaps">gaps</a>, items that are missing and keep their place. It is <code>true</code> exactly when the slot is authored <code>Concept?[]</code>, so never beside a <code>multiplicity</code> other than <code>"variable"</code>, and it is <strong>written only then</strong>. A producer MUST leave the member out of every other slot, never writing it as <code>false</code>, and a consumer MUST read a contract without it as <code>false</code>:</p>
+<ul>
+<li>On an <strong>input</strong>, <code>true</code> means that the pipe reads the gaps of the list it is given, and that a caller may send some. A list without the member takes a value for every item.</li>
+<li>On an <strong>output</strong>, <code>true</code> means that a successful run may give a list with gaps, each written as an <a href="../cli-io-contract/#a-gap-in-a-list">absence document</a> in the slot of the missing item. A consumer tests every entry for one before it reads the entry as a value. In a list without the member, every entry is a value.</li>
+</ul>
+<p>A slot whose <code>multiplicity</code> is <code>"single"</code> never carries the member, which says nothing of what its value holds. A single <code>Anything</code> or <code>Dynamic</code> may itself be a list, <a href="../mthds-format/#what-a-reader-of-gaps-receives">gaps included</a>, so a consumer that opens one tests its entries as well.</p>
+<p>It is a member of its own because <code>presence</code> and <code>optional</code> ask whether the slot may be absent as a whole, which a list never is. It also differs from <code>item_count</code>, which every contract carries, <code>null</code> when it does not apply. <code>optional_items</code> joined a format already in use, and these are <a href="#strictness">closed shapes</a>: as a required member, it would make every contract generated before it invalid, and every contract generated after it unreadable to a consumer that does not know it, for methods whose lists have no gap. Left out, it changes nothing for them, and only a slot authored <code>Concept?[]</code> asks for a producer and a consumer that know it. The form descriptors write <a href="../input-form-descriptor/#structured-multiplicity">their own <code>optional_items</code></a> by the same rule.</p>
 <h3 id="the-input-schema">The input schema</h3>
-<p><code>json_schema</code> is a JSON Schema document describing the slot's <strong>content</strong> — what the caller puts in the slot, not the slot's envelope. Three rules bind it; everything else about the projection follows the concept model and the producer's chosen schema dialect.</p>
+<p><code>json_schema</code> is a JSON Schema document describing the slot's <strong>content</strong> — what the caller puts in the slot, not the slot's envelope. The rules below bind it; everything else about the projection follows the concept model and the producer's chosen schema dialect.</p>
 <p><strong>A plural slot's schema is an array wrapper.</strong> When <code>multiplicity</code> is <code>"variable"</code> or <code>"fixed"</code>, the schema is <code>{"type": "array", "items": &lt;the element schema&gt;}</code> — the element schema being exactly what the same concept would carry at <code>"single"</code>. On the <strong>fixed</strong> arm, and only there, the wrapper additionally carries <code>minItems</code> and <code>maxItems</code>, both equal to <code>item_count</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"concept_ref"</span><span class="p">:</span><span class="w"> </span><span class="s2">"legal.Clause"</span><span class="p">,</span>
@@ -3544,6 +3585,34 @@
 <span class="p">}</span>
 </code></pre></div>
 <p>Stating the count as schema keywords rather than only as <code>item_count</code> is what lets an unmodified JSON Schema validator enforce it: a consumer checking a payload runs the schema and gets the count checked for free, without restating a number the contract already carries. A <code>"variable"</code> slot carries neither keyword — the language cannot declare a minimum on a variable list, so an empty array is a conforming value.</p>
+<p><strong>The items of a list with gaps are a value or an absence document.</strong> When <code>optional_items</code> is <code>true</code>, <code>items</code> accepts either: it is <code>{"anyOf": [&lt;the element schema&gt;, &lt;the schema of an absence document&gt;]}</code>, in that order, the second being the one below.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"concept_ref"</span><span class="p">:</span><span class="w"> </span><span class="s2">"legal.Clause"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"presence"</span><span class="p">:</span><span class="w"> </span><span class="s2">"plain"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"multiplicity"</span><span class="p">:</span><span class="w"> </span><span class="s2">"variable"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"item_count"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"optional_items"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"json_schema"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"array"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"anyOf"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"object"</span><span class="p">,</span><span class="w"> </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"object"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">"_absent"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"const"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span>
+<span class="w">            </span><span class="nt">"variable_name"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">            </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">            </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">          </span><span class="p">},</span>
+<span class="w">          </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"_absent"</span><span class="p">,</span><span class="w"> </span><span class="s2">"variable_name"</span><span class="p">,</span><span class="w"> </span><span class="s2">"kind"</span><span class="p">,</span><span class="w"> </span><span class="s2">"reason"</span><span class="p">]</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>That schema states the members every <a href="../cli-io-contract/#the-absence-document">absence document</a> has, and leaves the others to the page that defines them. An element schema that forbids no unknown member may accept an absence document too, so a consumer never decides from the branch that matched: it tests <code>_absent</code>. In any other slot, the schema makes no mention of absences, so one whose element forbids no unknown member may let through an absence document that the runtime then refuses. A consumer checking a payload before sending it looks for <code>_absent</code> itself in a list whose contract carries no <code>optional_items</code>.</p>
 <p><strong>Contract facts project into the schema.</strong> Every <a href="../mthds-format/#contract-facts">constraint</a> a site declares, on a structure field the schema describes or on the input slot itself, appears in the schema as the keyword JSON Schema names for it, so that an unmodified validator enforces it, except <code>file_formats</code>, which has no such keyword and stays out of the schema, as stated below the table:</p>
 <table>
 <thead>
@@ -3583,7 +3652,7 @@
 </tr>
 </tbody>
 </table>
-<p>A slot's facts constrain the value its concept carries, so they project onto that value's property — the <code>text</code> of a <code>Text</code>, the <code>number</code> of a <code>Number</code> — and, on a plural slot, onto each item. <code>examples</code> are the exception: on a slot whose concept is date-valued, such as <code>native.Date</code>, each example, a TOML date or date-time, projects onto the concept's object as its content, <code>{ "date": "2026-07-07" }</code> for a date and <code>{ "date": "2026-07-07", "time": "09:30:00+02:00" }</code> for a date-time, the <code>time</code> member present only for a date-time, its offset as authored. <code>format</code> is an annotation to a validator that is not told to assert formats, so a consumer validating a payload with this schema turns format assertion on, as a compliant runtime always does. <code>file_formats</code> is a constraint without a JSON Schema keyword: a file value may carry no <code>mime_type</code>, and a media type is compared ignoring case and parameters, so a schema could neither state nor check it faithfully. It does not project into the schema; a runtime checks it as <a href="../mthds-format/#file-formats">File Formats</a> states, and a consumer reads it from the <a href="../input-form-descriptor/#contract-facts-on-a-descriptor">form descriptors</a>. <code>unit</code>, <code>aggregate</code>, and an option's <code>label</code>, <code>description</code> and <code>tone</code> constrain nothing: a producer MAY carry them as annotations, such as an option's label as the <code>title</code> of a <code>const</code>, provided the values the schema accepts are exactly the option values, and a consumer MUST NOT depend on an annotation for them, reading them from the <a href="../input-form-descriptor/#contract-facts-on-a-descriptor">form descriptors</a> instead.</p>
+<p>A slot's facts constrain the value its concept carries, so they project onto that value's property — the <code>text</code> of a <code>Text</code>, the <code>number</code> of a <code>Number</code> — and, on a plural slot, onto each item, which in a list with gaps means the element schema and never the absence document. <code>examples</code> are the exception: on a slot whose concept is date-valued, such as <code>native.Date</code>, each example, a TOML date or date-time, projects onto the concept's object as its content, <code>{ "date": "2026-07-07" }</code> for a date and <code>{ "date": "2026-07-07", "time": "09:30:00+02:00" }</code> for a date-time, the <code>time</code> member present only for a date-time, its offset as authored. <code>format</code> is an annotation to a validator that is not told to assert formats, so a consumer validating a payload with this schema turns format assertion on, as a compliant runtime always does. <code>file_formats</code> is a constraint without a JSON Schema keyword: a file value may carry no <code>mime_type</code>, and a media type is compared ignoring case and parameters, so a schema could neither state nor check it faithfully. It does not project into the schema; a runtime checks it as <a href="../mthds-format/#file-formats">File Formats</a> states, and a consumer reads it from the <a href="../input-form-descriptor/#contract-facts-on-a-descriptor">form descriptors</a>. <code>unit</code>, <code>aggregate</code>, and an option's <code>label</code>, <code>description</code> and <code>tone</code> constrain nothing: a producer MAY carry them as annotations, such as an option's label as the <code>title</code> of a <code>const</code>, provided the values the schema accepts are exactly the option values, and a consumer MUST NOT depend on an annotation for them, reading them from the <a href="../input-form-descriptor/#contract-facts-on-a-descriptor">form descriptors</a> instead.</p>
 <p><strong>Concept identity is read from <code>concept_ref</code>, never from the schema.</strong> A producer MAY carry the concept's identity or description inside the schema document (as <code>title</code>, <code>description</code>, or a dialect-specific annotation), and consumers MUST NOT depend on it: <code>concept_ref</code> is the authoritative statement, and a consumer sniffing identity out of schema shape or annotations is doing exactly what this artifact exists to make unnecessary.</p>
 <h2 id="the-output-contract">The Output Contract</h2>
 <p>One object per pipe, describing what the pipe resolves to.</p>
@@ -3622,6 +3691,12 @@
 <td>The authored <a href="#output-presence">presence marker</a>, verbatim.</td>
 </tr>
 <tr>
+<td><code>optional_items</code></td>
+<td><code>true</code></td>
+<td>No</td>
+<td>Present, as <code>true</code>, exactly when the slot is authored <code>Concept?[]</code>: an item of the list may be absent (see <a href="#items-that-may-be-absent">Items that may be absent</a>).</td>
+</tr>
+<tr>
 <td><code>optional</code></td>
 <td>boolean</td>
 <td>Yes</td>
@@ -3656,7 +3731,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>The two sides share the word <code>presence</code> and not its values, and this is the one thing to know about the output contract.</strong> That is the language: <a href="../mthds-format/#concept-references-in-inputs-and-output"><code>!</code> MUST NOT appear on <code>output</code></a>, because a force marker is a use-site assertion about an input, and <code>??</code> MUST NOT appear on an input, because the failure it tolerates is that of the pipe giving the value. An output is therefore never <code>"force"</code>, and an input never <code>"tolerant"</code>. As on an input, a slot whose <code>multiplicity</code> is <code>"variable"</code> or <code>"fixed"</code> always reports <code>"plain"</code>.</p>
+<p><strong>The two sides share the word <code>presence</code> and not its values, and this is the one thing to know about the output contract.</strong> That is the language: <a href="../mthds-format/#concept-references-in-inputs-and-output"><code>!</code> MUST NOT appear on <code>output</code></a>, because a force marker is a use-site assertion about an input, and <code>??</code> MUST NOT appear on an input, because the failure it tolerates is that of the pipe giving the value. An output is therefore never <code>"force"</code>, and an input never <code>"tolerant"</code>. As on an input, a slot whose <code>multiplicity</code> is <code>"variable"</code> or <code>"fixed"</code> always reports <code>"plain"</code>, and <code>optional</code> is then <code>false</code>: whether its items may be absent is <a href="#items-that-may-be-absent"><code>optional_items</code></a>.</p>
 <p><code>optional</code> answers the question most consumers have, whether they must expect an absence, so that each of them need not list the markers that allow one. A producer derives it from <code>presence</code> and never states the two apart. <code>optional: true</code> means a <strong>successful</strong> run may leave the output absent — a recorded absence, per <a href="../../language/optionality/#runtime-behavior">Optionality</a>, which a run's result carries as an <a href="../cli-io-contract/#the-absence-document">absence document</a> — not that the run may fail. No output member carries a schema: an output contract states identity and shape-of-plurality, and the payload a run actually produces is the run's own result.</p>
 <p>What the output <em>is</em> — its kind, its nesting, the fields of its structure in declared order — is stated by the <a href="../output-form-descriptor/">output-form descriptor</a>, the presentation view over this same output and the twin of the input-form descriptor. It is keyed by the same <code>pipe_ref</code> set, so a consumer holding both never has to match them up, and this contract stays byte-stable whatever presenting a result requires.</p>
 <h2 id="strictness">Strictness</h2>
@@ -3671,7 +3746,7 @@
 </ul>
 <h2 id="non-goals">Non-Goals</h2>
 <ul>
-<li><strong>Not a payload validator's replacement.</strong> The contract <em>carries</em> the schema; it does not restate what the schema says. A machine consumer validates a payload with <code>json_schema</code> and an ordinary JSON Schema validator, which checks every constraint but a file's <a href="../mthds-format/#file-formats"><code>file_formats</code></a>: those are not in the schema, so a consumer that checks them before sending a file reads them from the <a href="../input-form-descriptor/#contract-facts-on-a-descriptor">form descriptors</a>, and the runtime checks them when it reads the file.</li>
+<li><strong>Not a payload validator's replacement.</strong> The contract <em>carries</em> the schema; it does not restate what the schema says. A machine consumer validates a payload with <code>json_schema</code> and an ordinary JSON Schema validator, which checks every constraint but two. An absence document can pass it where <a href="#the-input-schema">no item may be absent</a>, or with a member missing, and a file's <a href="../mthds-format/#file-formats"><code>file_formats</code></a> are not in the schema, so a consumer that checks them before sending a file reads them from the <a href="../input-form-descriptor/#contract-facts-on-a-descriptor">form descriptors</a>, and the runtime checks them when it reads the file.</li>
 <li><strong>No presentation.</strong> Field order, labels, controls, and grouping are not here. That is the job of the <a href="../input-form-descriptor/">input-form descriptor</a> on the input side and of the <a href="../output-form-descriptor/">output-form descriptor</a> on the output side, and they exist so that this artifact stays byte-stable whatever a renderer needs.</li>
 <li><strong>No execution semantics.</strong> What a pipe <em>does</em> with an absent optional input, how a controller behaves under absence, and what a run costs are outside this artifact.</li>
 <li><strong>No run state.</strong> A contract describes a pipe, not an invocation.</li>

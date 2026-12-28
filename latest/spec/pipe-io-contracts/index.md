@@ -71,6 +71,7 @@ One entry per declared input slot, keyed by the authored [input name](./mthds-fo
 | `presence` | `"plain"` \| `"optional"` \| `"force"` | Yes | The authored [presence marker](#presence), verbatim. |
 | `multiplicity` | `"single"` \| `"variable"` \| `"fixed"` | Yes | How many items the slot takes (see [Multiplicity and item count](#multiplicity-and-item-count)). |
 | `item_count` | integer or `null` | Yes | The exact item count, non-`null` exactly when `multiplicity` is `"fixed"`. |
+| `optional_items` | `true` | No | Present, as `true`, exactly when the slot is authored `Concept?[]`: an item of the list may be absent (see [Items that may be absent](#items-that-may-be-absent)). |
 | `json_schema` | object | Yes | The JSON Schema the slot's content must satisfy (see [The input schema](#the-input-schema)). |
 
 ### Presence
@@ -89,7 +90,7 @@ The marker `??` MUST NOT appear on an input, so its word, `"tolerant"`, is repor
 
 The vocabulary is the [crate's materialized presence](./library-crate.md#5-materialize-defaults-and-multiplicity): normalization makes each slot's marker explicit, and this artifact reports it.
 
-Because [markers may not be combined with multiplicity](./mthds-format.md#concept-references-in-inputs-and-output), a slot whose `multiplicity` is `"variable"` or `"fixed"` always reports `presence: "plain"`.
+`presence` speaks of the slot as a whole. Because [a list as a whole is never absent](./mthds-format.md#concept-references-in-inputs-and-output), a slot whose `multiplicity` is `"variable"` or `"fixed"` always reports `presence: "plain"`, one authored `Concept?[]` included: the marker before the brackets speaks of the items, and `optional_items` reports it.
 
 ### Multiplicity and item count
 
@@ -99,6 +100,7 @@ Because [markers may not be combined with multiplicity](./mthds-format.md#concep
 |----------|----------------|--------------|
 | `Concept` | `"single"` | `null` |
 | `Concept[]` | `"variable"` | `null` |
+| `Concept?[]` | `"variable"` | `null` |
 | `Concept[N]`, N ≥ 2 | `"fixed"` | `N` |
 | `Concept[1]` | `"single"` | `null` |
 
@@ -106,9 +108,20 @@ Because [markers may not be combined with multiplicity](./mthds-format.md#concep
 
 `item_count` is **always on the wire**, `null` off the fixed arm. Both form descriptors — the [input-form](./input-form-descriptor.md#structured-multiplicity) and the [output-form](./output-form-descriptor.md#plurality-is-on-the-descriptor-never-on-the-concept) — make the opposite choice and omit the slot entirely when it does not apply; the two artifacts differ deliberately, and each states its own rule so that neither is guessed from the other.
 
+### Items that may be absent
+
+`optional_items` says whether the list may have [gaps](./mthds-format.md#lists-with-gaps), items that are missing and keep their place. It is `true` exactly when the slot is authored `Concept?[]`, so never beside a `multiplicity` other than `"variable"`, and it is **written only then**. A producer MUST leave the member out of every other slot, never writing it as `false`, and a consumer MUST read a contract without it as `false`:
+
+- On an **input**, `true` means that the pipe reads the gaps of the list it is given, and that a caller may send some. A list without the member takes a value for every item.
+- On an **output**, `true` means that a successful run may give a list with gaps, each written as an [absence document](./cli-io-contract.md#a-gap-in-a-list) in the slot of the missing item. A consumer tests every entry for one before it reads the entry as a value. In a list without the member, every entry is a value.
+
+A slot whose `multiplicity` is `"single"` never carries the member, which says nothing of what its value holds. A single `Anything` or `Dynamic` may itself be a list, [gaps included](./mthds-format.md#what-a-reader-of-gaps-receives), so a consumer that opens one tests its entries as well.
+
+It is a member of its own because `presence` and `optional` ask whether the slot may be absent as a whole, which a list never is. It also differs from `item_count`, which every contract carries, `null` when it does not apply. `optional_items` joined a format already in use, and these are [closed shapes](#strictness): as a required member, it would make every contract generated before it invalid, and every contract generated after it unreadable to a consumer that does not know it, for methods whose lists have no gap. Left out, it changes nothing for them, and only a slot authored `Concept?[]` asks for a producer and a consumer that know it. The form descriptors write [their own `optional_items`](./input-form-descriptor.md#structured-multiplicity) by the same rule.
+
 ### The input schema
 
-`json_schema` is a JSON Schema document describing the slot's **content** — what the caller puts in the slot, not the slot's envelope. Three rules bind it; everything else about the projection follows the concept model and the producer's chosen schema dialect.
+`json_schema` is a JSON Schema document describing the slot's **content** — what the caller puts in the slot, not the slot's envelope. The rules below bind it; everything else about the projection follows the concept model and the producer's chosen schema dialect.
 
 **A plural slot's schema is an array wrapper.** When `multiplicity` is `"variable"` or `"fixed"`, the schema is `{"type": "array", "items": <the element schema>}` — the element schema being exactly what the same concept would carry at `"single"`. On the **fixed** arm, and only there, the wrapper additionally carries `minItems` and `maxItems`, both equal to `item_count`:
 
@@ -129,6 +142,38 @@ Because [markers may not be combined with multiplicity](./mthds-format.md#concep
 
 Stating the count as schema keywords rather than only as `item_count` is what lets an unmodified JSON Schema validator enforce it: a consumer checking a payload runs the schema and gets the count checked for free, without restating a number the contract already carries. A `"variable"` slot carries neither keyword — the language cannot declare a minimum on a variable list, so an empty array is a conforming value.
 
+**The items of a list with gaps are a value or an absence document.** When `optional_items` is `true`, `items` accepts either: it is `{"anyOf": [<the element schema>, <the schema of an absence document>]}`, in that order, the second being the one below.
+
+```json
+{
+  "concept_ref": "legal.Clause",
+  "presence": "plain",
+  "multiplicity": "variable",
+  "item_count": null,
+  "optional_items": true,
+  "json_schema": {
+    "type": "array",
+    "items": {
+      "anyOf": [
+        { "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] },
+        {
+          "type": "object",
+          "properties": {
+            "_absent": { "const": true },
+            "variable_name": { "type": "string" },
+            "kind": { "type": "string" },
+            "reason": { "type": "string" }
+          },
+          "required": ["_absent", "variable_name", "kind", "reason"]
+        }
+      ]
+    }
+  }
+}
+```
+
+That schema states the members every [absence document](./cli-io-contract.md#the-absence-document) has, and leaves the others to the page that defines them. An element schema that forbids no unknown member may accept an absence document too, so a consumer never decides from the branch that matched: it tests `_absent`. In any other slot, the schema makes no mention of absences, so one whose element forbids no unknown member may let through an absence document that the runtime then refuses. A consumer checking a payload before sending it looks for `_absent` itself in a list whose contract carries no `optional_items`.
+
 **Contract facts project into the schema.** Every [constraint](./mthds-format.md#contract-facts) a site declares, on a structure field the schema describes or on the input slot itself, appears in the schema as the keyword JSON Schema names for it, so that an unmodified validator enforces it, except `file_formats`, which has no such keyword and stays out of the schema, as stated below the table:
 
 | Contract fact | JSON Schema keyword |
@@ -141,7 +186,7 @@ Stating the count as schema keywords rather than only as `item_count` is what le
 | the option values of `choices` | `enum`, holding the values only |
 | `examples` | `examples` |
 
-A slot's facts constrain the value its concept carries, so they project onto that value's property — the `text` of a `Text`, the `number` of a `Number` — and, on a plural slot, onto each item. `examples` are the exception: on a slot whose concept is date-valued, such as `native.Date`, each example, a TOML date or date-time, projects onto the concept's object as its content, `{ "date": "2026-07-07" }` for a date and `{ "date": "2026-07-07", "time": "09:30:00+02:00" }` for a date-time, the `time` member present only for a date-time, its offset as authored. `format` is an annotation to a validator that is not told to assert formats, so a consumer validating a payload with this schema turns format assertion on, as a compliant runtime always does. `file_formats` is a constraint without a JSON Schema keyword: a file value may carry no `mime_type`, and a media type is compared ignoring case and parameters, so a schema could neither state nor check it faithfully. It does not project into the schema; a runtime checks it as [File Formats](./mthds-format.md#file-formats) states, and a consumer reads it from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor). `unit`, `aggregate`, and an option's `label`, `description` and `tone` constrain nothing: a producer MAY carry them as annotations, such as an option's label as the `title` of a `const`, provided the values the schema accepts are exactly the option values, and a consumer MUST NOT depend on an annotation for them, reading them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor) instead.
+A slot's facts constrain the value its concept carries, so they project onto that value's property — the `text` of a `Text`, the `number` of a `Number` — and, on a plural slot, onto each item, which in a list with gaps means the element schema and never the absence document. `examples` are the exception: on a slot whose concept is date-valued, such as `native.Date`, each example, a TOML date or date-time, projects onto the concept's object as its content, `{ "date": "2026-07-07" }` for a date and `{ "date": "2026-07-07", "time": "09:30:00+02:00" }` for a date-time, the `time` member present only for a date-time, its offset as authored. `format` is an annotation to a validator that is not told to assert formats, so a consumer validating a payload with this schema turns format assertion on, as a compliant runtime always does. `file_formats` is a constraint without a JSON Schema keyword: a file value may carry no `mime_type`, and a media type is compared ignoring case and parameters, so a schema could neither state nor check it faithfully. It does not project into the schema; a runtime checks it as [File Formats](./mthds-format.md#file-formats) states, and a consumer reads it from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor). `unit`, `aggregate`, and an option's `label`, `description` and `tone` constrain nothing: a producer MAY carry them as annotations, such as an option's label as the `title` of a `const`, provided the values the schema accepts are exactly the option values, and a consumer MUST NOT depend on an annotation for them, reading them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor) instead.
 
 **Concept identity is read from `concept_ref`, never from the schema.** A producer MAY carry the concept's identity or description inside the schema document (as `title`, `description`, or a dialect-specific annotation), and consumers MUST NOT depend on it: `concept_ref` is the authoritative statement, and a consumer sniffing identity out of schema shape or annotations is doing exactly what this artifact exists to make unnecessary.
 
@@ -155,6 +200,7 @@ One object per pipe, describing what the pipe resolves to.
 | `multiplicity` | `"single"` \| `"variable"` \| `"fixed"` | Yes | How many items the pipe resolves to; the same three values and the same `[1]`-is-single rule as an input. |
 | `item_count` | integer or `null` | Yes | The exact item count, non-`null` exactly when `multiplicity` is `"fixed"`. |
 | `presence` | `"plain"` \| `"optional"` \| `"tolerant"` | Yes | The authored [presence marker](#output-presence), verbatim. |
+| `optional_items` | `true` | No | Present, as `true`, exactly when the slot is authored `Concept?[]`: an item of the list may be absent (see [Items that may be absent](#items-that-may-be-absent)). |
 | `optional` | boolean | Yes | Whether a successful run may leave the output absent, a recorded absence standing in place of a value: `true` exactly when `presence` is not `"plain"`. |
 
 ### Output presence
@@ -165,7 +211,7 @@ One object per pipe, describing what the pipe resolves to.
 | `"optional"` | `?` | A successful run may leave the output absent. |
 | `"tolerant"` | `??` | A successful run may leave the output absent, and does so when the pipe fails with a failure that [`??` tolerates](./mthds-format.md#tolerating-a-failure). |
 
-**The two sides share the word `presence` and not its values, and this is the one thing to know about the output contract.** That is the language: [`!` MUST NOT appear on `output`](./mthds-format.md#concept-references-in-inputs-and-output), because a force marker is a use-site assertion about an input, and `??` MUST NOT appear on an input, because the failure it tolerates is that of the pipe giving the value. An output is therefore never `"force"`, and an input never `"tolerant"`. As on an input, a slot whose `multiplicity` is `"variable"` or `"fixed"` always reports `"plain"`.
+**The two sides share the word `presence` and not its values, and this is the one thing to know about the output contract.** That is the language: [`!` MUST NOT appear on `output`](./mthds-format.md#concept-references-in-inputs-and-output), because a force marker is a use-site assertion about an input, and `??` MUST NOT appear on an input, because the failure it tolerates is that of the pipe giving the value. An output is therefore never `"force"`, and an input never `"tolerant"`. As on an input, a slot whose `multiplicity` is `"variable"` or `"fixed"` always reports `"plain"`, and `optional` is then `false`: whether its items may be absent is [`optional_items`](#items-that-may-be-absent).
 
 `optional` answers the question most consumers have, whether they must expect an absence, so that each of them need not list the markers that allow one. A producer derives it from `presence` and never states the two apart. `optional: true` means a **successful** run may leave the output absent — a recorded absence, per [Optionality](../language/optionality.md#runtime-behavior), which a run's result carries as an [absence document](./cli-io-contract.md#the-absence-document) — not that the run may fail. No output member carries a schema: an output contract states identity and shape-of-plurality, and the payload a run actually produces is the run's own result.
 
@@ -187,7 +233,7 @@ Growth happens through the standard: a new member is a minor version, and an imp
 
 ## Non-Goals
 
-- **Not a payload validator's replacement.** The contract *carries* the schema; it does not restate what the schema says. A machine consumer validates a payload with `json_schema` and an ordinary JSON Schema validator, which checks every constraint but a file's [`file_formats`](./mthds-format.md#file-formats): those are not in the schema, so a consumer that checks them before sending a file reads them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor), and the runtime checks them when it reads the file.
+- **Not a payload validator's replacement.** The contract *carries* the schema; it does not restate what the schema says. A machine consumer validates a payload with `json_schema` and an ordinary JSON Schema validator, which checks every constraint but two. An absence document can pass it where [no item may be absent](#the-input-schema), or with a member missing, and a file's [`file_formats`](./mthds-format.md#file-formats) are not in the schema, so a consumer that checks them before sending a file reads them from the [form descriptors](./input-form-descriptor.md#contract-facts-on-a-descriptor), and the runtime checks them when it reads the file.
 - **No presentation.** Field order, labels, controls, and grouping are not here. That is the job of the [input-form descriptor](./input-form-descriptor.md) on the input side and of the [output-form descriptor](./output-form-descriptor.md) on the output side, and they exist so that this artifact stays byte-stable whatever a renderer needs.
 - **No execution semantics.** What a pipe *does* with an absent optional input, how a controller behaves under absence, and what a run costs are outside this artifact.
 - **No run state.** A contract describes a pipe, not an invocation.
