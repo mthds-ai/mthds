@@ -1,8 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [v14.0.0] - 2026-12-28
 
-**Next release: v14.0.0 · MTHDS standard 14.0.0 · MTHDS Protocol 2.1.0**
+**MTHDS standard 14.0.0 · MTHDS Protocol 2.1.0**
 
 ### Added
 
@@ -18,6 +18,8 @@
 - **A tolerated failure behind a missing item fails the pipe that gives the list as `X[]`, not the batch (Breaking)** (`spec/mthds-format.md`, `implementers/runtime.md`): when an item is absent because of a failure that a pipe further down tolerated, the batch goes on and keeps a gap, and the failure is raised where the list leaves a PipeSequence or a PipeBatch declared `X[]`, or feeds a field of the structure a PipeParallel assembles. It is raised whenever the failure happened, so a batch whose items were all skipped, because a value they read is absent after a tolerated failure, no longer gives an empty list there. Declare the output `X?[]` to give the list with its gaps, or the value `?` on the batched pipe to handle its absence.
 - **A list that may hold failed items is declared `X?[]` where it leaves a pipe** (`spec/mthds-format.md`, `implementers/validation-rules.md`, `spec/openapi/mthds-error-registry.yaml`): a PipeSequence, a PipeBatch or a PipeCondition that gives one under `X[]`, a PipeParallel that puts one in a field of its structure, and a construct field that reads an input declared `X?[]`, are refused as `method.optional_unhandled`. The site `batch_result` now names a PipeBatch whose result may hold failed items while its output is not `X?[]`.
 - **The pipe contracts and the form descriptors state `optional_items` for a list with gaps** (`spec/pipe-io-contracts.md`, `spec/input-form-descriptor.md`, `spec/output-form-descriptor.md`): the contract of an input or an output declared `X?[]` carries `optional_items: true`, and so does the `list` node of its form descriptor. The `items` of such an input's JSON Schema accept a value or an absence document. A producer never writes the member as `false`, and a consumer reads a contract without it as `false`, so the contracts and descriptors of a method that declares no `X?[]` are unchanged. These are closed shapes, so a consumer that refuses members it does not know refuses those of an `X?[]` until it follows.
+- **The published MTHDS JSON Schema does not check where `X?[]` is written** (`mthds_schema.json`): the copy served at `https://mthds.ai/mthds_schema.json` holds every input and output reference as a plain string, so a tool validating bundles against it accepts `X?[]` wherever it stands, `X??[]` and `X?[3]` included, and only a runtime's validation applies the rules on lists with gaps. The copy rejects nothing this release allows.
+- **Documentation versions served on mthds.ai**: this release stops serving `12.0.0`, so links into that version no longer resolve and should point at `/latest/`. The site serves `14.0.0`, which `/latest/` also serves, and `13.0.0`, and keeps both numbered directories out of search indexes, so that only `/latest/` is indexed.
 
 ## [v13.0.0] - 2026-12-27
 

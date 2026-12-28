@@ -48,8 +48,8 @@ Allow: /latest/
 Allow: /sitemap.xml
 Allow: /llms.txt
 Allow: /llms-full.txt
+Disallow: /14.
 Disallow: /13.
-Disallow: /12.
 Disallow: /pre-release/
 Disallow: /404.html
 
