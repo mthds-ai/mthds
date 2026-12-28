@@ -70,7 +70,7 @@ A code's family is the code without its last segment. A core code is exactly two
 
 ## An Entry
 
-Every entry declares every member below except `status`, which only some entries carry, `tolerable`, which is `false` when an entry does not state it, and `see`, which is optional:
+Every entry declares every member below except `status`, which only some entries carry, `tolerable` and `stops_batch`, which are `false` when an entry does not state them, and `see`, which is optional:
 
 | Member | Meaning |
 |---|---|
@@ -81,6 +81,7 @@ Every entry declares every member below except `status`, which only some entries
 | `raised_as` | How the code reaches a reader, described [below](#how-a-code-reaches-a-reader). |
 | `status` | The HTTP status of a response the code is the body of. It is present exactly when `raised_as` is `problem`. |
 | `tolerable` | `true` when the output marker `??` tolerates a failure with this code, described [below](#tolerable-codes). Only an entry whose `raised_as` is `problem` may state it. |
+| `stops_batch` | `true` when a batch starts no other item after one of its items failed with this code, described [below](#codes-that-stop-a-batch). Only an entry whose `tolerable` is `true` may state it as `true`. |
 | `detail` | The template of the problem's `detail`, which describes this occurrence. |
 | `steps` | Two [next steps](protocol.md#next-steps), each a `kind` from the protocol's closed list and the template of its `detail` sentence: `actor`, for the domain's actor, and `other`, for any other reader. |
 | `params` | The code's [parameters](#parameters) by name, in the order its page lists them. It is empty for a code that declares none. |
@@ -120,6 +121,17 @@ Every failure of a provider is tolerable, whatever the provider's reason. This i
 No other member can stand for it. `run.cancelled` and `model.content_refused` have the same domain, `input`, and only the second is tolerable. `pipe.function_raised` and `pipe.output_invalid` have the same domain and the same verdict, and only the first is: a function often raises an error to reject a malformed value, while an output of the wrong structure is a fault of the pipe that built it.
 
 The owner of an [extension prefix](#extension-prefixes) decides it for its own codes, by the same rule. A code that says nothing is not tolerable, so a new code never lets a run go on past a failure that nobody considered.
+
+### Codes That Stop a Batch
+
+A batch goes on after the failure of an item that `??` tolerated, and leaves a gap in the item's place. Some failures say that a resource the items draw on is spent, so going on would only collect refusals. `stops_batch` says which:
+
+- `stops_batch: true`: once an item failed with the code, the batch starts no other item, and gives each one left a gap of the kind `not_attempted` ([Items That Fail](mthds-format.md#items-that-fail)).
+- `stops_batch: false`, or no `stops_batch` member: the batch goes on with its other items.
+
+A code stops a batch when something that items share ran out and does not come back during a run: a credit or a quota that is spent. The batch reads the code alone, and does not look for an item that would have drawn on another quota. In the core registry these are `account.quota_exhausted` and `provider.quota_exhausted`. A rate limit and an outage are not in this case, since they may end while the batch runs. Neither is a failure that would come back on every item for a reason other than a spent quota, such as `provider.credential_refused`: each item then fails, and a batch whose every item failed fails.
+
+The owner of an [extension prefix](#extension-prefixes) decides it for its own codes, by the same rule.
 
 ## Parameters
 
@@ -173,4 +185,4 @@ The standard's repository checks the core registry on every change. It refuses a
 
 ## Versioning
 
-The core registry is part of the standard, and its `version` is the standard version it is published with. A new code, family or prefix is an addition; a changed domain, verdict, step kind, status, parameter type or `tolerable` changes what a runtime emits or does, and a reworded title or template does not. [Versioning](versioning.md#the-core-error-registry) says which change moves which part of the number.
+The core registry is part of the standard, and its `version` is the standard version it is published with. A new code, family or prefix is an addition; a changed domain, verdict, step kind, status, parameter type, `tolerable` or `stops_batch` changes what a runtime emits or does, and a reworded title or template does not. [Versioning](versioning.md#the-core-error-registry) says which change moves which part of the number.

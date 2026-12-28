@@ -8,7 +8,7 @@ MTHDS carries **two version numbers**, and they move independently:
 
 | Number | Governs | Current |
 |---|---|---|
-| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff and of an absence, the core error registry | `13.0.0` |
+| **Standard version** | The language, the native concept set, the method tree, the manifest and lock formats, the library crate format, the namespace rules, the wire form of a stuff and of an absence, the core error registry | `14.0.0` |
 | **Protocol version** | The HTTP runner contract — its routes, their request and response shapes, and the problem document every error is | `2.1.0` |
 
 Both are [Semantic Versioning 2.0.0](https://semver.org/) numbers. Everything else that carries a version — a package's own `version`, a runner's `runner_version`, an implementation's release number — belongs to that package, runner, or implementation and is governed by whoever publishes it.
@@ -47,7 +47,7 @@ An implementation implementing standard version `V` materializes **the pinned se
 
 The [core error registry](./error-registry.md) declares the standard version it is published with as its own `version`, and it moves under the classes above. No change to it makes an authored document invalid, so it never moves the major number:
 
-- **MINOR** — a new code, family or extension prefix, a new parameter, or a change to what a runtime emits or a client acts on: a code removed or renamed, a parameter removed, or a code's domain, retry verdict, step kind, HTTP status, parameter type or [`tolerable`](./error-registry.md#tolerable-codes) changed. Each of the latter is marked breaking in the changelog, because a runtime or a client following the previous registry may have to change.
+- **MINOR** — a new code, family or extension prefix, a new parameter, or a change to what a runtime emits or a client acts on: a code removed or renamed, a parameter removed, or a code's domain, retry verdict, step kind, HTTP status, parameter type, [`tolerable`](./error-registry.md#tolerable-codes) or [`stops_batch`](./error-registry.md#codes-that-stop-a-batch) changed. Each of the latter is marked breaking in the changelog, because a runtime or a client following the previous registry may have to change.
 - **PATCH** — a reworded title, template, meaning, what to do or description, or a corrected reference. These are written for a person, and no reader parses them.
 
 ### `mthds_version` and the Crate Stamp

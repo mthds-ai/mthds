@@ -67,14 +67,77 @@ A value that is [absent](../language/optionality.md) is written, wherever its co
 |---|---|
 | `declared_absent` | A pipe whose output may be absent gave nothing, as a `PipeCondition` does when it continues, or a binding step's path reached nothing. |
 | `skipped` | The pipe or the binding step that gives the value was skipped, since a value it needs was absent. |
-| `not_provided` | The caller left out an optional input. |
+| `not_provided` | The caller left out an optional input, or an item of a list it sent for an input declared `X?[]`. |
 | `failed` | The pipe failed, and an output declared [`??`](../language/optionality.md#tolerating-a-failure) tolerated the failure. |
+| `not_attempted` | The item of a batch was never started, because another item failed with a code that [stops the batch](./mthds-format.md#items-that-fail), such as that of a spent quota. Only a [gap in a list](#a-gap-in-a-list) has this kind. |
 
 - **An object is an absence document exactly when it holds `_absent` with the value `true`.** A concept may declare a field named `absent`, `kind` or `reason`, so none of these identifies an absence. No value holds the key `_absent`, because a [field name](./mthds-format.md#concept-structure-fields) and a [stored name](./mthds-format.md#stored-names) never start with an underscore. A reader therefore decides from the object alone, and needs neither the output's concept nor its declaration. An implementation MUST NOT write `_absent` in anything but an absence. One value has keys that no method chooses: the object of a `native.JSON`. In the [wire form](#stuffs-on-the-wire) it sits under `json_obj`, so its keys never stand where `_absent` does. A CLI that prints that object bare, as its compact output, can print one whose data holds the key, and a reader that must be certain reads the full output.
 - **`problem` is written for the caller.** It is the problem the run would have failed with, in the view of whoever reads the run's result, under every rule of the protocol: it carries no operator-only parameter and no content of the run's inputs or outputs. Its `location.pipe` names the pipe that failed, which may be further down than `producing_pipe`, the pipe whose output tolerated the failure.
-- **The first absence of a chain holds the reason.** Following `upstream` from a `skipped` absence ends at one of another kind, which says why the value is really missing. A consumer telling a person why a value is absent shows the `reason` of that one, not that a step was skipped.
+- **The first absence of a chain holds the reason.** Following `upstream` from a `skipped` absence ends at one of another kind, the first absence of the chain, which says why the value is really missing. A consumer telling a person why a value is absent shows the `reason` of that one, not that a step was skipped.
 - **A member with no value is left out**, never written as `null`.
 - **The kinds can grow.** An implementation MUST NOT write a kind that this page does not define. A reader that meets one it does not know still reads the document as an absence, and shows its `reason`.
+
+### A Gap in a List
+
+A list whose items may be absent, declared [`X?[]`](./mthds-format.md#lists-with-gaps), is written as an array like any list, and each **gap** is an absence document in the slot of the missing item. This is the content of a `GroupReading?[]` whose second item was refused and whose fourth was never started, because the provider's quota ran out on the third:
+
+```json
+[
+  { "readings": ["The meter reads 1204."] },
+  {
+    "_absent": true,
+    "variable_name": "readings",
+    "kind": "failed",
+    "reason": "The model 'some-model' or its provider refused the request's content on policy grounds.",
+    "producing_pipe": "read_group",
+    "problem": {
+      "type": "https://mthds.ai/errors/model.content_refused",
+      "title": "The provider refused the content",
+      "detail": "The model 'some-model' or its provider refused the request's content on policy grounds.",
+      "code": "model.content_refused",
+      "domain": "input",
+      "retry": "no",
+      "next_step": {
+        "kind": "change_input",
+        "detail": "Change the inputs so that they meet the provider's content policy, then send the request again."
+      },
+      "params": { "model": "some-model" },
+      "location": { "pipe": "read_group", "path": ["read_all_groups", "read_group"] }
+    }
+  },
+  {
+    "_absent": true,
+    "variable_name": "readings",
+    "kind": "failed",
+    "reason": "This deployment's account with the provider 'some-provider' is out of quota.",
+    "producing_pipe": "read_group",
+    "problem": {
+      "type": "https://mthds.ai/errors/provider.quota_exhausted",
+      "title": "This deployment's provider account is out of quota",
+      "detail": "This deployment's account with the provider 'some-provider' is out of quota.",
+      "code": "provider.quota_exhausted",
+      "domain": "operator",
+      "retry": "no",
+      "next_step": { "kind": "report", "detail": "Report this to whoever runs the runtime." },
+      "params": { "provider": "some-provider" },
+      "location": { "pipe": "read_group", "path": ["read_all_groups", "read_group"] }
+    }
+  },
+  {
+    "_absent": true,
+    "variable_name": "readings",
+    "kind": "not_attempted",
+    "reason": "This item was not started, because the provider's quota ran out on an earlier item.",
+    "producing_pipe": "read_group"
+  }
+]
+```
+
+- **The slot is the item's position.** The array has one entry per slot, so a consumer reads which item is missing from the index. No member of the document repeats it.
+- **Every rule of the absence document holds for a gap,** and the test is the same: an entry is a gap exactly when it is an object holding `_absent` with the value `true`. A consumer applies it to every entry of a list that may have gaps before it reads the entry as a value.
+- **In a gap that a batch left,** `variable_name` is the name the batch stored its list under, and `producing_pipe` is the pipe the batch ran for the item. Neither changes when the list is bound to another name or handed to another pipe.
+- **A gap of the kind `not_attempted`** carries neither `problem` nor `upstream`. Its `reason` says what ran out, and the problem itself is that of the item that failed with it, in the same list.
+- **A list with gaps can be sent as an input.** For an input declared `X?[]`, a caller may send an absence document in the slot of an item it does not have. It passes on a gap of an earlier run's output as it received it, and one it writes itself has the kind `not_provided`, the input's name as its `variable_name`, and a `reason`. Whatever the document says, to this run the caller left an item out: the runtime MUST record it as an absence of the kind `not_provided`, whose `variable_name` is the input's name and whose `reason` is that of the first absence of the chain the caller sent, and MUST NOT keep any other member. A `problem` in a run's result is therefore always one that this run met. A runtime MUST refuse one in the list sent for an input declared `X[]` or `X[N]`, and SHOULD report the refusal as `input.invalid`. An absence document never stands in place of the list itself.
 
 ## Output Modes
 
@@ -103,7 +166,7 @@ mthds-agent pipelex run method extract-terms | jq '.clauses[] | select(.risk_lev
 extract-terms | jq '.clauses[] | select(.risk_level == "high")'
 ```
 
-A completed method always has a main output. If the declared output resolves as absent, for example because an optional `?` output produced no value or because a tolerant `??` output's pipe failed, the CLI emits an explicit [absence document](#the-absence-document) rather than an empty or missing result.
+A completed method always has a main output. If the output is a list declared `X?[]`, its missing items are [gaps](#a-gap-in-a-list) in the array, and the run is completed all the same. If the declared output resolves as absent, for example because an optional `?` output produced no value or because a tolerant `??` output's pipe failed, the CLI emits an explicit [absence document](#the-absence-document) rather than an empty or missing result.
 
 ### Full Output (`--with-memory`)
 
