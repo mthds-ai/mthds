@@ -133,6 +133,8 @@ def tolerated_cell(entry: dict) -> str:
     """Whether the output marker `??` tolerates the code, for the index. No pipe fails with a warning or a client's code."""
     if entry["raised_as"] != "problem":
         return "not applicable"
+    if entry.get("stops_batch", False):
+        return "yes, and it stops a batch"
     return "yes" if entry.get("tolerable", False) else "no"
 
 
@@ -141,7 +143,10 @@ def tolerated_meaning(entry: dict) -> str:
     if entry["raised_as"] != "problem":
         return "not applicable, since no pipe fails with this code"
     if entry.get("tolerable", False):
-        return "yes: a pipe whose output is declared `??` and that fails with this code gives an absence that carries the problem"
+        meaning = "yes: a pipe whose output is declared `??` and that fails with this code gives an absence that carries the problem"
+        if entry.get("stops_batch", False):
+            meaning += ". A batch starts no other item once one of its items failed with this code"
+        return meaning
     return "no: the run fails, whatever the pipe's output declares"
 
 

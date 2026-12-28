@@ -139,9 +139,29 @@ A pipe whose output is declared `??` turns its failure, or that of a pipe it run
 3. Record the output as an absence of the kind `failed` whose `problem` is that problem in the caller's view, without its `status` and without any operator-only parameter, and whose `reason` is the problem's `detail`.
 4. Keep the pipe marked as failed in the run's trace, so that whoever reads the run finds where the reason comes from, and do not report the run as failed.
 
-Do none of this for a pipe asked for several items with `nb_output` or `multiple_output`: its output is a list in that run, and a list carries no marker.
+Do none of this for a pipe asked for several items with `nb_output` or `multiple_output`: its output is a list in that run, and `??` belongs to a single value.
 
-In a batch, do not drop a result whose absence comes from a failure tolerated during the run of that item: fail the batch with that failure's problem. The absence's own chain says so, and nothing more has to be kept: a pipe giving an open list and skipped because of a tolerated failure gives an empty list, in a batch as elsewhere (see [What a Batch Takes and Returns](../spec/mthds-format.md#what-a-batch-takes-and-returns)).
+## Lists With Gaps
+
+A list keeps the place of each item that is missing, as [Lists With Gaps](../spec/mthds-format.md#lists-with-gaps) defines. A gap is the absence your runtime already records for a single value, held in a slot of the list, and its chain of absences is all the rules below need. No list has to remember how it was made. Record a gap that a caller sends in an input as an absence of the kind `not_provided`, which keeps its reason and none of its other members, so that no problem written outside the run can become the run's own.
+
+**In a batch** whose pipe gives one value:
+
+1. Keep one slot per item, and put the absence a run ends with in its slot. The failure of an item was already turned into an absence by the pipe that declares `??`, so the batch itself catches nothing: a failure that reaches it fails it.
+2. Hand a gap of the batched list to its run as the absent batch item. The run then does what it does with any absent input, so a plain input skips the pipe with no work done.
+3. As each run ends with an absence, find out whether the item failed: the first absence of the chain is of the kind `failed`, and is not the first absence of any absent value the run was given. The batch knows what it gave, its item and the values the batched pipe reads, so it compares and keeps nothing else.
+4. When an item failed with a code whose registry entry says `stops_batch: true`, start no other item, whatever it would have drawn on, let the running ones finish, and fill the slots left with absences of the kind `not_attempted`.
+5. At the end, fail with the problem of the first failed item when at least one item failed and none succeeded. An item succeeds when it gave a value, or ended with an ordinary gap whose first absence is not one it was given.
+
+When the batched pipe gives a list, join the lists with the gaps they hold, and apply none of steps 3 to 5.
+
+**Where a list enters a pipe** through an input declared `X[]`, hand over a list without the gaps and leave the stored one as it is. Through an input declared `X?[]`, hand over the list with its gaps.
+
+**Where a list leaves a pipe** declared `X[]`, or feeds a field of the structure a parallel assembles, look at each gap. Fail with the problem of the first one whose chain starts with a `failed` absence, and leave the others out. Decide on the chain alone, whenever in the run the failure happened. This is what catches a failure that the declarations could not show, such as one tolerated inside a pipe declared `X?`.
+
+**In a template,** a gap is false, prints the reason of the first absence of its chain, and fails the rendering when a field of it is read. Validation refuses such reads where it can see them.
+
+Code that opens a list directly has to expect gaps wherever the declaration is `X?[]`: the form of a list on the wire, which writes each gap as an [absence document](../spec/cli-io-contract.md#a-gap-in-a-list), the reloading of a stored list, and the validation of an output, which checks each value against its concept and passes over the gaps.
 
 ## Model References
 
